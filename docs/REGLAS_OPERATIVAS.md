@@ -1,0 +1,190 @@
+# Reglas operativas propuestas — NaturalGestion
+
+**Estado:** especificación funcional preliminar para revisión.  
+**Alcance:** comercio con una o varias sucursales, web y Android offline-first.  
+**Importante:** estas reglas son propuestas de diseño. No constituyen código implementado ni sustituyen la validación del usuario.
+
+## 1. Jerarquía de configuración
+
+Cuando una regla admita configuración por sucursal, se aplicará esta precedencia:
+
+1. Valor específico de la sucursal.
+2. Valor general del comercio.
+3. Valor predeterminado del sistema.
+
+La pantalla debe indicar si un valor es heredado o personalizado. Cambiar el valor general no debe sobrescribir excepciones existentes en sucursales.
+
+## 2. Precios de venta
+
+### Propuesta predeterminada
+- La lista de precios pertenece al comercio y se comparte entre sucursales.
+- Cada sucursal puede tener una lista propia o excepciones de precio para productos seleccionados.
+- Para resolver el precio efectivo: excepción activa de sucursal → lista asignada a la sucursal → lista general del comercio.
+- Cada venta conserva una instantánea del nombre, código, presentación, cantidad, precio unitario, descuento e impuestos informativos aplicados.
+- Modificar el precio del catálogo no modifica ventas anteriores.
+- Los precios manuales tienen prioridad sobre los sugeridos.
+- Los precios sugeridos se calculan según margen/recargo configurado, pero nunca cambian silenciosamente un precio manual.
+- El historial registra precio anterior, precio nuevo, fecha, usuario, lista y alcance (comercio o sucursal).
+
+### Controles
+- Moneda y precisión decimal definidas por comercio.
+- Regla de redondeo explícita y uniforme.
+- Permisos diferenciados para consultar, modificar y autorizar excepciones.
+- Opcionalmente, precio mínimo o margen mínimo con advertencia o autorización, sin bloquear por defecto.
+
+## 3. Costos y valuación de inventario
+
+### Propuesta predeterminada
+- El costo de inventario se calcula por sucursal, porque cada una puede recibir mercadería a costos y fechas diferentes.
+- Método inicial configurable por comercio: último costo o promedio ponderado móvil. El método elegido debe quedar registrado y no cambiarse retroactivamente.
+- Los costos se expresan en la unidad base del producto y en la moneda del comercio.
+- Una recepción de compra registra el costo de adquisición y actualiza el costo de la sucursal receptora.
+- Los gastos atribuibles a la compra podrán distribuirse entre sus renglones mediante un criterio explícito (por importe, cantidad o peso); no se incorporan automáticamente sin configuración.
+- Las ventas guardan una instantánea del costo usado para informes de margen.
+- Una transferencia conserva el costo contable de origen como costo de entrada en destino, salvo que una política de costeo aprobada defina otro tratamiento.
+- Los cambios de método requieren fecha de vigencia, autorización y procedimiento de transición.
+
+### Pendiente de definición comercial
+Determinar si el sistema permitirá seleccionar el método por comercio o si se fijará un único método global. Recomendación: selección por comercio, uniforme para todas sus sucursales para evitar resultados difíciles de consolidar.
+
+## 4. Stock, mínimos y faltantes
+
+- Cada sucursal mantiene saldo propio por producto.
+- El stock mínimo y punto de reposición se configuran por producto y sucursal.
+- Al vender, el sistema muestra advertencias de stock insuficiente o mínimo alcanzado.
+- Propuesta: permitir continuar con stock negativo, salvo que el comercio active una política de bloqueo.
+- Las advertencias deben ser visibles tanto online como offline.
+- Los ajustes requieren motivo y permiso; los ajustes sensibles pueden requerir autorización.
+- Los saldos se obtienen del libro de movimientos; cualquier saldo almacenado es una proyección reconciliable.
+- No se permite editar directamente un saldo sin generar su movimiento correspondiente.
+
+## 5. Transferencias entre sucursales
+
+### Flujo propuesto
+1. Crear transferencia en sucursal de origen con destino y detalle.
+2. Validar disponibilidad y mostrar advertencias; no reservar ni descontar hasta despachar, salvo futura configuración de reserva.
+3. Despachar: registrar salida de origen y estado “En tránsito”.
+4. Recibir en destino: registrar entrada por cantidades efectivamente recibidas.
+5. Si hay diferencias, registrar faltantes/sobrantes y motivo; no ajustar silenciosamente.
+6. Cerrar la transferencia y mantener historial de quién preparó, despachó y recibió.
+
+Estados: borrador → despachada/en tránsito → recibida total o parcialmente → cerrada. Cancelar antes del despacho no genera movimientos. Después del despacho, la cancelación requiere una operación de retorno o reversión auditada.
+
+### Controles
+- Origen y destino deben ser sucursales activas del mismo comercio y no pueden coincidir.
+- La persona que despacha necesita permiso en origen; quien recibe necesita permiso en destino.
+- La recepción offline se encola y sincroniza con clave idempotente.
+- Informes muestran mercadería en tránsito separada del stock disponible.
+
+## 6. Caja, turnos y medios de pago
+
+- Cada caja pertenece a una sucursal.
+- Una caja puede tener sesiones/turnos sucesivos, pero no dos aperturas simultáneas salvo autorización especial.
+- Apertura: fondo inicial por medio de pago.
+- Durante el turno se registran cobros, ingresos, retiros, devoluciones y otros movimientos identificados.
+- Cierre: saldo teórico calculado, importe contado/declarado y diferencia.
+- El cierre no modifica ventas ni pagos originales; registra el arqueo y la diferencia.
+- Los medios de pago se configuran a nivel comercio y pueden habilitarse por sucursal.
+- Los movimientos de caja tienen usuario, fecha, sucursal, caja, sesión y referencia a la operación que los originó.
+- Reabrir un turno cerrado requiere permiso especial y deja auditoría.
+- Las ventas offline se asignan a una caja/sesión local válida y se concilian al sincronizar; el diseño debe evitar que dos dispositivos creen aperturas incompatibles para la misma caja.
+
+## 7. Clientes compartidos
+
+- La ficha del cliente se comparte entre sucursales del mismo comercio.
+- Cada venta registra la sucursal y el usuario que la originó.
+- El historial puede filtrarse por sucursal o verse consolidado, según permiso.
+- Datos de contacto y observaciones tienen permisos específicos.
+- Los duplicados se resuelven mediante una operación de fusión auditada, no borrando ventas.
+- Un cliente “Consumidor final” puede representarse como cliente opcional/nulo o entidad especial de sistema; se elegirá una única convención técnica para evitar duplicados.
+
+## 8. Usuarios, roles y permisos
+
+### Roles iniciales sugeridos
+- Propietario: administración total del comercio.
+- Administrador: configuración, usuarios y operaciones autorizadas.
+- Encargado: gestión operativa de una o varias sucursales.
+- Vendedor/cajero: ventas, pedidos y cobros según alcance.
+- Operador de stock: compras, recepción, ajustes y transferencias según alcance.
+- Consulta: lectura de información autorizada.
+
+### Principios
+- Los roles son plantillas; los permisos efectivos se derivan de permisos explícitos.
+- La membresía define a qué comercio pertenece el usuario.
+- El alcance de sucursales limita dónde puede ejecutar cada permiso.
+- Los permisos se separan por acción: ver, crear, editar, anular, aprobar, exportar y administrar.
+- El usuario no puede concederse permisos ni cambiar su propio rol salvo que otra autoridad lo permita.
+- La autorización se valida en servidor. Ocultar botones en la interfaz no es una medida de seguridad.
+- Las operaciones realizadas offline se vuelven a validar al sincronizar. Si el permiso fue revocado, la operación queda en conflicto para revisión; no se aplica automáticamente.
+- Los cambios de roles, permisos y sucursales autorizadas quedan auditados.
+
+## 9. Operación sin conexión y sincronización
+
+### Datos y operaciones
+- Android conserva localmente los datos necesarios para las sucursales autorizadas y la actividad operativa.
+- Cada operación offline recibe UUID, identificador de dispositivo, usuario, comercio, sucursal, hora local, secuencia y clave idempotente.
+- La cola outbox conserva estado: pendiente, enviando, sincronizada, requiere revisión o rechazada.
+- Reintentar una operación no puede duplicar ventas, cobros, movimientos, transferencias ni puntos.
+- Los cambios maestros (por ejemplo, descripción de producto) pueden usar control de versión y resolución de conflictos.
+- Las operaciones financieras y de inventario no se resuelven con “última escritura gana”; se concilian mediante eventos y reglas explícitas.
+
+### Conflictos
+- Dos ventas offline del mismo stock pueden generar saldo negativo; la política de stock decide si se permite o se requiere revisión.
+- Un precio actualizado mientras un dispositivo está offline: la venta conserva el precio mostrado/aceptado localmente y registra la versión de lista utilizada. El comercio decidirá si se permite vender con lista desactualizada o si se requiere confirmación.
+- Una sucursal desactivada o un usuario revocado impiden nuevas operaciones sincronizadas, salvo proceso de recuperación autorizado.
+- La interfaz muestra fecha de última sincronización y cantidad de operaciones pendientes.
+
+## 10. Informes y consolidación multisucursal
+
+- Todo informe operativo admite filtro por período y sucursal.
+- Los usuarios autorizados pueden seleccionar “Todas las sucursales”.
+- Los informes consolidados suman operaciones, pero no mezclan saldos físicos: muestran stock por sucursal y total consolidado como dato adicional.
+- Transferencias se excluyen de ventas y compras; se muestran en informes de movimientos internos.
+- Las ventas se atribuyen a la sucursal donde se registraron.
+- Los informes financieros distinguen ventas, cobros, cuentas pendientes, devoluciones y anulaciones.
+- Los totales deben poder rastrearse hasta las operaciones que los componen.
+
+## 11. Auditoría y trazabilidad
+
+Registrar al menos:
+- usuario y membresía que ejecutaron la acción;
+- comercio y sucursal;
+- tipo de acción y entidad afectada;
+- fecha/hora del servidor y, cuando proceda, hora del dispositivo;
+- valores anteriores/nuevos o referencia al evento;
+- motivo de ajustes, anulaciones y autorizaciones excepcionales;
+- identificador de operación e idempotencia.
+
+No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las auditorías no deben poder ser editadas por usuarios operativos.
+
+## 12. Matriz de decisiones propuestas
+
+| Tema | Propuesta inicial |
+|---|---|
+| Catálogo | Compartido por comercio |
+| Precios | Comunes por defecto; excepciones por sucursal |
+| Costos | Calculados por sucursal |
+| Método de costo | Seleccionable por comercio; promedio ponderado o último costo |
+| Stock | Independiente por sucursal |
+| Stock negativo | Permitido con advertencia por defecto; bloqueo configurable |
+| Transferencias | Despacho y recepción explícitos |
+| Cajas | Independientes por sucursal |
+| Clientes | Compartidos por comercio |
+| Club | Compartido por comercio; canje sujeto a política |
+| Informes | Por sucursal o consolidados |
+| Android offline | Operaciones en cola, idempotencia y conciliación |
+| Anulaciones | Reversiones auditadas; no borrado destructivo |
+
+## 13. Decisiones que requieren validación del usuario
+
+Antes de cerrar el diseño se deben confirmar:
+1. Método de costo preferido y si debe ser común a todas las sucursales.
+2. Si se permite stock negativo o si algunas operaciones deben bloquearse.
+3. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
+4. Si un usuario puede abrir caja en más de un dispositivo.
+5. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
+6. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
+7. Qué operaciones offline deben quedar disponibles en la primera versión.
+
+---
+Estas reglas son una base de diseño, no una declaración de funciones implementadas.

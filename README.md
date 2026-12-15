@@ -50,4 +50,6 @@ Consultar:
 - [Roadmap](docs/ROADMAP.md)
 - [Arquitectura inicial](docs/ARQUITECTURA.md)
 - [Reglas de desarrollo](docs/REGLAS_DE_DESARROLLO.md)
-- [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)\n- [Modelo de datos multiempresa y multisucursal](docs/MODELO_DE_DATOS.md)\n- [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)
+- [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)
+- [Modelo de datos multiempresa y multisucursal](docs/MODELO_DE_DATOS.md)
+- [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)

@@ -11,7 +11,7 @@ Natural Claus continuará siendo un producto independiente, estable y en funcion
 ## Principios del proyecto
 
 - **Independencia:** desarrollo, repositorio, configuración y despliegues propios.
-- **Multiempresa:** cada comercio tendrá sus propios datos y configuración.
+- **Multiempresa y multisucursal:** cada comercio tendrá sus datos aislados y podrá administrar varias sucursales desde una misma cuenta, con stock y cajas independientes y reportes consolidados.
 - **Multiusuario:** varios usuarios por comercio, con roles y permisos.
 - **Offline-first en Android:** operaciones locales y sincronización confiable.
 - **Seguridad:** aislamiento de datos entre comercios y control de acceso en el servidor.
@@ -50,4 +50,4 @@ Consultar:
 - [Roadmap](docs/ROADMAP.md)
 - [Arquitectura inicial](docs/ARQUITECTURA.md)
 - [Reglas de desarrollo](docs/REGLAS_DE_DESARROLLO.md)
-- [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)
+- [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)\n- [Modelo de datos multiempresa y multisucursal](docs/MODELO_DE_DATOS.md)\n- [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)

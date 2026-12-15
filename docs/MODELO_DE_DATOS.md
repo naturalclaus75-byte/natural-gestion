@@ -1,0 +1,227 @@
+# Modelo de datos inicial — NaturalGestion
+
+**Estado:** propuesta de diseño para revisión; no es todavía un esquema SQL ejecutable.  
+**Alcance obligatorio desde la primera versión:** multiempresa y multisucursal.
+
+## 1. Decisiones estructurales
+
+1. Un **comercio** es el tenant y propietario lógico de sus datos, suscripción, usuarios, catálogo y sucursales.
+2. Un comercio puede tener una o muchas **sucursales**. La sucursal no es otro comercio ni otro tenant.
+3. Un usuario global puede pertenecer a varios comercios mediante membresías independientes.
+4. Los permisos se asignan por comercio y pueden limitarse a una, varias o todas las sucursales.
+5. Los datos comunes del comercio se comparten; las operaciones y saldos operativos se identifican por sucursal.
+6. El diseño utilizará PostgreSQL con esquema compartido, claves UUID y `business_id` explícito en toda tabla que contenga datos de un comercio. Las relaciones entre registros del mismo comercio se protegerán con claves foráneas compuestas.
+7. El aislamiento se aplicará en backend y base de datos mediante Row-Level Security (RLS). RLS complementa la autorización de la aplicación; no la reemplaza.
+8. La aplicación Android mantendrá datos locales y una cola de operaciones pendientes. Cada operación tendrá identificador idempotente y contexto de comercio/sucursal.
+
+## 2. Comercio y sucursales
+
+### `businesses` — comercios
+- `id` UUID PK.
+- `legal_name`, `trade_name`.
+- `tax_id` (CUIT u otra identificación; opcional según jurisdicción).
+- `status` (trial, active, suspended, cancelled).
+- `timezone`, `default_currency`, `locale`.
+- `logo_file_id`, `created_at`, `updated_at`, `deleted_at`.
+
+La suscripción pertenece al comercio, no a cada sucursal.
+
+### `branches` — sucursales
+- `id` UUID PK.
+- `business_id` FK obligatoria.
+- `code` identificador corto único dentro del comercio.
+- `name`, `address`, `phone`, `email`.
+- `timezone` opcional; hereda la del comercio si está vacía.
+- `is_main`, `status` (active, inactive).
+- `created_at`, `updated_at`, `deleted_at`.
+
+Restricciones:
+- `UNIQUE (business_id, id)`.
+- `UNIQUE (business_id, code)`.
+- Como máximo una sucursal principal activa por comercio.
+- Cada comercio debe tener al menos una sucursal operativa antes de registrar operaciones.
+- Una sucursal con movimientos no se elimina físicamente; se desactiva y conserva su historial.
+
+### `business_settings` y `branch_settings`
+Configuración general del comercio y excepciones por sucursal. Se evitará duplicar configuraciones sin necesidad: la sucursal hereda el valor del comercio salvo que exista una excepción explícita.
+
+## 3. Usuarios, membresías y autorización
+
+### `users`
+Identidad global de acceso: `id`, email normalizado único, nombre visible, estado y marcas de tiempo. Las credenciales y secretos de autenticación se gestionan mediante un proveedor seguro; no se guardan contraseñas en texto plano.
+
+### `business_memberships`
+Vincula usuario y comercio:
+- `id`, `business_id`, `user_id`.
+- `status` (invited, active, suspended, revoked).
+- `joined_at`, `created_at`.
+- Un usuario no puede tener dos membresías activas duplicadas en el mismo comercio.
+
+### `roles`, `permissions`, `role_permissions`
+Roles iniciales sugeridos: propietario, administrador, encargado, vendedor, operador de stock y solo lectura. Los roles son plantillas de permisos; se podrán crear roles personalizados más adelante.
+
+### `membership_branch_scopes`
+Alcance de sucursales de cada membresía:
+- `business_id`, `membership_id`.
+- `scope_type`: `all_branches` o `selected_branches`.
+- Cuando sea `selected_branches`, relación con `membership_branches` (`membership_id`, `branch_id`).
+
+Una autorización efectiva exige simultáneamente: usuario autenticado, membresía activa, permiso para la acción y alcance válido sobre la sucursal. No se confiará en el `business_id` o `branch_id` enviados por el cliente sin validación del servidor.
+
+## 4. Catálogo, unidades y precios
+
+### `categories`
+Categorías comunes del comercio: `id`, `business_id`, `name`, `parent_id`, `sort_order`, `active`.
+
+### `units_of_measure`
+Unidades y conversiones controladas (kg, g, unidad, litro, etc.). Se almacenarán cantidades en una unidad base definida por producto, con precisión decimal suficiente. No asumir que todos los artículos se venden por peso.
+
+### `products`
+Catálogo compartido del comercio:
+- `id`, `business_id`, `category_id`, `sku`, `barcode`.
+- `name`, `description`, `base_unit_id`.
+- `tracks_stock`, `is_combo`, `active`, `deleted_at`.
+- `image_file_id`, `created_at`, `updated_at`.
+
+El producto se crea una vez por comercio y se ofrece en las sucursales habilitadas. No se duplicará un producto por sucursal solo para llevar existencias distintas.
+
+### `product_branch_settings`
+Disponibilidad y parámetros operativos por sucursal: `business_id`, `branch_id`, `product_id`, `enabled`, `minimum_stock`, `reorder_level`, opcionalmente ubicación física.
+
+### `product_costs`
+Historial de costos con origen, fecha efectiva, costo unitario, moneda y referencia a compra. La política de costo (último costo, promedio ponderado u otra) se definirá explícitamente por comercio y podrá requerir alcance por sucursal.
+
+### `price_lists`, `product_prices`, `price_history`
+Las listas podrán tener alcance de comercio (compartida) o sucursal (específica). Una sucursal usa el precio propio si existe; de lo contrario hereda el precio de la lista del comercio. Se conservarán snapshots y autoría de cambios. Precio sugerido, precio publicado y precio efectivamente vendido son conceptos separados.
+
+### `product_presentations`
+Presentaciones de venta (kg, 500 g, 100 g, unidad, envase), con factor de conversión a unidad base, precio manual opcional y reglas de recargo. Evita codificar en la aplicación solo tres presentaciones fijas.
+
+## 5. Inventario por sucursal
+
+### `inventory_balances`
+Saldo actual/proyectado por combinación `business_id + branch_id + product_id`. Restricción única sobre esa combinación. El saldo es una proyección transaccional; el libro de movimientos es la fuente auditable.
+
+### `inventory_movements`
+Libro inmutable de movimientos:
+- `id`, `business_id`, `branch_id`, `product_id`.
+- `movement_type`: purchase_receipt, sale, adjustment, transfer_in, transfer_out, production_consumption, production_output, return, reversal.
+- `quantity_delta` firmado en unidad base.
+- `unit_cost`, `occurred_at`, `recorded_at`.
+- `source_type`, `source_id`, `idempotency_key`.
+- `created_by_user_id`, `reason`, `reversal_of_movement_id`.
+
+No se editan ni borran movimientos confirmados. Una corrección genera movimiento compensatorio enlazado al original.
+
+### `stock_transfers` y `stock_transfer_items`
+Transferencias entre sucursales del mismo comercio:
+- origen y destino obligatorios y diferentes.
+- estados draft, dispatched, received, cancelled.
+- detalle de productos y cantidades.
+- movimientos de salida y entrada vinculados a la transferencia.
+- política de recepción parcial y diferencias pendiente de definir.
+
+El despacho reduce el stock en origen; la recepción incrementa el destino. La transferencia no se registra como compra ni como venta. Se conservarán fecha, usuario y sucursales involucradas. Las reglas de stock en tránsito se precisarán antes de implementar.
+
+## 6. Compras, proveedores y gastos
+
+- `suppliers`: agenda común del comercio; podrá marcarse si opera en sucursales específicas.
+- `purchases`: cabecera asociada a una sucursal receptora, proveedor, comprobante, fecha, estado y moneda.
+- `purchase_items`: producto, cantidad, unidad, costo unitario, descuentos e impuestos informativos.
+- `purchase_payments`: pagos y medios de pago, si se incorpora cuenta corriente de proveedores.
+- `expenses`: gasto del comercio o imputado a una sucursal; debe tener regla explícita de distribución si se reparte entre sucursales.
+
+Una compra que ingresa mercadería afecta el inventario de la sucursal receptora. No se actualizará el stock de todas las sucursales por una compra única.
+
+## 7. Clientes, ventas, caja y cobros
+
+### Clientes
+`clients` es una agenda compartida del comercio, con identificador interno, nombre, contacto, dirección y estado. La sucursal donde se originó cada operación se registra en la operación, no duplicando la ficha del cliente. Se podrá definir privacidad/visibilidad de clientes por sucursal en una etapa posterior.
+
+### Ventas
+- `sales`: comercio, sucursal, caja/turno, cliente opcional, estado, fecha, moneda, totales, usuario vendedor y clave idempotente.
+- `sale_items`: producto, presentación, cantidad, precio unitario aplicado, descuentos y total. Se guarda una instantánea de nombre/código/unidad y precio para preservar el comprobante histórico aunque el catálogo cambie.
+- `sale_payments`: uno o varios pagos, medio, importe, fecha y referencia.
+- `cash_registers`, `cash_sessions`, `cash_movements`: caja por sucursal, apertura/cierre y movimientos de efectivo/medios de pago.
+
+Cada venta pertenece a una sola sucursal. Los reportes consolidados suman operaciones de sucursales autorizadas, sin mover ni mezclar sus saldos.
+
+### Cuentas corrientes
+Las cuentas por cobrar y por pagar se modelarán con documentos y aplicaciones de pagos, no con un simple indicador booleano de “pagado”. Esto permite pagos parciales, anticipos y trazabilidad. El alcance exacto se definirá en la especificación comercial.
+
+## 8. Combos y producción
+
+- `recipes` y `recipe_items`: definición de componentes y cantidades.
+- `production_orders`: sucursal, producto terminado, cantidad, estado y responsable.
+- `production_consumptions`: componentes consumidos.
+- `production_outputs`: productos terminados generados.
+
+La producción se ejecuta como una operación atómica: consume componentes en la sucursal y genera producto terminado en esa misma sucursal. No se permitirá que una receta consuma stock de otra sucursal de forma implícita.
+
+## 9. Club de Beneficios
+
+El programa se configura por comercio; los socios se relacionan con clientes compartidos. Tablas propuestas:
+- `loyalty_programs`: estado, reglas de puntos, vencimiento y límites.
+- `loyalty_memberships`: alta del cliente, identificador y estado.
+- `loyalty_point_ledger`: libro de puntos inmutable, con venta origen, sucursal, motivo y reversión.
+- `loyalty_rewards`, `loyalty_redemptions`, `loyalty_promotions`.
+
+Los puntos se acreditan conforme a reglas del programa del comercio. La sucursal de la venta queda en el movimiento de puntos para informes y auditoría. La política de canje entre sucursales (cualquier sucursal o sucursal emisora) será configurable y debe validarse antes de implementar.
+
+## 10. Auditoría, archivos y sincronización
+
+- `audit_events`: actor, comercio, sucursal opcional, acción, entidad, identificador, fecha y metadatos permitidos.
+- `files`: metadatos de imágenes/documentos; los objetos se guardan en almacenamiento privado con rutas separadas por comercio.
+- `sync_operations` o outbox local: UUID de operación, comercio, sucursal, dispositivo, secuencia, payload versionado, estado, reintentos y error.
+- Los trabajos en segundo plano y las claves de caché deben incluir el comercio y, cuando aplique, la sucursal.
+- Los timestamps se guardan en UTC y se presentan usando la zona horaria del comercio/sucursal.
+
+## 11. Reglas de integridad obligatorias
+
+1. Toda tabla con datos propios de un comercio incluye `business_id`.
+2. Toda operación de sucursal incluye `business_id` y `branch_id`.
+3. Las FK compuestas garantizan que producto, cliente, proveedor, operación y sucursal pertenezcan al mismo comercio.
+4. La sucursal pertenece al comercio de la operación; nunca se acepta una sucursal de otro comercio.
+5. La membresía y el permiso se verifican en cada solicitud y operación offline al sincronizar.
+6. RLS protege filas por comercio y el backend aplica alcance por sucursal.
+7. Los importes usan `NUMERIC` (no coma flotante binaria); cantidades usan precisión decimal definida por unidad.
+8. Las operaciones confirmadas se corrigen mediante reversión/compensación, no borrado destructivo.
+9. Las claves idempotentes evitan duplicar ventas, pagos, transferencias y movimientos al reintentar sincronización.
+10. Las restricciones únicas e índices incluyen `business_id` y, cuando corresponda, `branch_id`.
+
+## 12. Esquema de aislamiento recomendado
+
+Se recomienda comenzar con una base PostgreSQL compartida y tablas compartidas, identificando cada fila con `business_id`, y activar RLS como defensa en profundidad. Es una opción operativamente sencilla para un SaaS de comercios pequeños y medianos, siempre que se diseñen y prueben las políticas desde el inicio. La aplicación no utilizará un rol de base de datos con privilegios de superusuario ni con bypass de RLS.
+
+El contexto del comercio debe establecerse de forma segura y limitada a la transacción para evitar filtraciones entre solicitudes cuando se utilicen conexiones agrupadas. La autorización de sucursal se valida además en el backend y en las relaciones de datos.
+
+## 13. Decisiones funcionales pendientes de aprobación
+
+1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta:** sí.
+2. ¿El costo/valuación de inventario será independiente por sucursal? **Propuesta:** sí, con política de cálculo seleccionable por comercio.
+3. ¿Las transferencias requerirán despacho y recepción, o se permitirá transferencia inmediata? **Propuesta:** ambos flujos, con registro explícito.
+4. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
+5. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.
+6. ¿El Club de Beneficios será válido en todas las sucursales? **Propuesta:** sí, con reglas de canje configurables por comercio.
+7. ¿Se permitirá vender desde una sucursal sin conexión y sincronizar más tarde? **Propuesta:** sí, con secuencia local, idempotencia y conciliación de conflictos.
+
+## 14. Criterios de aceptación del diseño
+
+- Un usuario puede pertenecer a dos comercios y cambiar de contexto sin mezclar datos.
+- Un comercio puede tener al menos dos sucursales activas.
+- Un usuario limitado a sucursal A no puede consultar ni operar sucursal B.
+- Un administrador autorizado puede consultar reportes consolidados.
+- Una venta en A reduce únicamente el inventario de A.
+- Una compra recibida en B incrementa únicamente el inventario de B.
+- Una transferencia A→B conserva origen, destino, cantidades, responsables y estados.
+- Un producto común puede tener stock diferente y, si se configura, precio distinto en cada sucursal.
+- Una operación offline reintentada no duplica ventas, cobros ni movimientos.
+- Ninguna consulta puede acceder a datos de otro comercio, incluso si se omite accidentalmente un filtro en la capa de aplicación.
+
+## 15. Referencias técnicas
+
+- AWS Database Blog, [Multi-tenant data isolation with PostgreSQL Row-Level Security](https://aws.amazon.com/blogs/database/multi-tenant-data-isolation-with-postgresql-row-level-security/): comparación de aislamiento silo, bridge y pool y uso de RLS.
+- AWS Builder Center, [Designing an Enterprise-Grade Multi-Tenant SaaS Platform](https://builder.aws.com/content/3MHFFA0tbQGIHxK7Hq8GyRfB9Lj/designing-an-enterprise-grade-multi-tenant-saas-platform-architecture-data-isolation-security-and-scalability): claves de tenant, RLS y precauciones con conexiones agrupadas.
+
+---
+Este documento es una propuesta de diseño. No se han creado tablas, servicios ni aplicaciones funcionales.

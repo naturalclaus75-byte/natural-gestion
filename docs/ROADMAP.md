@@ -1,0 +1,60 @@
+# Roadmap de NaturalGestion
+
+Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes de avanzar. No se migrarán datos reales ni se intervendrá Natural Claus durante el desarrollo.
+
+## Etapa 0 — Base del proyecto
+- [x] Crear repositorio privado e independiente.
+- [x] Definir principios, alcance y separación respecto de Natural Claus.
+- [ ] Incorporar documentación técnica y decisiones de arquitectura.
+- [ ] Definir entornos de desarrollo, pruebas y producción.
+- [ ] Establecer estrategia de ramas, revisiones y CI.
+
+## Etapa 1 — Relevamiento funcional
+- [ ] Obtener el ZIP fuente vigente de Natural Claus.
+- [ ] Auditar estructura, modelo SQLite, migraciones y reglas de negocio reales.
+- [ ] Documentar flujos de productos, precios, compras, stock, ventas, clientes e informes.
+- [ ] Relevar Club de beneficios.
+- [ ] Separar reglas reutilizables de detalles propios de Android.
+- [ ] Definir criterios de equivalencia funcional y pruebas de regresión.
+
+## Etapa 2 — Diseño SaaS
+- [ ] Diseñar modelo multiempresa y multiusuario.
+- [ ] Definir roles, permisos y pertenencia de usuarios a comercios.
+- [ ] Diseñar aislamiento de datos y políticas de autorización.
+- [ ] Definir autenticación, recuperación de cuenta y administración de sesiones.
+- [ ] Definir suscripciones, planes y límites.
+- [ ] Diseñar personalización de marca por comercio.
+
+## Etapa 3 — Plataforma backend
+- [ ] Crear esquema PostgreSQL y migraciones versionadas.
+- [ ] Implementar autenticación y autorización.
+- [ ] Implementar API y validaciones del lado servidor.
+- [ ] Incorporar auditoría y pruebas de aislamiento entre comercios.
+- [ ] Configurar almacenamiento privado de archivos.
+
+## Etapa 4 — Aplicación web
+- [ ] Acceso y selección de comercio.
+- [ ] Usuarios, roles y configuración.
+- [ ] Productos, categorías y precios.
+- [ ] Compras y stock.
+- [ ] Ventas, pedidos, clientes y cobros.
+- [ ] Informes y Club de beneficios.
+
+## Etapa 5 — Aplicación Android offline-first
+- [ ] Persistencia local.
+- [ ] Cola transaccional de operaciones pendientes.
+- [ ] Sincronización idempotente y reintentos.
+- [ ] Resolución explícita de conflictos.
+- [ ] Indicadores de estado de sincronización.
+- [ ] Pruebas con conectividad intermitente y uso prolongado sin conexión.
+
+## Etapa 6 — Piloto controlado
+- [ ] Preparar comercio de prueba.
+- [ ] Importar datos de prueba y verificar totales.
+- [ ] Probar roles, permisos, aislamiento y copias de seguridad.
+- [ ] Validar ventas y stock offline/online.
+- [ ] Ejecutar pruebas de aceptación con Natural Clau's como primer candidato, sin reemplazar su sistema actual.
+- [ ] Definir plan de salida y reversión antes de cualquier migración real.
+
+## Criterio para pasar de etapa
+No se considera terminada una etapa por tener pantallas visibles. Deben existir pruebas, documentación, revisión de seguridad y aceptación de los flujos afectados.

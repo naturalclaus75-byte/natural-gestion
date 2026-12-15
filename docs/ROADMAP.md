@@ -5,15 +5,20 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 ## Etapa 0 — Base del proyecto
 - [x] Crear repositorio privado e independiente.
 - [x] Definir principios, alcance y separación respecto de Natural Claus.
-- [ ] Incorporar documentación técnica y decisiones de arquitectura.
+- [x] Recibir ZIP fuente de referencia y realizar auditoría estática inicial.
+- [ ] Incorporar matriz completa de datos, relaciones y migraciones.
+- [ ] Documentar reglas comerciales y criterios de aceptación por módulo.
 - [ ] Definir entornos de desarrollo, pruebas y producción.
 - [ ] Establecer estrategia de ramas, revisiones y CI.
 
 ## Etapa 1 — Relevamiento funcional
-- [ ] Obtener el ZIP fuente vigente de Natural Claus.
-- [ ] Auditar estructura, modelo SQLite, migraciones y reglas de negocio reales.
-- [ ] Documentar flujos de productos, precios, compras, stock, ventas, clientes e informes.
-- [ ] Relevar Club de beneficios.
+- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).
+- [x] Identificar módulos, tablas principales y operaciones transaccionales.
+- [ ] Completar matriz de columnas, claves, índices y relaciones SQLite.
+- [ ] Documentar en detalle productos, precios, compras, costos y gastos.
+- [ ] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
+- [ ] Relevar importaciones, informes, catálogo y copias de seguridad.
+- [ ] Completar especificación del Club de Beneficios.
 - [ ] Separar reglas reutilizables de detalles propios de Android.
 - [ ] Definir criterios de equivalencia funcional y pruebas de regresión.
 
@@ -22,6 +27,7 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [ ] Definir roles, permisos y pertenencia de usuarios a comercios.
 - [ ] Diseñar aislamiento de datos y políticas de autorización.
 - [ ] Definir autenticación, recuperación de cuenta y administración de sesiones.
+- [ ] Definir sucursales y alcance de los datos por sucursal.
 - [ ] Definir suscripciones, planes y límites.
 - [ ] Diseñar personalización de marca por comercio.
 

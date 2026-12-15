@@ -23,11 +23,13 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [ ] Definir criterios de equivalencia funcional y pruebas de regresión.
 
 ## Etapa 2 — Diseño SaaS
-- [x] Elaborar propuesta inicial de modelo de datos multiempresa, multiusuario y multisucursal.\n- [ ] Revisar y aprobar el modelo de datos con el usuario.
+- [x] Elaborar propuesta inicial de modelo de datos multiempresa, multiusuario y multisucursal.
+- [ ] Revisar y aprobar el modelo de datos con el usuario.
 - [ ] Definir roles, permisos y pertenencia de usuarios a comercios.
 - [ ] Diseñar aislamiento de datos y políticas de autorización.
 - [ ] Definir autenticación, recuperación de cuenta y administración de sesiones.
-- [x] Definir estructura inicial de sucursales y alcance de los datos por sucursal.\n- [ ] Cerrar reglas de precios, costos, transferencias, cajas y permisos entre sucursales.
+- [x] Definir estructura inicial de sucursales y alcance de los datos por sucursal.
+- [x] Documentar propuesta inicial de precios, costos, transferencias, cajas, permisos y trabajo offline.\n- [ ] Validar las reglas operativas con el usuario.
 - [ ] Definir suscripciones, planes y límites.
 - [ ] Diseñar personalización de marca por comercio.
 

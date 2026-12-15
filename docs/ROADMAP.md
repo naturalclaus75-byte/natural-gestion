@@ -12,9 +12,11 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [ ] Establecer estrategia de ramas, revisiones y CI.
 
 ## Etapa 1 — Relevamiento funcional
-- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).\n- [x] Crear matriz estructural de las 14 tablas y migraciones SQLite (esquema 14).
+- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).
+- [x] Crear matriz estructural de las 14 tablas y migraciones SQLite (esquema 14).
 - [x] Identificar módulos, tablas principales y operaciones transaccionales.
-- [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.\n- [ ] Completar el relevamiento de índices de consultas y reglas de integridad.
+- [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.
+- [ ] Completar el relevamiento de índices de consultas y reglas de integridad.
 - [ ] Documentar en detalle productos, precios, compras, costos y gastos.
 - [ ] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
 - [ ] Relevar importaciones, informes, catálogo y copias de seguridad.
@@ -29,7 +31,8 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [ ] Diseñar aislamiento de datos y políticas de autorización.
 - [ ] Definir autenticación, recuperación de cuenta y administración de sesiones.
 - [x] Definir estructura inicial de sucursales y alcance de los datos por sucursal.
-- [x] Documentar propuesta inicial de precios, costos, transferencias, cajas, permisos y trabajo offline.\n- [ ] Validar las reglas operativas con el usuario.
+- [x] Documentar propuesta inicial de precios, costos, transferencias, cajas, permisos y trabajo offline.
+- [ ] Validar las reglas operativas con el usuario.
 - [ ] Definir suscripciones, planes y límites.
 - [ ] Diseñar personalización de marca por comercio.
 

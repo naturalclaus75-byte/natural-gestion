@@ -44,6 +44,10 @@ La selección definitiva de servicios, librerías y versiones se registrará en 
 
 ## Estado
 
-**Etapa inicial: definición y diseño.** Todavía no hay módulos funcionales implementados.
+**Etapa inicial: relevamiento funcional y diseño.** La auditoría estática inicial de Natural Claus 0.20.7 fue documentada. Todavía no hay módulos funcionales de NaturalGestion implementados.
 
-Consultar [el roadmap](docs/ROADMAP.md), [la arquitectura inicial](docs/ARQUITECTURA.md) y [las reglas de trabajo](docs/REGLAS_DE_DESARROLLO.md).
+Consultar:
+- [Roadmap](docs/ROADMAP.md)
+- [Arquitectura inicial](docs/ARQUITECTURA.md)
+- [Reglas de desarrollo](docs/REGLAS_DE_DESARROLLO.md)
+- [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)

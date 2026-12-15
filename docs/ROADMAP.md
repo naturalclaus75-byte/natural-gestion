@@ -6,15 +6,15 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [x] Crear repositorio privado e independiente.
 - [x] Definir principios, alcance y separación respecto de Natural Claus.
 - [x] Recibir ZIP fuente de referencia y realizar auditoría estática inicial.
-- [ ] Incorporar matriz completa de datos, relaciones y migraciones.
+- [x] Incorporar matriz estructural de datos, relaciones y migraciones SQLite.
 - [ ] Documentar reglas comerciales y criterios de aceptación por módulo.
 - [ ] Definir entornos de desarrollo, pruebas y producción.
 - [ ] Establecer estrategia de ramas, revisiones y CI.
 
 ## Etapa 1 — Relevamiento funcional
-- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).
+- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).\n- [x] Crear matriz estructural de las 14 tablas y migraciones SQLite (esquema 14).
 - [x] Identificar módulos, tablas principales y operaciones transaccionales.
-- [ ] Completar matriz de columnas, claves, índices y relaciones SQLite.
+- [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.\n- [ ] Completar el relevamiento de índices de consultas y reglas de integridad.
 - [ ] Documentar en detalle productos, precios, compras, costos y gastos.
 - [ ] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
 - [ ] Relevar importaciones, informes, catálogo y copias de seguridad.

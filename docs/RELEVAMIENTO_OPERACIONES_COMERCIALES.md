@@ -1,0 +1,228 @@
+# Relevamiento de operaciones comerciales — Natural Claus
+
+**Fuente analizada:** `NaturalClaus_Android_Proyecto(9).zip`  
+**Versión declarada en Gradle:** 0.20.7 (`versionCode 38`)  
+**Base SQLite:** `natural_claus.db`, versión de esquema 14.  
+**Alcance:** análisis estático de `Database.kt` y `MainActivity.kt`. No se ejecutó la aplicación ni se modificaron archivos del proyecto original.
+
+Este documento describe el comportamiento observable en el código fuente. Las decisiones de diseño propuestas para NaturalGestion se identifican como tales y no deben confundirse con funcionalidades ya implementadas.
+
+## 1. Productos, unidades y precios
+
+### Comportamiento observado
+
+- El producto mantiene costo por kilogramo, precio de venta por kilogramo y stock expresado en gramos.
+- También puede mantener precios específicos para 500 g y 100 g, además de recargo individual, imagen, baja lógica, indicadores de visibilidad y marca de combo.
+- Los precios de 500 g y 100 g pueden estar fijados explícitamente. Cuando no existe valor específico, el modelo calcula valores derivados a partir del precio por kg y del recargo aplicable.
+- La importación XLSX identifica coincidencias por nombre normalizado (sin distinguir mayúsculas, acentos ni espacios sobrantes). En coincidencias actualiza costo y precios, conservando stock, imagen y recargo individual; los productos nuevos ingresan con stock cero.
+- La baja de un producto es lógica: se oculta de la operatoria normal, pero se conserva para los antecedentes de compras y ventas.
+- Los cambios de precios pueden generar una versión histórica de la lista. Se conserva un máximo de 60 versiones.
+
+### Configuración relacionada
+
+- Recargo general: clave `surcharge_default`.
+- Margen general: clave `margin_default`.
+- Modo de costo de compra: clave `purchase_cost_mode`, con valores observados `purchase` y `average`.
+
+### Implicancias para NaturalGestion
+
+1. Separar costo, precio de lista, presentación y precio efectivamente aplicado en cada operación.
+2. Mantener precios históricos/snapshots por renglón vendido; una modificación posterior del catálogo no debe alterar ventas anteriores.
+3. Definir si los precios son comunes al comercio con excepciones por sucursal, según el modelo multi-sucursal propuesto.
+4. No usar el nombre del producto como clave primaria de importación. NaturalGestion deberá ofrecer una estrategia de correspondencia estable y revisión de conflictos.
+
+## 2. Compras y costos
+
+### Flujo de compra con carrito
+
+1. Se inicia una compra y se selecciona opcionalmente un proveedor.
+2. Se ingresan número de factura/remito y fecha.
+3. Se agregan uno o más productos con cantidad en gramos y costo por kg.
+4. Se calcula el subtotal por renglón y el total de la compra.
+5. Al confirmar, se crea una cabecera en `purchases`.
+6. Por cada producto se registra un movimiento `COMPRA`, asociado al proveedor y a la cabecera, y se incrementa el stock.
+7. El costo del producto se actualiza según el modo configurado:
+   - `purchase`: adopta el costo por kg de la compra.
+   - `average`: calcula promedio ponderado usando stock previo no negativo y cantidad comprada.
+
+### Compra rápida desde un producto
+
+La pantalla de movimiento rápido también crea una cabecera de compra sin proveedor ni comprobante y registra un movimiento `COMPRA`. Utiliza la misma configuración de costo último/ponderado.
+
+### Gastos
+
+- Los gastos se registran con concepto, fecha e importe.
+- Pueden asociarse opcionalmente a una compra mediante `purchase_id`.
+- Los informes distinguen gastos asociados a compras y gastos independientes.
+
+### Observación crítica de integridad
+
+La confirmación del carrito crea la cabecera de compra y luego registra cada renglón mediante llamadas separadas. Cada movimiento actualiza stock y costo dentro de su propia transacción, pero el conjunto completo de cabecera + todos los renglones no está envuelto en una única transacción global visible en este flujo. Una interrupción podría dejar una compra parcialmente registrada.
+
+### Implicancias para NaturalGestion
+
+- La compra completa, sus renglones, actualización de inventario, actualización de costo y gastos asociados deben confirmarse en una única transacción de servidor.
+- La compra debe conservar cantidades, costo unitario, subtotal, proveedor, comprobante, fecha y sucursal.
+- El costo debe definirse por sucursal; el método de valuación debe ser configurable por comercio o sucursal y auditable.
+- Debe existir una política explícita para devoluciones, notas de crédito y correcciones de compras; no se observa un flujo específico completo en el código relevado.
+
+## 3. Ventas y renglones
+
+### Registro de venta
+
+- Una venta tiene una cabecera en `sales` y uno o más renglones en `movements`.
+- La cabecera registra cliente opcional, forma de pago, estado cobrado/no cobrado, fecha de creación, fecha de cobro y marca de gentileza.
+- Cada renglón registra producto, cantidad en gramos, precio unitario por kg derivado del total, total, cliente y vínculo a la venta.
+- Se permite vender a un cliente seleccionado o a “Consumidor final” (cliente nulo).
+- La venta requiere al menos un renglón, producto activo existente y cantidad mayor a cero.
+- El stock se descuenta al registrar la venta, incluso si queda pendiente de cobro.
+- Una gentileza queda marcada como tal, se registra como cobrada a nivel técnico, pero sus renglones tienen total cero.
+- La cabecera y todos los renglones se guardan dentro de una única transacción. Se verifica que la cantidad de renglones guardados coincida con la solicitada.
+- La acreditación de puntos del Club se intenta después de confirmar la venta. Un error de puntos no revierte ni oculta la venta confirmada.
+
+### Cobros
+
+- Una venta puede registrarse cobrada o en cuenta corriente.
+- Una venta pendiente puede marcarse cobrada, fijando fecha de cobro y opcionalmente forma de pago.
+- También puede volver a estado no cobrado; en ese caso se limpia la fecha de cobro y se revierten los puntos que correspondan.
+- El listado de cobros permite filtrar pendientes y buscar por cliente.
+
+### Anulación/eliminación
+
+La interfaz ofrece dos caminos:
+- Eliminar y devolver las cantidades al stock.
+- Eliminar sin modificar el stock.
+
+En ambos casos se revierten los puntos acreditados y se eliminan físicamente los renglones de `movements` y la cabecera de `sales`. Por lo tanto, la anulación no deja una cabecera anulada consultable en el historial de ventas.
+
+### Implicancias para NaturalGestion
+
+NaturalGestion no debería replicar la eliminación física. Se recomienda conservar documentos y renglones, con estados explícitos (borrador, confirmada, parcialmente cobrada, cobrada, anulada) y eventos de reversión de inventario/finanzas. La anulación debe exigir motivo, usuario, fecha y sucursal, y ser idempotente.
+
+## 4. Inventario y movimientos
+
+### Comportamiento observado
+
+- El inventario se almacena en gramos enteros por producto.
+- `COMPRA` incrementa stock; los renglones `VENTA` lo decrementan.
+- `ARMADO_COMBO` descuenta stock de cada componente y referencia el combo que lo consumió.
+- Los ajustes masivos de stock modifican directamente `products.stock_g`; el método `setStock` no inserta un movimiento de ajuste.
+- Los movimientos de producto muestran hasta 500 registros recientes.
+- El umbral de stock mínimo se guarda en configuración general mediante `min_stock_g`.
+
+### Implicancias para NaturalGestion
+
+- Separar saldo actual de libro de movimientos. El saldo debe poder reconstruirse o auditarse desde movimientos inmutables.
+- Cada movimiento debe registrar tipo, cantidad, costo/valor de referencia, fecha, origen, documento, usuario, comercio y sucursal.
+- Los ajustes deben ser documentos auditables con motivo; no deben cambiar el saldo silenciosamente.
+- Definir si se permite stock negativo y cómo se advierte, según las reglas operativas pendientes de aprobación.
+- Para varias sucursales, mantener saldo por producto y sucursal; las transferencias deben producir salida y entrada vinculadas.
+
+## 5. Combos y armado/producción
+
+- Un producto puede marcarse como combo.
+- `combo_items` guarda componentes y gramos necesarios para producir una unidad.
+- La receta se reemplaza dentro de una transacción.
+- El armado requiere cantidad positiva y receta no vacía.
+- Por cada componente se descuenta la cantidad requerida y se registra un movimiento `ARMADO_COMBO` con referencia al combo.
+- Se incrementa el stock del producto combo.
+- El costo por kg del combo se calcula como promedio ponderado entre el stock previo del combo y la cantidad recién armada, cuyo costo se calcula a partir de los costos actuales de sus componentes.
+- La transacción agrupa consumos, actualización de stock y costo del combo.
+
+### Implicancias para NaturalGestion
+
+Modelar recetas/versiones, órdenes de producción, consumos y productos terminados como entidades diferenciadas. Registrar costo real consumido y permitir mermas, sustituciones y cambios de receta sin reescribir producciones históricas. El comportamiento observado no documenta mermas ni producción parcial.
+
+## 6. Clientes y proveedores
+
+- Los clientes tienen nombre, teléfono, dirección y baja lógica.
+- Las ventas conservan vínculo a cliente; el cliente de la cabecera es la referencia principal y una rutina de reconciliación alinea el cliente de los renglones.
+- Se pueden reasignar ventas de un cliente a otro, por ejemplo al unificar duplicados.
+- Los proveedores tienen nombre, teléfono y dirección; no se observa baja lógica en la tabla de proveedores.
+- El cliente y proveedor son opcionales en las operaciones de compra/venta respectivas.
+
+### Implicancias para NaturalGestion
+
+Los clientes deben ser compartidos dentro del comercio y no duplicarse por sucursal salvo decisión funcional posterior. Los proveedores también pertenecen al comercio. Deben contemplarse identificadores externos, normalización de teléfono y detección de duplicados sin fusionar automáticamente registros.
+
+## 7. Club de Beneficios
+
+### Alta y estado de socio
+
+- Un cliente puede incorporarse al Club; la relación se almacena en `club_members`.
+- La membresía tiene fecha de alta, estado activo y teléfono capturado al momento del alta.
+- Desactivar una membresía no elimina su historial.
+- El programa puede activarse/desactivarse mediante `club_enabled`.
+
+### Acreditación
+
+- Solo se acreditan puntos cuando el Club está activo, la venta está cobrada, no es gentileza, tiene cliente y ese cliente es socio activo.
+- El importe base es la suma de los renglones de la venta.
+- Parámetros observados: importe por punto (`club_amount_per_point`) y tasa (`club_points_per_amount`).
+- La categoría se calcula con el gasto de ventas cobradas y no gentilezas de los últimos 90 días:
+  - Bronce: multiplicador 1,0.
+  - Plata: multiplicador 1,2 desde el umbral configurado.
+  - Oro: multiplicador 1,5 desde el umbral configurado.
+- Se aplica además el mayor multiplicador de las promociones activas que cubran la fecha actual.
+- Los puntos se redondean hacia abajo a dos decimales.
+- Al volver a cobrar una venta previamente des-cobrada, se puede generar una reacreditación.
+
+### Reversión, ajustes y canjes
+
+- Cambiar una venta a no cobrada o eliminarla genera un movimiento negativo de reversión por los puntos netos acreditados.
+- Los ajustes manuales requieren puntos distintos de cero y motivo no vacío.
+- Los canjes validan que el Club esté activo y que el saldo alcance el costo de la recompensa. El canje registra la redención y un movimiento negativo en el ledger.
+- Las promociones guardan nombre, multiplicador, fechas y estado activo.
+- Las recompensas guardan nombre, descripción, costo en puntos y estado activo.
+
+### Vencimiento: discrepancia confirmada
+
+Existe una configuración `club_expiry_months` con valor inicial 12, pero el cálculo de saldo utiliza literalmente 12 meses desde la fecha del último movimiento. La configuración no gobierna ese cálculo en el código inspeccionado. Además, el vencimiento se registra al consultar el saldo cuando se detecta inactividad y saldo positivo.
+
+### Implicancias para NaturalGestion
+
+- Usar un ledger de puntos inmutable y transaccional, vinculado a ventas, canjes, ajustes y vencimientos.
+- Evitar recalcular saldos borrando movimientos.
+- Definir explícitamente si el vencimiento es por lote de puntos o por inactividad total; el comportamiento fuente es por saldo completo después de 12 meses sin movimiento.
+- Hacer configurable y efectivo el plazo de vencimiento, o eliminar la configuración engañosa.
+- Definir alcance del Club en todas las sucursales del comercio y reglas de acumulación/canje compartidas.
+- Evitar que dos canjes concurrentes consuman el mismo saldo; validar y registrar dentro de una transacción con bloqueo apropiado.
+
+## 8. Reconciliación de ventas históricas
+
+El código repara vínculos incompletos entre movimientos `VENTA` y cabeceras `sales`:
+- Agrupa movimientos antiguos sin `sale_id` por cliente y marca temporal exacta y crea cabeceras cobradas.
+- Si existen renglones con `sale_id` pero falta la cabecera, reconstruye la cabecera con el mismo ID.
+- Alinea el cliente de los renglones con el cliente de la cabecera.
+
+Esto es una reparación de compatibilidad histórica propia de la base local; no debe convertirse en una regla normal de negocio en NaturalGestion. En el SaaS, la creación de cabecera y renglones debe ser atómica desde el inicio.
+
+## 9. Riesgos y decisiones de diseño prioritarias
+
+| Tema | Evidencia en Natural Claus | Tratamiento recomendado en NaturalGestion |
+|---|---|---|
+| Compra parcial | Cabecera y renglones no se confirman en una única transacción global visible | Transacción integral de compra |
+| Venta | Cabecera y renglones se confirman juntos | Mantener atomicidad y agregar idempotencia |
+| Anulación | Eliminación física de venta y renglones | Anulación lógica + reversos auditables |
+| Ajuste de stock | Puede modificar saldo sin movimiento | Documento de ajuste obligatorio |
+| Stock | Saldo único por producto | Saldo por sucursal |
+| Costo | Último costo o promedio ponderado configurable | Método definido y trazable por sucursal |
+| Combo | Consumo y producto terminado dentro de una transacción | Órdenes de producción con receta versionada |
+| Club | Ledger de movimientos; vencimiento fijo efectivo de 12 meses | Ledger robusto, vencimiento configurable y concurrencia segura |
+| Historial de cliente | Cabecera y renglones mantienen redundancia de cliente | Una sola fuente de verdad con relaciones normalizadas |
+
+## 10. Límites de este relevamiento
+
+- Se analizaron estáticamente los dos archivos Kotlin principales del ZIP. No se ejecutó la aplicación.
+- No se probaron escenarios con datos reales, fallos de proceso, concurrencia ni restauración de copias.
+- No se revisaron todos los detalles de exportaciones, catálogo, importación de imágenes, permisos Android ni automatizaciones de backup.
+- No se infieren reglas que no estén expresadas en el código.
+- La descripción de Natural Claus es una referencia funcional, no una especificación que NaturalGestion deba copiar literalmente.
+
+## 11. Próximo trabajo
+
+1. Relevar importaciones, informes, catálogo y copias de seguridad.
+2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
+3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
+4. Revisar con el usuario las decisiones de costos, stock negativo, anulaciones, vencimientos del Club y transferencias entre sucursales.
+5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

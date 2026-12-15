@@ -17,14 +17,15 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 - [x] Identificar módulos, tablas principales y operaciones transaccionales.
 - [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.
 - [ ] Completar el relevamiento de índices de consultas y reglas de integridad.
-- [ ] Documentar en detalle productos, precios, compras, costos y gastos.
-- [ ] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
+- [x] Documentar en detalle productos, precios, compras, costos y gastos.
+- [x] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
 - [ ] Relevar importaciones, informes, catálogo y copias de seguridad.
-- [ ] Completar especificación del Club de Beneficios.
+- [x] Documentar reglas observadas del Club de Beneficios y sus discrepancias.
 - [ ] Separar reglas reutilizables de detalles propios de Android.
+- [x] Identificar riesgos de integridad y diferencias que NaturalGestion debe mejorar respecto de la app fuente.
 - [ ] Definir criterios de equivalencia funcional y pruebas de regresión.
 
-## Etapa 2 — Diseño SaaS
+- [ ] Relevar y documentar importaciones, informes, catálogo y copias de seguridad.\n\n## Etapa 2 — Diseño SaaS
 - [x] Elaborar propuesta inicial de modelo de datos multiempresa, multiusuario y multisucursal.
 - [ ] Revisar y aprobar el modelo de datos con el usuario.
 - [ ] Definir roles, permisos y pertenencia de usuarios a comercios.

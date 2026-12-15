@@ -13,7 +13,7 @@ Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes 
 
 ## Etapa 1 — Relevamiento funcional
 - [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).
-- [x] Crear matriz estructural de las 14 tablas y migraciones SQLite (esquema 14).
+- [x] Crear matriz estructural de las 15 tablas y migraciones SQLite (esquema 14).
 - [x] Identificar módulos, tablas principales y operaciones transaccionales.
 - [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.
 - [ ] Completar el relevamiento de índices de consultas y reglas de integridad.

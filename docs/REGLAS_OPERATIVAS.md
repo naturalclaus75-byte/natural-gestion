@@ -364,3 +364,14 @@ Las cajas y sus saldos siguen siendo independientes por sucursal. Cada caja admi
 
 **Alcance offline:** los ingresos, retiros, transferencias entre cajas, arqueos y cierres no estarán habilitados offline en la primera versión Android. Su incorporación requerirá definir y probar controles de concurrencia, idempotencia y conciliación.
 
+## 6.6. Inventarios físicos y ajustes de stock
+
+**Decisión confirmada:** se permitirán inventarios físicos completos o parciales por sucursal, producto, categoría o sector.
+
+- El conteo podrá realizarse mientras la sucursal continúa operando. El sistema deberá identificar los movimientos de stock ocurridos desde el inicio del conteo para calcular la diferencia sobre una base consistente y evitar que ventas, recepciones u otros movimientos posteriores distorsionen el resultado.
+- Durante el conteo se registrarán las cantidades físicas observadas sin modificar el stock teórico ni generar ajustes automáticamente.
+- Antes de confirmar, se presentará por producto el stock teórico considerado, la cantidad contada y la diferencia resultante, con posibilidad de revisar discrepancias.
+- La confirmación generará movimientos de ajuste positivos o negativos en la sucursal correspondiente. Cada ajuste conservará inventario/conteo de origen, producto, cantidad, motivo, usuario y fecha/hora.
+- Se podrán configurar umbrales o tipos de diferencia que requieran aprobación de un encargado o administrador. Los permisos para contar, revisar, confirmar y autorizar deberán distinguirse.
+- El conteo original y sus resultados permanecerán auditables. Las correcciones posteriores se harán mediante movimientos compensatorios vinculados, nunca editando o eliminando movimientos confirmados.
+- **Alcance offline:** los inventarios físicos y ajustes no estarán disponibles offline en la primera versión Android. Su incorporación posterior requerirá controles de concurrencia, idempotencia y conciliación.

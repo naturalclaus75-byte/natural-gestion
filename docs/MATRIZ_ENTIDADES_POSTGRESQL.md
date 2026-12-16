@@ -574,3 +574,10 @@ Esta decisión es documental y no implica implementación.
 La matriz deberá contemplar prioridad de despacho para alertas críticas, política de envío aplicada y marcas temporales de generación, encolado, inicio de intentos y resultado de entrega por canal. Los intentos deberán ser idempotentes y estar relacionados con la alerta y el evento de auditoría de origen. No definir aún tablas físicas ni DDL.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: panel de seguridad y atención de alertas críticas
+
+La matriz deberá contemplar el ciclo de vida de atención de alertas críticas, separado del estado de entrega multicanal: pendiente de revisión/atención, revisada y atendida (estados finales o intermedios sujetos a definición detallada). Registrar transiciones con actor/membresía, timestamp servidor, estado anterior/nuevo y observación. Mantener relación con alerta y evento de origen, historial inmutable y alcance tenant/sucursal. No fijar aún DDL ni enumeraciones físicas.
+
+Esta decisión es documental y no implica implementación.

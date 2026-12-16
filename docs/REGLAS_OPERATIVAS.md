@@ -529,3 +529,23 @@ La generación y entrega de notificaciones deberá ser idempotente y trazable, e
 No forman parte de esta decisión los canales WhatsApp, SMS ni las notificaciones push de Android; podrán evaluarse por separado.
 
 Esta política es una especificación funcional y no significa que el sistema de notificaciones esté implementado.
+
+## Estados y ciclo de vida de pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** los pedidos recibidos desde el catálogo online tendrán el siguiente flujo general:
+
+1. **Recibido:** el pedido fue enviado por el cliente y quedó registrado, pendiente de revisión del comercio.
+2. **En revisión:** el comercio está verificando disponibilidad, cantidades y condiciones de atención.
+3. **Aceptado:** el comercio confirma que puede atender el pedido. La aceptación no genera una venta ni un cobro.
+4. **Rechazado:** el comercio informa que no puede atenderlo; debe conservarse el motivo.
+5. **Preparando:** el comercio comenzó a preparar los productos solicitados.
+6. **Listo para retirar:** estado aplicable a pedidos con retiro en sucursal.
+7. **En camino:** estado aplicable a pedidos con envío a domicilio.
+8. **Entregado:** se confirma la entrega al cliente.
+9. **Cancelado:** el pedido fue cancelado, conservando motivo, responsable y fecha/hora.
+
+Los estados logísticos posteriores a la preparación dependen de la modalidad elegida: retiro o envío. El historial conservará cada transición, usuario o actor responsable, fecha/hora y motivo cuando corresponda. Los cambios de estado deberán respetar permisos y generar notificaciones según las preferencias configuradas.
+
+La conversión de un pedido aceptado a venta será una acción explícita del comercio. La venta resultante deberá conservar la referencia al pedido y registrar sus propios datos comerciales, sucursal, precios efectivamente aplicados y demás snapshots. La conversión no deberá duplicar pedidos ni ventas ante reintentos.
+
+Los casos de uso detallarán las transiciones permitidas, quién puede ejecutarlas, condiciones para cancelar o rechazar, tratamiento de pedidos parcialmente preparados/entregados y el momento de reserva o afectación del stock. Esta definición no implica que el flujo esté implementado.

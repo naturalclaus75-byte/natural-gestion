@@ -679,3 +679,9 @@ El modelo relacional deberá permitir varias categorías/tasas por documento y r
 - Garantizar que la suma de las asignaciones por renglón sea exactamente igual al descuento general de cabecera.
 
 El documento debe persistir el descuento total, la asignación final por renglón y el orden utilizado para resolver empates. El algoritmo y su precisión intermedia deben ser iguales en servidor y Android para evitar divergencias.
+
+## Alcance de documentos fiscales en v1 (decisión confirmada)
+
+En la primera versión solo se emitirán documentos internos de gestión. No se implementarán comprobantes fiscales electrónicos, numeración fiscal autorizada, CAE/CAI ni integración con ARCA. Los tipos documentales internos deberán distinguirse técnicamente de cualquier futuro tipo fiscal y mostrarse claramente como no fiscales.
+
+El modelo podrá conservar descuentos, bases e impuestos informativos/administrativos cuando sean necesarios para la gestión comercial, pero no deberá etiquetar esos registros como comprobantes fiscales ni afirmar validez tributaria. Una futura integración fiscal requerirá entidades, numeración, estados, respuestas del organismo, contingencias y auditoría específicas, previa validación normativa.

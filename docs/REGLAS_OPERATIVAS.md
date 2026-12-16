@@ -587,3 +587,15 @@ Cada venta conservará los precios confirmados para esa entrega y su snapshot ec
 El pedido conservará el historial y las relaciones con todas sus entregas y ventas. La conversión de una misma entrega deberá ser idempotente: los reintentos no podrán generar ventas duplicadas ni repetir movimientos de stock o financieros. La conversión y sus efectos deberán coordinarse transaccionalmente.
 
 Esta regla no altera la decisión de que aceptar un pedido no crea por sí mismo una venta ni un cobro.
+
+## Vencimiento y renovación de reservas de stock
+
+**Decisión confirmada:** las reservas de stock de pedidos del catálogo tendrán una duración predeterminada de 48 horas. El plazo será configurable por comercio y se aplicará de manera coherente a sus sucursales.
+
+El sistema deberá advertir al comercio antes del vencimiento para que pueda gestionar el pedido. La reserva podrá renovarse cuando el cliente confirme que mantiene el pedido; la renovación deberá quedar registrada con responsable, fecha/hora y nuevo vencimiento.
+
+Al alcanzar el vencimiento vigente, las cantidades reservadas se liberarán automáticamente y volverán a estar disponibles. La expiración y liberación deberán ser trazables e idempotentes, sin liberar dos veces las mismas cantidades.
+
+El vencimiento de una reserva no cancelará automáticamente el pedido. El pedido podrá permanecer pendiente para revisión y contacto con el cliente. Si luego se confirma una entrega, deberá verificarse nuevamente la disponibilidad y aplicarse la política general de stock.
+
+La duración exacta de avisos previos, cantidad de renovaciones y tratamiento de reservas parcialmente consumidas se detallarán en los casos de uso.

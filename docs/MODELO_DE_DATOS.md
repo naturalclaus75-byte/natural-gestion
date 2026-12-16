@@ -460,3 +460,13 @@ Para retiro, el pedido identificará la sucursal seleccionada. Para envío, cons
 
 Al aceptar el pedido, el comercio podrá confirmar sus condiciones de entrega/retiro. La aceptación no crea por sí sola una venta, cobro, reserva ni movimiento de stock. Los estados logísticos, tarifas, zonas, horarios, modificación de modalidad y eventual reserva de stock se definirán en casos de uso posteriores. Esta sección documenta reglas funcionales; no constituye un esquema físico implementado.
 
+## Importaciones de productos, clientes y proveedores
+
+El sistema deberá admitir procesos de importación desde archivos XLSX y CSV para productos, clientes y proveedores. Cada proceso conservará el comercio propietario, usuario ejecutor, fecha/hora, archivo de origen o su huella de identificación, configuración de mapeo de columnas, estado y resumen de resultados.
+
+La ejecución tendrá una etapa de preparación con mapeo de columnas, validación y vista previa antes de confirmar. Se deberán representar los resultados por fila y las acciones aplicadas: creación, actualización, omisión o rechazo. Las detecciones de posibles duplicados deberán quedar visibles para que el usuario aplique la política permitida (omitir o actualizar).
+
+La importación de productos no generará movimientos de inventario ni alterará saldos de stock. La carga de existencias iniciales será un proceso de inventario separado, con sus propias autorizaciones y movimientos auditables.
+
+El diseño deberá permitir registrar errores de validación y conservar trazabilidad del proceso sin cruzar datos entre tenants. Las claves de coincidencia, reglas de actualización por campo, atomicidad o procesamiento por lotes y límites de archivos se concretarán en el diseño técnico. Esta especificación no implica tablas ni procesos implementados.
+

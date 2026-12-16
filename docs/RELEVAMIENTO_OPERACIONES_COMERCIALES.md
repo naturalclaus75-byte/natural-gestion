@@ -301,3 +301,17 @@ El reintegro de dinero al cliente requerirá una operación específica y autori
 La confirmación no amplía el alcance offline inicial: la creación, aplicación y reintegro de anticipos/saldos a favor offline quedan pendientes de una decisión y diseño específicos.
 
 Esta es una regla funcional acordada; no significa que la cuenta corriente de anticipos y saldos a favor esté implementada.
+
+## Pagos a proveedores y cuenta corriente
+
+**Decisión confirmada para NaturalGestion:** las compras podrán quedar pagadas al contado o pendientes de pago. Se mantendrá una cuenta corriente única por proveedor para todo el comercio, accesible desde las sucursales según los permisos del usuario.
+
+Se permitirán pagos totales y parciales, registrados en una o varias operaciones y desde sucursales diferentes de aquella donde se originó la compra. Cada pago conservará sucursal pagadora, usuario, fecha/hora, importe y uno o más medios de pago. Si se combinan medios, sus importes deberán sumar exactamente el total del pago.
+
+Los anticipos entregados al proveedor y los importes pagados por encima de la deuda exigible generarán un crédito a favor del comercio. Ese crédito podrá aplicarse total o parcialmente a compras/deudas futuras del mismo proveedor, incluso en otra sucursal. No se permitirá utilizar dos veces el mismo crédito ni aplicar más de lo disponible.
+
+Las notas de crédito y los reintegros se registrarán mediante movimientos financieros propios, vinculados al documento de origen. Los movimientos de caja se atribuirán a la sucursal que efectuó el pago o recibió el reintegro. Las compras y pagos originales permanecerán intactos; las correcciones se harán mediante reversiones auditadas e idempotentes.
+
+La confirmación no amplía el alcance offline inicial: los pagos a proveedores, anticipos y aplicaciones de créditos offline quedan pendientes de una decisión y diseño específicos.
+
+Esta es una regla funcional acordada; no significa que los módulos de compras, pagos o cuenta corriente estén implementados.

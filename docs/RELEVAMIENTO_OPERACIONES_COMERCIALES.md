@@ -426,3 +426,12 @@ En productos, precios y existencias no cambiarán si esos campos no están inclu
 
 Este acuerdo complementa la política de importación y es una especificación funcional; no significa que estas reglas estén implementadas.
 
+## Informes, consultas y exportaciones
+
+**Decisión confirmada para NaturalGestion:** se incluirá un módulo de informes con reportes de ventas, compras, gastos, stock, clientes, proveedores, caja y Club de Beneficios.
+
+Los informes admitirán filtros por período y sucursal y, cuando corresponda, por producto, categoría, cliente o proveedor. Podrán consultarse por sucursal individual o consolidados a nivel comercio. Los consolidados deberán conservar la sucursal de origen de cada operación para permitir trazabilidad y análisis por establecimiento.
+
+Se permitirá imprimir y exportar informes a PDF y Excel. La consulta y la exportación tendrán permisos diferenciados, respetando el alcance de sucursales autorizado para cada usuario. El acceso a informes y datos exportados quedará limitado al comercio correspondiente.
+
+El catálogo de indicadores, fórmulas, columnas, agrupaciones, formatos y permisos específicos se detallará en los casos de uso. Esta decisión es una especificación funcional y no implica que el módulo esté implementado.

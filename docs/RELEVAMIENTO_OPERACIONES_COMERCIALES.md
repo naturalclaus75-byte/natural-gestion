@@ -284,7 +284,7 @@ Este acuerdo es una especificación funcional; no significa que el módulo esté
 
 Los pagos podrán registrarse en fechas y sucursales diferentes de la sucursal donde se realizó la venta. Cada cobro conservará la sucursal receptora, el usuario, la fecha/hora, el importe y los medios utilizados. El movimiento de caja corresponderá a la sucursal que recibió el dinero, según la naturaleza del medio de pago.
 
-El saldo pendiente se mantendrá actualizado a partir de los cobros confirmados y de las anulaciones o devoluciones aplicables. No se permitirá cobrar por encima del saldo pendiente. Anticipos y saldos a favor quedan pendientes de una decisión específica y no se habilitarán por inferencia.
+El saldo pendiente se mantendrá actualizado a partir de los cobros confirmados, aplicaciones de créditos y anulaciones o devoluciones aplicables. Se admiten anticipos y saldos a favor mediante movimientos explícitos de ledger; no se permiten sobregiros ni doble aplicación. La operatoria offline de anticipos y créditos queda fuera de la primera versión.
 
 Los cobros confirmados no se borrarán; cualquier corrección se registrará mediante movimientos compensatorios auditados e idempotentes. El historial de la venta y la cuenta corriente mostrarán los pagos y saldos, sujetos a permisos.
 
@@ -390,7 +390,7 @@ El catálogo podrá presentar fotografías, descripciones, presentaciones, preci
 
 El carrito enviado se registrará como pedido pendiente de revisión, nunca como venta automática. El comercio deberá revisar disponibilidad y condiciones y podrá aceptar o rechazar el pedido. El pedido conservará una instantánea de productos, presentaciones, cantidades y precios que se mostraron al cliente al enviarlo, sin recalcularse por cambios posteriores.
 
-Se permitirá compartir el pedido mediante WhatsApp, manteniendo además el registro y la gestión del pedido dentro de NaturalGestion. Quedan para una definición posterior los estados detallados, la logística de entrega/retiro, la reserva de existencias y el procedimiento para convertir un pedido aceptado en venta.
+Se permitirá compartir el pedido mediante WhatsApp, manteniendo además el registro y la gestión del pedido dentro de NaturalGestion. El flujo acordado incluye estados e historial, modalidades de retiro/envío, reserva opcional al aceptar, atención parcial con aceptación del cliente y conversión de cada entrega parcial en una venta independiente. La aceptación no crea automáticamente venta ni cobro.
 
 Este acuerdo es una especificación funcional y no significa que el catálogo online o la gestión de pedidos estén implementados.
 
@@ -400,7 +400,7 @@ Este acuerdo es una especificación funcional y no significa que el catálogo on
 
 En modalidad de retiro, el cliente seleccionará la sucursal donde desea retirar el pedido. En modalidad de envío, informará dirección y datos necesarios para coordinar la entrega. El pedido conservará la modalidad y los datos seleccionados/informados, incluso si luego se modifican los datos del cliente o las opciones logísticas del comercio.
 
-Al revisar y aceptar el pedido, el comercio podrá confirmar las condiciones de entrega o retiro. Esta aceptación no crea automáticamente una venta ni un cobro. La conversión a venta, reserva de stock, costos de envío, zonas cubiertas, horarios y estados logísticos detallados quedan pendientes de definición específica.
+Al revisar y aceptar el pedido, el comercio podrá confirmar las condiciones de entrega o retiro. Esta aceptación no crea automáticamente una venta ni un cobro. La conversión a venta se realiza por cada entrega efectiva, de forma idempotente; la reserva es opcional al aceptar y vence por defecto a las 48 horas (configurable). Las tarifas, zonas, horarios y excepciones logísticas se parametrizarán en el diseño técnico sin alterar los snapshots del pedido.
 
 Este acuerdo es una especificación funcional y no significa que la logística de pedidos esté implementada.
 

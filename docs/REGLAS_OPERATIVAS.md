@@ -413,3 +413,17 @@ Los gastos y pagos confirmados no se eliminarán ni modificarán destructivament
 
 Los detalles de cobro, reintentos, medios de pago, planes, límites, cancelación voluntaria y tratamiento de datos al finalizar definitivamente una suscripción se definirán en decisiones específicas. Esta política no implica que la facturación o el control automático de suscripciones estén implementados.
 
+## 18. Cancelación de suscripción y conservación de datos
+
+**Decisión confirmada:** el comercio podrá cancelar su suscripción en cualquier momento. La cancelación no producirá el borrado inmediato de sus datos.
+
+- El comercio conservará la operatoria normal hasta el final del período ya abonado.
+- Al finalizar el período abonado, el servicio pasará a modo de solo lectura: no se permitirán nuevas operaciones comerciales, pero el administrador podrá consultar y exportar los datos propios.
+- Los datos se conservarán durante 90 días desde la finalización del servicio para permitir su recuperación o exportación.
+- Durante ese plazo, el administrador podrá solicitar una exportación completa de la información del comercio.
+- Cumplidos los 90 días, la información podrá eliminarse definitivamente, previa notificación al comercio y siempre que no exista una obligación legal de conservación.
+- Las obligaciones legales, fiscales, contables o de otra naturaleza que exijan conservar determinada información prevalecerán sobre el plazo general de 90 días.
+- La cancelación, los cambios de estado, las notificaciones, las exportaciones y cualquier eliminación deberán quedar auditados. La eliminación deberá limitarse al tenant correspondiente y no afectar a otros comercios.
+
+El procedimiento de exportación completa, el contenido/formato de los archivos, el calendario de avisos, la gestión de solicitudes de eliminación y las excepciones legales se detallarán antes de implementar el ciclo de vida de cuentas. Esta política no significa que la cancelación o eliminación automática estén implementadas.
+

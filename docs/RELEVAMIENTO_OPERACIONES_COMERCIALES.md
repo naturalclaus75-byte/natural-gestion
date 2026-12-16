@@ -290,3 +290,14 @@ Los cobros confirmados no se borrarán; cualquier corrección se registrará med
 
 Este acuerdo es una especificación funcional; no implica que la funcionalidad esté implementada.
 
+## Anticipos y saldos a favor de clientes
+
+**Decisión confirmada para NaturalGestion:** se admitirán anticipos entregados antes de una compra y saldos a favor originados por importes cobrados por encima de lo exigible. El crédito quedará asociado a la ficha única del cliente y podrá utilizarse en ventas futuras de cualquier sucursal del mismo comercio.
+
+La aplicación podrá ser total o parcial. Cada aplicación identificará la venta, sucursal, usuario, fecha/hora e importe; el saldo disponible se reducirá como movimiento de cuenta corriente, sin alterar el cobro que originó el crédito. El sistema impedirá aplicaciones superiores al saldo disponible y doble consumo ante operaciones simultáneas mediante validación transaccional e idempotencia.
+
+El reintegro de dinero al cliente requerirá una operación específica y autorizada, vinculada al crédito original y al medio de devolución. Los movimientos confirmados se conservarán; las correcciones se realizarán mediante reversiones auditadas.
+
+La confirmación no amplía el alcance offline inicial: la creación, aplicación y reintegro de anticipos/saldos a favor offline quedan pendientes de una decisión y diseño específicos.
+
+Esta es una regla funcional acordada; no significa que la cuenta corriente de anticipos y saldos a favor esté implementada.

@@ -193,9 +193,10 @@ La cola local registrará cada operación con UUID, dispositivo, usuario, comerc
 5. La membresía y el permiso se verifican en cada solicitud y operación offline al sincronizar.
 6. RLS protege filas por comercio y el backend aplica alcance por sucursal.
 7. Los importes usan `NUMERIC` (no coma flotante binaria); cantidades usan precisión decimal definida por unidad.
-8. Las operaciones confirmadas se corrigen mediante reversión/compensación, no borrado destructivo.
-9. Las claves idempotentes evitan duplicar ventas, pagos, transferencias y movimientos al reintentar sincronización.
-10. Las restricciones únicas e índices incluyen `business_id` y, cuando corresponda, `branch_id`.
+8. **Regla confirmada:** ninguna operación confirmada se elimina físicamente. Las anulaciones y correcciones generan eventos y movimientos compensatorios enlazados al original, con usuario, fecha, sucursal y motivo; los registros originales permanecen consultables.
+9. Las operaciones confirmadas se corrigen mediante reversión/compensación, no borrado destructivo.
+10. Las claves idempotentes evitan duplicar ventas, pagos, transferencias y movimientos al reintentar sincronización.
+11. Las restricciones únicas e índices incluyen `business_id` y, cuando corresponda, `branch_id`.
 
 ## 12. Esquema de aislamiento recomendado
 

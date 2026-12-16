@@ -191,7 +191,7 @@ Existe una configuración `club_expiry_months` con valor inicial 12, pero el cá
 - Evitar recalcular saldos borrando movimientos.
 - Definir explícitamente si el vencimiento es por lote de puntos o por inactividad total; el comportamiento fuente es por saldo completo después de 12 meses sin movimiento.
 - Hacer configurable y efectivo el plazo de vencimiento, o eliminar la configuración engañosa.
-- Definir alcance del Club en todas las sucursales del comercio y reglas de acumulación/canje compartidas.
+- **Decisión confirmada para NaturalGestion:** el Club es único y compartido por todo el comercio. Se acumulan puntos por compras elegibles en cualquier sucursal, el socio consulta saldo e historial desde cualquiera y puede canjear recompensas en cualquiera. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento registra la sucursal donde se generó o canjeó. Los canjes deben descontar el saldo compartido de forma transaccional y los movimientos offline se concilian con idempotencia.
 - Evitar que dos canjes concurrentes consuman el mismo saldo; validar y registrar dentro de una transacción con bloqueo apropiado.
 
 ## 8. Reconciliación de ventas históricas
@@ -230,5 +230,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club.
+4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club; completar la definición de operaciones offline disponibles en la primera versión.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

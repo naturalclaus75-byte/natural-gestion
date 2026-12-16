@@ -577,3 +577,13 @@ Cuando no queden cantidades pendientes, el pedido pasará a entregado. Si el rem
 Las reservas de stock, si existen, se consumirán por las cantidades efectivamente entregadas y se liberarán para las cantidades canceladas o cuya reserva venza. Las reglas de precios para entregas sucesivas, aceptación de cambios, plazos del remanente y tratamiento de devoluciones se detallarán en los casos de uso.
 
 Esta decisión es una especificación funcional y no significa que la atención parcial esté implementada.
+
+## Conversión de entregas parciales en ventas
+
+**Decisión confirmada:** cada entrega parcial de un pedido del catálogo podrá generar su propia venta, vinculada al pedido original y a la entrega que la origina. La venta incluirá exclusivamente los productos y cantidades efectivamente entregados en esa entrega.
+
+Cada venta conservará los precios confirmados para esa entrega y su snapshot económico, sin recalcularlos retroactivamente. Los cobros podrán ser totales o parciales y se regirán por las reglas generales de cobros, medios de pago y saldos ya definidas.
+
+El pedido conservará el historial y las relaciones con todas sus entregas y ventas. La conversión de una misma entrega deberá ser idempotente: los reintentos no podrán generar ventas duplicadas ni repetir movimientos de stock o financieros. La conversión y sus efectos deberán coordinarse transaccionalmente.
+
+Esta regla no altera la decisión de que aceptar un pedido no crea por sí mismo una venta ni un cobro.

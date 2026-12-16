@@ -839,3 +839,8 @@ Un cliente no podrá mantener más de una promesa de pago activa simultáneament
 ## Decisión confirmada: vencimiento automático de promesas de pago
 
 Si llega la fecha prevista de una promesa y no se registró el pago correspondiente, el sistema cambiará automáticamente su estado a «Incumplida». Ese estado dejará de contar como promesa activa y permitirá registrar una nueva promesa para el cliente. El cambio de estado no generará alertas, no constituye un pago ni modifica el saldo, el vencimiento original de la deuda, el cálculo de mora o las reglas de bloqueo de nuevas ventas a crédito. El pago se considerará realizado únicamente cuando se registre y aplique válidamente por los mecanismos habituales.
+
+
+## Decisión confirmada: cumplimiento total de la promesa
+
+Una promesa de pago se considerará cumplida únicamente cuando se haya abonado y registrado el importe total comprometido. Un pago parcial no cambia la promesa a «Cumplida»: permanece activa hasta completar el importe o hasta alcanzar su fecha prevista. Si al llegar esa fecha el importe comprometido no está íntegramente pagado, la promesa pasa automáticamente a «Incumplida» y libera la posibilidad de registrar una nueva promesa. Los pagos parciales sí se registran y aplican normalmente a la deuda, reduciendo el saldo por el importe efectivamente cobrado; no modifican el importe histórico comprometido de la promesa.

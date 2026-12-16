@@ -152,3 +152,12 @@ Una sesión abierta y confirmada puede continuar operando offline. Las ventas, c
 El cierre puede efectuarse offline y queda como cierre local pendiente de sincronización. El dispositivo conserva el arqueo, los importes declarados y el conjunto de operaciones conocidas al momento del cierre. El servidor no habilita una nueva apertura para esa caja hasta procesar el cierre pendiente y resolver cualquier conflicto que impida aceptarlo.
 
 La sincronización debe procesar los movimientos de la sesión y el cierre con controles transaccionales e idempotencia. Si aparecen movimientos faltantes, duplicados, inconsistencias de secuencia o diferencias de arqueo, se conserva el cierre y sus movimientos y se crea un caso de conciliación. No se altera ni elimina el registro original. La exclusividad de sesión abierta se garantiza en servidor mediante restricciones y/o bloqueo transaccional, no mediante la interfaz del dispositivo.
+
+
+## Suscripción y continuidad offline
+
+El servidor emitirá/confirmará el estado de suscripción y su instante de verificación. Android conservará esa confirmación y podrá operar offline durante un máximo de 72 horas desde la última confirmación válida. La aplicación mostrará la última verificación y el tiempo de gracia restante. Cumplido el plazo, bloqueará la creación de nuevas operaciones comerciales hasta validar nuevamente el estado online.
+
+Las operaciones generadas localmente antes del bloqueo se conservarán en la outbox y se sincronizarán al recuperar conectividad. El servidor evaluará cada una con sus marcas temporales, usuario, dispositivo, comercio y sucursal, y con el historial de vigencia/suspensión de la suscripción. No se descartarán automáticamente operaciones ya registradas. Una suspensión administrativa o por incumplimiento podrá aplicarse inmediatamente al dispositivo desde que este reciba la actualización; desde ese momento no podrá iniciar nuevas operaciones. El tratamiento de operaciones encoladas antes de recibir el aviso dependerá de la fecha efectiva y el alcance de la suspensión y deberá quedar auditado.
+
+La marca temporal del dispositivo es evidencia operativa, no autoridad absoluta. La arquitectura deberá registrar también el tiempo de recepción del servidor, detectar desviaciones relevantes del reloj local y definir reglas de validación frente a alteraciones o períodos de desconexión prolongados. El período de gracia no extiende la suscripción contractual ni reemplaza la verificación del servidor.

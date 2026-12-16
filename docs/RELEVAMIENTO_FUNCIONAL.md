@@ -203,13 +203,16 @@ Estos son criterios de diseño derivados del relevamiento, sujetos a aprobación
 - Reglas exactas de costo de compra y método de valuación.
 - Reglas de devolución, anulación y corrección de ventas.
 - Redondeos, monedas y precisión decimal.
-- Importación XLSX: columnas, validaciones, duplicados y errores.
-- Copias de seguridad: formato, contenido, restauración y compatibilidad.
-- Catálogo online: publicación, permisos, imágenes y tratamiento de tokens.
+- Importaciones: alcance y reglas preliminares documentadas para productos, clientes, proveedores y stock inicial por sucursal. Ver [relevamiento de importaciones, informes, catálogo y copias de seguridad](RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md).
+- Informes: catálogo inicial, filtros, consolidación multisucursal y exportación documentados en el mismo relevamiento.
+- Catálogo online: publicación por comercio, pedidos entrantes, precios, visibilidad, permisos y tratamiento de credenciales documentados en el mismo relevamiento.
+- Copias de seguridad: estrategia centralizada, restauración aislada por comercio, exportaciones y parámetros RPO/RTO pendientes documentados en el mismo relevamiento.
 - Club: vencimiento configurable, reglas de canje y reversión.
 - Requisitos de sucursales, caja, turnos y medios de pago.
 - Requisitos fiscales y de privacidad aplicables a Argentina.
 
 ## 7. Próximo entregable
 
-Completar la **matriz de datos y relaciones** y la **especificación de reglas comerciales**, comenzando por productos/precios, compras/costos, stock, ventas/cobros y combos. Luego se aprobará el modelo multiempresa y multiusuario antes de crear tablas funcionales en PostgreSQL.
+Completar el cierre del relevamiento funcional y validar el **modelo PostgreSQL definitivo** contra todos los módulos, incluyendo importaciones, informes, catálogo, copias de seguridad, multiempresa, multisucursal, permisos y sincronización offline. Las decisiones preliminares de estos cuatro bloques están documentadas en [RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md](RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md).
+
+No crear tablas productivas ni comenzar la implementación comercial hasta aprobar el modelo y las reglas pendientes.

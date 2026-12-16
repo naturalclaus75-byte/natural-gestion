@@ -767,3 +767,9 @@ El pago recibido y su aplicación a una venta son hechos relacionados pero difer
 ## Decisión confirmada: anticipos y saldos a favor no reembolsables
 
 Los anticipos y saldos a favor de clientes solo podrán aplicarse como crédito a futuras compras del mismo cliente dentro del mismo comercio. No se permitirá devolverlos en efectivo, transferirlos a otro cliente ni convertirlos en una salida de caja o retiro de fondos. La aplicación a una compra deberá quedar registrada y auditada, con importe, fecha, usuario, sucursal y documento de destino. El crédito no aplicado seguirá visible en la cuenta corriente del cliente hasta su utilización. Esta regla no autoriza a borrar ni alterar el pago original.
+
+
+
+## Aclaración confirmada: aplicación automática del crédito a compras
+
+Al utilizar un anticipo o saldo a favor, el sistema aplicará automáticamente hasta cubrir el importe total de la compra. Si el crédito disponible supera el importe de la compra, la diferencia permanecerá como saldo a favor en la cuenta corriente del mismo cliente y comercio. No se exigirá que el cliente consuma todo su crédito en una única compra ni se permitirá aplicar más crédito que el total adeudado por esa compra. El remanente no se devuelve ni se transfiere.

@@ -250,3 +250,16 @@ Debe mantenerse la separación entre documento de venta, cuenta por cobrar, pago
 Quedan por definir límites de crédito por cliente, autorizaciones, permisos, vencimientos, alertas de mora y tratamiento de clientes sin identificación. Las pruebas deberán cubrir venta sin pago inicial, pagos parciales posteriores, pagos mixtos, saldo cero, anulaciones y concurrencia.
 
 La decisión es documental; no implica DDL ni lógica implementada.
+
+
+## 17. Decisión confirmada: límite de crédito por cliente y bloqueo con excepción autorizada
+
+Cada comercio podrá establecer un límite de deuda por cliente, compartido entre todas sus sucursales. Para evaluar una nueva venta a crédito se considera la exposición consolidada del cliente en ese comercio: deuda pendiente vigente más el importe que quedaría financiado por la nueva venta, menos pagos y créditos válidamente aplicados.
+
+Cuando la operación alcance o supere el límite, el sistema bloqueará la venta a crédito para usuarios sin permiso especial. Un usuario con autorización específica podrá aprobar una excepción puntual. La excepción no cambia el límite ni habilita automáticamente operaciones posteriores. Debe quedar vinculada a la venta y registrar autorizador, motivo, fecha/hora del servidor, comercio, sucursal, límite vigente, deuda previa e importe/exposición resultante.
+
+### Impacto en el modelo y controles
+
+El modelo debe representar el límite por cliente y comercio, el permiso para autorizar excepciones y el evento de autorización vinculado a la venta. La exposición se calcula a nivel comercio, no por sucursal, para evitar que el cliente eluda el límite operando en otra sede. La comprobación del límite, la autorización (si corresponde) y la confirmación de la venta deben ser atómicas o usar un mecanismo de serialización equivalente para evitar que ventas concurrentes desde sucursales diferentes excedan el límite sin control.
+
+La validación definitiva corresponde al servidor. Una operación offline no puede presumir ni conceder una excepción central; si requiere superar el límite, queda sin confirmar hasta obtener autorización online. Deben agregarse pruebas de límite justo por debajo, exactamente en el límite, por encima, excepción autorizada/no autorizada, revocación de permiso y concurrencia entre sucursales. La decisión es documental: no implica DDL, tablas implementadas ni lógica desplegada.

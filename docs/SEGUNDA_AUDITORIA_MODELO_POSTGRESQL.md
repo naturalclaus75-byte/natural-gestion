@@ -30,7 +30,7 @@
 | A7 — importaciones, informes y archivos | Avanzado | Ejecuciones, filas, archivos, exportaciones y notificaciones identificados |
 | A8 — dispositivos y conflictos | Avanzado | Dispositivos, cursores, operaciones, conflictos y resultados identificados |
 | M1 — herencia de configuración | Parcial | La matriz separa configuración de comercio y excepción de sucursal; falta catálogo cerrado de parámetros y alcance |
-| M2 — moneda, precisión, impuestos y redondeo | Abierto | Requiere decisión comercial/fiscal y definición técnica |
+| M2 — moneda, precisión, impuestos y redondeo | Parcialmente resuelto | Moneda funcional, precisión base y regla de redondeo confirmadas; impuestos, requisitos fiscales, descuentos y conciliación siguen pendientes |
 | M3 — precios y snapshots | Avanzado | Vigencias, excepciones por sucursal y snapshots identificados; falta constraint exacto para no solapamiento |
 | M4 — suscripción y ciclo de vida | Parcial | Reglas de gracia, suspensión, 72 horas offline y cancelación descritas; faltan detalles de pagos/proveedor y retención |
 | M5 — backups y restauración | Parcial | Mínimos aprobados corregidos; RPO/RTO, proveedor, región y consistencia de objetos pendientes |
@@ -55,7 +55,7 @@ Antes del DDL deben formalizarse:
 ### 3.4 Moneda, impuestos y comprobantes
 **Moneda funcional resuelta:** cada comercio configura una moneda funcional principal; ARS es el valor predeterminado para Argentina. En v1 ventas, compras, caja y cuentas corrientes operan en esa moneda; los documentos conservan código e importes originales. No se habilitan operaciones multimoneda, conversiones ni diferencias de cambio en v1. Cambiar moneda exige procedimiento autorizado y auditado, sin reexpresión automática de históricos.
 
-Siguen pendientes precisión de cantidades por unidad, escalas de precios/importes, regla de redondeo, impuestos y alcance de comprobantes fiscales por jurisdicción. No debe inferirse cumplimiento fiscal argentino hasta definir requisitos y revisar normativa aplicable.
+La precisión base y el redondeo comercial ya están confirmados: para ARS se redondean precios unitarios, importes de renglón y totales al múltiplo de $0,50 más cercano, con empates hacia arriba; para otras monedas se usa su escala monetaria habitual, también con empates hacia arriba. Siguen pendientes el tratamiento de descuentos e impuestos, los ajustes y tolerancias de conciliación y el alcance de comprobantes fiscales por jurisdicción. No debe inferirse cumplimiento fiscal argentino hasta definir requisitos y revisar normativa aplicable.
 
 ### 3.5 Pedidos, precios y logística
 Se acordó reserva de 48 horas por defecto y entrega parcial, pero aún falta precisar asignación del costo de envío entre varias entregas, qué snapshot de precio prevalece si hay cambio antes de aceptar una propuesta parcial, y reglas de cancelación/modificación cuando ya hubo entregas. Los documentos históricos no se reescriben.
@@ -113,13 +113,13 @@ Se aprobó una política base para cantidades, precios, costos e importes:
 
 ### Impacto en hallazgos
 
-El hallazgo M2 queda **parcialmente resuelto**: moneda funcional y política general de precisión confirmadas. Permanecen abiertos el modo exacto de redondeo, los límites de redondeo por renglón y cabecera, tolerancias de conciliación, impuestos y requisitos fiscales por jurisdicción. Los tipos y escalas SQL definitivos se establecerán en el diccionario físico.
+El hallazgo M2 queda **parcialmente resuelto**: moneda funcional, precisión base y regla de redondeo comercial confirmadas. Para ARS, precios unitarios, importes de renglón y totales se redondean al múltiplo de $0,50 más cercano, con empates hacia arriba; las demás monedas usan su escala habitual, con empates hacia arriba. Permanecen abiertos el tratamiento de descuentos e impuestos, los ajustes y tolerancias de conciliación y los requisitos fiscales por jurisdicción. Los tipos y escalas SQL definitivos se establecerán en el diccionario físico.
 
 ### Próximas verificaciones
 
-1. Definir el modo de redondeo y el tratamiento de valores exactamente a mitad de escala.
-2. Definir si cada renglón se redondea antes de sumar la cabecera, y cómo se calculan descuentos e impuestos.
-3. Crear casos de prueba compartidos para Android y servidor, incluyendo cantidades fraccionarias, precios unitarios de alta precisión, monedas con distintas escalas, descuentos, impuestos y operaciones offline.
+1. Formalizar el tratamiento de descuentos e impuestos y los ajustes de conciliación de renglones/cabecera.
+2. Crear casos de prueba compartidos para Android y servidor que verifiquen el redondeo de precios unitarios, renglones y totales en ARS a múltiplos de $0,50, empates hacia arriba y escalas habituales de otras monedas.
+3. Incluir cantidades fraccionarias, precios unitarios de alta precisión, descuentos, impuestos y operaciones offline en las pruebas.
 4. Actualizar el diccionario físico y las restricciones antes de generar DDL.
 
 La decisión es documental: no implica que existan tablas, migraciones ni lógica implementada.

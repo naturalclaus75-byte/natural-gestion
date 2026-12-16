@@ -305,3 +305,14 @@ El modelo físico deberá contemplar:
 Catálogo inicial aprobado: efectivo, transferencia bancaria, tarjeta de débito, tarjeta de crédito, billeteras virtuales y otros medios personalizados por el comercio. La definición pertenece al comercio; la habilitación pertenece a la sucursal. Las FK y restricciones deberán impedir utilizar un medio deshabilitado para nuevas operaciones de esa sucursal, sin invalidar documentos históricos.
 
 No se debe equiparar pago registrado con liquidación/acreditación confirmada. La conciliación de fondos se modelará como proceso separado.
+
+
+## Cobros múltiples, aplicaciones y anticipos: requisitos relacionales confirmados
+
+El modelo relacional deberá representar separadamente:
+- **payments:** cobros efectivamente recibidos, con comercio, sucursal, importe, moneda, fecha, medio y snapshot, usuario, origen y clave idempotente.
+- **payment_allocations** (o entidad equivalente): aplicaciones de un pago a ventas/obligaciones, con importe asignado y vínculo al documento destino.
+- **customer_credit_accounts / customer_credit_movements** (o entidades equivalentes): anticipos y saldos a favor no aplicados, con origen, saldo y movimientos de aplicación, devolución o reversión.
+- **Receivables/document balances:** saldo pendiente derivado de documentos y aplicaciones; evitar duplicar saldos autoritativos editables.
+
+Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicarse a varias ventas; un pago puede conservar una parte sin aplicar como crédito. Las FK compuestas deben garantizar mismo comercio y titular/documento compatible. Constraints y transacciones deben impedir sobreaplicar el saldo de pago/crédito o la obligación. El excedente de un cobro solo se admite si se convierte explícitamente en crédito. Deben contemplarse aplicaciones parciales, reversión compensatoria, idempotencia y concurrencia. Los nombres son conceptuales y deberán cerrarse en el diccionario físico.

@@ -222,3 +222,17 @@ Se aclara la regla de utilización de anticipos y saldos a favor: al pagar una c
 La aplicación debe ejecutarse en una transacción atómica y ser idempotente. Debe impedir tanto la sobreaplicación del crédito disponible como la aplicación por encima del saldo pendiente de la compra. El remanente debe coincidir con el crédito original menos todas las aplicaciones y reversiones válidas. Las pruebas incluirán crédito mayor, igual y menor que el importe de compra, compras sucesivas, concurrencia y reintentos.
 
 La decisión es documental; no implica DDL ni lógica implementada.
+
+
+
+## 15. Decisión confirmada: crédito y múltiples medios de pago en una misma compra
+
+Se confirma que una misma compra podrá cancelarse combinando saldo a favor del cliente con uno o varios pagos nuevos, y que esos pagos podrán utilizar distintos medios habilitados en la sucursal. Por ejemplo, el crédito puede cubrir una parte y el resto dividirse entre efectivo, transferencia, tarjeta o billetera virtual.
+
+La aplicación del crédito se limita al importe pendiente de la compra. La suma de crédito aplicado y pagos imputados no puede superar ese importe. Cada componente conserva su registro, medio de pago histórico, importe, fecha, sucursal, usuario y referencias. El crédito sobrante permanece en la cuenta corriente, según las reglas ya aprobadas.
+
+### Impacto en el modelo y pruebas
+
+El documento de compra debe poder recibir múltiples aplicaciones y múltiples pagos. Deben mantenerse separados el ledger de crédito del cliente, las aplicaciones de crédito, los pagos recibidos, los movimientos de caja y las liquidaciones/acreditaciones de medios electrónicos. La confirmación de la operación debe ser atómica e idempotente. Las pruebas deben cubrir combinaciones de crédito + efectivo + transferencia + tarjeta, pagos parciales, crédito excedente, concurrencia y reintentos.
+
+La decisión es documental; no implica DDL ni lógica implementada.

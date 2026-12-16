@@ -43,7 +43,7 @@ Restricciones:
 - Una sucursal con movimientos no se elimina físicamente; se desactiva y conserva su historial.
 
 ### `business_settings` y `branch_settings`
-Configuración general del comercio y excepciones por sucursal. Se evitará duplicar configuraciones sin necesidad: la sucursal hereda el valor del comercio salvo que exista una excepción explícita.
+Configuración general del comercio y excepciones por sucursal. Se evitará duplicar configuraciones sin necesidad: la sucursal hereda el valor del comercio salvo que exista una excepción explícita. La política de venta con stock insuficiente (`allow_negative_stock`) se define exclusivamente a nivel de comercio y se aplica de forma uniforme a todas sus sucursales; no admite excepciones por sucursal.
 
 ## 3. Usuarios, membresías y autorización
 
@@ -106,7 +106,7 @@ Saldo actual/proyectado por combinación `business_id + branch_id + product_id`.
 Libro inmutable de movimientos:
 - `id`, `business_id`, `branch_id`, `product_id`.
 - `movement_type`: purchase_receipt, sale, adjustment, transfer_in, transfer_out, production_consumption, production_output, return, reversal.
-- `quantity_delta` firmado en unidad base.
+- `quantity_delta` firmado en unidad base; se admite saldo resultante negativo cuando la política del comercio lo permite.
 - `unit_cost`, `occurred_at`, `recorded_at`.
 - `source_type`, `source_id`, `idempotency_key`.
 - `created_by_user_id`, `reason`, `reversal_of_movement_id`.
@@ -199,11 +199,12 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 
 1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta:** sí.
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
-3. ¿Las transferencias requerirán despacho y recepción, o se permitirá transferencia inmediata? **Propuesta:** ambos flujos, con registro explícito.
-4. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
-5. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.
-6. ¿El Club de Beneficios será válido en todas las sucursales? **Propuesta:** sí, con reglas de canje configurables por comercio.
-7. ¿Se permitirá vender desde una sucursal sin conexión y sincronizar más tarde? **Propuesta:** sí, con secuencia local, idempotencia y conciliación de conflictos.
+3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
+4. ¿Las transferencias requerirán despacho y recepción, o se permitirá transferencia inmediata? **Propuesta:** ambos flujos, con registro explícito.
+5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
+6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.
+7. ¿El Club de Beneficios será válido en todas las sucursales? **Propuesta:** sí, con reglas de canje configurables por comercio.
+8. ¿Se permitirá vender desde una sucursal sin conexión y sincronizar más tarde? **Propuesta:** sí, con secuencia local, idempotencia y conciliación de conflictos.
 
 ## 14. Criterios de aceptación del diseño
 
@@ -211,7 +212,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 - Un comercio puede tener al menos dos sucursales activas.
 - Un usuario limitado a sucursal A no puede consultar ni operar sucursal B.
 - Un administrador autorizado puede consultar reportes consolidados.
-- Una venta en A reduce únicamente el inventario de A.
+- Una venta en A reduce únicamente el inventario de A. Si el comercio permite stock negativo, una venta superior a la existencia puede dejar saldo negativo en A; si el bloqueo está activado, la venta no se confirma.
 - Una compra recibida en B incrementa únicamente el inventario de B.
 - Una transferencia A→B conserva origen, destino, cantidades, responsables y estados.
 - Un producto común puede tener stock diferente y, si se configura, precio distinto en cada sucursal.

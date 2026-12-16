@@ -474,3 +474,7 @@ Esta decisión es documental y no implica implementación.
 Verificar que una alerta crítica no desaparezca ni se marque atendida por el solo hecho de enviarse o visualizarse; que solo un usuario autorizado pueda registrar la atención; que cada transición quede auditada con actor, hora servidor y observación; que la alerta y el evento de origen permanezcan íntegros; que el panel respete tenant y permisos/sucursales; y que estado de atención y estados de entrega sean independientes.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: escalamiento automático de alertas críticas no atendidas
+
+La auditoría cruzada deberá verificar que las alertas críticas sin atención se escalen al vencer el plazo configurable; que políticas, etapas, destinatarios y cambios estén versionados/auditados; que las ejecuciones sean idempotentes y seguras ante concurrencia; y que cada canal tenga resultado independiente. Confirmar que fallos de entrega no eliminen la alerta ni bloqueen otros canales, que el escalamiento no marque la alerta como atendida y que solo un usuario autorizado pueda registrar su atención. Verificar trazabilidad temporal con reloj de servidor, aislamiento por comercio, permisos y preservación histórica. Cantidad de etapas, repetición y plazos máximos quedan pendientes de definición. Esta decisión es documental y no implica DDL ni implementación.

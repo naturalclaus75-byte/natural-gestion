@@ -88,14 +88,15 @@ Primero se auditará el ZIP fuente vigente y se documentarán:
 
 Después se diseñará una correspondencia SQLite a PostgreSQL, con importación de prueba, conteos, conciliación de totales y plan de reversión.
 
-## Decisiones pendientes
+## Decisiones técnicas todavía abiertas
 - Proveedor definitivo de backend y autenticación.
 - Estrategia exacta de API.
 - Motor y librerías de persistencia Android.
-- Manejo de imágenes y documentos.
-- Política de conflictos por entidad.
-- Planes, facturación y medios de pago.
+- Proveedor de pagos SaaS, reintentos y catálogo comercial de planes.
+- Infraestructura de archivos, copias, región, cifrado y claves.
 - Requisitos legales, fiscales y de privacidad según jurisdicción.
+
+Las políticas funcionales de conflictos offline, períodos de gracia y conciliación de operaciones pendientes ya están especificadas en las reglas operativas; falta diseñar e implementar sus mecanismos técnicos.
 
 ## Suscripciones y aplicación del estado del servicio
 
@@ -109,7 +110,7 @@ Comportamiento funcional confirmado:
 - La regularización reactiva el comercio sin eliminar ni alterar su información histórica.
 - El estado de un tenant no debe afectar la disponibilidad ni los datos de otros tenants.
 
-La validación del estado deberá realizarse en servidor y aplicarse de forma uniforme a API y aplicaciones cliente. La interfaz podrá reflejar el estado, pero no será el mecanismo de seguridad. La suspensión también deberá contemplar Android offline: las operaciones pendientes no podrán descartarse ni aceptarse automáticamente sin una política de conciliación definida; esa política se especificará antes de habilitar el control en producción.
+La validación del estado deberá realizarse en servidor y aplicarse de forma uniforme a API y aplicaciones cliente. La interfaz podrá reflejar el estado, pero no será el mecanismo de seguridad. La suspensión contempla la política offline aprobada: Android puede crear operaciones hasta 72 horas desde la última confirmación válida del servidor. Cumplido ese plazo, bloquea nuevas operaciones hasta revalidar online. Las operaciones ya encoladas se conservan y se validan según el historial de suscripción, los timestamps de servidor y la recepción de la suspensión por el dispositivo; el reloj local no es autoridad. Los conflictos quedan en revisión y no se descartan silenciosamente.
 
 La pasarela/proveedor de pagos, reintentos de cobro, catálogo de planes, límites, cancelación y cierre definitivo de cuentas quedan pendientes de definición. Este apartado describe arquitectura objetivo y reglas acordadas, no componentes implementados.
 

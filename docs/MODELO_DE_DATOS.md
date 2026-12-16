@@ -386,3 +386,21 @@ Las cantidades recibidas acumuladas deberán controlarse contra las cantidades p
 Los documentos y recepciones confirmados serán inmutables en su historial. Las correcciones se registrarán mediante reversos o movimientos compensatorios auditables. Compras y recepciones quedan fuera del alcance offline de la primera versión Android.
 
 Las entidades, restricciones, estados y transacciones físicas se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+
+## Gastos del comercio
+
+El modelo deberá distinguir el documento de gasto, sus imputaciones y sus pagos, sin duplicar efectos financieros ni de costo.
+
+Entidades y relaciones conceptuales:
+
+- **Gasto:** pertenece a un comercio y se atribuye a una sucursal; contiene fecha, categoría configurable, descripción, importe, estado de pago, usuario creador y referencias opcionales a proveedor, compra y comprobante.
+- **Categoría de gasto:** catálogo configurable por comercio, con estado activo/inactivo y trazabilidad de cambios.
+- **Pago de gasto:** uno o varios pagos asociados al gasto, cada uno con fecha/hora, importe, sucursal pagadora, usuario y uno o más componentes de medios de pago. La suma de los componentes debe coincidir con el importe del pago.
+- **Componente de pago:** identifica el medio de pago y el importe aplicado; respeta la configuración de medios del comercio y su habilitación por sucursal.
+- **Imputación de costo de adquisición:** asignación explícita de una parte del gasto atribuible a una compra y, cuando corresponda, a sus renglones/productos recibidos. Conserva criterio, base de distribución, importe asignado y referencias a la recepción afectada.
+- **Comprobante/archivo:** referencia al archivo almacenado y sus metadatos, con permisos y ciclo de vida propios.
+
+El saldo pendiente del gasto será derivado del importe confirmado menos pagos y compensaciones válidas. La imputación al costo de adquisición no constituye un nuevo gasto ni un nuevo pago: debe existir una única fuente para el pasivo/egreso y otra relación de asignación para el costo inventariable. El costo adicional se distribuirá entre productos según el criterio aprobado y se incorporará al cálculo de costo de la sucursal receptora sin duplicar importes.
+
+Los gastos, pagos e imputaciones confirmados serán inmutables. Las correcciones se representarán mediante eventos o movimientos compensatorios auditables e idempotentes. La gestión de gastos no formará parte de la cola offline de la primera versión Android.
+

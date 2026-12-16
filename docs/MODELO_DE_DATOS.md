@@ -642,3 +642,16 @@ Cada comercio configura una moneda funcional principal; ARS es el valor inicial 
 La primera versión no admite transacciones multimoneda dentro del mismo comercio, conversión automática ni contabilización de diferencias de cambio. El esquema debe evitar asumir que todos los importes futuros serán ARS y dejar espacio para una ampliación posterior. El cambio de moneda funcional exige un procedimiento autorizado, auditado y con vigencia; no reexpresa documentos ni saldos históricos automáticamente.
 
 La escala de cantidades, importes, precios unitarios y redondeos se definirá por moneda y tipo de dato en el diccionario físico previo al DDL. No se debe asumir que todos los valores monetarios tienen siempre dos decimales.
+
+## Precisión numérica y monetaria
+
+**Decisión confirmada:** el modelo deberá separar precisión de cantidades, precisión interna de precios/costos y escala monetaria de importes.
+
+- Cantidades: precisión definida por unidad de medida; referencia inicial de hasta 3 decimales para peso y volumen, admitiendo mayor precisión interna cuando corresponda.
+- Precios y costos unitarios: hasta 4 decimales internos como referencia inicial, sin truncamiento y con posibilidad de ampliar precisión.
+- Importes monetarios: escala derivada de la moneda funcional del comercio y de la definición de moneda; no asumir dos decimales universales.
+- Los cálculos intermedios conservarán precisión suficiente. El redondeo se aplicará en límites de cálculo/documento definidos de forma uniforme.
+- Los snapshots de documentos deben preservar cantidad, precio/costo unitario, descuentos, impuestos, moneda e importes efectivamente aplicados, de modo que cambios posteriores no reescriban historia.
+
+Antes del DDL se deberán fijar el modo de redondeo (por ejemplo, tratamiento de mitades), la secuencia de redondeo por renglón y cabecera, y las tolerancias de conciliación. Los tipos SQL y escalas definitivos se elegirán en el diccionario físico, evitando tipos binarios aproximados para importes financieros.
+

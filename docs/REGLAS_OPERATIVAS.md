@@ -599,3 +599,17 @@ Al alcanzar el vencimiento vigente, las cantidades reservadas se liberarán auto
 El vencimiento de una reserva no cancelará automáticamente el pedido. El pedido podrá permanecer pendiente para revisión y contacto con el cliente. Si luego se confirma una entrega, deberá verificarse nuevamente la disponibilidad y aplicarse la política general de stock.
 
 La duración exacta de avisos previos, cantidad de renovaciones y tratamiento de reservas parcialmente consumidas se detallarán en los casos de uso.
+
+## Configuración de costos de envío
+
+**Decisión confirmada:** NaturalGestion permitirá configurar las modalidades de costo de envío para los pedidos del catálogo:
+
+- Envío gratuito.
+- Tarifa fija por pedido.
+- Tarifas diferenciadas según zona de entrega.
+- Envío gratuito a partir de un importe mínimo de compra.
+- Condiciones o tarifas particulares por sucursal cuando el comercio lo requiera.
+
+El costo de envío deberá mostrarse separado del importe de los productos y conservarse en el pedido. Cuando el pedido se convierta total o parcialmente en una o varias ventas, el importe de envío aplicado deberá quedar registrado de forma trazable, sin duplicarlo por cada entrega o conversión. La asignación del costo de envío entre entregas/ventas parciales se definirá en los casos de uso.
+
+Las reglas, importes, zonas, mínimos, vigencias y sucursales alcanzadas serán configurables por el comercio. Los cambios de configuración no modificarán retroactivamente pedidos ya recibidos o aceptados: cada pedido conservará un snapshot de las condiciones de envío informadas al cliente.

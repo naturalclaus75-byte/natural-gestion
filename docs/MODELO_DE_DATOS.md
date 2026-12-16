@@ -542,3 +542,13 @@ El modelo deberá distinguir stock físico, stock reservado y stock disponible. 
 La cancelación o expiración liberará las cantidades comprometidas. Al convertir un pedido a venta, la reserva se consumirá y el movimiento de salida se registrará una sola vez; sin reserva previa, se aplicarán las validaciones de disponibilidad y la política de stock del comercio. Las operaciones deberán usar transacciones e identificadores idempotentes para prevenir reservas, liberaciones o descuentos duplicados y controlar concurrencia.
 
 El modelo deberá permitir definir reservas parciales y registrar faltantes sin alterar silenciosamente cantidades. La duración predeterminada, reglas de renovación, tratamiento de modificaciones y demás condiciones se precisarán en los casos de uso y el diseño PostgreSQL. Esta sección expresa requisitos conceptuales y no implica implementación.
+
+## Atención parcial y entregas de pedidos
+
+**Decisión confirmada:** un pedido del catálogo podrá atenderse en forma parcial. El modelo deberá conservar las cantidades originalmente solicitadas, la propuesta de atención parcial del comercio y la aceptación o rechazo expreso del cliente, con fecha/hora y detalle de los renglones/cantidades aceptados.
+
+Se deberán representar una o varias entregas parciales vinculadas al pedido, cada una con sucursal, fecha/hora, responsable y cantidades efectivamente entregadas por renglón. Las cantidades acumuladas entregadas no podrán superar las cantidades acordadas y pendientes. El remanente podrá permanecer pendiente por acuerdo entre las partes o cancelarse mediante una acción explícita con motivo e historial.
+
+La venta se vinculará al pedido y corresponderá únicamente a las cantidades efectivamente entregadas en cada operación de entrega, sin duplicar ventas ni movimientos de stock ante reintentos. El pedido alcanzará el estado entregado cuando no queden cantidades pendientes; si se cancela el remanente, deberá conservarse el detalle de lo entregado y lo cancelado.
+
+Las reservas asociadas se consumirán por cantidades efectivamente entregadas y se liberarán por cantidades canceladas o expiradas. Se requieren controles transaccionales e idempotencia para evitar excedentes y duplicaciones. Los detalles de cardinalidad pedido-entregas-ventas, precios en entregas sucesivas, plazos y estados específicos se validarán en los casos de uso y diseño PostgreSQL. Esta sección define requisitos conceptuales y no implica implementación.

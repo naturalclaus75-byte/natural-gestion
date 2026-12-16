@@ -785,3 +785,12 @@ Una misma compra podrá cancelarse combinando el saldo a favor del cliente con u
 ## Decisión confirmada: ventas a cuenta corriente sin pago inicial
 
 Se permitirá entregar/retirar una compra sin recibir un pago al momento de la operación. El importe total o parcial no pagado quedará registrado como saldo pendiente en la cuenta corriente del cliente. La venta conservará su documento, sucursal, fecha, usuario y condiciones originales. Los cobros posteriores podrán realizarse en uno o varios pagos y con distintos medios habilitados. La autorización de ventas a crédito, los límites por cliente y los permisos para habilitarlas deberán ser configurables y se definirán en el relevamiento de políticas de crédito.
+
+
+## Decisión confirmada: límite de crédito por cliente y autorización de excepciones
+
+Cada comercio podrá configurar un límite de deuda por cliente. La política y su valor serán comunes a todas las sucursales del comercio, para que una deuda generada en cualquier sucursal compute en la evaluación consolidada del mismo cliente.
+
+Antes de confirmar una venta que deje deuda pendiente, el sistema calculará la exposición del cliente en el comercio considerando los saldos de cuenta corriente vigentes y el nuevo importe que quedaría financiado, descontando pagos y créditos válidamente aplicados. Si la operación hace que se alcance o supere el límite configurado, la venta a crédito quedará bloqueada para usuarios sin autorización especial. Un usuario con permiso específico podrá autorizar la excepción y continuar.
+
+La excepción deberá registrar usuario autorizador, fecha/hora del servidor, cliente, comercio, sucursal, venta, límite vigente, deuda previa, importe adicional, exposición resultante y motivo. La autorización no modifica el límite ni habilita automáticamente futuras ventas. La validación debe ser transaccional y protegerse ante ventas concurrentes desde distintas sucursales o dispositivos; el servidor es la autoridad final. Las operaciones offline no podrán dar por autorizada una excepción que requiera validación central.

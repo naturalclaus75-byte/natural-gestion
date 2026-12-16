@@ -149,3 +149,21 @@ El tratamiento funcional de descuentos e impuestos queda definido. M2 continúa 
 4. Incorporar tablas, claves, snapshots, restricciones y RLS al diccionario físico antes de generar DDL.
 
 La decisión es documental; no implica que exista lógica implementada, DDL ni base de datos.
+
+## 9. Decisión confirmada: distribución de residuos del descuento general
+
+Se confirma el método de mayores restos para distribuir el descuento general proporcional entre renglones:
+
+1. Calcular las cuotas proporcionales exactas en unidades de la escala mínima de redondeo de la moneda.
+2. Asignar inicialmente la parte entera de cada cuota.
+3. Distribuir las unidades residuales a los renglones con mayores restos fraccionarios.
+4. Resolver empates por el orden original de los renglones.
+5. Verificar que la suma de asignaciones coincida exactamente con el descuento general de cabecera.
+
+El método debe ser determinista e idéntico en servidor y Android. El snapshot conserva la asignación efectiva por renglón y el orden de desempate. Se deberá crear una batería común de pruebas, incluyendo empates, descuentos pequeños, importes iguales y monedas con distintas escalas.
+
+### Impacto en hallazgo M2
+
+La distribución de residuos del descuento general queda definida funcionalmente. M2 sigue parcialmente resuelto por los requisitos fiscales y de comprobantes aún pendientes, además de las tolerancias y reglas de conciliación que deban validarse. No se habilita todavía el DDL definitivo.
+
+La decisión es documental; no implica lógica implementada ni base de datos creada.

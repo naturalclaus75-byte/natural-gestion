@@ -268,3 +268,10 @@ La arquitectura permitirá cancelar una compra mediante una combinación de cré
 ## Decisión confirmada: ventas con saldo financiado en cuenta corriente
 
 La arquitectura admitirá ventas entregadas sin cobro inicial, registrando el importe impago como cuenta por cobrar del cliente. La operación podrá cancelarse posteriormente mediante uno o varios pagos y medios diferentes, o mediante crédito disponible del cliente, respetando las reglas de aplicación ya confirmadas. La venta y su saldo no se confunden con el movimiento de caja: solo los cobros efectivamente recibidos generan los movimientos financieros correspondientes. Las políticas de autorización y límites de crédito quedan configurables y pendientes de especificación.
+
+
+## Decisión confirmada: control de límite de crédito por cliente
+
+La política de crédito se configura por comercio y cliente y se comparte entre sus sucursales. Antes de confirmar una venta a crédito, el backend evalúa la exposición consolidada del cliente (saldo pendiente vigente más el nuevo importe financiado, menos pagos y créditos aplicados). Si la operación alcanza o supera el límite, se bloquea para el usuario común y solo puede continuar mediante autorización de un usuario con permiso especial.
+
+La excepción es puntual: no aumenta ni reemplaza el límite configurado. Se registra como evento auditable relacionado con la venta y conserva el autorizador, el motivo, el límite y la exposición evaluados, la sucursal y la fecha/hora del servidor. La verificación y la confirmación deben compartir una transacción o mecanismo de serialización que impida autorizaciones eludidas por ventas simultáneas entre sucursales. Una operación offline no puede presumir una autorización central ni confirmar una excepción sin validación del servidor.

@@ -55,3 +55,4 @@ Consultar:
 - [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)
 - [Matriz de base de datos SQLite de referencia](docs/MATRIZ_BASE_DATOS_NATURAL_CLAUS.md)
 - [Relevamiento de operaciones comerciales](docs/RELEVAMIENTO_OPERACIONES_COMERCIALES.md)
+- [Relevamiento de importaciones, informes, catálogo y copias de seguridad](docs/RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md)

@@ -667,3 +667,15 @@ Antes del DDL se deberán formalizar el tratamiento de descuentos e impuestos, l
 - Snapshot: cada documento confirmado conserva importes originales, descuentos de renglón, descuento general distribuido, base imponible, categoría/tasa/condición fiscal, importe de impuesto y total resultante. Las modificaciones posteriores de listas, tasas o configuración no alteran históricos.
 
 El modelo relacional deberá permitir varias categorías/tasas por documento y renglón, conservar la versión de la regla fiscal aplicada y registrar ajustes explícitos de conciliación. Tasas, exenciones y reglas fiscales serán parametrizadas por jurisdicción; no se codifican alícuotas ni se declara cumplimiento fiscal hasta validar requisitos legales y de comprobantes.
+
+### Algoritmo de asignación del descuento general — mayores restos
+
+**Decisión confirmada:** la asignación proporcional se resolverá mediante el método de mayores restos, operando en unidades de la escala mínima de redondeo de la moneda:
+
+- Calcular cuotas proporcionales exactas a partir de los importes de renglón anteriores al descuento general.
+- Asignar inicialmente a cada renglón la parte entera de su cuota en unidades de redondeo.
+- Distribuir las unidades que resten a los renglones con mayores restos fraccionarios.
+- Resolver empates por el orden original de los renglones.
+- Garantizar que la suma de las asignaciones por renglón sea exactamente igual al descuento general de cabecera.
+
+El documento debe persistir el descuento total, la asignación final por renglón y el orden utilizado para resolver empates. El algoritmo y su precisión intermedia deben ser iguales en servidor y Android para evitar divergencias.

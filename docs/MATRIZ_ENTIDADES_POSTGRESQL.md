@@ -326,3 +326,13 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 - El saldo disponible se deriva de los anticipos/pagos recibidos menos las aplicaciones y reversiones válidas.
 - Cada aplicación referencia el pago de origen y el documento de destino, y conserva comercio, sucursal, usuario, fecha e importe.
 - La restricción debe validarse en servidor y en las operaciones online; cualquier operación offline futura deberá respetarla al sincronizar.
+
+
+
+## Aclaración confirmada: límite de aplicación de créditos de clientes
+
+- El crédito se aplica automáticamente hasta cubrir el importe pendiente de la compra, sin excederlo.
+- Si el saldo a favor es mayor que la compra, el remanente continúa disponible en la cuenta corriente del mismo cliente y comercio.
+- No se exige consumir todo el crédito en una única compra.
+- El remanente no es reembolsable ni transferible a otro cliente.
+- La aplicación debe ser atómica, idempotente y auditable; la suma aplicada no puede superar ni el crédito disponible ni el saldo pendiente del documento.

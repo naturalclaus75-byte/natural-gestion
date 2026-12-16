@@ -519,3 +519,11 @@ Los detalles de restricciones, claves únicas y transacciones se resolverán en 
 Si el cliente confirma que mantiene el pedido, el comercio podrá renovar la reserva. La renovación registrará responsable, fecha/hora y nuevo vencimiento. Al vencer, las cantidades aún reservadas se liberarán automáticamente, con registro auditable e idempotencia.
 
 La expiración de la reserva no cancela automáticamente el pedido: este podrá permanecer pendiente de revisión. Para continuar con la atención deberá verificarse nuevamente la disponibilidad. Los avisos previos, cantidad de renovaciones y manejo de reservas parcialmente consumidas se detallarán en casos de uso.
+
+## Configuración de costos de envío
+
+**Decisión confirmada:** el comercio podrá ofrecer envíos gratuitos, tarifa fija por pedido, tarifas según zona, envío gratuito desde un importe mínimo de compra y tarifas particulares por sucursal.
+
+El costo de envío se mostrará separado de los productos y quedará registrado en el pedido y, cuando corresponda, en la venta. El pedido conservará las condiciones informadas al cliente, aunque el comercio cambie posteriormente sus tarifas.
+
+Para pedidos con entregas parciales y varias ventas vinculadas, se deberá evitar duplicar el costo de envío. La forma de distribuirlo entre entregas, zonas, mínimos, vigencias y excepciones se detallará en los casos de uso.

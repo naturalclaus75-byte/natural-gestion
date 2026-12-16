@@ -834,3 +834,8 @@ No se generará una alerta automática cuando llegue la fecha prevista de una pr
 ## Decisión confirmada: una sola promesa activa por cliente
 
 Un cliente no podrá mantener más de una promesa de pago activa simultáneamente dentro del mismo comercio. El sistema deberá impedir el registro o la activación de una segunda promesa mientras exista otra activa para ese cliente. Las promesas anteriores se conservarán para consulta e historial. Los estados que liberan la posibilidad de registrar una nueva promesa deberán precisarse en el diseño detallado del ciclo de vida.
+
+
+## Decisión confirmada: vencimiento automático de promesas de pago
+
+Si llega la fecha prevista de una promesa y no se registró el pago correspondiente, el sistema cambiará automáticamente su estado a «Incumplida». Ese estado dejará de contar como promesa activa y permitirá registrar una nueva promesa para el cliente. El cambio de estado no generará alertas, no constituye un pago ni modifica el saldo, el vencimiento original de la deuda, el cálculo de mora o las reglas de bloqueo de nuevas ventas a crédito. El pago se considerará realizado únicamente cuando se registre y aplique válidamente por los mecanismos habituales.

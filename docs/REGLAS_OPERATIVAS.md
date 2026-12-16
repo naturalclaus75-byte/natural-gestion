@@ -747,3 +747,17 @@ Los medios de pago se administrarán desde la configuración del comercio y podr
 La definición del medio es común al comercio; la habilitación determina en qué sucursales puede utilizarse. Los cobros y pagos conservarán el medio efectivamente utilizado, comercio, sucursal, fecha, importe, usuario y vínculo con la operación correspondiente. La configuración posterior no modificará operaciones históricas.
 
 La clasificación del medio de pago no reemplaza el registro de caja, cuenta bancaria, liquidación de tarjeta, comisión, retención o conciliación. Esos movimientos financieros deberán modelarse y vincularse explícitamente, evitando considerar que una venta cobrada equivale necesariamente a fondos ya acreditados.
+
+
+## Cobros parciales, pagos múltiples y anticipos de clientes (decisión confirmada)
+
+Una venta podrá cancelarse mediante uno o varios pagos, incluso combinando distintos medios (por ejemplo, efectivo y transferencia). Cada pago será un registro independiente, con fecha, importe, moneda, medio, sucursal, caja/cuenta cuando corresponda, usuario y referencia/idempotencia. La suma aplicada a la venta no podrá superar el importe pendiente, salvo que el excedente se registre explícitamente como anticipo o saldo a favor del cliente.
+
+Se admitirán:
+- Cobros parciales: la venta conserva el saldo pendiente hasta completar su cancelación.
+- Pagos combinados: varios medios y/o varios pagos para una misma venta.
+- Anticipos: importes recibidos antes de una venta o aún no aplicados; se mantienen como crédito disponible del cliente.
+- Aplicación de anticipos: total o parcial a una o varias ventas, conservando trazabilidad del origen y destino.
+- Saldos pendientes: se calculan a partir del total documental menos pagos y créditos efectivamente aplicados; no se editan manualmente.
+
+El pago recibido y su aplicación a una venta son hechos relacionados pero diferenciados: un pago no debe duplicarse al aplicarse, dividirse o reasignarse. Los pagos no aplicados permanecen como saldo a favor/anticipo. Los cambios, devoluciones y reversiones se registran con movimientos compensatorios auditables. La condición de pago de la venta (pendiente, parcial o pagada) se deriva de las aplicaciones vigentes.

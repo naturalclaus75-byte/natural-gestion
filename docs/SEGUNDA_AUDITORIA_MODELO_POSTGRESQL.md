@@ -428,3 +428,16 @@ Los usuarios con permiso específico de auditoría podrán consultar el historia
 El resultado mostrará la trazabilidad necesaria para identificar quién accedió, cuándo, a qué recurso y con qué resultado, sin exponer innecesariamente el contenido sensible consultado. La consulta será de solo lectura y sus accesos y exportaciones, si se habilitan, quedarán registrados en la auditoría común. Esta decisión no concede acceso a los datos subyacentes que el usuario no esté autorizado a consultar; el permiso de auditoría habilita la revisión de los eventos, no amplía los permisos operativos sobre clientes o finanzas.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: auditoría de consultas al propio historial de auditoría
+
+Incorporar a la auditoría del modelo los siguientes controles obligatorios:
+- Toda consulta al historial de auditoría genera un evento de acceso, tanto si es permitida como denegada.
+- El evento identifica actor/membresía, tenant, sucursal/alcance, timestamp de servidor, tipo de historial, período, filtros, resultado y correlación de solicitud.
+- Las exportaciones conservan su evento propio y se relacionan con la consulta que las originó cuando corresponda.
+- Los filtros no deben duplicar el contenido sensible consultado ni almacenar secretos.
+- El mecanismo evita recursión al registrar el acceso y mantiene idempotencia ante reintentos.
+- Los eventos son inmutables, append-only y de conservación indefinida, con integridad verificable.
+- Las pruebas cubren consulta permitida/denegada, filtros y alcances, exportación, reintentos, ausencia de recursión, protección de datos y preservación en backup/restauración.
+
+La auditoría deberá verificar que el permiso para consultar eventos no amplíe el permiso operativo sobre los datos subyacentes. Esta adición es documental; no hay DDL ni implementación.

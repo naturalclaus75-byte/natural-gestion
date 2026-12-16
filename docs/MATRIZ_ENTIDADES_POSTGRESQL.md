@@ -548,3 +548,15 @@ Esta decisión es documental y no implica implementación.
 La matriz deberá contemplar que los eventos de consulta del historial de auditoría se almacenan en el mecanismo común de eventos de auditoría, identificando explícitamente esta clase de evento. Sus atributos mínimos son actor/membresía, tenant, alcance/sucursales, timestamp de servidor, tipo de historial, período consultado, filtros estructurados, resultado y correlación/idempotencia. Los filtros deben evitar contenido sensible completo y secretos.
 
 La exportación se conserva como evento diferenciado y relacionado con la consulta de origen cuando corresponda. Deben documentarse las restricciones de solo anexado, inmutabilidad, conservación indefinida, integridad referencial y prevención de recursión. No se prescribe todavía una tabla física ni DDL definitivo.
+
+
+## Decisión confirmada: canales múltiples para alertas de auditoría
+
+Cada comercio podrá seleccionar varios canales simultáneos para recibir alertas derivadas de eventos de auditoría. Los canales previstos son notificaciones dentro de NaturalGestion, correo electrónico y WhatsApp. La configuración podrá habilitar uno, varios o todos los canales disponibles, según las capacidades y configuraciones vigentes del comercio.
+
+La selección de canales no modifica los criterios de detección, severidad, autorización ni trazabilidad de la alerta. El sistema deberá conservar el evento que originó la alerta, destinatarios o grupos de destino, canales seleccionados, fecha/hora de generación y de cada intento de entrega, resultado y referencia del proveedor cuando corresponda. Los fallos de un canal no deberán borrar la alerta ni impedir registrar el resultado de los demás canales. Los reintentos deberán ser controlados e idempotentes para evitar notificaciones duplicadas.
+
+WhatsApp y correo requerirán configuración válida del canal y destinatarios autorizados; no se presumirá que están conectados ni se enviará información sensible innecesaria en el mensaje. La notificación interna deberá permanecer consultable según permisos. Las preferencias de canal y los cambios de configuración serán auditables.
+
+Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
+La matriz deberá contemplar configuración de canales por comercio y entidades/relaciones para alerta, canal de entrega, destinatario, intento, estado y referencia del proveedor, con tenant_id y trazabilidad. No definir aún tablas físicas ni DDL.

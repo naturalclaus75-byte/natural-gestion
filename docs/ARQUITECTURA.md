@@ -447,3 +447,10 @@ La arquitectura deberá desacoplar la detección de alertas de la entrega multic
 El motor de alertas clasificará cada alerta en uno de cuatro niveles: informativa, advertencia, alta o crítica. La evaluación utilizará reglas versionadas y configurables, con valores predeterminados seguros. La severidad deberá permanecer independiente de los canales y estados de entrega: un fallo de notificación no reduce la severidad. Las reclasificaciones se conservarán de forma trazable y no alterarán el evento de auditoría de origen.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: envío inmediato de alertas críticas
+
+El despachador de notificaciones deberá separar la cola prioritaria de alertas críticas del procesamiento ordinario, iniciando su entrega sin esperar ventanas periódicas ni lotes normales. La prioridad se aplicará a los canales configurados y disponibles para el comercio. El diseño contemplará límites técnicos, idempotencia, reintentos controlados, fallos parciales y registro de tiempos por canal. La entrega inmediata no significa garantizar recepción instantánea por redes o proveedores externos; se medirá y conservará el tiempo real de procesamiento y la respuesta del proveedor.
+
+Esta decisión es documental y no implica implementación.

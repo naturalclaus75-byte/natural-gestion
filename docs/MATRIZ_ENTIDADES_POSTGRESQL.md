@@ -421,3 +421,16 @@ La matriz describe requisitos; no representa tablas o restricciones ya implement
 | Liberación | Depende de estados terminales aún por definir. | Formalizar catálogo y transiciones de estado antes del DDL. |
 
 La matriz describe requisitos; no representa tablas o restricciones ya implementadas.
+
+
+## Promesas de pago: vencimiento automático e incumplimiento
+
+| Elemento | Regla funcional confirmada | Control para el diseño físico |
+|---|---|---|
+| Fecha prevista alcanzada sin pago correspondiente | Cambiar automáticamente el estado a «Incumplida». | Proceso idempotente, auditable y coordinado con cobros y altas concurrentes. |
+| Unicidad de promesa activa | La promesa incumplida deja de ocupar el único cupo activo del cliente en el comercio. | El estado «Incumplida» debe quedar excluido del índice/restricción de promesa activa. |
+| Nueva promesa | Se permite registrar una nueva promesa luego de la transición a «Incumplida». | Validación transaccional de unicidad por comercio y cliente. |
+| Efectos colaterales | No genera alertas, pagos, aplicaciones ni movimientos de caja; no altera deuda, vencimientos, mora o bloqueo de crédito. | Asegurar que la transición de estado no invoque procesos financieros ni notificaciones. |
+| Precisión pendiente | Zona horaria/instante de corte y tratamiento de pagos parciales o múltiples documentos. | Definir antes del DDL y cubrir con pruebas de límites y concurrencia. |
+
+La matriz describe requisitos; no representa tablas o restricciones ya implementadas.

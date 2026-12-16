@@ -453,3 +453,10 @@ WhatsApp y correo requerirán configuración válida del canal y destinatarios a
 
 Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
 La revisión del modelo deberá comprobar aislamiento por comercio, permisos sobre destinatarios y configuración, no exposición de datos sensibles, estados por canal independientes, idempotencia, reintentos, fallos parciales, auditoría de cambios y preservación de la alerta aunque falle la entrega. Verificar que ningún canal se considere operativo sin configuración y credenciales válidas.
+
+
+## Decisión confirmada: niveles de severidad de alertas
+
+Verificar que el modelo distinga los cuatro niveles de severidad (informativa, advertencia, alta y crítica), preserve la regla/versión que determinó cada clasificación y registre reclasificaciones sin sobrescribir datos históricos. Comprobar que severidad no se confunda con resultado del evento ni con estado de entrega, y que fallos de canales no alteren la clasificación.
+
+Esta decisión es documental y no implica implementación.

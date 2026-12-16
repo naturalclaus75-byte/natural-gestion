@@ -113,3 +113,22 @@ La validación del estado deberá realizarse en servidor y aplicarse de forma un
 
 La pasarela/proveedor de pagos, reintentos de cobro, catálogo de planes, límites, cancelación y cierre definitivo de cuentas quedan pendientes de definición. Este apartado describe arquitectura objetivo y reglas acordadas, no componentes implementados.
 
+## Cancelación y eliminación controlada de comercios
+
+La plataforma deberá gestionar la cancelación y el ciclo de vida de datos por tenant como un proceso separado del estado de pago corriente.
+
+Comportamiento funcional confirmado:
+
+- El comercio puede solicitar la cancelación en cualquier momento.
+- Mantiene operación normal hasta finalizar el período ya abonado.
+- Desde esa fecha pasa a modo de solo lectura y puede consultar/exportar sus propios datos.
+- Se conserva la información durante 90 días desde la finalización del servicio.
+- Durante esa ventana el administrador puede solicitar una exportación completa.
+- Al finalizar la ventana, los datos podrán eliminarse definitivamente, previa notificación y sujeto a obligaciones legales de conservación.
+- Una obligación legal de retención prevalece sobre el plazo general y deberá limitar la retención a los datos alcanzados por ella.
+- Todo el proceso será auditable y aislado por tenant.
+
+Los controles de autorización deberán impedir escrituras desde web, API y Android durante el modo de solo lectura. Los trabajos de exportación y eliminación deberán ejecutarse en servidor, con alcance de tenant validado y sin posibilidad de afectar datos de otros comercios. La eliminación deberá contemplar base de datos, archivos y copias según una política de retención y expiración coherente.
+
+Los formatos y contenidos de la exportación, avisos, tratamiento de copias de seguridad, retenciones legales y prueba de eliminación se definirán antes de implementar este proceso. Este apartado describe la arquitectura objetivo y la política acordada, no una función ya implementada.
+

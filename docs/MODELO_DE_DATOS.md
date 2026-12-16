@@ -928,3 +928,7 @@ Esta decisión es documental y no implica implementación.
 El modelo deberá separar el estado de ciclo de vida de la alerta de los estados de entrega por canal. Para alertas críticas se conservará su presencia pendiente de atención hasta una acción explícita de usuario autorizado. Registrar revisiones y atención con actor/membresía, timestamp de servidor, estado anterior/nuevo, observación y vínculo a la alerta original. Mantener historial append-only; no confundir notificada, vista, revisada y atendida. El estado de atención no modifica ni elimina el evento de auditoría de origen.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: escalamiento automático de alertas críticas no atendidas
+
+El modelo deberá representar la política de escalamiento configurable por comercio (plazos, etapas y responsables/grupos de destino), su versión vigente y las ejecuciones concretas de escalamiento. Cada ejecución conservará alerta relacionada, etapa, vencimiento evaluado, timestamp de servidor, destinatarios, canales y resultados independientes de entrega, con claves de idempotencia y correlación. El escalamiento no modificará el estado de atención ni cerrará la alerta; solo una atención explícita de usuario autorizado podrá hacerlo. Las políticas y sus cambios serán auditables y no reescribirán ejecuciones históricas. Cantidad de etapas, repetición y plazos máximos siguen pendientes. No implica DDL ni implementación.

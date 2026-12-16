@@ -532,3 +532,13 @@ El modelo deberá conservar el estado actual y un historial inmutable de transic
 La aceptación del pedido no creará por sí sola una venta ni un cobro. La conversión a venta será una operación explícita y trazable, con vínculo entre pedido y venta. Se deberán aplicar restricciones transaccionales e idempotencia para evitar conversiones duplicadas. La venta conservará sus propios snapshots económicos y la sucursal correspondiente.
 
 Las reglas de reserva de stock, conversiones parciales, transiciones excepcionales y cardinalidad entre pedido y venta se definirán en los casos de uso y en la validación del modelo PostgreSQL. Esta sección establece requisitos conceptuales y no implica implementación.
+
+## Reservas de stock de pedidos
+
+**Decisión confirmada:** la recepción de un pedido del catálogo no genera una reserva automática. Al aceptar el pedido, el comercio podrá optar por reservar las cantidades disponibles.
+
+El modelo deberá distinguir stock físico, stock reservado y stock disponible. Cada reserva deberá vincularse al pedido, comercio, sucursal y renglones/productos, con cantidades, estado, fecha de creación, vencimiento configurable y actor que la confirmó. Se conservará el historial de creación, modificación, liberación, vencimiento y consumo de reservas.
+
+La cancelación o expiración liberará las cantidades comprometidas. Al convertir un pedido a venta, la reserva se consumirá y el movimiento de salida se registrará una sola vez; sin reserva previa, se aplicarán las validaciones de disponibilidad y la política de stock del comercio. Las operaciones deberán usar transacciones e identificadores idempotentes para prevenir reservas, liberaciones o descuentos duplicados y controlar concurrencia.
+
+El modelo deberá permitir definir reservas parciales y registrar faltantes sin alterar silenciosamente cantidades. La duración predeterminada, reglas de renovación, tratamiento de modificaciones y demás condiciones se precisarán en los casos de uso y el diseño PostgreSQL. Esta sección expresa requisitos conceptuales y no implica implementación.

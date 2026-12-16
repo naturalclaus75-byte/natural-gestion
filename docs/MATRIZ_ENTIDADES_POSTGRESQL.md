@@ -1,0 +1,241 @@
+# Matriz maestra de entidades — modelo PostgreSQL NaturalGestion
+
+**Estado:** especificación relacional para revisión; no es DDL ni acredita implementación.  
+**Ámbito:** multiempresa y multisucursal desde la primera versión.  
+**Regla común:** las tablas tenant-scoped incorporan `business_id`; las de sucursal incorporan además `branch_id`. Las relaciones comerciales usan FK compuestas para impedir cruces entre comercios. UUID como PK salvo catálogos globales controlados. Importes `NUMERIC`, cantidades `NUMERIC` según unidad; fechas en UTC.
+
+## 1. Convenciones de ámbito y ciclo de vida
+
+| Código | Ámbito | Claves de pertenencia |
+|---|---|---|
+| G | Global/plataforma | PK global; sin `business_id` |
+| T | Comercio/tenant | `business_id`, PK y FK compuestas con tenant |
+| B | Sucursal | `business_id + branch_id`, además de PK |
+| H | Histórico/ledger | T o B; append-only, reversión compensatoria |
+| X | Integración/operación técnica | Tenant y/o dispositivo; retención operacional definida |
+
+- **G:** identidades globales, catálogo de permisos y definiciones de planes.
+- **T:** catálogo compartido del comercio, clientes, proveedores, configuración comercial y Club.
+- **B:** stock, cajas, operaciones y costos de cada sucursal.
+- **H:** movimientos confirmados no se actualizan ni eliminan; correcciones por eventos compensatorios.
+- **X:** importaciones, sincronización, exportaciones, notificaciones y auditoría; payloads sensibles minimizados y con retención explícita.
+
+Las filas de catálogo compartido no se duplican por sucursal. El acceso a una sucursal requiere membresía activa, permiso y alcance válido.
+
+## 2. Identidad, tenant y autorización
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `users` | G | `id`; email normalizado UNIQUE | Identidad global; autenticación delegada, sin contraseñas en claro |
+| `businesses` | T raíz | `id` | Tenant; estado y zona horaria |
+| `branches` | B | `id`; UNIQUE(`business_id,code`) | FK tenant; UNIQUE(`business_id,id`); una principal activa por comercio |
+| `business_memberships` | T | `id`; UNIQUE(`business_id,user_id`) | FK a users y businesses; estado invitada/activa/suspendida/revocada |
+| `roles` | T | `id`; UNIQUE(`business_id,code`) | Roles plantilla o personalizados dentro del comercio |
+| `permissions` | G | `id`; UNIQUE(`code`) | Catálogo de permisos de plataforma |
+| `role_permissions` | T | PK compuesta(`business_id,role_id,permission_id`) | FK compuesta a roles; permiso global |
+| `membership_roles` | T | PK compuesta(`business_id,membership_id,role_id`) | Asigna uno o varios roles a membresía |
+| `membership_branch_scopes` | T | PK(`membership_id`) | `all_branches` o `selected_branches`; un único modo vigente |
+| `membership_branches` | B | PK(`membership_id,branch_id`) | FK compuesta a membresía y sucursal del mismo tenant; solo para alcance seleccionado |
+| `business_settings` | T | PK(`business_id,key`) | Configuración exclusiva del comercio |
+| `branch_settings` | B | PK(`business_id,branch_id,key`) | Solo parámetros expresamente sobrescribibles por sucursal |
+
+**Autorización:** no basta con FK/RLS. Cada solicitud valida identidad, membresía activa, rol/permisos, alcance de sucursal y estado de suscripción. Contexto tenant se establece por transacción; rol DB no puede omitir RLS.
+
+## 3. Catálogo, precios y costos
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `categories` | T | `id`; UNIQUE(`business_id,name,parent_id`) según política de nulos | Jerarquía dentro del mismo tenant |
+| `units_of_measure` | G/T | `id` o código tenant | Unidad y precisión controladas |
+| `unit_conversions` | T | `id`; UNIQUE(`business_id,from_unit,to_unit`) | Factor positivo; conversiones coherentes y versionadas |
+| `products` | T | `id`; SKU y barcode únicos cuando estén informados | FK categoría/unidad compuestas; baja lógica |
+| `product_branch_settings` | B | UNIQUE(`business_id,branch_id,product_id`) | Habilitación, mínimo, reposición y ubicación |
+| `product_presentations` | T | `id`; UNIQUE(`business_id,product_id,code`) | Factor positivo a unidad base; presentación y redondeo |
+| `costing_policies` | T | `id`; una política vigente | Método último costo o promedio ponderado; uniforme en sucursales |
+| `costing_policy_history` | H/T | `id` | Vigencia no solapada, autorización y transición no retroactiva |
+| `product_branch_cost_state` | B | UNIQUE(`business_id,branch_id,product_id`) | Proyección de cantidad/valor/costo vigente, reconciliable |
+| `product_cost_events` | H/B | `id`; idempotencia única | Recepciones, ajustes, transferencias y cambios de valuación |
+| `price_lists` | T | `id` | Versiones y vigencias por comercio |
+| `product_prices` | T/B | `id` | Precio general o excepción por sucursal; vigencias no solapadas por producto/alcance |
+| `price_history` | H/T | `id` | Registro inmutable de cambios y autoría |
+
+Precios y costos son conceptos distintos. Precio efectivo: excepción vigente por producto/sucursal, si existe; de lo contrario, precio general. El costo se lleva por sucursal aunque el método se elija por comercio.
+
+## 4. Inventario, reservas y transferencias
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `inventory_balances` | B | UNIQUE(`business_id,branch_id,product_id`) | Proyección reconciliable; no es fuente histórica |
+| `inventory_movements` | H/B | `id`; UNIQUE(`business_id,idempotency_key`) | Libro append-only; producto/sucursal tenant-consistentes |
+| `stock_reservations` | B | `id` | Pedido, sucursal, estado, expiración; reserva no mayor al disponible bajo bloqueo transaccional |
+| `stock_reservation_items` | B | `id`; UNIQUE(`reservation_id,product_id`) | Cantidad reservada/consumida/liberada; no exceder saldo |
+| `stock_reservation_events` | H/B | `id`; idempotencia única | Alta, renovación, consumo, liberación, expiración |
+| `stock_transfers` | B | `id` | Origen y destino distintos, ambos del mismo tenant; estados y fechas |
+| `stock_transfer_items` | B | `id`; UNIQUE(`transfer_id,product_id`) | Cantidad/costo origen; restricciones de cantidad positiva |
+| `stock_transfer_dispatches` | H/B | `id` | Despacho reduce stock origen y crea tránsito atómicamente |
+| `stock_transfer_receipts` | H/B | `id` | Una o varias recepciones parciales; solo recibido ingresa a destino |
+| `stock_transfer_receipt_items` | H/B | `id` | Cantidad recibida por renglón; acumulado no supera despachado |
+| `stock_transfer_discrepancies` | H/B | `id` | Faltante/daño/pérdida, motivo y responsable; resolución auditada |
+| `stock_transfer_charges` | B | `id` | Flete/gasto relacionado, separado de mercadería |
+| `stock_transfer_charge_allocations` | H/B | `id` | Prorrateo por importe, cantidad o peso; no duplicar capitalización |
+
+Transferencias: destino recibe costo contable de origen al despacho. Flete solo se incorpora al costo si se decide explícitamente, guardando base y prorrateo. Cantidad en tránsito no es stock disponible.
+
+## 5. Compras, proveedores, ventas y cuentas corrientes
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `suppliers` | T | `id`; claves externas normalizadas únicas cuando aplique | Agenda común |
+| `purchases` | B | `id`; UNIQUE(`business_id,branch_id,document_type,document_number`) cuando aplique | Proveedor tenant; sucursal receptora |
+| `purchase_items` | B | `id` | Cantidad solicitada, recibida y pendiente |
+| `purchase_receipts` | B/H | `id`; idempotencia única | Recepciones parciales; afecta stock y costo atómicamente |
+| `purchase_receipt_items` | B/H | `id` | Cantidad recibida por renglón; no superar pendiente |
+| `purchase_returns` | B/H | `id` | Vinculada a compra y sucursal; parcial o total |
+| `purchase_return_items` | B/H | `id` | No devolver más que cantidad recibida no devuelta |
+| `clients` | T | `id` | Ficha única por comercio, no por sucursal |
+| `sales` | B/H | `id`; UNIQUE idempotencia | Una sucursal; snapshots de cliente, precio, moneda y totales |
+| `sale_items` | B/H | `id` | Snapshot de producto/presentación, cantidad, costo y precio |
+| `sale_returns` | B/H | `id` | Devolución parcial/total vinculada a venta |
+| `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido menos devoluciones previas |
+| `receivables` | T/B | `id` | Obligación de cliente originada por venta/documento |
+| `receivable_payments` | B/H | `id` | Cobro con sucursal receptora, fecha y usuario |
+| `payment_components` | B/H | `id` | Suma de componentes = importe del cobro/pago |
+| `receivable_applications` | H/T | `id` | Aplicación a deuda; suma no supera saldo disponible ni obligación |
+| `customer_credit_ledger` | H/T | `id` | Anticipos, créditos, aplicaciones, reintegros y reversiones |
+| `payables` | T/B | `id` | Obligaciones a proveedor; cuenta corriente compartida por proveedor/comercio |
+| `supplier_payments` | B/H | `id` | Sucursal pagadora; pagos parciales/compuestos |
+| `payable_applications` | H/T | `id` | Aplicación de pagos a obligaciones; no sobregirar |
+| `supplier_credit_ledger` | H/T | `id` | Anticipos, notas de crédito, aplicaciones y reintegros |
+| `expenses` | T/B | `id` | Gasto de comercio o imputado a sucursal, con fuente única |
+| `expense_payments` | B/H | `id` | Pagos parciales y medios |
+| `expense_allocations` | H/T | `id` | Distribución de gasto entre sucursales o costos sin duplicar gasto |
+| `acquisition_cost_allocations` | H/B | `id` | Asignación de flete/otros costos a recepción y productos |
+
+Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se almacenan como un booleano editable. La operatoria offline inicial excluye pagos a proveedores, anticipos y aplicaciones de créditos.
+
+## 6. Cajas, fondos y conciliación
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `cash_registers` | B | `id`; UNIQUE(`business_id,branch_id,code`) | Caja pertenece a una sucursal |
+| `cash_sessions` | B/H | `id` | Una sesión abierta por caja mediante índice único parcial/constraint equivalente |
+| `cash_movements` | B/H | `id`; idempotencia única | Ingresos/retiros/cobros/pagos asociados a sesión cuando corresponda |
+| `cash_counts` | B/H | `id` | Arqueo por sesión y medio; declarado vs teórico |
+| `internal_cash_transfers` | B/H | `id` | Origen/destino; despacho y recepción, no movimiento instantáneo |
+| `payment_methods` | T | `id` | Catálogo configurado por comercio |
+| `branch_payment_methods` | B | UNIQUE(`business_id,branch_id,payment_method_id`) | Habilitación vigente por sucursal |
+| `fund_accounts` | T/B | `id` | Caja/banco/cuenta de operador; pertenencia explícita |
+| `settlements` | T/B | `id` | Liquidación de operador y fechas previstas/reales |
+| `settlement_items` | T/B | `id` | Cobros incluidos, sin duplicación en liquidaciones incompatibles |
+| `settlement_adjustments` | H/T | `id` | Comisión, retención, diferencia y ajuste independiente |
+
+La apertura requiere validación online y exclusividad server-side. Una sesión confirmada puede operar offline; cierre offline queda pendiente y bloquea nueva apertura hasta procesarse. Las diferencias no reescriben movimientos originales.
+
+## 7. Club de beneficios
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `loyalty_programs` | T | `id`; una configuración activa | Reglas comunes a todas las sucursales |
+| `loyalty_memberships` | T | `id`; UNIQUE(`business_id,client_id`) | Socio vinculado a cliente común |
+| `loyalty_point_lots` | H/T | `id` | Acreditación, vencimiento fijado y saldo remanente |
+| `loyalty_point_ledger` | H/T | `id`; idempotencia única | Crédito/débito/vencimiento/reversión con sucursal origen |
+| `loyalty_lot_consumptions` | H/T | `id` | Relaciona débito con lotes consumidos FEFO |
+| `loyalty_rewards` | T | `id` | Recompensas comunes |
+| `loyalty_redemptions` | B/H | `id` | Canje online en sucursal; saldo bloqueado transaccionalmente |
+| `loyalty_promotions` | T | `id` | Vigencias y reglas del comercio |
+
+La reversión de puntos ya gastados puede producir saldo negativo; futuras acreditaciones compensan primero esa deuda. Lotes vencidos no se reactivan. Canjes offline fuera de v1.
+
+## 8. Pedidos, catálogo y entregas
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `catalog_settings` | T | PK(`business_id`) | Estado, marca, contacto y configuración |
+| `catalog_products` | T | `id`; UNIQUE(`business_id,product_id`) | Publicación explícita del producto |
+| `catalog_product_media` | T | `id` | Archivos privados y orden editorial |
+| `web_orders` | T/B | `id` | Pedido recibido, sucursal/modalidad y snapshot |
+| `web_order_items` | T/B | `id` | Snapshot de producto, presentación, cantidad y precio |
+| `web_order_events` | H/T | `id` | Historial de estado, actor, motivo y fecha |
+| `order_partial_proposals` | H/T | `id` | Propuesta parcial y respuesta explícita del cliente |
+| `order_deliveries` | B/H | `id` | Entrega parcial, sucursal, modalidad, fecha y responsable |
+| `order_delivery_items` | B/H | `id` | Cantidad entregada acumulada no supera aceptada |
+| `delivery_sales` | H/B | `id`; UNIQUE(`business_id,delivery_id`) | Una entrega genera como máximo una venta |
+| `order_shipping_charges` | T/B | `id` | Tarifa aplicada y snapshot |
+| `order_shipping_allocations` | H/B | `id` | Distribución de envío entre entregas/ventas sin duplicar |
+
+Reservas de 48 horas por defecto, configurables por comercio; se crean solo si el comercio las confirma al aceptar. Expiración libera remanente pero no cancela pedido. Cada entrega parcial puede originar una venta independiente.
+
+## 9. Producción y combos
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `recipes` | T | `id` | Receta común versionada |
+| `recipe_items` | T | `id` | Ingredientes y cantidades |
+| `production_orders` | B/H | `id` | Ejecución en una sucursal |
+| `production_consumptions` | B/H | `id` | Consumo de componentes |
+| `production_outputs` | B/H | `id` | Salida de producto terminado |
+| `combos` / `combo_items` | T | `id` | Composición de catálogo/venta; snapshot al vender |
+
+Consumo y producción deben confirmarse atómicamente en una sola sucursal. Recetas y costos deben quedar versionados para preservar historia.
+
+## 10. SaaS, importaciones, archivos, informes y sincronización
+
+| Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
+|---|---|---|---|
+| `plans` | G | `id`; código único | Prestaciones y límites versionados |
+| `subscriptions` | T | `id` | Una suscripción vigente por comercio |
+| `subscription_events` | H/T | `id` | Cambios de estado, gracia, suspensión y reactivación |
+| `subscription_payments` | H/T | `id` | Cobros, proveedor externo y conciliación |
+| `subscription_notices` | X/T | `id` | Avisos y resultados |
+| `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
+| `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
+| `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |
+| `report_runs` | X/T | `id` | Parámetros, usuario, sucursales, estado |
+| `report_exports` | X/T | `id` | Archivo generado, formato y retención |
+| `notifications` | X/T | `id` | Evento y destinatario lógico |
+| `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
+| `notification_deliveries` | X/T | `id` | Intentos, proveedor y estado |
+| `registered_devices` | X/T | `id`; identificador dispositivo único por tenant | Usuario, sucursal autorizada, revocación y última sincronización |
+| `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
+| `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |
+| `sync_conflicts` | X/T | `id` | Entidad, operación, motivo, revisión y resolución |
+| `audit_events` | H/T | `id` | Actor, tenant, sucursal opcional, entidad y acción |
+
+Los payloads de sincronización deben versionarse. No usar «última escritura gana» en ventas, caja, inventario ni finanzas. Operaciones offline preservadas hasta resolución.
+
+## 11. Restricciones e invariantes obligatorias
+
+| Invariante | Mecanismo PostgreSQL / aplicación transaccional |
+|---|---|
+| Ninguna relación cruza comercios | FK compuestas que incluyan `business_id` |
+| Ninguna operación usa sucursal ajena | FK compuesta(`business_id,branch_id`) y autorización |
+| Una sesión abierta por caja | Índice único parcial por caja donde estado = abierta; apertura con transacción |
+| Idempotencia de operaciones | UNIQUE por tenant y clave idempotente; guardar respuesta de aplicación |
+| Una entrega genera como máximo una venta | UNIQUE(`business_id,delivery_id`) |
+| Cantidad recibida no supera despachada/solicitada | Bloqueo de renglón y validación transaccional |
+| Cantidad devuelta no supera cantidad válida pendiente | Bloqueo de renglón y restricción/validación acumulada |
+| Reserva no excede stock disponible | Bloqueo de saldo o actualización condicional serializable |
+| No doble aplicación de cobro/crédito/pago | Bloqueo de obligación/ledger, saldo derivado y clave idempotente |
+| Componentes de pago suman cabecera | Validación diferida/función transaccional; no confiar solo en CHECK entre filas |
+| Costo promedio actualizado en orden | Bloqueo por producto/sucursal y secuencia de eventos |
+| Lotes Club no se consumen dos veces | Bloqueo de lotes FEFO y UNIQUE de idempotencia |
+| No se elimina operación confirmada | Permisos, triggers/funciones y API solo compensatoria |
+| Vigencias de precios no se solapan en mismo alcance | EXCLUDE constraint sobre rango temporal y clave de alcance, o mecanismo equivalente |
+| Una sucursal principal activa por comercio | Índice único parcial |
+| Email global único normalizado | Índice único sobre email normalizado |
+
+## 12. Borrado, retención y privacidad
+
+- Identidades globales: desactivación/revocación; eliminación sujeta a obligaciones legales y relaciones vigentes.
+- Comercios y sucursales: baja lógica; no borrar físicamente si existen operaciones.
+- Catálogo: baja lógica/versionado; snapshots de documentos conservan descripción y códigos históricos.
+- Ledgers y documentos confirmados: append-only y reversión compensatoria.
+- Archivos: objetos privados por tenant, referencias auditadas; borrar objeto solo tras verificar que no hay referencias y que venció la retención.
+- Datos técnicos/payloads: retención mínima necesaria; no incluir credenciales ni secretos en auditoría.
+- Eliminación de tenant: flujo aislado y verificable, respetando ventana aprobada y retenciones legales.
+
+## 13. Decisiones todavía abiertas antes del DDL
+
+No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes del esquema final: proveedor y estrategia de autenticación/API; proveedor de pagos SaaS; jurisdicción fiscal y emisión de comprobantes; escalas monetarias y de cantidades por unidad; política de redondeo; criterio exacto de costos adicionales de compra y devolución; cardinalidad de roles personalizados; RPO/RTO y proveedor/región de backups; formatos y límites de archivos; y reglas detalladas de reservas parcialmente consumidas y prorrateo de envío.
+
+**Criterio de salida:** revisar esta matriz junto con los documentos operativos, convertir las relaciones y restricciones en un diccionario de datos completo y realizar pruebas de aislamiento y concurrencia antes de aprobar DDL. No se ha creado una base de datos ni se han implementado estas entidades.

@@ -237,3 +237,10 @@ Los cálculos o desgloses de impuestos que se utilicen para gestión interna no 
 El catálogo de medios de pago se configura una sola vez por comercio y se habilita por sucursal. La primera versión ofrece efectivo, transferencia bancaria, tarjetas de débito y crédito, billeteras virtuales y medios personalizados. Las operaciones guardan snapshots del medio utilizado y su alcance, de modo que cambios posteriores de configuración no alteren el historial.
 
 La arquitectura debe mantener separados el cobro comercial, el movimiento de caja y la acreditación/liquidación bancaria o del adquirente. La disponibilidad de un medio en una sucursal no implica que el dinero esté acreditado ni conciliado. Las integraciones con proveedores de pago y sus reglas específicas se definirán por separado.
+
+
+## Cobros parciales, múltiples medios y anticipos
+
+**Decisión confirmada:** una venta puede recibir varios pagos, combinando medios de pago en una misma operación comercial. La arquitectura debe desacoplar el registro del pago de su aplicación a una venta: un pago puede aplicarse parcialmente o distribuirse entre varias obligaciones, y una venta puede recibir aplicaciones de varios pagos. Los importes recibidos aún no aplicados constituyen anticipos/saldos a favor del cliente y podrán aplicarse total o parcialmente después.
+
+El saldo pendiente se calcula desde el total documental y las aplicaciones vigentes. La API debe ejecutar registro y aplicación con transacciones, control de concurrencia e idempotencia; nunca duplicar el pago por reintentos. Los excedentes solo se aceptan si quedan registrados expresamente como crédito del cliente. Caja, cuenta financiera y liquidación del medio continúan siendo dimensiones separadas: registrar un cobro no significa que los fondos estén acreditados.

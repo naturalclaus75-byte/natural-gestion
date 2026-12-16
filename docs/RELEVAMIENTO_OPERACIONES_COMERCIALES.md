@@ -342,3 +342,16 @@ Los movimientos internos, transferencias entre cajas, arqueos y cierres no estar
 
 Este acuerdo es una especificación funcional; no significa que estas funciones estén implementadas.
 
+## Inventarios físicos y ajustes de stock
+
+**Decisión confirmada para NaturalGestion:** se permitirán inventarios físicos completos o parciales por sucursal, con alcance seleccionable por producto, categoría, sector o totalidad del inventario.
+
+El conteo podrá realizarse sin detener las ventas ni la operación habitual. Para ello, el sistema deberá contemplar los movimientos de stock que ocurran desde el inicio del inventario y hasta su confirmación, de modo que la comparación no confunda diferencias reales con movimientos posteriores al conteo.
+
+Durante la captura se registrarán cantidades físicas, pero no se modificará el stock teórico. Antes de confirmar, se mostrarán stock teórico de referencia, cantidad contada y diferencia. La confirmación generará los movimientos de ajuste positivos o negativos correspondientes en la sucursal, con motivo, usuario, fecha/hora y vínculo al inventario que los originó.
+
+Se distinguirán los permisos para contar, revisar, confirmar y autorizar. Podrán configurarse umbrales o clases de diferencias que requieran aprobación de un encargado o administrador. Los conteos y ajustes confirmados conservarán su historial; cualquier corrección posterior se realizará mediante movimientos compensatorios auditados, sin borrar ni reescribir los originales.
+
+Los inventarios físicos y ajustes quedan fuera del alcance offline de la primera versión Android. Su incorporación posterior requerirá definir y probar controles de concurrencia, idempotencia y conciliación.
+
+Este acuerdo es una especificación funcional; no significa que el módulo de inventarios esté implementado.

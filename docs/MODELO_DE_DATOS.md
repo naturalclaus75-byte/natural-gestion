@@ -645,13 +645,13 @@ La escala de cantidades, importes, precios unitarios y redondeos se definirá po
 
 ## Precisión numérica y monetaria
 
-**Decisión confirmada:** el modelo deberá separar precisión de cantidades, precisión interna de precios/costos y escala monetaria de importes.
+**Decisión confirmada:** el modelo deberá separar precisión de cantidades, precisión interna de precios/costos y escala monetaria de importes. Para ARS, el redondeo comercial se aplica a precios unitarios, importes de renglón y totales al múltiplo de $0,50 más cercano, con empates hacia arriba. Para otras monedas se aplica el redondeo a su escala monetaria habitual, con empates hacia arriba.
 
 - Cantidades: precisión definida por unidad de medida; referencia inicial de hasta 3 decimales para peso y volumen, admitiendo mayor precisión interna cuando corresponda.
 - Precios y costos unitarios: hasta 4 decimales internos como referencia inicial, sin truncamiento y con posibilidad de ampliar precisión.
-- Importes monetarios: escala derivada de la moneda funcional del comercio y de la definición de moneda; no asumir dos decimales universales.
+- Importes monetarios: para ARS, precios unitarios, importes de renglón y totales se redondean al múltiplo de $0,50 más cercano (empates hacia arriba); para otras monedas, al valor representable más cercano según su escala habitual (empates hacia arriba).
 - Los cálculos intermedios conservarán precisión suficiente. El redondeo se aplicará en límites de cálculo/documento definidos de forma uniforme.
 - Los snapshots de documentos deben preservar cantidad, precio/costo unitario, descuentos, impuestos, moneda e importes efectivamente aplicados, de modo que cambios posteriores no reescriban historia.
 
-Antes del DDL se deberán fijar el modo de redondeo (por ejemplo, tratamiento de mitades), la secuencia de redondeo por renglón y cabecera, y las tolerancias de conciliación. Los tipos SQL y escalas definitivos se elegirán en el diccionario físico, evitando tipos binarios aproximados para importes financieros.
+Antes del DDL se deberán formalizar el tratamiento de descuentos e impuestos, los ajustes de conciliación y las tolerancias. La secuencia funcional aprobada es redondear el precio unitario, luego el importe de cada renglón y finalmente el total del documento; cualquier ajuste necesario para conciliar detalle y cabecera deberá quedar explícito. Los tipos SQL y escalas definitivos se elegirán en el diccionario físico, evitando tipos binarios aproximados para importes financieros.
 

@@ -625,3 +625,14 @@ El modelo deberá conservar por producto y sucursal el método de costeo aplicab
 La recepción deberá poder descomponerse en cantidad aplicada a cubrir el saldo negativo y cantidad excedente que ingresa al stock positivo. Para la porción que cubre el negativo se registrará un ajuste de costo calculado contra el costo provisional de las salidas que generaron el faltante. El ajuste tendrá referencias a la recepción, al producto/sucursal y a los movimientos o conjunto de salidas regularizados, además de importe, moneda, fecha, autoría y clave idempotente. No se modificarán los asientos históricos.
 
 El excedente ingresará al stock positivo y participará en el cálculo del nuevo promedio ponderado móvil. El esquema deberá permitir conciliar: cantidad negativa cubierta, costo provisional asociado, costo de recepción, diferencia ajustada, cantidad positiva resultante y nuevo costo promedio. Los ajustes no podrán duplicarse ante reintentos ni quedar parcialmente aplicados. Los informes deberán separar el ajuste de costo del margen histórico de las ventas. Estos requisitos no constituyen DDL ni implementación.
+
+
+## Requisitos del modelo: costeo y conciliación de transferencias
+
+El modelo deberá conservar por línea de transferencia el producto, cantidad despachada, costo unitario contable de origen, moneda y snapshot de valuación al momento del despacho. La recepción registrará cantidades efectivamente recibidas, incluso en varias recepciones parciales, y valorizará el ingreso a destino con el costo de origen transportado, sin sustituirlo por el promedio preexistente en destino.
+
+Los gastos de transporte se registrarán como entidades/conceptos separados, relacionados con la transferencia. Cuando se capitalicen, deberá guardarse el criterio de distribución seleccionado para esa operación (importe, cantidad o peso), la base por línea y el importe asignado. El esquema debe permitir distinguir gasto no capitalizado de costo adicional distribuido.
+
+Las diferencias entre despacho y recepción deberán quedar representadas mediante registros trazables de cantidad, tipo (faltante, daño, pérdida u otra diferencia), motivo, sucursales, fechas y responsable cuando corresponda. La cantidad efectivamente recibida será la única que genere ingreso de stock en destino; las cantidades pendientes continuarán en tránsito hasta su recepción o resolución. Debe poder conciliarse cantidad despachada = cantidad recibida + cantidad pendiente/resuelta como diferencia, evitando duplicaciones en reintentos.
+
+El modelo deberá soportar auditoría e idempotencia para despacho, recepciones parciales, gastos, prorrateos, diferencias y resoluciones. Estos requisitos son especificación funcional y no constituyen DDL ni implementación.

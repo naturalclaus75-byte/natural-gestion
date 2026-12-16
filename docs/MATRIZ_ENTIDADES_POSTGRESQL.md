@@ -452,3 +452,13 @@ La matriz describe requisitos; no representa tablas o restricciones ya implement
 ## Ajuste de matriz: relación múltiple entre promesa y documentos pendientes
 
 La matriz lógica deberá contemplar una entidad asociativa entre promesa de pago y documento/saldo pendiente. Cada asociación deberá garantizar que promesa y documento pertenezcan al mismo comercio y cliente; el documento puede proceder de cualquier sucursal del comercio. La promesa mantiene un importe comprometido total, sin convertir las asociaciones en pagos o aplicaciones. El diseño físico deberá definir cómo conciliar pagos aplicados a varios documentos asociados y prevenir doble imputación al evaluar cumplimiento. No se define aún DDL ni estructura física definitiva.
+
+## Aclaración confirmada: imputación global de pagos a una promesa con varios documentos
+
+Cuando una promesa esté asociada a varias deudas o documentos pendientes del mismo cliente, no se fijará de antemano un importe comprometido individual para cada documento. La promesa tendrá un único importe total comprometido. Para evaluar su cumplimiento se computarán los pagos reales efectivamente registrados y aplicados a cualquiera de los documentos asociados, hasta alcanzar ese importe total.
+
+Cada pago solo podrá computarse una vez, aunque se distribuya entre varios documentos. Los pagos aplicados a documentos no asociados a la promesa no computarán para ella. La imputación financiera seguirá las reglas generales de pagos y aplicaciones: esta regla solo determina el seguimiento del compromiso y no altera la distribución real del cobro, los saldos, ni los vencimientos de los documentos.
+
+La promesa se marcará «Cumplida» únicamente cuando la suma de pagos computables alcance el 100 % del importe comprometido. Los pagos parciales mantienen la promesa activa; si llega la fecha prevista y queda cualquier parte del compromiso sin cubrir, pasará a «Incumplida» según las reglas ya aprobadas. El importe comprometido histórico no se reduce ni se redistribuye por pagos parciales.
+
+Pruebas previas al DDL: pagos aplicados a uno o varios documentos asociados; pagos mixtos y parciales; pagos aplicados a documentos no asociados; pagos distribuidos entre varios documentos sin doble cómputo; pago total concurrente con la transición por fecha; y compromiso superior o inferior al total de las deudas asociadas. Esta aclaración es documental y no implica DDL ni implementación.

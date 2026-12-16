@@ -307,3 +307,12 @@ Auditar permisos, integridad de relaciones dentro del mismo comercio, cambios y 
 **Pruebas requeridas antes del DDL:** comprobar que el cambio de estado por fecha no produce efectos financieros ni notificaciones; que los cobros reales se registran y aplican por separado; y que los cálculos de mora/bloqueo permanecen determinados exclusivamente por los documentos/saldos y sus reglas de vencimiento y gracia.
 
 La resolución es documental y no implica DDL ni lógica implementada.
+
+
+## Hallazgo/resolución: una sola promesa activa por cliente
+
+**Decisión confirmada:** cada cliente podrá tener como máximo una promesa de pago activa dentro del comercio, con independencia de la sucursal. Debe conservarse el historial de promesas anteriores. La prevención de duplicidad debe resistir altas concurrentes; una validación solo en la interfaz no es suficiente.
+
+**Pendiente:** definir qué estados (por ejemplo, cumplida, cancelada o incumplida) son terminales y liberan la posibilidad de registrar una nueva promesa. Antes del DDL deberán probarse altas concurrentes desde sucursales distintas y transiciones de estado.
+
+La resolución es documental y no implica DDL ni lógica implementada.

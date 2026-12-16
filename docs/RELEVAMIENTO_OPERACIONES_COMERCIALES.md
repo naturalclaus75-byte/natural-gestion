@@ -80,6 +80,10 @@ La confirmación del carrito crea la cabecera de compra y luego registra cada re
 - La cabecera y todos los renglones se guardan dentro de una única transacción. Se verifica que la cantidad de renglones guardados coincida con la solicitada.
 - La acreditación de puntos del Club se intenta después de confirmar la venta. Un error de puntos no revierte ni oculta la venta confirmada.
 
+### Caja y sesiones
+
+Cada caja pertenece a una sucursal y admite turnos sucesivos, pero no más de una sesión abierta simultáneamente. **Decisión confirmada para NaturalGestion:** la exclusividad rige entre todos los dispositivos; si una caja ya tiene una sesión activa, otro dispositivo no puede abrirla hasta que esa sesión se cierre o se resuelva mediante un procedimiento autorizado. El mecanismo técnico de coordinación y su comportamiento ante desconexión se definirá en el diseño de sincronización.
+
 ### Cobros
 
 - Una venta puede registrarse cobrada o en cuenta corriente.

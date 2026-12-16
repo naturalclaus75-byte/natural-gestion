@@ -721,3 +721,9 @@ Los anticipos y créditos no aplicados solo podrán utilizarse para futuras comp
 ## Aclaración confirmada: aplicación limitada al total de la compra
 
 La aplicación de crédito de cliente se realizará por el menor valor entre el saldo a favor disponible y el importe pendiente de la compra. Si queda crédito sin utilizar, continuará disponible en la cuenta corriente del cliente para futuras compras. No se permitirá aplicar crédito por encima del importe de la compra ni generar un saldo negativo artificial en el documento de destino. La aplicación y el saldo remanente se registran de forma transaccional y auditable.
+
+
+
+## Decisión confirmada: pagos mixtos por documento de compra
+
+El modelo admitirá múltiples componentes de cancelación para una misma compra: aplicación de crédito/anticipo del cliente y uno o varios pagos nuevos con distintos medios. Las aplicaciones de crédito y los pagos recibidos seguirán siendo entidades relacionadas pero diferenciadas. La suma de las aplicaciones y pagos imputados no podrá superar el saldo pendiente del documento. Cada componente conservará su snapshot del medio de pago y su trazabilidad; el remanente de crédito no aplicado continuará disponible para el cliente.

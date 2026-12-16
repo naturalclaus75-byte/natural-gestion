@@ -702,3 +702,15 @@ La moneda funcional no podrá cambiarse si existen operaciones confirmadas sin u
 
 Esta política aplica a ventas, compras, costos, caja, cuentas corrientes, gastos, Club, informes, importaciones y sincronización offline.
 
+## Descuentos e impuestos en documentos comerciales
+
+**Decisión confirmada:** se adopta el siguiente criterio general para ventas y compras, sujeto a la configuración fiscal aplicable a cada comercio y jurisdicción:
+
+1. El descuento específico de un producto/renglón se aplica sobre ese renglón.
+2. El descuento general del documento se distribuye proporcionalmente entre los renglones, según sus importes previos a ese descuento.
+3. La base imponible se determina después de aplicar los descuentos correspondientes.
+4. Los impuestos se calculan por renglón según su categoría fiscal y la alícuota/condición aplicable.
+5. Se aplica la política de redondeo comercial ya confirmada: en ARS, precios unitarios, renglones y totales al múltiplo de $0,50 más cercano, con empates hacia arriba; en otras monedas, según su escala monetaria habitual, también con empates hacia arriba.
+6. El documento conserva snapshots de importes originales, descuentos, distribución del descuento general, bases imponibles, categorías/alícuotas, impuestos y totales efectivamente aplicados. Cambios posteriores de configuración no recalculan documentos históricos.
+
+Las categorías fiscales, tasas, exenciones y tratamientos deben ser configurables y versionados por jurisdicción y condición fiscal. No se presumen alícuotas ni cumplimiento fiscal argentino hasta completar el relevamiento normativo y de comprobantes. Los descuentos e impuestos deben quedar desglosados y auditables; no se permite ocultar ajustes de conciliación entre renglones y cabecera.

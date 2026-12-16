@@ -266,3 +266,15 @@ La confirmación de la devolución y sus efectos sobre inventario, finanzas y pu
 
 Este acuerdo es una especificación funcional; no implica que el módulo de devoluciones esté implementado.
 
+## Devoluciones a proveedores
+
+**Decisión confirmada para NaturalGestion:** las devoluciones a proveedores se vincularán con la compra original y sus renglones. Se permitirán devoluciones parciales o totales, controlando que la cantidad acumulada devuelta no supere la cantidad comprada.
+
+El stock se descontará de la sucursal que entrega la mercadería al confirmar el despacho físico. Se registrarán proveedor, sucursal, usuario, fecha/hora, motivo, cantidades, costos de referencia y comprobantes.
+
+El efecto económico se documentará como reintegro, nota de crédito o saldo a favor, según corresponda. Se ajustarán costos e informes mediante movimientos trazables, sin modificar ni borrar la compra original. La devolución física y su efecto financiero podrán tener estados y fechas diferentes cuando el proveedor liquide posteriormente.
+
+Toda corrección posterior se realizará mediante reversión auditada e idempotente. Los permisos, el tratamiento contable detallado y los efectos específicos según el método de valuación se completarán en los casos de uso.
+
+Este acuerdo es una especificación funcional; no significa que el módulo esté implementado.
+

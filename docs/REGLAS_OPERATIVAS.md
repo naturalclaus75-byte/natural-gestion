@@ -698,7 +698,7 @@ La moneda funcional no podrá cambiarse si existen operaciones confirmadas sin u
 - **Cálculos intermedios:** descuentos, impuestos, márgenes, recargos, prorrateos y costos unitarios conservarán precisión interna suficiente. No se redondeará prematuramente cada operación intermedia.
 - **Documentos:** primero se aplica el redondeo comercial al precio unitario; luego se calcula y redondea el importe de cada renglón; finalmente se calcula y redondea el total del documento, incluidos los conceptos globales que correspondan. La implementación deberá mostrar y registrar cualquier ajuste de redondeo necesario para que el total sea conciliable con el detalle.
 - **Trazabilidad:** se conservarán los valores unitarios, cantidades, descuentos, impuestos informativos, moneda y resultados aplicados como snapshots del documento. Cambios posteriores de configuración no recalculan documentos históricos.
-- **Validación:** antes del DDL se definirán el modo exacto de redondeo, las reglas de cálculo por línea/documento y las tolerancias de conciliación.
+- **Validación:** la regla de incremento, alcance y desempate del redondeo comercial está confirmada. Antes del DDL se formalizarán los tratamientos específicos de descuentos e impuestos, los ajustes de conciliación y las tolerancias.
 
 Esta política aplica a ventas, compras, costos, caja, cuentas corrientes, gastos, Club, informes, importaciones y sincronización offline.
 

@@ -142,7 +142,7 @@ Una compra que ingresa mercadería afecta el inventario de la sucursal receptora
 - `sales`: comercio, sucursal, caja/turno, cliente opcional, estado, fecha, moneda, totales, usuario vendedor y clave idempotente.
 - `sale_items`: producto, presentación, cantidad, precio unitario aplicado, descuentos y total. Se guarda una instantánea de nombre/código/unidad y precio para preservar el comprobante histórico aunque el catálogo cambie. Cada renglón conserva también la versión de lista de precios utilizada (y su referencia temporal de sincronización cuando corresponda), de modo que una venta offline pueda auditarse sin recalcularse con precios posteriores.
 - `sale_payments`: uno o varios pagos, medio, importe, fecha y referencia.
-- `cash_registers`, `cash_sessions`, `cash_movements`: caja por sucursal, apertura/cierre y movimientos de efectivo/medios de pago. **Regla confirmada:** cada caja admite una sola sesión abierta simultáneamente, sin excepción por dispositivo; una nueva apertura requiere que la sesión anterior esté cerrada o resuelta mediante un procedimiento autorizado.
+- `cash_registers`, `cash_sessions`, `cash_movements`: cajas, sesiones, aperturas/cierres y movimientos de efectivo/medios de pago. **Decisión confirmada:** las cajas y sus cierres son independientes por sucursal; los informes consolidados agregan resultados sin mezclar saldos ni movimientos entre sucursales. Cada caja admite una sola sesión abierta simultáneamente, sin excepción por dispositivo; una nueva apertura requiere que la sesión anterior esté cerrada o resuelta mediante un procedimiento autorizado.
 
 Cada venta pertenece a una sola sucursal. Los reportes consolidados suman operaciones de sucursales autorizadas, sin mover ni mezclar sus saldos.
 
@@ -209,7 +209,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
 3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
 4. **Resuelto:** todas las transferencias requieren despacho y recepción; no se permite transferencia inmediata. Se admite recepción parcial y las diferencias deben quedar justificadas y auditadas.
-5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta pendiente de aprobación:** sí.
+5. **Resuelto:** las cajas, sesiones, aperturas, cierres y saldos son independientes por sucursal. Los informes pueden consolidar resultados, sin mezclar saldos ni movimientos. Se mantiene la exclusividad de una sesión abierta por caja, entre todos los dispositivos.
 6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta pendiente de aprobación:** sí.
 7. **Resuelto:** el Club es compartido por comercio; se acumulan, consultan y canjean puntos en cualquier sucursal. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento identifica la sucursal de origen.
 8. **Resuelto:** Android permitirá consultar productos, clientes, precios y stock sincronizados, y registrar ventas y cobros offline. Las operaciones se encolan y sincronizan con idempotencia. Compras, transferencias, ajustes de inventario y canjes del Club quedan excluidos del modo offline en la primera versión.

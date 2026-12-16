@@ -478,3 +478,10 @@ Los valores vacíos del archivo no deberán interpretarse como instrucciones de 
 
 Antes de ejecutar, la interfaz presentará un resumen de altas, actualizaciones, omisiones y limpiezas previstas. El registro de importación deberá permitir reconstruir qué opciones se eligieron y qué campos se aplicaron, respetando el aislamiento por comercio. Esta definición es funcional y no implica implementación.
 
+## Informes y exportaciones
+
+**Decisión confirmada:** NaturalGestion dispondrá de informes de ventas, compras, gastos, stock, clientes, proveedores, caja y Club de Beneficios. Admitirá filtros por período y sucursal y, según el tipo de informe, por producto, categoría, cliente o proveedor. Los resultados podrán consultarse por sucursal o consolidados por comercio, preservando la sucursal de origen de cada operación.
+
+Los informes se podrán imprimir y exportar a PDF y Excel. El modelo deberá permitir consultas trazables sobre los documentos y movimientos de origen, respetando el aislamiento por comercio y los permisos de consulta y exportación, incluidos los alcances de sucursal. Los consolidados serán agregaciones de información identificable; no implicarán fusionar movimientos, cajas ni saldos independientes.
+
+El detalle de indicadores, dimensiones, fórmulas, snapshots, formatos y auditoría de exportaciones se precisará durante los casos de uso y el diseño técnico. Esta sección define requisitos funcionales, no tablas ni código ya implementados.

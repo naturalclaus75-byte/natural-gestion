@@ -393,4 +393,4 @@ Las tablas que contengan información de un comercio deberán incluir `business_
 
 ## 7. Próximo paso
 
-Con este bloque documentado, completar el cierre del relevamiento revisando las decisiones funcionales aún abiertas (costos, caja, transferencias, pagos, offline y Club), y luego validar el modelo PostgreSQL definitivo contra todos los flujos y entidades identificados. No crear tablas productivas hasta aprobar esa revisión.
+Con este bloque documentado, completar el cierre del relevamiento revisando las decisiones funcionales aún abiertas y luego validar el modelo PostgreSQL definitivo contra todos los flujos y entidades identificados. No crear tablas productivas hasta aprobar esa revisión.

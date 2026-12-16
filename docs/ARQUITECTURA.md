@@ -312,3 +312,10 @@ Definición documental; no existe implementación asociada.
 La lógica de aplicación y la validación central deberán impedir que un cliente tenga más de una promesa de pago activa en el mismo comercio. La validación debe ser segura ante solicitudes concurrentes desde distintas sucursales o dispositivos. Las promesas finalizadas se mantienen en el historial; el conjunto de estados que permiten una nueva promesa se especificará al cerrar el ciclo de vida.
 
 Definición documental; no existe implementación asociada.
+
+
+## Decisión funcional: cambio automático de promesa a «Incumplida»
+
+Un proceso del sistema deberá revisar las promesas cuya fecha prevista haya llegado y cambiar a «Incumplida» aquellas para las que no se haya registrado el pago correspondiente. La transición libera la unicidad de promesa activa y permite registrar una nueva. El proceso debe ser idempotente y coordinarse transaccionalmente con el registro/aplicación de cobros y la creación de promesas para evitar estados inconsistentes. No se enviarán notificaciones por este evento ni se producirán efectos financieros o sobre mora/crédito.
+
+Quedan por definir el instante de corte y la zona horaria aplicable, así como el criterio para pagos parciales o promesas asociadas a varios documentos. Definición documental; no existe implementación asociada.

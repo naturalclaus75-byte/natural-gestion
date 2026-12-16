@@ -448,3 +448,7 @@ La matriz describe requisitos; no representa tablas o restricciones ya implement
 | Imputación | Pendiente definir el detalle para promesas asociadas a varios documentos. | Especificar asignación y conciliación antes del DDL. |
 
 La matriz describe requisitos; no representa tablas o restricciones ya implementadas.
+
+## Ajuste de matriz: relación múltiple entre promesa y documentos pendientes
+
+La matriz lógica deberá contemplar una entidad asociativa entre promesa de pago y documento/saldo pendiente. Cada asociación deberá garantizar que promesa y documento pertenezcan al mismo comercio y cliente; el documento puede proceder de cualquier sucursal del comercio. La promesa mantiene un importe comprometido total, sin convertir las asociaciones en pagos o aplicaciones. El diseño físico deberá definir cómo conciliar pagos aplicados a varios documentos asociados y prevenir doble imputación al evaluar cumplimiento. No se define aún DDL ni estructura física definitiva.

@@ -427,3 +427,17 @@ Los detalles de cobro, reintentos, medios de pago, planes, límites, cancelació
 
 El procedimiento de exportación completa, el contenido/formato de los archivos, el calendario de avisos, la gestión de solicitudes de eliminación y las excepciones legales se detallarán antes de implementar el ciclo de vida de cuentas. Esta política no significa que la cancelación o eliminación automática estén implementadas.
 
+## Catálogo online
+
+**Decisión confirmada:** cada comercio podrá activar o desactivar su catálogo online. La publicación de productos será explícita: solo se mostrarán los productos que el comercio habilite para el catálogo.
+
+- El catálogo podrá mostrar fotografías, descripción, presentaciones y disponibilidad de los productos publicados.
+- Antes de consultar precios y disponibilidad, el cliente deberá seleccionar la sucursal o modalidad de atención que corresponda. El precio mostrado respetará la regla de precio efectivo ya definida: excepción vigente del producto para la sucursal seleccionada; en su ausencia, precio general del comercio.
+- El cliente podrá armar un carrito y enviarlo como pedido. El envío no generará una venta, no descontará stock ni registrará un cobro.
+- El pedido ingresará para revisión del comercio, que podrá verificar disponibilidad y condiciones y luego aceptarlo o rechazarlo.
+- Al enviar el pedido se conservará una instantánea de los productos, presentaciones, cantidades y precios mostrados y aceptados por el cliente. Los cambios posteriores del catálogo o de precios no alterarán esa solicitud histórica.
+- El pedido podrá compartirse mediante WhatsApp y también deberá quedar disponible para su gestión dentro de NaturalGestion.
+- La activación del catálogo no implica publicar automáticamente todos los productos ni aceptar automáticamente los pedidos.
+
+Esta política define el comportamiento funcional; los estados detallados del pedido, las reglas de entrega/retiro y las condiciones de conversión de un pedido aceptado en venta se especificarán en decisiones y casos de uso posteriores. No implica que el catálogo esté implementado.
+

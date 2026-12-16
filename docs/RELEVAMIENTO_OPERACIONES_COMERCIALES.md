@@ -489,3 +489,15 @@ Si reserva, las unidades comprometidas dejarán de estar disponibles para otras 
 Al convertir el pedido en venta, el sistema deberá consumir la reserva sin generar un segundo descuento de stock. Si no hubo reserva, se aplicará la política general de disponibilidad y stock del comercio. La gestión deberá ser transaccional, auditable e idempotente.
 
 Se deberán detallar posteriormente reservas parciales, faltantes, cambios de cantidades, vencimiento automático y concurrencia. La reserva se asociará a la sucursal que atenderá el pedido. Esta definición es funcional y no significa que la reserva esté desarrollada.
+
+## Atención parcial de pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** el comercio podrá proponer atender solo algunos productos o cantidades inferiores a las solicitadas. El cliente deberá aceptar o rechazar expresamente esa propuesta. La decisión quedará registrada en el historial del pedido.
+
+Si acepta, se podrán realizar una o varias entregas parciales. Cada entrega identificará los productos y cantidades efectivamente entregados, fecha/hora, sucursal y responsable. La venta se generará por las cantidades entregadas, no por el total originalmente solicitado.
+
+Las cantidades no entregadas podrán permanecer pendientes si ambas partes acuerdan continuar con el pedido. Si no se continuará con el remanente, deberá cancelarse expresamente y conservarse el motivo. El pedido se considerará entregado cuando no tenga cantidades pendientes; una entrega parcial por sí sola no lo cerrará como entregado.
+
+Las reservas de stock se consumirán según las cantidades efectivamente entregadas y se liberarán para el remanente cancelado o cuya reserva venza. Quedan para los casos de uso los plazos para atender remanentes, la gestión de cambios de precio entre entregas y los estados detallados de entregas parciales.
+
+Esta definición es una especificación funcional; no significa que la atención parcial esté desarrollada.

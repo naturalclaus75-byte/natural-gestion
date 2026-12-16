@@ -115,7 +115,7 @@ NaturalGestion no debería replicar la eliminación física. Se recomienda conse
 - Separar saldo actual de libro de movimientos. El saldo debe poder reconstruirse o auditarse desde movimientos inmutables.
 - Cada movimiento debe registrar tipo, cantidad, costo/valor de referencia, fecha, origen, documento, usuario, comercio y sucursal.
 - Los ajustes deben ser documentos auditables con motivo; no deben cambiar el saldo silenciosamente.
-- Definir si se permite stock negativo y cómo se advierte, según las reglas operativas pendientes de aprobación.
+- **Decisión confirmada para NaturalGestion:** se permite vender por defecto aunque la cantidad supere el stock disponible, con advertencia visible. Cada comercio puede activar el bloqueo de ventas sin existencias; la configuración rige para todas sus sucursales. Cuando se permite, el saldo negativo queda registrado en la sucursal de la venta y la misma regla se aplica offline con la última configuración sincronizada.
 - Para varias sucursales, mantener saldo por producto y sucursal; las transferencias deben producir salida y entrada vinculadas.
 
 ## 5. Combos y armado/producción
@@ -224,5 +224,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones aún abiertas de stock negativo, anulaciones, vencimientos del Club y transferencias entre sucursales.
+4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones, vencimientos del Club y transferencias entre sucursales.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

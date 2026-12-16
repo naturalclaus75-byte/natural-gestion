@@ -327,3 +327,18 @@ Para medios con liquidación posterior se registrarán las liquidaciones del ope
 Las comisiones y diferencias se registrarán como conceptos independientes, sin modificar los cobros originales. Los informes mostrarán por separado cobros registrados, fondos pendientes, acreditaciones efectivas, comisiones y diferencias. Los movimientos de caja y fondos conservarán su sucursal de origen.
 
 Esta es una regla funcional acordada; no significa que la configuración de medios ni la conciliación estén implementadas.
+
+## Movimientos internos de caja, arqueos y cierres
+
+**Decisión confirmada para NaturalGestion:** se contemplarán ingresos y retiros de fondos que no deriven directamente de ventas/cobros, transferencias entre cajas, arqueos y cierres de sesión.
+
+Los ingresos y retiros registrarán tipo, motivo, importe, medio de pago, sucursal, caja, sesión, usuario y fecha/hora. Las transferencias identificarán origen y destino y exigirán registrar despacho y recepción; hasta confirmar la recepción, los fondos permanecerán identificados como pendientes/en tránsito. Las diferencias deberán justificarse y auditarse. Estas transferencias no se contabilizarán como ventas ni cobros.
+
+El arqueo comparará por medio de pago el saldo teórico con el efectivo u otros valores contados/declarados. Los sobrantes y faltantes se registrarán por separado con motivo, usuario y autorización cuando corresponda. El cierre conservará el resumen de la sesión y sus diferencias; no podrá editarse después de confirmado. Cualquier reapertura será excepcional, autorizada y auditada.
+
+La operatoria respeta las cajas independientes por sucursal y la restricción de una sola sesión abierta por caja, incluso entre dispositivos. Los informes consolidados conservarán la identificación de sucursal y caja.
+
+Los movimientos internos, transferencias entre cajas, arqueos y cierres no estarán disponibles offline en la primera versión Android. Su habilitación posterior requerirá diseñar y validar concurrencia, idempotencia y conciliación.
+
+Este acuerdo es una especificación funcional; no significa que estas funciones estén implementadas.
+

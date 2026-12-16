@@ -101,7 +101,19 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Los duplicados se resuelven mediante una operación de fusión auditada, no borrando ventas.
 - Un cliente “Consumidor final” puede representarse como cliente opcional/nulo o entidad especial de sistema; se elegirá una única convención técnica para evitar duplicados.
 
-## 8. Usuarios, roles y permisos
+## 8. Club de Beneficios entre sucursales
+
+**Decisión confirmada:** el Club funciona como un programa único y compartido por todo el comercio.
+
+- Un cliente socio acumula puntos por compras elegibles realizadas en cualquiera de las sucursales.
+- El saldo y el historial de puntos son únicos para el socio y pueden consultarse desde cualquier sucursal.
+- Los premios pueden canjearse en cualquiera de las sucursales, sin quedar restringidos a la sucursal donde se originaron los puntos.
+- Las reglas de acumulación, categorías, promociones, recompensas y condiciones de canje son comunes a todo el comercio; no se configuran de manera independiente por sucursal.
+- Cada movimiento del ledger identifica la sucursal donde se generaron, ajustaron, vencieron o canjearon los puntos, además de la operación y el usuario que lo originaron.
+- Los canjes deben validar y descontar el saldo compartido de forma transaccional para impedir que dos sucursales consuman simultáneamente los mismos puntos.
+- La operatoria offline deberá encolar los movimientos con identificadores idempotentes y conciliar el saldo compartido al sincronizar; la resolución de concurrencia se definirá en el diseño técnico de sincronización.
+
+## 9. Usuarios, roles y permisos
 
 ### Roles iniciales sugeridos
 - Propietario: administración total del comercio.
@@ -121,7 +133,7 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Las operaciones realizadas offline se vuelven a validar al sincronizar. Si el permiso fue revocado, la operación queda en conflicto para revisión; no se aplica automáticamente.
 - Los cambios de roles, permisos y sucursales autorizadas quedan auditados.
 
-## 9. Operación sin conexión y sincronización
+## 10. Operación sin conexión y sincronización
 
 ### Datos y operaciones
 - Android conserva localmente los datos necesarios para las sucursales autorizadas y la actividad operativa.
@@ -139,7 +151,7 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Una sucursal desactivada o un usuario revocado impiden nuevas operaciones sincronizadas, salvo proceso de recuperación autorizado.
 - La interfaz muestra fecha de última sincronización y cantidad de operaciones pendientes.
 
-## 10. Informes y consolidación multisucursal
+## 11. Informes y consolidación multisucursal
 
 - Todo informe operativo admite filtro por período y sucursal.
 - Los usuarios autorizados pueden seleccionar “Todas las sucursales”.
@@ -149,7 +161,7 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Los informes financieros distinguen ventas, cobros, cuentas pendientes, devoluciones y anulaciones.
 - Los totales deben poder rastrearse hasta las operaciones que los componen.
 
-## 11. Auditoría y trazabilidad
+## 12. Auditoría y trazabilidad
 
 Registrar al menos:
 - usuario y membresía que ejecutaron la acción;
@@ -162,7 +174,7 @@ Registrar al menos:
 
 No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las auditorías no deben poder ser editadas por usuarios operativos.
 
-## 12. Matriz de decisiones propuestas
+## 13. Matriz de decisiones propuestas
 
 | Tema | Propuesta inicial |
 |---|---|
@@ -175,12 +187,12 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Transferencias | Decisión confirmada: despacho y recepción obligatorios; sin transferencia inmediata; recepción parcial y diferencias auditadas |
 | Cajas | Independientes por sucursal; una sola sesión abierta por caja, sin aperturas simultáneas desde distintos dispositivos (decisión confirmada) |
 | Clientes | Compartidos por comercio |
-| Club | Compartido por comercio; canje sujeto a política |
+| Club | Decisión confirmada: programa, socios, puntos, reglas y recompensas compartidos; acumular, consultar y canjear en cualquier sucursal; movimientos identifican sucursal |
 | Informes | Por sucursal o consolidados |
 | Android offline | Operaciones en cola, idempotencia y conciliación |
 | Anulaciones | Reversiones auditadas; no borrado destructivo |
 
-## 13. Decisiones que requieren validación del usuario
+## 14. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
 1. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.

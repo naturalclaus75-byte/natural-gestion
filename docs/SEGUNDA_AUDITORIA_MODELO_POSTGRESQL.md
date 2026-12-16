@@ -210,3 +210,15 @@ Se confirma que los anticipos y saldos a favor de clientes no serán reembolsabl
 La regla debe reflejarse en las restricciones del dominio de aplicaciones de crédito: cliente y comercio de origen y destino deben coincidir; la aplicación no puede superar el saldo disponible; debe ser transaccional e idempotente. Se preservan el pago original y el historial de aplicaciones. Las pruebas deberán verificar que no se pueda transferir crédito entre clientes, reembolsarlo en efectivo ni sobregirar el saldo, incluso con solicitudes concurrentes.
 
 La decisión es documental; no implica DDL, tablas implementadas ni lógica desplegada.
+
+
+
+## 14. Aclaración confirmada: aplicación del crédito hasta el importe de la compra
+
+Se aclara la regla de utilización de anticipos y saldos a favor: al pagar una compra con crédito disponible, el sistema aplica automáticamente el menor importe entre el saldo de crédito y el importe pendiente de esa compra. Si el crédito supera el total de la compra, esta queda cubierta y el remanente permanece en la cuenta corriente del cliente para futuras compras. Por lo tanto, no es obligatorio consumir el crédito completo en una sola operación. Se mantiene la prohibición de reembolso y transferencia entre clientes.
+
+### Impacto en el modelo y pruebas
+
+La aplicación debe ejecutarse en una transacción atómica y ser idempotente. Debe impedir tanto la sobreaplicación del crédito disponible como la aplicación por encima del saldo pendiente de la compra. El remanente debe coincidir con el crédito original menos todas las aplicaciones y reversiones válidas. Las pruebas incluirán crédito mayor, igual y menor que el importe de compra, compras sucesivas, concurrencia y reintentos.
+
+La decisión es documental; no implica DDL ni lógica implementada.

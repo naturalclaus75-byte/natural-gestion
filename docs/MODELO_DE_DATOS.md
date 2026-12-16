@@ -57,14 +57,11 @@ Vincula usuario y comercio:
 - `joined_at`, `created_at`.
 - Un usuario no puede tener dos membresías activas duplicadas en el mismo comercio.
 
-### `roles`, `permissions`, `role_permissions`
-Roles iniciales sugeridos: propietario, administrador, encargado, vendedor, operador de stock y solo lectura. Los roles son plantillas de permisos; se podrán crear roles personalizados más adelante.
+### `roles`, `permissions`, `role_permissions` y `membership_roles`
+Los roles pertenecen al comercio y contienen permisos del catálogo global. `membership_roles` asigna explícitamente uno o varios roles a cada membresía; una membresía sin rol efectivo no obtiene permisos operativos. Los roles iniciales sugeridos son propietario, administrador, encargado, vendedor, operador de stock y solo lectura.
 
-### `membership_branch_scopes`
-Alcance de sucursales de cada membresía:
-- `business_id`, `membership_id`.
-- `scope_type`: `all_branches` o `selected_branches`.
-- Cuando sea `selected_branches`, relación con `membership_branches` (`membership_id`, `branch_id`).
+### `membership_branch_scopes` y `membership_branches`
+Cada membresía tiene un único alcance: `all_branches` o `selected_branches`. En el segundo caso, `membership_branches` relaciona la membresía con una o varias sucursales. Ambas relaciones incluyen `business_id` y usan FK compuestas para garantizar que membresía y sucursal pertenezcan al mismo comercio. La restricción de modo impide asignar sucursales seleccionadas cuando el alcance es `all_branches`.
 
 Una autorización efectiva exige simultáneamente: usuario autenticado, membresía activa, permiso para la acción y alcance válido sobre la sucursal. No se confiará en el `business_id` o `branch_id` enviados por el cliente sin validación del servidor.
 
@@ -147,7 +144,7 @@ Una compra que ingresa mercadería afecta el inventario de la sucursal receptora
 Cada venta pertenece a una sola sucursal. Los reportes consolidados suman operaciones de sucursales autorizadas, sin mover ni mezclar sus saldos.
 
 ### Cuentas corrientes
-Las cuentas por cobrar y por pagar se modelarán con documentos y aplicaciones de pagos, no con un simple indicador booleano de “pagado”. Esto permite pagos parciales, anticipos y trazabilidad. El alcance exacto se definirá en la especificación comercial.
+Las cuentas por cobrar y por pagar se modelan con documentos de obligación, pagos/cobros, componentes por medio de pago, aplicaciones y ledgers separados para anticipos y créditos. Se admiten pagos parciales desde distintas sucursales y saldos compartidos por comercio/proveedor o comercio/cliente. Los saldos son derivados de movimientos confirmados y aplicaciones transaccionales; no se representan con un booleano editable. La operatoria offline de anticipos, pagos a proveedores y aplicaciones de créditos permanece fuera del alcance offline inicial.
 
 ## 8. Combos y producción
 
@@ -207,7 +204,7 @@ Se recomienda comenzar con una base PostgreSQL compartida y tablas compartidas, 
 
 El contexto del comercio debe establecerse de forma segura y limitada a la transacción para evitar filtraciones entre solicitudes cuando se utilicen conexiones agrupadas. La autorización de sucursal se valida además en el backend y en las relaciones de datos.
 
-## 13. Decisiones funcionales pendientes de aprobación
+## 13. Resumen de decisiones funcionales confirmadas
 
 1. **Resuelto:** los precios son comunes por defecto para todo el comercio, con excepciones por producto y sucursal. Una excepción no modifica el precio general ni los precios de las demás sucursales.
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
@@ -288,7 +285,7 @@ La operación confirmada será inmutable; las correcciones se harán mediante re
 
 Cada cobro conservará fecha/hora, usuario, comercio, sucursal receptora, importe y referencia a la venta o cuenta corriente que cancela. Los componentes del cobro identificarán el medio de pago y el importe correspondiente. El registro afectará la caja y sesión de la sucursal receptora cuando corresponda.
 
-El saldo pendiente se derivará de la venta, cobros confirmados, anulaciones y devoluciones aplicables. No se admitirán cobros por encima del saldo pendiente. Anticipos y saldos a favor quedan fuera del alcance hasta aprobar una política específica.
+El saldo pendiente se derivará de la venta, cobros confirmados, anulaciones, devoluciones y aplicaciones de crédito válidas. Se admiten anticipos y saldos a favor mediante ledger explícito; no se admiten sobregiros ni doble aplicación. La operatoria offline de anticipos y créditos no está incluida en la primera versión.
 
 Los cobros confirmados serán inmutables; las correcciones se representarán mediante anulaciones o movimientos compensatorios auditados e idempotentes. El diseño físico de entidades, restricciones e índices se definirá durante la validación del modelo PostgreSQL.
 
@@ -418,7 +415,7 @@ Entidades/conceptos a contemplar:
 
 Reglas funcionales confirmadas: el impago al vencimiento inicia un período de gracia de 7 días con avisos; durante la gracia el comercio continúa operando normalmente. Cumplida la gracia sin regularización, la suscripción se suspende: se bloquean nuevas operaciones comerciales, pero se permite acceso de solo lectura y exportación de los datos propios. La regularización reactiva el servicio sin pérdida de información ni historial.
 
-El control de acceso deberá aplicar el estado de suscripción en el ámbito del comercio, sin afectar otros tenants. El acceso de solo lectura durante suspensión no debe permitir escrituras por API, web ni Android; las operaciones offline pendientes requerirán una política de conciliación explícita que se definirá en los casos de uso antes de implementar el bloqueo.
+El control de acceso aplica el estado de suscripción por comercio, sin afectar otros tenants. Durante suspensión se deniegan nuevas escrituras y se permite consulta/exportación. Android puede registrar nuevas operaciones offline hasta 72 horas desde la última confirmación válida del servidor; luego bloquea nuevas operaciones hasta revalidar online. Las operaciones ya encoladas se conservan y el servidor las evalúa según timestamps de servidor, historial de suscripción y momento en que el dispositivo recibió la suspensión. El reloj del dispositivo no es autoridad. Los casos no deterministas quedan en revisión; nunca se descartan silenciosamente.
 
 Los planes, pagos, suscripciones e historial deberán ser auditables. La estructura física, las restricciones y la integración con el proveedor de pagos se definirán durante la validación del modelo PostgreSQL; esta sección no constituye DDL ni implementación.
 
@@ -450,7 +447,7 @@ El carrito enviado por el cliente crea un **pedido web**, no una venta. El pedid
 
 Al momento del envío se conservará una instantánea de los datos relevantes mostrados al cliente: producto, presentación, cantidad y precio unitario/importe. Las modificaciones posteriores del catálogo o de las listas de precios no modificarán el pedido recibido. El pedido podrá compartirse por WhatsApp y deberá conservarse también para su administración dentro de NaturalGestion.
 
-El diseño detallado de estados, entrega/retiro, conversión de pedido aceptado en venta, reserva de stock, expiración y tratamiento de pedidos cuando el comercio desactive el catálogo queda pendiente de casos de uso y decisiones específicas. Esta especificación no constituye tablas ni funcionalidad implementada.
+El flujo funcional está acordado: pedido web con snapshot, estados e historial; aceptación no crea por sí sola venta/cobro; se confirma modalidad de retiro o envío; reserva opcional solo al aceptar, con plazo predeterminado de 48 horas configurable; propuesta de atención parcial requiere aceptación del cliente; cada entrega parcial puede originar una venta independiente e idempotente. Los casos de uso detallarán excepciones, estados permitidos y el tratamiento de pedidos abiertos al desactivar el catálogo. Esta especificación no constituye tablas ni funcionalidad implementada.
 
 ## Modalidad de entrega o retiro de pedidos
 
@@ -458,7 +455,7 @@ El pedido web deberá conservar la modalidad seleccionada por el cliente: retiro
 
 Para retiro, el pedido identificará la sucursal seleccionada. Para envío, conservará la dirección y los datos de entrega informados por el cliente. Estos datos deberán quedar asociados al pedido como una instantánea, de modo que cambios posteriores en la ficha del cliente o en la configuración logística no alteren el pedido histórico.
 
-Al aceptar el pedido, el comercio podrá confirmar sus condiciones de entrega/retiro. La aceptación no crea por sí sola una venta, cobro, reserva ni movimiento de stock. Los estados logísticos, tarifas, zonas, horarios, modificación de modalidad y eventual reserva de stock se definirán en casos de uso posteriores. Esta sección documenta reglas funcionales; no constituye un esquema físico implementado.
+Al aceptar el pedido, el comercio confirma modalidad y condiciones de entrega/retiro. La aceptación no crea por sí sola venta ni cobro. La reserva es opcional y explícita, con vencimiento predeterminado de 48 horas configurable por comercio; la expiración libera cantidades remanentes sin cancelar automáticamente el pedido. Las entregas parciales y su conversión idempotente en ventas independientes se describen en las reglas de pedidos. Esta sección documenta reglas funcionales; no constituye un esquema físico implementado.
 
 ## Importaciones de productos, clientes y proveedores
 

@@ -742,3 +742,8 @@ El modelo contempla un límite de deuda configurable por comercio y cliente, com
 La confirmación de una venta que alcance o supere el límite requiere un permiso especial. Sin ese permiso, el sistema bloquea la venta a crédito; con autorización, permite la excepción sin modificar el límite permanente. Debe existir un registro auditable de autorización vinculado a la venta, con autorizador, fecha/hora, sucursal, límite vigente, exposición previa y posterior e importe financiado. El control de límite y la confirmación de la venta deben ser atómicos para evitar que operaciones concurrentes en sucursales distintas excedan el límite sin autorización.
 
 A nivel relacional deberán modelarse la política/límite por cliente y comercio, los permisos de excepción y los eventos de autorización. La estructura física, las restricciones y el aislamiento transaccional se definirán en el diccionario físico; no se presupone DDL implementado.
+
+
+## Aclaración confirmada: límite general y límite particular por cliente
+
+El modelo permitirá configurar un límite de crédito general a nivel comercio y, opcionalmente, un límite particular para cada cliente. El límite efectivo será el particular cuando exista; de lo contrario, se aplicará el límite general del comercio. Los límites particulares no se modificarán cuando cambie el general. Debe conservarse la indicación de origen del límite efectivo (heredado o personalizado) y el historial de cambios, con autor, fecha de vigencia y motivo cuando corresponda. La política es común a todas las sucursales y se integra con el bloqueo y las excepciones autorizadas ya aprobados.

@@ -503,3 +503,22 @@ El diseño detallado deberá resolver versionado de recetas, rendimientos, unida
 Cada archivo deberá pertenecer a un comercio y poder relacionarse, según su uso, con productos, comercio, sucursales, clientes, proveedores o documentos/operaciones. Se deberán conservar metadatos como tipo, nombre, ubicación lógica, tamaño, formato, autoría, fecha de carga y entidad relacionada, sin exponer rutas o identificadores de almacenamiento entre tenants.
 
 Los permisos de lectura, carga y administración se aplicarán también a los archivos. La arquitectura deberá respaldar los objetos y sus metadatos coordinadamente con la base de datos para permitir restauraciones consistentes por comercio. El diseño técnico precisará proveedor y mecanismo de almacenamiento, versionado, límites, retención, eliminación y seguridad. Esta sección expresa requisitos funcionales, no tablas ni código implementados.
+
+## Notificaciones y preferencias de usuario
+
+**Decisión confirmada:** NaturalGestion tendrá un catálogo de eventos notificables y preferencias de recepción por usuario. Los canales iniciales serán la bandeja de notificaciones dentro de la aplicación y el correo electrónico cuando corresponda.
+
+El modelo deberá permitir representar, como mínimo:
+- Tipos de evento: stock mínimo/insuficiente; pedidos nuevos y cambios de estado del catálogo; compras pendientes de recepción; vencimientos y pagos de cuentas corrientes; cierres de caja y diferencias de arqueo; vencimiento próximo o efectivo de puntos del Club; vencimiento o problemas de suscripción; alertas administrativas y operativas.
+- Notificación generada: comercio (tenant), tipo de evento, entidad y operación de origen, sucursal opcional, destinatarios o regla de destinatarios, fecha/hora de generación, prioridad, contenido y estado.
+- Preferencias por usuario: tipos de evento habilitados, canales permitidos y, cuando corresponda, alcance de sucursales. Las preferencias nunca amplían los permisos de acceso.
+- Entrega por canal: canal, destinatario lógico, estado (pendiente, enviado/entregado cuando el proveedor lo informe, leído en la aplicación, fallido), fechas, intentos y detalle técnico de error no sensible.
+- Identificador idempotente del evento/origen para impedir notificaciones duplicadas ante reintentos.
+
+Las notificaciones deberán quedar aisladas por comercio. Las alertas de sucursal solo podrán consultarlas usuarios autorizados para esa sucursal; las alertas generales del comercio se limitarán a los roles con permisos adecuados. Los eventos del Club conservarán la sucursal de origen cuando corresponda, aunque el programa sea compartido. Las alertas de suscripción se asociarán al comercio y se dirigirán a usuarios con permisos administrativos.
+
+La generación, asignación y entrega deberá ser auditable y procesarse de forma idempotente. Se deberá distinguir el estado de la notificación en la aplicación del estado de entrega del correo electrónico; no se presumirá que un correo fue leído por el solo hecho de haber sido enviado.
+
+No se incorporan por esta decisión WhatsApp, SMS ni push Android. La estructura deberá permitir evaluar canales adicionales en el futuro sin habilitarlos implícitamente.
+
+Esta sección define requisitos conceptuales; las tablas, claves, índices, políticas de retención y mecanismos de entrega se validarán durante el diseño PostgreSQL. No implica implementación.

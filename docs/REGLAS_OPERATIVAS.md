@@ -633,3 +633,14 @@ Una sesión abierta y sincronizada podrá continuar operando desde Android si el
 Se permitirá cerrar la sesión offline. El cierre y su arqueo quedarán pendientes de sincronización y deberán conservar el detalle local de los movimientos, importes declarados, diferencias y momento del cierre. No se permitirá abrir otra sesión para esa caja hasta que el servidor reciba y procese el cierre anterior. El servidor mantendrá la exclusividad de sesión abierta.
 
 Al sincronizar, se conciliará el cierre con los movimientos recibidos y los registros del servidor. Las diferencias o inconsistencias quedarán pendientes de revisión autorizada; no se modificarán ni descartarán silenciosamente los movimientos originales. Los reintentos serán idempotentes y no duplicarán ventas, cobros, movimientos de caja ni cierres.
+
+
+## Política de suscripción durante períodos sin conexión
+
+**Decisión confirmada:** Android podrá continuar registrando operaciones comerciales offline durante un período de gracia de 72 horas contado desde la última confirmación válida del estado de la suscripción recibida del servidor.
+
+Al cumplirse las 72 horas sin poder verificar el estado, la aplicación bloqueará la creación de nuevas operaciones comerciales hasta recuperar conectividad y validar la suscripción. Las operaciones que ya se hayan registrado localmente se conservarán y se enviarán al recuperar la conexión; no se borrarán por el vencimiento del período de gracia.
+
+Al sincronizar, el servidor validará cada operación con su fecha/hora de origen, identidad del dispositivo, usuario, comercio y sucursal, y determinará el estado de suscripción aplicable. Una suspensión administrativa o por incumplimiento podrá tener efecto inmediato: al reconectarse y recibir esa condición, el dispositivo deberá impedir nuevas operaciones. Las operaciones registradas antes de recibir la notificación se conservarán para validación y resolución según la vigencia efectiva de la suspensión y las reglas contractuales; no se descartarán automáticamente.
+
+El dispositivo deberá mostrar el momento de la última verificación, el tiempo de gracia restante y el motivo del bloqueo cuando corresponda. El reloj local no será autoridad definitiva para determinar la vigencia: se conservarán marcas temporales del dispositivo y del servidor, y el diseño técnico deberá contemplar manipulación o desajuste del reloj. Esta política no autoriza a continuar indefinidamente sin verificar la suscripción.

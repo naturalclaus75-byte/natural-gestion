@@ -761,3 +761,9 @@ Se admitirán:
 - Saldos pendientes: se calculan a partir del total documental menos pagos y créditos efectivamente aplicados; no se editan manualmente.
 
 El pago recibido y su aplicación a una venta son hechos relacionados pero diferenciados: un pago no debe duplicarse al aplicarse, dividirse o reasignarse. Los pagos no aplicados permanecen como saldo a favor/anticipo. Los cambios, devoluciones y reversiones se registran con movimientos compensatorios auditables. La condición de pago de la venta (pendiente, parcial o pagada) se deriva de las aplicaciones vigentes.
+
+
+
+## Decisión confirmada: anticipos y saldos a favor no reembolsables
+
+Los anticipos y saldos a favor de clientes solo podrán aplicarse como crédito a futuras compras del mismo cliente dentro del mismo comercio. No se permitirá devolverlos en efectivo, transferirlos a otro cliente ni convertirlos en una salida de caja o retiro de fondos. La aplicación a una compra deberá quedar registrada y auditada, con importe, fecha, usuario, sucursal y documento de destino. El crédito no aplicado seguirá visible en la cuenta corriente del cliente hasta su utilización. Esta regla no autoriza a borrar ni alterar el pago original.

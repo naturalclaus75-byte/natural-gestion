@@ -82,7 +82,7 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 ## 6. Caja, turnos y medios de pago
 
 - Cada caja pertenece a una sucursal.
-- Una caja puede tener sesiones/turnos sucesivos, pero no dos aperturas simultáneas salvo autorización especial.
+- Una caja puede tener sesiones/turnos sucesivos, pero **no puede tener más de una sesión abierta simultáneamente**, independientemente del usuario o dispositivo.
 - Apertura: fondo inicial por medio de pago.
 - Durante el turno se registran cobros, ingresos, retiros, devoluciones y otros movimientos identificados.
 - Cierre: saldo teórico calculado, importe contado/declarado y diferencia.
@@ -90,7 +90,7 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Los medios de pago se configuran a nivel comercio y pueden habilitarse por sucursal.
 - Los movimientos de caja tienen usuario, fecha, sucursal, caja, sesión y referencia a la operación que los originó.
 - Reabrir un turno cerrado requiere permiso especial y deja auditoría.
-- Las ventas offline se asignan a una caja/sesión local válida y se concilian al sincronizar; el diseño debe evitar que dos dispositivos creen aperturas incompatibles para la misma caja.
+- **Decisión confirmada:** una misma caja no puede tener dos sesiones abiertas simultáneamente, aunque los intentos provengan de dispositivos distintos. Un dispositivo no podrá abrir una caja que ya tenga una sesión activa. El cierre o resolución de la sesión debe preceder a una nueva apertura.
 
 ## 7. Clientes compartidos
 
@@ -171,7 +171,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Stock | Independiente por sucursal |
 | Stock negativo | Decisión confirmada: permitido con advertencia por defecto; bloqueo configurable por comercio y uniforme entre sucursales |
 | Transferencias | Decisión confirmada: despacho y recepción obligatorios; sin transferencia inmediata; recepción parcial y diferencias auditadas |
-| Cajas | Independientes por sucursal |
+| Cajas | Independientes por sucursal; una sola sesión abierta por caja, sin aperturas simultáneas desde distintos dispositivos (decisión confirmada) |
 | Clientes | Compartidos por comercio |
 | Club | Compartido por comercio; canje sujeto a política |
 | Informes | Por sucursal o consolidados |
@@ -181,10 +181,9 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 ## 13. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
-1. Si un usuario puede abrir caja en más de un dispositivo.
-2. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
-3. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
-4. Qué operaciones offline deben quedar disponibles en la primera versión.
+1. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
+2. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
+3. Qué operaciones offline deben quedar disponibles en la primera versión.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

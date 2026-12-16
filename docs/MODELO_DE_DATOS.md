@@ -580,3 +580,12 @@ El modelo deberá permitir configurar por comercio modalidades de envío gratuit
 El costo de envío se representará separado de los importes de productos. Cada pedido conservará un snapshot de la modalidad, tarifa, zona, mínimo y condiciones aplicadas al momento de informar/confirmar el pedido, para que cambios posteriores de configuración no alteren operaciones existentes.
 
 Cuando un pedido se atienda parcialmente y origine varias ventas, el importe de envío deberá mantenerse trazable y no duplicarse automáticamente en cada venta. El criterio de asignación entre entregas/ventas parciales, junto con vigencias, rangos de zonas, acumulación de mínimos y excepciones, se precisará en los casos de uso y diseño PostgreSQL. Esta sección expresa requisitos conceptuales y no implica implementación.
+
+
+## Requisito de modelo: validación y conflictos de ventas offline
+
+El modelo físico deberá permitir conservar, para cada venta originada offline, el identificador idempotente, dispositivo, usuario/membresía, comercio, sucursal, secuencia local, fecha/hora del dispositivo, versión de política y versión/fecha de stock local utilizadas al validar. La cola de sincronización deberá distinguir pendiente, procesando, sincronizada, conflicto/revisión y rechazada, con historial de intentos y resultados.
+
+La aceptación de una venta con bloqueo de stock activo deberá realizarse en una transacción que serialice o controle la concurrencia sobre los saldos de los productos/sucursal afectados. Si la disponibilidad vigente es insuficiente, se registrará un conflicto de sincronización sin confirmar la venta ni generar movimientos financieros o de inventario. La resolución autorizada deberá quedar auditada y ser idempotente. No se permite descartar la operación local ni aplicar parcialmente sus efectos.
+
+La operación conservará el snapshot de precio y el stock observado en el dispositivo; el snapshot de precio no se recalcula al sincronizar. Si la política del comercio permite stock negativo, la venta se procesa conforme a esa regla. El diseño DDL deberá definir las restricciones, bloqueos/aislamiento transaccional y relaciones necesarias; este requisito no constituye implementación.

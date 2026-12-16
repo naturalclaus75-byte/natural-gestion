@@ -116,7 +116,7 @@ NaturalGestion no debería replicar la eliminación física. Se recomienda conse
 - Cada movimiento debe registrar tipo, cantidad, costo/valor de referencia, fecha, origen, documento, usuario, comercio y sucursal.
 - Los ajustes deben ser documentos auditables con motivo; no deben cambiar el saldo silenciosamente.
 - **Decisión confirmada para NaturalGestion:** se permite vender por defecto aunque la cantidad supere el stock disponible, con advertencia visible. Cada comercio puede activar el bloqueo de ventas sin existencias; la configuración rige para todas sus sucursales. Cuando se permite, el saldo negativo queda registrado en la sucursal de la venta y la misma regla se aplica offline con la última configuración sincronizada.
-- Para varias sucursales, mantener saldo por producto y sucursal; las transferencias deben producir salida y entrada vinculadas.
+- Para varias sucursales, mantener saldo por producto y sucursal. **Decisión confirmada para NaturalGestion:** toda transferencia exige despacho en origen y recepción en destino; no hay transferencia inmediata. La salida se registra al despachar, la entrada por las cantidades efectivamente recibidas y la mercadería en tránsito se controla por separado. Se admite recepción parcial y toda diferencia debe justificarse y quedar auditada.
 
 ## 5. Combos y armado/producción
 
@@ -224,5 +224,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones, vencimientos del Club y transferencias entre sucursales.
+4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

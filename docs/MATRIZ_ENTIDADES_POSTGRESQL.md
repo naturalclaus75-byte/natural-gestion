@@ -567,3 +567,10 @@ La matriz deberá contemplar configuración de canales por comercio y entidades/
 La matriz deberá incluir el nivel de severidad de cada alerta (informativa, advertencia, alta o crítica), referencia a la regla y versión de configuración que la asignó, y trazabilidad de eventuales reclasificaciones. Severidad, resultado del evento de origen y estado de entrega multicanal son conceptos separados. No definir todavía DDL ni tipos físicos definitivos.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: envío inmediato de alertas críticas
+
+La matriz deberá contemplar prioridad de despacho para alertas críticas, política de envío aplicada y marcas temporales de generación, encolado, inicio de intentos y resultado de entrega por canal. Los intentos deberán ser idempotentes y estar relacionados con la alerta y el evento de auditoría de origen. No definir aún tablas físicas ni DDL.
+
+Esta decisión es documental y no implica implementación.

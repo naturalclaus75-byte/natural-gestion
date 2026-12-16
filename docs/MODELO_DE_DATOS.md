@@ -160,13 +160,13 @@ La producción se ejecuta como una operación atómica: consume componentes en l
 
 ## 9. Club de Beneficios
 
-El programa se configura por comercio; los socios se relacionan con clientes compartidos. Tablas propuestas:
+El programa se configura una sola vez por comercio y es común a todas sus sucursales; los socios se relacionan con clientes compartidos. El socio acumula puntos, consulta su saldo y canjea recompensas en cualquiera de las sucursales. Las reglas de acumulación, categorías, promociones, recompensas y condiciones de canje son comunes al comercio, sin configuración independiente por sucursal. Tablas propuestas:
 - `loyalty_programs`: estado, reglas de puntos, vencimiento y límites.
 - `loyalty_memberships`: alta del cliente, identificador y estado.
 - `loyalty_point_ledger`: libro de puntos inmutable, con venta origen, sucursal, motivo y reversión.
 - `loyalty_rewards`, `loyalty_redemptions`, `loyalty_promotions`.
 
-Los puntos se acreditan conforme a reglas del programa del comercio. La sucursal de la venta queda en el movimiento de puntos para informes y auditoría. La política de canje entre sucursales (cualquier sucursal o sucursal emisora) será configurable y debe validarse antes de implementar.
+Los puntos se acreditan conforme a las reglas comunes del programa del comercio. Cada movimiento del ledger registra la sucursal donde se originó (venta, ajuste, vencimiento o canje) para informes y auditoría. El saldo es compartido: un canje puede realizarse en cualquier sucursal y debe validar/descontar el saldo de forma transaccional para evitar consumos concurrentes duplicados. Los movimientos generados offline se encolan con idempotencia y se concilian al sincronizar.
 
 ## 10. Auditoría, archivos y sincronización
 
@@ -197,13 +197,13 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 
 ## 13. Decisiones funcionales pendientes de aprobación
 
-1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta:** sí.
+1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta pendiente de aprobación:** sí.
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
 3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
 4. **Resuelto:** todas las transferencias requieren despacho y recepción; no se permite transferencia inmediata. Se admite recepción parcial y las diferencias deben quedar justificadas y auditadas.
-5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
-6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.
-7. ¿El Club de Beneficios será válido en todas las sucursales? **Propuesta:** sí, con reglas de canje configurables por comercio.
+5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta pendiente de aprobación:** sí.
+6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta pendiente de aprobación:** sí.
+7. **Resuelto:** el Club es compartido por comercio; se acumulan, consultan y canjean puntos en cualquier sucursal. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento identifica la sucursal de origen.
 8. ¿Se permitirá vender desde una sucursal sin conexión y sincronizar más tarde? **Propuesta:** sí, con secuencia local, idempotencia y conciliación de conflictos.
 
 ## 14. Criterios de aceptación del diseño

@@ -400,3 +400,16 @@ Los gastos directamente atribuibles a la adquisición de mercadería podrán dis
 
 Los gastos y pagos confirmados no se eliminarán ni modificarán destructivamente. Las correcciones se harán mediante movimientos compensatorios vinculados, con motivo, usuario, fecha/hora y autorización cuando corresponda. El registro y la gestión de gastos quedan fuera del alcance offline de la primera versión Android.
 
+## 17. Suscripciones, período de gracia y suspensión
+
+**Decisión confirmada:** NaturalGestion funcionará mediante suscripciones mensuales por comercio. Cada suscripción conservará su fecha de vencimiento y estado.
+
+- Ante un vencimiento impago, comenzará un período de gracia de 7 días. Durante ese período se enviarán avisos al administrador del comercio y la operatoria continuará normalmente.
+- Al finalizar la gracia sin regularización, la suscripción pasará a estado suspendido.
+- Durante la suspensión no se podrán registrar nuevas operaciones comerciales. El comercio conservará acceso de solo lectura para consultar y exportar sus propios datos.
+- Una vez regularizado el pago, el servicio se reactivará y el comercio recuperará la operatoria, sin pérdida de información ni historial.
+- La suspensión y reactivación se aplicarán exclusivamente al comercio correspondiente y nunca afectarán a otros tenants.
+- Los cambios de estado, avisos y acciones administrativas deberán quedar auditados.
+
+Los detalles de cobro, reintentos, medios de pago, planes, límites, cancelación voluntaria y tratamiento de datos al finalizar definitivamente una suscripción se definirán en decisiones específicas. Esta política no implica que la facturación o el control automático de suscripciones estén implementados.
+

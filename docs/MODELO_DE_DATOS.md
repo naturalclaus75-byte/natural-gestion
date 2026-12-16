@@ -765,3 +765,10 @@ No se preparará un tercer recordatorio cuando termine el período de gracia y l
 ## Requisito confirmado: entidad de promesa de pago
 
 El modelo deberá permitir registrar promesas de pago por cliente y comercio, con importe comprometido, fecha prevista, fecha/hora de registro, usuario que la registró, observaciones y estado. Deberá admitir la asociación opcional con uno o varios saldos/documentos pendientes y conservar el historial de cambios de estado. Una promesa no se contabiliza como pago, aplicación ni movimiento de caja y no reduce el saldo de la cuenta corriente. La semántica de promesas parciales, incumplidas y su efecto sobre reglas de crédito queda pendiente de decisión. No hay tabla implementada.
+
+
+## Aclaración confirmada: promesa incumplida sin alerta automática
+
+El vencimiento de la fecha prevista de una promesa no generará por sí mismo una alerta automática ni un movimiento financiero. El modelo deberá conservar el estado de la promesa y permitir su consulta/seguimiento por usuarios autorizados. El estado de promesa incumplida es informativo: no reduce ni incrementa saldos, no cambia el vencimiento de los documentos asociados y no altera el cálculo de mora o bloqueo de crédito. Los cobros y sus aplicaciones siguen siendo los únicos eventos que reducen la cuenta por cobrar.
+
+Esta definición es documental; no implica DDL ni implementación.

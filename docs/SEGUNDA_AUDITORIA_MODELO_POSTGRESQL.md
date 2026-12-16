@@ -467,3 +467,10 @@ Esta decisión es documental y no implica implementación.
 Verificar que las alertas críticas se despachen por una vía prioritaria sin esperar intervalos ordinarios; que la prioridad opere por cada canal habilitado; que los intentos y reintentos sean idempotentes; que los fallos parciales no oculten el resultado de otros canales; y que se conserven timestamps suficientes para medir latencia. Comprobar que el modelo no prometa recepción instantánea cuando depende de proveedores externos y que preserve la trazabilidad.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: panel de seguridad y atención de alertas críticas
+
+Verificar que una alerta crítica no desaparezca ni se marque atendida por el solo hecho de enviarse o visualizarse; que solo un usuario autorizado pueda registrar la atención; que cada transición quede auditada con actor, hora servidor y observación; que la alerta y el evento de origen permanezcan íntegros; que el panel respete tenant y permisos/sucursales; y que estado de atención y estados de entrega sean independientes.
+
+Esta decisión es documental y no implica implementación.

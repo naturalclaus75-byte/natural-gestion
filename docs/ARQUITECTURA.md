@@ -96,3 +96,20 @@ Después se diseñará una correspondencia SQLite a PostgreSQL, con importación
 - Política de conflictos por entidad.
 - Planes, facturación y medios de pago.
 - Requisitos legales, fiscales y de privacidad según jurisdicción.
+
+## Suscripciones y aplicación del estado del servicio
+
+La plataforma deberá contar con un servicio central de suscripciones por comercio. El estado de la suscripción será una condición de autorización adicional a la identidad, membresía, rol y permisos del usuario.
+
+Comportamiento funcional confirmado:
+
+- Suscripción mensual con fecha de vencimiento por comercio.
+- Período de gracia de 7 días desde el vencimiento impago, con avisos al administrador y operación normal durante ese período.
+- Al finalizar la gracia sin pago regularizado, suspensión del comercio: se deniegan nuevas escrituras y operaciones comerciales, pero se mantiene consulta de solo lectura y exportación de sus propios datos.
+- La regularización reactiva el comercio sin eliminar ni alterar su información histórica.
+- El estado de un tenant no debe afectar la disponibilidad ni los datos de otros tenants.
+
+La validación del estado deberá realizarse en servidor y aplicarse de forma uniforme a API y aplicaciones cliente. La interfaz podrá reflejar el estado, pero no será el mecanismo de seguridad. La suspensión también deberá contemplar Android offline: las operaciones pendientes no podrán descartarse ni aceptarse automáticamente sin una política de conciliación definida; esa política se especificará antes de habilitar el control en producción.
+
+La pasarela/proveedor de pagos, reintentos de cobro, catálogo de planes, límites, cancelación y cierre definitivo de cuentas quedan pendientes de definición. Este apartado describe arquitectura objetivo y reglas acordadas, no componentes implementados.
+

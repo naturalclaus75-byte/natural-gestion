@@ -92,7 +92,7 @@ Disponibilidad y parámetros operativos por sucursal: `business_id`, `branch_id`
 Historial de costos con origen, fecha efectiva, costo unitario, moneda y referencia a compra. Cada comercio selecciona un único método: último costo o promedio ponderado móvil. La política se configura a nivel de comercio y se aplica uniformemente a todas sus sucursales; no hay selección independiente por sucursal. El costo y su historial siguen siendo propios de cada sucursal, porque las recepciones, cantidades y costos de compra pueden diferir. El método elegido no se cambia retroactivamente; todo cambio posterior requiere fecha de vigencia, autorización y procedimiento de transición.
 
 ### `price_lists`, `product_prices`, `price_history`
-Las listas podrán tener alcance de comercio (compartida) o sucursal (específica). Una sucursal usa el precio propio si existe; de lo contrario hereda el precio de la lista del comercio. Se conservarán snapshots y autoría de cambios. Precio sugerido, precio publicado y precio efectivamente vendido son conceptos separados.
+**Decisión confirmada:** los precios son comunes a todo el comercio por defecto. Se admiten excepciones de precio por producto y sucursal, sin alterar el precio general ni el de otras sucursales. El precio efectivo se resuelve aplicando primero la excepción vigente del producto en esa sucursal y, si no existe, el precio general del comercio. Se conservarán alcance, vigencia, autoría, historial y snapshots de los precios aplicados. Precio sugerido, precio publicado y precio efectivamente vendido son conceptos separados.
 
 ### `product_presentations`
 Presentaciones de venta (kg, 500 g, 100 g, unidad, envase), con factor de conversión a unidad base, precio manual opcional y reglas de recargo. Evita codificar en la aplicación solo tres presentaciones fijas.
@@ -205,7 +205,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 
 ## 13. Decisiones funcionales pendientes de aprobación
 
-1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta pendiente de aprobación:** sí.
+1. **Resuelto:** los precios son comunes por defecto para todo el comercio, con excepciones por producto y sucursal. Una excepción no modifica el precio general ni los precios de las demás sucursales.
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
 3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
 4. **Resuelto:** todas las transferencias requieren despacho y recepción; no se permite transferencia inmediata. Se admite recepción parcial y las diferencias deben quedar justificadas y auditadas.

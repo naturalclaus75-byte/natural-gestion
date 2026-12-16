@@ -221,3 +221,7 @@ La arquitectura comercial aplica descuentos e impuestos de forma determinista y 
 - Persistencia de snapshots completos para que los documentos históricos no cambien al actualizar precios, reglas fiscales o configuración.
 
 El cálculo debe compartir reglas y casos de prueba entre servidor y cliente Android. Las reglas fiscales serán configurables/versionadas por jurisdicción y condición; no se asumirán tasas ni cumplimiento normativo antes de completar la validación fiscal. Los ajustes de conciliación deben ser explícitos y trazables.
+
+### Asignación del descuento general: método de mayores restos
+
+La distribución proporcional del descuento general debe ser reproducible en todos los clientes. Se utilizará el método de mayores restos: se calculan cuotas proporcionales exactas en unidades de la escala mínima de redondeo, se asigna inicialmente la parte entera de cada cuota y las unidades restantes se adjudican a los mayores restos fraccionarios. Los empates se resuelven por el orden original de los renglones. La suma de las asignaciones debe coincidir exactamente con el descuento de cabecera. El servidor y Android compartirán la misma especificación y casos de prueba; las asignaciones efectivas quedan guardadas en el snapshot.

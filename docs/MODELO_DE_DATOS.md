@@ -116,12 +116,12 @@ No se editan ni borran movimientos confirmados. Una corrección genera movimient
 ### `stock_transfers` y `stock_transfer_items`
 Transferencias entre sucursales del mismo comercio:
 - origen y destino obligatorios y diferentes.
-- estados draft, dispatched, received, cancelled.
-- detalle de productos y cantidades.
-- movimientos de salida y entrada vinculados a la transferencia.
-- política de recepción parcial y diferencias pendiente de definir.
+- estados draft, dispatched/in_transit, partially_received, received, closed, cancelled.
+- detalle de productos, cantidades despachadas, cantidades recibidas y diferencias justificadas.
+- movimientos de salida y entrada vinculados a la transferencia, con claves idempotentes.
+- recepción parcial admitida; las cantidades pendientes permanecen en tránsito hasta su recepción o resolución auditada.
 
-El despacho reduce el stock en origen; la recepción incrementa el destino. La transferencia no se registra como compra ni como venta. Se conservarán fecha, usuario y sucursales involucradas. Las reglas de stock en tránsito se precisarán antes de implementar.
+**Decisión confirmada:** despacho y recepción son pasos obligatorios; no existe transferencia inmediata. El despacho reduce el stock disponible en origen y registra la mercadería en tránsito. La recepción incrementa el stock disponible en destino por las cantidades efectivamente recibidas. Las diferencias requieren motivo y resolución auditada. La transferencia no se registra como compra ni como venta.
 
 ## 6. Compras, proveedores y gastos
 
@@ -200,7 +200,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta:** sí.
 2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
 3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
-4. ¿Las transferencias requerirán despacho y recepción, o se permitirá transferencia inmediata? **Propuesta:** ambos flujos, con registro explícito.
+4. **Resuelto:** todas las transferencias requieren despacho y recepción; no se permite transferencia inmediata. Se admite recepción parcial y las diferencias deben quedar justificadas y auditadas.
 5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
 6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.
 7. ¿El Club de Beneficios será válido en todas las sucursales? **Propuesta:** sí, con reglas de canje configurables por comercio.

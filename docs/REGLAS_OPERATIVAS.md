@@ -821,3 +821,6 @@ Si el saldo continúa pendiente, el sistema preparará un segundo aviso en la pr
 ## Decisión confirmada: no generar un tercer aviso al finalizar el período de gracia
 
 No se preparará un tercer recordatorio cuando termine el período de gracia y la deuda pase a considerarse vencida. El esquema de avisos de vencimiento queda limitado a dos instancias: una tres días corridos antes y otra en la fecha de vencimiento, ambas sujetas a aprobación individual previa. La mora y sus efectos operativos (incluido el bloqueo de nuevas ventas a crédito según las reglas aprobadas) se siguen calculando independientemente de estos avisos.
+## Decisión confirmada: registro y seguimiento de promesas de pago
+
+NaturalGestion permitirá registrar promesas de pago realizadas por clientes, indicando como mínimo cliente, importe comprometido y fecha prevista de pago. La promesa quedará vinculada a la cuenta corriente y, cuando corresponda, a los saldos/documentos que el cliente indique que desea cancelar. Se conservarán fecha de registro, usuario responsable, observaciones y estado de seguimiento. Una promesa no equivale a un cobro: solo el pago efectivamente recibido y aplicado reducirá la deuda. El tratamiento de promesas incumplidas y su efecto —si alguno— sobre mora, vencimientos y bloqueo de crédito requiere definición específica.

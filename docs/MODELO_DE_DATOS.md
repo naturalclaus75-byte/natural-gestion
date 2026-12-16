@@ -495,3 +495,11 @@ El modelo deberá representar la composición de combos y recetas, sus productos
 El costo del producto elaborado se calculará con los costos vigentes de los ingredientes y el método de valuación seleccionado a nivel comercio, manteniendo el mismo método para todas sus sucursales. Cada operación deberá conservar relaciones entre receta aplicada, ingredientes consumidos, mermas, producto resultante, costo, sucursal, usuario y fecha/hora. Los movimientos confirmados serán inmutables y las correcciones se representarán mediante compensaciones auditadas.
 
 El diseño detallado deberá resolver versionado de recetas, rendimientos, unidades y conversiones, producción parcial, redondeos, permisos y asignación del costo. Esta sección expresa requisitos funcionales y no define todavía tablas definitivas ni código implementado.
+
+## Fotografías y archivos adjuntos
+
+**Decisión confirmada:** el modelo deberá contemplar archivos para fotografías de productos, logotipos e imágenes del comercio, comprobantes de compras y gastos, documentos de clientes y proveedores cuando corresponda, y adjuntos vinculados a operaciones.
+
+Cada archivo deberá pertenecer a un comercio y poder relacionarse, según su uso, con productos, comercio, sucursales, clientes, proveedores o documentos/operaciones. Se deberán conservar metadatos como tipo, nombre, ubicación lógica, tamaño, formato, autoría, fecha de carga y entidad relacionada, sin exponer rutas o identificadores de almacenamiento entre tenants.
+
+Los permisos de lectura, carga y administración se aplicarán también a los archivos. La arquitectura deberá respaldar los objetos y sus metadatos coordinadamente con la base de datos para permitir restauraciones consistentes por comercio. El diseño técnico precisará proveedor y mecanismo de almacenamiento, versionado, límites, retención, eliminación y seguridad. Esta sección expresa requisitos funcionales, no tablas ni código implementados.

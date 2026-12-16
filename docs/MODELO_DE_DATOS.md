@@ -907,3 +907,10 @@ WhatsApp y correo requerirán configuración válida del canal y destinatarios a
 
 Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
 El modelo deberá permitir una configuración de canales por comercio y registrar entregas por alerta y canal, con estados diferenciados (pendiente, enviado/entregado cuando el proveedor lo confirme, fallido y reintento programado), identificadores idempotentes y referencias externas seguras. No almacenar credenciales ni tokens en registros de auditoría.
+
+
+## Decisión confirmada: niveles de severidad de alertas
+
+El modelo deberá conservar en cada alerta su nivel de severidad (informativa, advertencia, alta o crítica), la regla/versión de configuración que lo asignó y la fecha/hora de evaluación. Los cambios de severidad o reclasificaciones se registrarán como eventos adicionales, sin sobrescribir el historial. La severidad será un atributo de la alerta, distinto del resultado del evento de auditoría y del estado de entrega por canal.
+
+Esta decisión es documental y no implica implementación.

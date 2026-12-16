@@ -522,3 +522,13 @@ La generación, asignación y entrega deberá ser auditable y procesarse de form
 No se incorporan por esta decisión WhatsApp, SMS ni push Android. La estructura deberá permitir evaluar canales adicionales en el futuro sin habilitarlos implícitamente.
 
 Esta sección define requisitos conceptuales; las tablas, claves, índices, políticas de retención y mecanismos de entrega se validarán durante el diseño PostgreSQL. No implica implementación.
+
+## Estados y trazabilidad de pedidos del catálogo
+
+**Decisión confirmada:** los pedidos del catálogo deberán representar, como mínimo, los estados recibido, en revisión, aceptado, rechazado, preparando, listo para retirar, en camino, entregado y cancelado. Los estados listo para retirar y en camino corresponden respectivamente a las modalidades de retiro y envío.
+
+El modelo deberá conservar el estado actual y un historial inmutable de transiciones, con pedido, estado anterior y nuevo, actor responsable, fecha/hora, motivo cuando corresponda y origen del cambio. Las transiciones deberán validarse según el flujo y los permisos del actor. Los pedidos rechazados o cancelados conservarán sus motivos y no se eliminarán físicamente.
+
+La aceptación del pedido no creará por sí sola una venta ni un cobro. La conversión a venta será una operación explícita y trazable, con vínculo entre pedido y venta. Se deberán aplicar restricciones transaccionales e idempotencia para evitar conversiones duplicadas. La venta conservará sus propios snapshots económicos y la sucursal correspondiente.
+
+Las reglas de reserva de stock, conversiones parciales, transiciones excepcionales y cardinalidad entre pedido y venta se definirán en los casos de uso y en la validación del modelo PostgreSQL. Esta sección establece requisitos conceptuales y no implica implementación.

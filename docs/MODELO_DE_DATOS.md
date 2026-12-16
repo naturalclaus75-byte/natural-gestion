@@ -633,3 +633,12 @@ Los gastos de transporte se registrarán como entidades/conceptos separados, rel
 Las diferencias entre despacho y recepción deberán quedar representadas mediante registros trazables de cantidad, tipo (faltante, daño, pérdida u otra diferencia), motivo, sucursales, fechas y responsable cuando corresponda. La cantidad efectivamente recibida será la única que genere ingreso de stock en destino; las cantidades pendientes continuarán en tránsito hasta su recepción o resolución. Debe poder conciliarse cantidad despachada = cantidad recibida + cantidad pendiente/resuelta como diferencia, evitando duplicaciones en reintentos.
 
 El modelo deberá soportar auditoría e idempotencia para despacho, recepciones parciales, gastos, prorrateos, diferencias y resoluciones. Estos requisitos son especificación funcional y no constituyen DDL ni implementación.
+
+
+## Moneda funcional y alcance multimoneda
+
+Cada comercio configura una moneda funcional principal; ARS es el valor inicial predeterminado para comercios argentinos. En la primera versión, las operaciones de ventas, compras, caja y cuentas corrientes se registran en esa moneda. Los documentos almacenan código de moneda e importes originales como snapshots inmutables.
+
+La primera versión no admite transacciones multimoneda dentro del mismo comercio, conversión automática ni contabilización de diferencias de cambio. El esquema debe evitar asumir que todos los importes futuros serán ARS y dejar espacio para una ampliación posterior. El cambio de moneda funcional exige un procedimiento autorizado, auditado y con vigencia; no reexpresa documentos ni saldos históricos automáticamente.
+
+La escala de cantidades, importes, precios unitarios y redondeos se definirá por moneda y tipo de dato en el diccionario físico previo al DDL. No se debe asumir que todos los valores monetarios tienen siempre dos decimales.

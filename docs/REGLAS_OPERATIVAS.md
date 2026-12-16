@@ -779,3 +779,9 @@ Al utilizar un anticipo o saldo a favor, el sistema aplicará automáticamente h
 ## Decisión confirmada: combinación de crédito y múltiples medios de pago en una compra
 
 Una misma compra podrá cancelarse combinando el saldo a favor del cliente con uno o varios medios de pago. El crédito disponible se aplicará hasta el importe pendiente de la compra; el resto podrá abonarse, en uno o varios pagos, con distintos medios habilitados en la sucursal (por ejemplo, efectivo, transferencia y tarjeta). La suma de crédito aplicado y pagos imputados no podrá superar el total pendiente. Cada componente conservará su medio, importe, fecha, sucursal y referencia, y el crédito no utilizado permanecerá en la cuenta corriente.
+
+
+
+## Decisión confirmada: ventas a cuenta corriente sin pago inicial
+
+Se permitirá entregar/retirar una compra sin recibir un pago al momento de la operación. El importe total o parcial no pagado quedará registrado como saldo pendiente en la cuenta corriente del cliente. La venta conservará su documento, sucursal, fecha, usuario y condiciones originales. Los cobros posteriores podrán realizarse en uno o varios pagos y con distintos medios habilitados. La autorización de ventas a crédito, los límites por cliente y los permisos para habilitarlas deberán ser configurables y se definirán en el relevamiento de políticas de crédito.

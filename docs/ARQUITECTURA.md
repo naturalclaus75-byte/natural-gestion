@@ -172,3 +172,14 @@ El motor identifica los lotes de puntos originados por la venta. Descuenta prime
 Las acreditaciones posteriores se aplican primero contra el saldo negativo. Solo el excedente crea puntos disponibles en un nuevo lote y con vencimiento calculado según la política vigente en la fecha de esa acreditación. El ledger debe permitir reconstruir acreditación, consumo, vencimiento, reversión, deuda y compensaciones posteriores, manteniendo la sucursal y el actor de cada evento.
 
 Las anulaciones parciales revierten únicamente los puntos atribuibles a la parte anulada, aplicando la regla y snapshot de acumulación de la operación original. Las resoluciones manuales requieren autorización y auditoría. No se permite borrar movimientos ni alterar retrospectivamente lotes consumidos o vencidos.
+
+
+## Costeo con promedio ponderado y saldo negativo
+
+Cuando el método del comercio sea promedio ponderado móvil, el costo de las salidas que profundicen un saldo negativo se determinará utilizando el último promedio válido conocido para el producto en esa sucursal. Cada salida conservará el costo provisional y la versión/referencia de valuación aplicada.
+
+Al recibirse mercadería, el motor separará la cantidad recibida en dos tramos: (a) la cantidad necesaria para compensar el saldo negativo y (b) el excedente que pasa a stock positivo. Para el tramo (a), calculará la diferencia entre el costo de recepción aplicable y el costo provisional asociado al faltante y registrará un ajuste de costo independiente, enlazado a la recepción y a los movimientos que generaron el saldo negativo. No reescribirá el costo ni el margen histórico de las ventas ya confirmadas. El tramo (b) ingresará al stock positivo y será la base para el nuevo promedio ponderado móvil, conforme a la fórmula de valuación aprobada.
+
+Ejemplo: saldo −5 kg, costo provisional $1.000/kg y recepción de 8 kg a $1.200/kg. Se compensan 5 kg y se registra ajuste por $1.000; los 3 kg excedentes ingresan a $1.200/kg. Los ajustes deben ser trazables por producto, sucursal, recepción, período y origen del faltante, y procesarse de forma transaccional e idempotente.
+
+El diseño deberá distinguir costo provisional de salida, costo de recepción, ajuste por regularización del negativo y costo promedio vigente del inventario positivo. Los informes mostrarán el ajuste por separado y permitirán reconciliarlo con los movimientos originales. Devoluciones, costos adicionales y recepciones parciales deberán respetar la inmutabilidad de los documentos confirmados.

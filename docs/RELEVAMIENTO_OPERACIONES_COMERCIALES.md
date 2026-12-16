@@ -70,6 +70,8 @@ La confirmación del carrito crea la cabecera de compra y luego registra cada re
 
 ### Registro de venta
 
+**Decisión confirmada sobre precios offline:** cuando un dispositivo opera sin conexión, puede realizar ventas con la última lista de precios que tenga sincronizada, aunque exista una versión más reciente en el servidor. No requiere autorización adicional por el solo hecho de estar desactualizada. La interfaz debe advertirlo e indicar la fecha/hora de la última sincronización. La venta conserva el precio aplicado y la versión de lista utilizada; al sincronizar, esos importes no se recalculan ni modifican retroactivamente.
+
 - Una venta tiene una cabecera en `sales` y uno o más renglones en `movements`.
 - La cabecera registra cliente opcional, forma de pago, estado cobrado/no cobrado, fecha de creación, fecha de cobro y marca de gentileza.
 - Cada renglón registra producto, cantidad en gramos, precio unitario por kg derivado del total, total, cliente y vínculo a la venta.

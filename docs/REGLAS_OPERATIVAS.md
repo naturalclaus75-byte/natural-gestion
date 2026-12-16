@@ -133,7 +133,9 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 
 ### Conflictos
 - Dos ventas offline del mismo stock pueden generar saldo negativo; la política de stock decide si se permite o se requiere revisión.
-- Un precio actualizado mientras un dispositivo está offline: la venta conserva el precio mostrado/aceptado localmente y registra la versión de lista utilizada. El comercio decidirá si se permite vender con lista desactualizada o si se requiere confirmación.
+- **Decisión confirmada:** si el dispositivo está offline, se permite vender con la última lista de precios sincronizada, aunque esté desactualizada, sin requerir autorización adicional por ese solo motivo.
+- La interfaz debe advertir que los precios pueden no estar actualizados e indicar la fecha/hora de la última sincronización de la lista.
+- Cada venta conserva el precio efectivamente mostrado y aceptado, junto con la versión de la lista utilizada; la sincronización no modifica retroactivamente el precio ni el importe de la venta.
 - Una sucursal desactivada o un usuario revocado impiden nuevas operaciones sincronizadas, salvo proceso de recuperación autorizado.
 - La interfaz muestra fecha de última sincronización y cantidad de operaciones pendientes.
 
@@ -181,9 +183,8 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 ## 13. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
-1. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
-2. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
-3. Qué operaciones offline deben quedar disponibles en la primera versión.
+1. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
+2. Qué operaciones offline deben quedar disponibles en la primera versión.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

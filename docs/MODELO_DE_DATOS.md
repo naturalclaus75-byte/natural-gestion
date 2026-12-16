@@ -685,3 +685,16 @@ El documento debe persistir el descuento total, la asignación final por rengló
 En la primera versión solo se emitirán documentos internos de gestión. No se implementarán comprobantes fiscales electrónicos, numeración fiscal autorizada, CAE/CAI ni integración con ARCA. Los tipos documentales internos deberán distinguirse técnicamente de cualquier futuro tipo fiscal y mostrarse claramente como no fiscales.
 
 El modelo podrá conservar descuentos, bases e impuestos informativos/administrativos cuando sean necesarios para la gestión comercial, pero no deberá etiquetar esos registros como comprobantes fiscales ni afirmar validez tributaria. Una futura integración fiscal requerirá entidades, numeración, estados, respuestas del organismo, contingencias y auditoría específicas, previa validación normativa.
+
+## Medios de pago y habilitación por sucursal
+
+**Decisión confirmada:** el comercio administra un catálogo común de medios de pago y cada medio puede habilitarse o deshabilitarse por sucursal. El catálogo inicial contempla efectivo, transferencia bancaria, tarjeta de débito, tarjeta de crédito, billeteras virtuales y medios personalizados por el comercio.
+
+El modelo relacional deberá separar como mínimo:
+
+- Definición del medio de pago a nivel comercio.
+- Habilitación/configuración del medio por sucursal.
+- Aplicaciones de pago a ventas, compras, cobros, devoluciones u otras obligaciones, con snapshots del medio e importe utilizados.
+- Movimientos de caja y, cuando corresponda, referencias a cuentas, liquidaciones y conciliaciones.
+
+Una operación histórica conserva el medio y condiciones efectivamente utilizados aunque luego se deshabilite o modifique su configuración. El estado “cobrado” no implica por sí solo que una liquidación de tarjeta o billetera haya sido acreditada en banco; el modelo debe permitir registrar esa etapa separadamente.

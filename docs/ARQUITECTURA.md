@@ -193,3 +193,10 @@ El despacho de una transferencia transporta el costo contable unitario vigente e
 Los gastos de transporte vinculados se modelan como conceptos separados de la mercadería. Si se incorporan al costo, su distribución se configura para cada transferencia mediante una base seleccionable: importe, cantidad o peso. El sistema conserva el importe total, la base seleccionada, los valores base por línea y el prorrateo resultante. No se capitaliza el gasto automáticamente sin una decisión explícita.
 
 La recepción puede ser parcial. Las cantidades no recibidas permanecen en tránsito hasta su resolución; si se determina un faltante, daño o pérdida, se registra una diferencia vinculada al despacho y a la recepción, con motivo y responsable cuando corresponda. Solo la cantidad recibida se incorpora al stock de destino. Los eventos de despacho, recepción, diferencia y resolución son auditables e idempotentes; nunca se reemplazan ni eliminan silenciosamente.
+
+
+## Moneda funcional del tenant
+
+La configuración del comercio incluye una moneda funcional principal, con ARS como valor predeterminado para Argentina. En v1, ventas, compras, caja y cuentas corrientes usan esa moneda; cada documento persiste su código de moneda y snapshots originales. No se habilitan operaciones multimoneda, conversiones ni diferencias de cambio en esta etapa.
+
+El backend validará que los documentos nuevos usen la moneda funcional vigente. Cambiarla requiere un proceso administrativo explícito, autorización, fecha de vigencia y auditoría; nunca reexpresa operaciones anteriores de forma automática. La representación monetaria y las reglas de redondeo se parametrizarán según moneda y tipo de importe. El diseño deja abierta una futura extensión multimoneda.

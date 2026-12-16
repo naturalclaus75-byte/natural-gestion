@@ -336,3 +336,14 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 - No se exige consumir todo el crédito en una única compra.
 - El remanente no es reembolsable ni transferible a otro cliente.
 - La aplicación debe ser atómica, idempotente y auditable; la suma aplicada no puede superar ni el crédito disponible ni el saldo pendiente del documento.
+
+
+
+## Decisión confirmada: múltiples componentes de pago por compra
+
+- Una compra puede cancelarse con crédito del cliente y uno o varios pagos nuevos.
+- Los pagos nuevos pueden combinar distintos medios habilitados en la sucursal, por ejemplo efectivo, transferencia, débito, crédito o billetera virtual.
+- El crédito se aplica hasta el importe pendiente; el resto se distribuye entre los pagos nuevos.
+- La suma de crédito aplicado y pagos imputados no puede superar el importe pendiente de la compra.
+- Cada pago y aplicación conserva importe, medio/snapshot, fecha, sucursal, usuario y referencia; el saldo de crédito no utilizado permanece en la cuenta corriente.
+- El registro debe ser atómico e idempotente, sin duplicar pagos ni aplicaciones ante reintentos.

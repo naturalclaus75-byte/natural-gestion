@@ -441,3 +441,15 @@ El procedimiento de exportación completa, el contenido/formato de los archivos,
 
 Esta política define el comportamiento funcional; los estados detallados del pedido, las reglas de entrega/retiro y las condiciones de conversión de un pedido aceptado en venta se especificarán en decisiones y casos de uso posteriores. No implica que el catálogo esté implementado.
 
+## Entrega y retiro de pedidos del catálogo
+
+**Decisión confirmada:** cada comercio podrá habilitar retiro en sucursal, envío a domicilio o ambas modalidades para los pedidos del catálogo.
+
+- Para retiro, el cliente seleccionará la sucursal donde desea retirar el pedido.
+- Para envío a domicilio, el cliente informará la dirección y los datos necesarios para coordinar la entrega.
+- Cada pedido conservará la modalidad elegida y los datos asociados al momento de su envío.
+- Al revisar y aceptar el pedido, el comercio podrá confirmar las condiciones concretas de entrega o retiro.
+- La aceptación no genera automáticamente una venta, un cobro ni un movimiento de stock. La conversión a venta y cualquier reserva de existencias requieren el flujo que se defina específicamente para esos procesos.
+
+La habilitación de modalidades podrá configurarse por comercio. La disponibilidad de sucursales y condiciones logísticas deberá respetar las opciones habilitadas. Los estados logísticos detallados, costos de envío, zonas cubiertas, horarios y cambios de modalidad quedan para decisiones posteriores. Esta regla es una especificación funcional, no una funcionalidad implementada.
+

@@ -282,3 +282,6 @@ Se confirma que NaturalGestion podrá preparar recordatorios de deudas próximas
 Agregar a la revisión física el ciclo de vida del aviso, la versión exacta del contenido y destinatario aprobado, el evento de aprobación, el despacho, el resultado del proveedor y la idempotencia de reintentos. Verificar permisos y validación server-side, concurrencia, cancelación/rechazo, cambios de número o contenido después de aprobar y fallas del proveedor. La aprobación debe invalidarse si cambia el destinatario o la versión del mensaje. La preparación automática no debe poder invocar directamente el proveedor.
 
 La integración, proveedor, programación concreta de avisos y estructura física siguen pendientes. Este requisito es documental y no implica DDL, código ni integración implementados.
+## Aclaración confirmada: primer recordatorio tres días antes del vencimiento
+
+El sistema preparará el primer aviso de deuda próxima a vencer con una anticipación de tres días corridos respecto de la fecha de vencimiento. El aviso quedará pendiente de revisión y aprobación individual; esta anticipación no habilita el envío automático. La zona horaria del comercio y la fecha de vencimiento registrada serán la referencia para determinar cuándo preparar el aviso.

@@ -678,3 +678,12 @@ Los gastos de transporte atribuibles a la transferencia se registran por separad
 Las diferencias entre lo despachado y lo recibido (faltantes, daños u otras pérdidas) se registran como diferencias de transferencia, con motivo, cantidades, producto, sucursales y responsable cuando corresponda. Solo la cantidad efectivamente recibida ingresa al inventario de destino. La diferencia no se transforma en una compra, venta ni ajuste sin trazabilidad.
 
 La transferencia debe mantener el vínculo entre despacho, recepción —incluidas recepciones parciales—, gastos asociados y diferencias. Los informes permitirán conciliar costo de origen, costo recibido, transporte distribuido y pérdidas/diferencias. La contabilización y el reconocimiento de responsabilidad deberán respetar las reglas contables del comercio y no alterar operaciones confirmadas.
+
+
+## Moneda funcional del comercio y operaciones multimoneda
+
+**Decisión confirmada:** cada comercio tendrá una moneda funcional principal configurable. Para comercios de Argentina, ARS será el valor predeterminado, pero no una moneda obligatoria ni fija. En la primera versión, ventas, compras, caja y cuentas corrientes operarán en la moneda funcional del comercio.
+
+Cada documento conservará la moneda en la que fue emitido y sus importes originales. En v1 no se habilitarán operaciones multimoneda dentro de un mismo comercio, conversiones entre monedas ni gestión de diferencias de cambio. La arquitectura deberá dejar preparado el modelo para incorporar esos procesos en una etapa posterior sin alterar documentos históricos.
+
+La moneda funcional no podrá cambiarse si existen operaciones confirmadas sin un procedimiento de migración autorizado, auditado y con fecha de vigencia. El cambio no reexpresará automáticamente operaciones históricas. La precisión decimal y las reglas de redondeo se definirán por moneda y tipo de importe antes del DDL definitivo.

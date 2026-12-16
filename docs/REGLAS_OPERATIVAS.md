@@ -348,3 +348,19 @@ La distribución de un cobro entre medios de pago deberá sumar exactamente el i
 - Las diferencias no se corregirán modificando el cobro original: se registrarán como conceptos separados, con motivo, usuario y trazabilidad.
 - Los fondos disponibles y pendientes se mostrarán diferenciados en informes y consultas financieras. Los saldos de caja seguirán perteneciendo a la sucursal correspondiente; la conciliación bancaria o del operador no trasladará fondos entre cajas.
 - Los medios personalizados deberán permitir definir nombre y comportamiento operativo, respetando los controles de permisos y auditoría.
+
+## Movimientos internos de caja, arqueos y cierres
+
+**Decisión confirmada:** NaturalGestion distinguirá los movimientos internos de caja de las ventas y los cobros, con registro y trazabilidad propios.
+
+- **Ingresos:** permiten incorporar fondos a una caja por conceptos que no provienen directamente de una venta o cobro. Deben indicar tipo, motivo, importe, medio de pago, sucursal, caja, sesión, usuario y fecha/hora.
+- **Retiros:** permiten extraer fondos por gastos, depósitos bancarios u otros motivos. Deben registrar los mismos datos de trazabilidad y el destino o concepto del retiro.
+- **Transferencias entre cajas:** se registran como una operación vinculada entre caja de origen y caja de destino, incluso cuando pertenezcan a sucursales diferentes. Deben identificarse despacho y recepción; el importe no se considerará recibido en destino hasta su confirmación. Las diferencias requieren motivo y auditoría. La transferencia no crea ventas ni cobros.
+- **Arqueos:** se realizan por medio de pago y comparan el saldo teórico con el importe contado o declarado. El resultado conserva ambos valores y la diferencia.
+- **Sobrantes y faltantes:** se registran como diferencias independientes, con motivo, usuario, fecha/hora y autorización cuando corresponda. No se corrigen silenciosamente los movimientos que originaron el saldo teórico.
+- **Cierres:** conservan el resumen del turno, saldos teóricos, importes arqueados y diferencias. Una vez confirmado, el cierre no se modifica directamente. Una reapertura será excepcional, requerirá permiso/autorización y dejará registro de quién la solicitó, autorizó y ejecutó, motivo y cambios posteriores.
+
+Las cajas y sus saldos siguen siendo independientes por sucursal. Cada caja admite una sola sesión abierta a la vez, sin importar el dispositivo. Los informes podrán consolidar resultados, pero mantendrán identificadas las cajas y sucursales de origen.
+
+**Alcance offline:** los ingresos, retiros, transferencias entre cajas, arqueos y cierres no estarán habilitados offline en la primera versión Android. Su incorporación requerirá definir y probar controles de concurrencia, idempotencia y conciliación.
+

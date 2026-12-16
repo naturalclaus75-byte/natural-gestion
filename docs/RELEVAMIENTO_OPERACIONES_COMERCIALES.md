@@ -404,3 +404,15 @@ Al revisar y aceptar el pedido, el comercio podrá confirmar las condiciones de 
 
 Este acuerdo es una especificación funcional y no significa que la logística de pedidos esté implementada.
 
+## Importación de datos
+
+**Decisión confirmada para NaturalGestion:** se podrán importar productos, clientes y proveedores desde archivos Excel (.xlsx) y CSV.
+
+El usuario podrá mapear las columnas del archivo con los campos del sistema y revisar una vista previa antes de confirmar. Se validarán los datos y se advertirán posibles duplicados. Para registros existentes, el proceso permitirá omitirlos o actualizar los datos, según las opciones disponibles para la entidad y los permisos del usuario.
+
+La importación de productos no cambiará el stock. Las existencias iniciales deberán cargarse mediante un proceso específico de inventario inicial, separado y trazable.
+
+Cada ejecución conservará usuario, comercio, fecha/hora, origen y resultado, con cantidades de registros creados, actualizados, omitidos y rechazados y detalle de errores. La operación respetará el aislamiento entre comercios y los permisos asignados.
+
+Quedan para los casos de uso y el diseño técnico las claves exactas para detectar coincidencias, el detalle de qué campos pueden actualizarse, el tratamiento de errores parciales y los límites de archivo. Este acuerdo es una especificación funcional; no significa que la importación esté implementada.
+

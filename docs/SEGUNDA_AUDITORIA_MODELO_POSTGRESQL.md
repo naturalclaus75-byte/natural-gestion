@@ -167,3 +167,13 @@ El método debe ser determinista e idéntico en servidor y Android. El snapshot 
 La distribución de residuos del descuento general queda definida funcionalmente. M2 sigue parcialmente resuelto por los requisitos fiscales y de comprobantes aún pendientes, además de las tolerancias y reglas de conciliación que deban validarse. No se habilita todavía el DDL definitivo.
 
 La decisión es documental; no implica lógica implementada ni base de datos creada.
+
+## 10. Decisión confirmada: documentos internos, sin emisión fiscal en v1
+
+Se confirma que la primera versión de NaturalGestion emitirá únicamente documentos internos de gestión. Quedan fuera de v1 la facturación electrónica, los comprobantes fiscales autorizados y la integración con ARCA. Los documentos deben identificarse claramente como internos/no fiscales y no presentarse como facturas válidas.
+
+Los descuentos, bases e impuestos definidos anteriormente podrán conservarse para control administrativo/comercial cuando corresponda, pero no implican liquidación tributaria ni cumplimiento fiscal. Una futura etapa fiscal requerirá relevamiento normativo, diseño específico, integración y pruebas.
+
+### Impacto en hallazgos fiscales
+
+El alcance de producto para v1 queda definido; no queda resuelto el cumplimiento fiscal de una futura integración. La auditoría deberá mantener ese trabajo como fuera de alcance actual y requisito previo a cualquier módulo fiscal posterior.

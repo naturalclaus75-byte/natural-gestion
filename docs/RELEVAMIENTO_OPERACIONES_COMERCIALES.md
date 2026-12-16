@@ -82,6 +82,12 @@ La confirmación del carrito crea la cabecera de compra y luego registra cada re
 - La cabecera y todos los renglones se guardan dentro de una única transacción. Se verifica que la cantidad de renglones guardados coincida con la solicitada.
 - La acreditación de puntos del Club se intenta después de confirmar la venta. Un error de puntos no revierte ni oculta la venta confirmada.
 
+### Alcance offline confirmado para la primera versión de NaturalGestion
+
+Android permitirá consultar productos, clientes, precios y stock de la última sincronización; registrar ventas usando la última lista sincronizada (con advertencia de posible desactualización); y registrar cobros asociados a ventas. Las operaciones offline quedarán encoladas y se sincronizarán al recuperar conexión, con identificadores idempotentes y sin recalcular importes históricos.
+
+Quedan fuera del modo offline inicial las compras, transferencias entre sucursales, ajustes de inventario y canjes del Club de Beneficios. Estas operaciones podrán realizarse online y su incorporación offline se evaluará en etapas posteriores, una vez definidos y probados los controles de concurrencia, autorización y conciliación.
+
 ### Caja y sesiones
 
 Cada caja pertenece a una sucursal y admite turnos sucesivos, pero no más de una sesión abierta simultáneamente. **Decisión confirmada para NaturalGestion:** la exclusividad rige entre todos los dispositivos; si una caja ya tiene una sesión activa, otro dispositivo no puede abrirla hasta que esa sesión se cierre o se resuelva mediante un procedimiento autorizado. El mecanismo técnico de coordinación y su comportamiento ante desconexión se definirá en el diseño de sincronización.
@@ -230,5 +236,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club; completar la definición de operaciones offline disponibles en la primera versión.
+4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club. El alcance offline inicial ya fue confirmado y está documentado en las reglas operativas y el modelo de datos.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

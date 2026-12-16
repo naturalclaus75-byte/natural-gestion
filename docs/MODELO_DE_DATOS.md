@@ -607,3 +607,12 @@ El modelo deberá conservar el historial de estados de suscripción, períodos d
 Cada operación offline deberá conservar fecha/hora declarada por el dispositivo, secuencia local, dispositivo, usuario, comercio, sucursal y fecha/hora de recepción del servidor. El servidor deberá poder evaluar la operación contra el estado de suscripción efectivo en el momento relevante, diferenciando operaciones ya registradas antes de una suspensión de las nuevas operaciones intentadas después de que el dispositivo recibió el bloqueo.
 
 La política aprobada establece un máximo de 72 horas desde la última confirmación válida para crear nuevas operaciones offline. Cumplido ese plazo, el cliente bloquea nuevas operaciones hasta verificar online. Las operaciones previamente encoladas se conservan y se someten a validación; no se eliminan por el bloqueo. El esquema deberá soportar auditoría de decisiones, rechazos, conflictos y reactivaciones, así como detección de desvíos del reloj del dispositivo. Estos requisitos no constituyen DDL ni implementación.
+
+
+## Requisitos del modelo: reversión de puntos y saldo negativo
+
+El ledger del Club deberá soportar movimientos de acreditación, consumo, vencimiento, ajuste y reversión, con referencias explícitas a la venta, anulación y movimiento original. Los lotes de acreditación conservarán cantidad original, remanente disponible, cantidad consumida, cantidad revertida, vencimiento y estado; los eventos no modificarán destructivamente los asientos anteriores.
+
+El modelo deberá representar saldo negativo/deuda de puntos cuando una reversión no pueda recuperar puntos ya consumidos. Las acreditaciones futuras deberán aplicarse primero a cancelar esa deuda; únicamente el excedente se asignará a un lote disponible nuevo, conservando la fecha de acreditación y el plazo de vencimiento aplicable. Los puntos vencidos no se reactivarán por la anulación de la venta que los originó.
+
+La reversión deberá ser idempotente y transaccional, con restricción que impida revertir más de una vez la misma porción de acreditación. Para anulaciones parciales, el modelo deberá vincular cantidades/renglones anulados con la porción de puntos revertida. Cada evento conservará comercio, socio, sucursal, usuario/proceso, fecha/hora, motivo, operación origen y referencia compensatoria. Los cálculos y restricciones de consistencia se concretarán en el DDL; estos requisitos no constituyen implementación.

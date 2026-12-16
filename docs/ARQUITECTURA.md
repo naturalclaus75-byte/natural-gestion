@@ -225,3 +225,9 @@ El cálculo debe compartir reglas y casos de prueba entre servidor y cliente And
 ### Asignación del descuento general: método de mayores restos
 
 La distribución proporcional del descuento general debe ser reproducible en todos los clientes. Se utilizará el método de mayores restos: se calculan cuotas proporcionales exactas en unidades de la escala mínima de redondeo, se asigna inicialmente la parte entera de cada cuota y las unidades restantes se adjudican a los mayores restos fraccionarios. Los empates se resuelven por el orden original de los renglones. La suma de las asignaciones debe coincidir exactamente con el descuento de cabecera. El servidor y Android compartirán la misma especificación y casos de prueba; las asignaciones efectivas quedan guardadas en el snapshot.
+
+## Alcance fiscal de v1
+
+**Decisión confirmada:** la primera versión opera con documentos internos no fiscales. No incluye emisión electrónica ni conexión con ARCA. La capa documental debe marcar de forma inequívoca los documentos internos como no fiscales y mantener separada cualquier futura integración fiscal para evitar confundir documentos de gestión con comprobantes autorizados.
+
+Los cálculos o desgloses de impuestos que se utilicen para gestión interna no constituyen por sí mismos liquidación fiscal ni validación de cumplimiento. Una futura etapa fiscal deberá incorporarse como módulo separado, sujeto a relevamiento legal, diseño de numeración/autorización, integración y pruebas.

@@ -325,3 +325,12 @@ La resolución es documental y no implica DDL ni lógica implementada.
 **Controles y pruebas previos al DDL:** idempotencia del proceso, carrera entre pago y cambio de estado, carrera entre transición y alta de nueva promesa, preservación del historial y ausencia de movimientos/notificaciones colaterales. Queda por definir el instante de corte y zona horaria, y el tratamiento de pagos parciales o promesas vinculadas a varios documentos.
 
 La resolución es documental y no implica DDL ni lógica implementada.
+
+
+## Hallazgo/resolución: cumplimiento íntegro de la promesa
+
+**Decisión confirmada:** la promesa solo se considera cumplida cuando se paga el importe total comprometido. Los pagos parciales no cambian el estado a «Cumplida» ni liberan la promesa activa. Si llega la fecha prevista con cualquier importe comprometido pendiente, se marca «Incumplida». Los pagos parciales se registran y aplican normalmente a la deuda, reduciéndola por el importe efectivamente cobrado; el compromiso original permanece inalterado.
+
+**Pruebas previas al DDL:** pagos parciales sucesivos, pago total antes del vencimiento, pago total concurrente con el proceso de vencimiento, saldo comprometido residual mínimo, y conciliación entre importe prometido, pagos imputados y saldo real de documentos. Definir la imputación cuando existan varios documentos asociados y evitar contabilizar un pago más de una vez.
+
+La resolución es documental y no implica DDL ni lógica implementada.

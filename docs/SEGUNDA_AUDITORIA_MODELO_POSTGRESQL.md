@@ -334,3 +334,7 @@ La resolución es documental y no implica DDL ni lógica implementada.
 **Pruebas previas al DDL:** pagos parciales sucesivos, pago total antes del vencimiento, pago total concurrente con el proceso de vencimiento, saldo comprometido residual mínimo, y conciliación entre importe prometido, pagos imputados y saldo real de documentos. Definir la imputación cuando existan varios documentos asociados y evitar contabilizar un pago más de una vez.
 
 La resolución es documental y no implica DDL ni lógica implementada.
+
+## Nueva decisión confirmada para auditoría: promesa asociada a varios documentos
+
+Una promesa podrá abarcar varias deudas/documentos pendientes del mismo cliente dentro del comercio, aunque tengan distintas sucursales de origen. La auditoría previa al DDL deberá verificar: integridad tenant/cliente en cada asociación; imposibilidad de asociar documentos ajenos; compatibilidad con la restricción de una promesa activa por cliente/comercio; conciliación del importe comprometido con cobros reales aplicados; ausencia de doble contabilización cuando un pago se distribuya entre documentos; pagos parciales y pagos concurrentes con la transición automática a «Incumplida»; y preservación de saldos/vencimientos originales. La asociación documental no debe generar movimientos financieros. Esta decisión no implica DDL ni implementación.

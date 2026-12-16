@@ -895,3 +895,15 @@ El modelo deberá representar los accesos de lectura al historial de auditoría 
 Las exportaciones conservarán su evento propio y podrán relacionarse con la consulta que las originó. El diseño deberá prevenir recursión y duplicación por reintentos mediante identificadores de solicitud/idempotencia, sin omitir intentos denegados. Estos eventos serán append-only, inmutables y de conservación indefinida, bajo las mismas restricciones del resto de la auditoría.
 
 Requisito documental; no constituye DDL ni implementación.
+
+
+## Decisión confirmada: canales múltiples para alertas de auditoría
+
+Cada comercio podrá seleccionar varios canales simultáneos para recibir alertas derivadas de eventos de auditoría. Los canales previstos son notificaciones dentro de NaturalGestion, correo electrónico y WhatsApp. La configuración podrá habilitar uno, varios o todos los canales disponibles, según las capacidades y configuraciones vigentes del comercio.
+
+La selección de canales no modifica los criterios de detección, severidad, autorización ni trazabilidad de la alerta. El sistema deberá conservar el evento que originó la alerta, destinatarios o grupos de destino, canales seleccionados, fecha/hora de generación y de cada intento de entrega, resultado y referencia del proveedor cuando corresponda. Los fallos de un canal no deberán borrar la alerta ni impedir registrar el resultado de los demás canales. Los reintentos deberán ser controlados e idempotentes para evitar notificaciones duplicadas.
+
+WhatsApp y correo requerirán configuración válida del canal y destinatarios autorizados; no se presumirá que están conectados ni se enviará información sensible innecesaria en el mensaje. La notificación interna deberá permanecer consultable según permisos. Las preferencias de canal y los cambios de configuración serán auditables.
+
+Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
+El modelo deberá permitir una configuración de canales por comercio y registrar entregas por alerta y canal, con estados diferenciados (pendiente, enviado/entregado cuando el proveedor lo confirme, fallido y reintento programado), identificadores idempotentes y referencias externas seguras. No almacenar credenciales ni tokens en registros de auditoría.

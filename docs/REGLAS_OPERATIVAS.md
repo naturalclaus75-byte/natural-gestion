@@ -549,3 +549,17 @@ Los estados logísticos posteriores a la preparación dependen de la modalidad e
 La conversión de un pedido aceptado a venta será una acción explícita del comercio. La venta resultante deberá conservar la referencia al pedido y registrar sus propios datos comerciales, sucursal, precios efectivamente aplicados y demás snapshots. La conversión no deberá duplicar pedidos ni ventas ante reintentos.
 
 Los casos de uso detallarán las transiciones permitidas, quién puede ejecutarlas, condiciones para cancelar o rechazar, tratamiento de pedidos parcialmente preparados/entregados y el momento de reserva o afectación del stock. Esta definición no implica que el flujo esté implementado.
+
+## Reserva de stock para pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** al recibir un pedido del catálogo no se reservará stock automáticamente. Al aceptar el pedido, el comercio podrá decidir si reserva las cantidades disponibles.
+
+Cuando se confirme una reserva, las unidades comprometidas dejarán de estar disponibles para otras ventas, aunque deberán seguir identificadas como stock físico y stock reservado. Si el comercio acepta sin reservar, las existencias permanecerán disponibles y podrán variar antes de la preparación.
+
+Al cancelar el pedido o vencer la reserva, las cantidades reservadas se liberarán y volverán a estar disponibles. El plazo de vencimiento será configurable; su valor predeterminado, límites y reglas de renovación se definirán en los casos de uso.
+
+Al convertir el pedido en venta, el sistema deberá consumir correctamente la reserva existente y registrar el movimiento de stock una sola vez. Si no existía reserva, aplicará la validación de disponibilidad y la política de stock del comercio. Las operaciones de reservar, liberar y convertir deberán ser transaccionales, auditables e idempotentes para impedir compromisos o descuentos duplicados.
+
+Quedan para los casos de uso las reservas parciales, la gestión de faltantes, la modificación de cantidades después de aceptar, la expiración automática y la resolución de concurrencia con ventas realizadas desde otros dispositivos o sucursales. La reserva se gestionará en la sucursal elegida para atender el pedido y no mezclará existencias de otras sucursales.
+
+Esta decisión es una especificación funcional y no significa que la reserva de stock esté implementada.

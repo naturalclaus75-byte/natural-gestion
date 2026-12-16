@@ -239,3 +239,15 @@ Los payloads de sincronización deben versionarse. No usar «última escritura g
 No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes del esquema final: proveedor y estrategia de autenticación/API; proveedor de pagos SaaS; jurisdicción fiscal y emisión de comprobantes; escalas monetarias y de cantidades por unidad; política de redondeo; criterio exacto de costos adicionales de compra y devolución; cardinalidad de roles personalizados; RPO/RTO y proveedor/región de backups; formatos y límites de archivos; y reglas detalladas de reservas parcialmente consumidas y prorrateo de envío.
 
 **Criterio de salida:** revisar esta matriz junto con los documentos operativos, convertir las relaciones y restricciones en un diccionario de datos completo y realizar pruebas de aislamiento y concurrencia antes de aprobar DDL. No se ha creado una base de datos ni se han implementado estas entidades.
+
+
+## Moneda funcional y restricciones monetarias
+
+| Entidad/configuración | Ámbito | Requisito y restricción |
+|---|---|---|
+| `business_settings.functional_currency_code` | T | Código ISO 4217 o catálogo validado; obligatorio; ARS predeterminado para comercios argentinos |
+| `currency_definitions` | G | Catálogo de códigos admitidos, escala monetaria y metadatos de moneda |
+| Documentos comerciales y financieros | T/B | Persisten `currency_code` e importes originales; en v1 deben coincidir con moneda funcional vigente del comercio |
+| Historial de moneda funcional | H/T | Cambio autorizado, auditado y con vigencia; sin reexpresión automática de operaciones históricas |
+
+En v1 no se permiten operaciones multimoneda dentro de un comercio, conversiones ni diferencias de cambio. Ventas, compras, caja y cuentas corrientes operan en la moneda funcional. El diseño deberá contemplar escalas y redondeos por moneda/tipo de importe; no asumir universalmente dos decimales. Una futura etapa podrá agregar tipos de cambio, moneda de liquidación y diferencias de cambio sin sobrescribir snapshots originales.

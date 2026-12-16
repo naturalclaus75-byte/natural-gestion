@@ -656,3 +656,14 @@ El dispositivo deberá mostrar el momento de la última verificación, el tiempo
 - Si los puntos originales ya vencieron, la reversión no los reactivará ni creará un lote nuevo. Se registrará el ajuste compensatorio y, cuando corresponda, el saldo negativo por la parte previamente utilizada.
 
 La reversión deberá ser transaccional e idempotente, conservar cantidades, lotes, fechas, sucursal, usuario, motivo y referencias a la venta/anulación y acreditación originales. Si la anulación es parcial, la reversión de puntos será proporcional a los renglones/cantidades efectivamente anulados según la regla de acumulación aplicada originalmente. Cualquier excepción manual requerirá permiso y auditoría.
+
+
+## Promedio ponderado móvil cuando existe stock negativo
+
+**Decisión confirmada:** si el comercio utiliza promedio ponderado móvil y una sucursal tiene stock negativo, las salidas se costearán provisionalmente con el último costo promedio válido registrado para ese producto y sucursal. El costo provisional y la referencia de la valuación utilizada quedarán identificados en cada venta.
+
+Cuando ingrese una compra, la cantidad recibida se aplicará primero a cubrir el saldo negativo. Para esa porción se comparará el costo de compra con el costo provisional utilizado para las salidas que originaron el faltante. La diferencia se registrará como ajuste de costo separado y trazable; no se recalcularán ni modificarán retroactivamente las ventas ya registradas. La cantidad recibida que exceda el faltante ingresará al stock positivo y participará en el cálculo del nuevo promedio ponderado móvil.
+
+Ejemplo ilustrativo: stock de −5 kg con costo provisional de $1.000/kg; se reciben 8 kg a $1.200/kg. Los primeros 5 kg cubren el faltante y generan una diferencia de costo de $1.000 (5 × $200), registrada como ajuste. Los 3 kg restantes ingresan al stock positivo con costo de $1.200/kg. El ajuste debe poder consultarse por comercio, sucursal, producto, compra y período, y conservar el vínculo con los movimientos que lo originaron.
+
+La implementación deberá definir el tratamiento de devoluciones, recepciones parciales y costos adicionales atribuibles a la compra sin romper esta regla ni modificar asientos históricos. Los ajustes deberán ser idempotentes y auditables.

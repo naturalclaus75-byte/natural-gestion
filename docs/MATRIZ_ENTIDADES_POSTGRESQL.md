@@ -251,3 +251,16 @@ No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes
 | Historial de moneda funcional | H/T | Cambio autorizado, auditado y con vigencia; sin reexpresión automática de operaciones históricas |
 
 En v1 no se permiten operaciones multimoneda dentro de un comercio, conversiones ni diferencias de cambio. Ventas, compras, caja y cuentas corrientes operan en la moneda funcional. El diseño deberá contemplar escalas y redondeos por moneda/tipo de importe; no asumir universalmente dos decimales. Una futura etapa podrá agregar tipos de cambio, moneda de liquidación y diferencias de cambio sin sobrescribir snapshots originales.
+
+## Precisión numérica y monetaria (decisión confirmada)
+
+| Dominio / entidad | Requisito de precisión |
+|---|---|
+| Unidades de medida y cantidades de documentos/stock | Precisión asociada a la unidad; referencia inicial de hasta 3 decimales para peso/volumen, con mayor precisión interna admitida cuando sea necesaria |
+| Precios y costos unitarios | Hasta 4 decimales internos como referencia inicial; no truncar y permitir ampliar precisión |
+| Importes de documentos, pagos, caja y cuentas | Escala según moneda funcional y catálogo de monedas; no asumir dos decimales universales |
+| Cálculos derivados (descuentos, impuestos, márgenes, prorrateos) | Mantener precisión interna suficiente; redondeo determinista en límites definidos |
+| Snapshots históricos | Conservar valores, moneda y resultados efectivamente aplicados; no recalcular por cambios posteriores |
+
+Los tipos NUMERIC/DECIMAL y sus escalas concretas se fijarán en el diccionario físico por columna. Antes del DDL quedan pendientes el modo exacto de redondeo, el punto de redondeo por renglón/cabecera y las tolerancias de conciliación.
+

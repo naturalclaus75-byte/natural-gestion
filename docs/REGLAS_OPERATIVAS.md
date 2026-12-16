@@ -505,3 +505,27 @@ El detalle de versiones de recetas, rendimientos, unidades, permisos, producció
 Cada archivo quedará asociado al comercio propietario y, cuando corresponda, a la entidad, sucursal u operación relacionada. El acceso respetará los permisos del usuario y el aislamiento entre comercios. Se conservarán los vínculos y metadatos necesarios para identificar el archivo, su tipo, origen y registro asociado.
 
 Los archivos deberán incluirse en la política de copias de seguridad y recuperación, manteniendo consistencia con los registros de base de datos. El diseño técnico definirá almacenamiento, límites de tamaño y formatos, versiones, eliminación lógica/física, retención, seguridad y entrega de archivos. Este acuerdo es una especificación funcional; no significa que la gestión de archivos esté implementada.
+
+## Notificaciones y alertas
+
+**Decisión confirmada para NaturalGestion:** el sistema contemplará notificaciones operativas y administrativas para informar eventos que requieran atención o seguimiento.
+
+El catálogo inicial incluirá:
+- Stock mínimo alcanzado o stock insuficiente, con contexto de producto y sucursal.
+- Nuevos pedidos del catálogo y cambios relevantes de estado.
+- Compras con cantidades pendientes de recepción y recepciones que requieran seguimiento.
+- Vencimientos, pagos pendientes y otros eventos relevantes de cuentas corrientes de clientes y proveedores.
+- Cierres de caja pendientes y diferencias detectadas en arqueos.
+- Próximo vencimiento o vencimiento de lotes de puntos del Club de Beneficios.
+- Vencimiento, falta de pago o problemas de estado de la suscripción del comercio.
+- Alertas administrativas y operativas importantes.
+
+Los canales iniciales serán las notificaciones dentro de la aplicación y el correo electrónico cuando corresponda. Cada usuario podrá configurar qué tipos de notificaciones desea recibir y por qué canal, dentro de las opciones habilitadas por el comercio y respetando sus permisos y sucursales asignadas.
+
+Las alertas conservarán el comercio, evento de origen, entidad relacionada, sucursal cuando corresponda, fecha/hora y estado de atención o entrega. Las notificaciones se aislarán por comercio; una alerta de una sucursal solo será visible para usuarios autorizados sobre esa sucursal. Los eventos generales del comercio, como la suscripción, se dirigirán a los usuarios con permisos administrativos pertinentes. Las alertas del Club respetarán su alcance compartido entre sucursales y los permisos de cada usuario.
+
+La generación y entrega de notificaciones deberá ser idempotente y trazable, evitando duplicados ante reintentos. El estado de entrega por canal y los errores deberán poder consultarse para diagnóstico. Las notificaciones no reemplazan los registros ni las autorizaciones de las operaciones que las originan.
+
+No forman parte de esta decisión los canales WhatsApp, SMS ni las notificaciones push de Android; podrán evaluarse por separado.
+
+Esta política es una especificación funcional y no significa que el sistema de notificaciones esté implementado.

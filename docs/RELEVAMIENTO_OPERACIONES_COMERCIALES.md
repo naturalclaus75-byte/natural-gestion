@@ -453,3 +453,17 @@ Quedan para los casos de uso la definición de versiones de recetas, rendimiento
 Los archivos estarán aislados por comercio y vinculados al registro correspondiente. Su consulta, carga y administración respetarán los permisos del usuario y el alcance de sucursales cuando corresponda. Se mantendrá trazabilidad de su asociación con productos, entidades y operaciones.
 
 Las copias de seguridad deberán contemplar tanto los archivos como sus metadatos y relaciones en la base de datos, de manera que una restauración por comercio no deje referencias rotas ni afecte archivos de otros comercios. Los formatos admitidos, tamaños máximos, versionado, almacenamiento, retención y reglas de eliminación se definirán en el diseño técnico. Esta decisión es una especificación funcional y no implica que la gestión de archivos esté implementada.
+
+## Notificaciones y alertas
+
+**Decisión confirmada para NaturalGestion:** se incluirá un sistema de notificaciones para eventos operativos y administrativos que requieran atención.
+
+El relevamiento funcional inicial comprende alertas de stock mínimo o insuficiente; nuevos pedidos del catálogo y cambios de estado; compras pendientes de recepción; vencimientos y pagos de cuentas corrientes; cierres de caja pendientes y diferencias de arqueo; vencimientos próximos o efectivos de puntos del Club; vencimiento o problemas de suscripción; y otras alertas administrativas u operativas importantes.
+
+Los canales aprobados inicialmente son la bandeja de notificaciones dentro de NaturalGestion y el correo electrónico cuando corresponda. Cada usuario podrá elegir los tipos de alertas y canales que desea recibir. La configuración deberá respetar los permisos, roles y sucursales asignadas: las alertas de una sucursal no se mostrarán a usuarios sin acceso a ella, mientras que los eventos generales del comercio se dirigirán a responsables autorizados. El Club mantiene alcance compartido entre sucursales, sin eliminar la identificación de la sucursal donde se originó cada evento.
+
+Se requiere trazabilidad de generación y entrega, estados por canal, registro de errores e idempotencia para evitar duplicados. Las notificaciones informan; no sustituyen la confirmación, autorización ni registro formal de las operaciones.
+
+Quedan expresamente fuera de esta decisión WhatsApp, SMS y notificaciones push de Android. Su eventual incorporación deberá aprobarse por separado.
+
+Esta definición completa el relevamiento funcional de notificaciones, pero no significa que el módulo esté desarrollado.

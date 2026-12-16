@@ -236,3 +236,17 @@ La aplicación del crédito se limita al importe pendiente de la compra. La suma
 El documento de compra debe poder recibir múltiples aplicaciones y múltiples pagos. Deben mantenerse separados el ledger de crédito del cliente, las aplicaciones de crédito, los pagos recibidos, los movimientos de caja y las liquidaciones/acreditaciones de medios electrónicos. La confirmación de la operación debe ser atómica e idempotente. Las pruebas deben cubrir combinaciones de crédito + efectivo + transferencia + tarjeta, pagos parciales, crédito excedente, concurrencia y reintentos.
 
 La decisión es documental; no implica DDL ni lógica implementada.
+
+
+
+## 16. Decisión confirmada: ventas a cuenta corriente sin pago inicial
+
+Se confirma que NaturalGestion permitirá entregar una compra sin recibir dinero al momento de la venta. El importe total o parcial no pagado quedará como saldo pendiente en la cuenta corriente del cliente. Los cobros posteriores podrán realizarse en forma parcial o total, combinando uno o varios medios de pago y aplicaciones de crédito disponibles según las reglas aprobadas.
+
+### Impacto en el modelo y controles pendientes
+
+Debe mantenerse la separación entre documento de venta, cuenta por cobrar, pagos recibidos, aplicaciones, crédito del cliente y movimientos de caja/liquidaciones. Una venta sin pago inicial no genera movimiento de caja. El saldo pendiente se calcula a partir del total exigible menos pagos y créditos válidamente aplicados, considerando anulaciones y reversiones.
+
+Quedan por definir límites de crédito por cliente, autorizaciones, permisos, vencimientos, alertas de mora y tratamiento de clientes sin identificación. Las pruebas deberán cubrir venta sin pago inicial, pagos parciales posteriores, pagos mixtos, saldo cero, anulaciones y concurrencia.
+
+La decisión es documental; no implica DDL ni lógica implementada.

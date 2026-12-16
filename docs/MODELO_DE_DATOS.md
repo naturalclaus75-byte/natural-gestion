@@ -272,3 +272,13 @@ Si la venta generó puntos del Club, la devolución deberá producir los ajustes
 
 Los efectos del documento, inventario, finanzas y Club deberán confirmarse transaccionalmente. Las devoluciones confirmadas serán inmutables y cualquier corrección se realizará mediante reversión auditada e idempotente. El esquema físico, las restricciones e índices se definirán durante la validación del modelo PostgreSQL.
 
+## Devoluciones a proveedores
+
+**Política funcional confirmada.** El modelo deberá representar devoluciones vinculadas a la compra original y a sus renglones, con devoluciones parciales o totales y una restricción que impida devolver más cantidad que la comprada y aún no devuelta.
+
+Cada devolución registrará proveedor, sucursal que entrega la mercadería, usuario, fecha/hora, motivo, cantidades, costos de referencia y comprobantes. La salida de inventario se reconocerá al confirmar el despacho físico desde la sucursal.
+
+El efecto económico se modelará según el documento y acuerdo con el proveedor: reintegro, nota de crédito o saldo a favor. El ajuste de costo e informes se representará mediante movimientos y referencias compensatorias, sin reescribir la compra original. Se deberá poder distinguir la devolución física de la liquidación o aplicación financiera cuando ocurran en momentos diferentes.
+
+La operación confirmada será inmutable; las correcciones se harán mediante reversión auditada e idempotente. El diseño físico de entidades, restricciones e índices queda sujeto a la validación del modelo PostgreSQL.
+

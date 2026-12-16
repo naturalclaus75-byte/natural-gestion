@@ -231,6 +231,12 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 - Una operación offline reintentada no duplica ventas, cobros ni movimientos.
 - Ninguna consulta puede acceder a datos de otro comercio, incluso si se omite accidentalmente un filtro en la capa de aplicación.
 
+## 14.1. Respaldo y recuperación
+
+La arquitectura deberá soportar copias automáticas diarias de la base de datos, PITR con ventana de 7 días y retención de copias diarias durante 30 días. Debe permitir restaurar selectivamente un comercio sin alterar los demás tenants. Las restauraciones serán procesos privilegiados, autorizados y auditados, con registro del comercio afectado, punto temporal solicitado, responsables y resultado. Se probarán periódicamente las restauraciones y la integridad de los datos recuperados.
+
+El respaldo debe contemplar también los archivos asociados al comercio y mantener consistencia entre base de datos y objetos almacenados. RPO/RTO cuantitativos, proveedor, región, cifrado, gestión de claves y detalles de implementación quedan pendientes de la selección de infraestructura y su evaluación de costos.
+
 ## 15. Referencias técnicas
 
 - AWS Database Blog, [Multi-tenant data isolation with PostgreSQL Row-Level Security](https://aws.amazon.com/blogs/database/multi-tenant-data-isolation-with-postgresql-row-level-security/): comparación de aislamiento silo, bridge y pool y uso de RLS.

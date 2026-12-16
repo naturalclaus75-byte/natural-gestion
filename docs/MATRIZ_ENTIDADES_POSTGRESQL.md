@@ -236,7 +236,7 @@ Los payloads de sincronización deben versionarse. No usar «última escritura g
 
 ## 13. Decisiones todavía abiertas antes del DDL
 
-No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes del esquema final: proveedor y estrategia de autenticación/API; proveedor de pagos SaaS; jurisdicción fiscal y emisión de comprobantes; escalas monetarias y de cantidades por unidad; política de redondeo; criterio exacto de costos adicionales de compra y devolución; cardinalidad de roles personalizados; RPO/RTO y proveedor/región de backups; formatos y límites de archivos; y reglas detalladas de reservas parcialmente consumidas y prorrateo de envío.
+No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes del esquema final: proveedor y estrategia de autenticación/API; proveedor de pagos SaaS; jurisdicción fiscal y emisión de comprobantes; escalas monetarias y de cantidades por unidad; tratamiento de descuentos, impuestos y ajustes de conciliación; criterio exacto de costos adicionales de compra y devolución; cardinalidad de roles personalizados; RPO/RTO y proveedor/región de backups; formatos y límites de archivos; y reglas detalladas de reservas parcialmente consumidas y prorrateo de envío. La regla comercial de redondeo ya está confirmada: ARS a múltiplos de $0,50 para precios unitarios, renglones y totales, y otras monedas según su escala habitual.
 
 **Criterio de salida:** revisar esta matriz junto con los documentos operativos, convertir las relaciones y restricciones en un diccionario de datos completo y realizar pruebas de aislamiento y concurrencia antes de aprobar DDL. No se ha creado una base de datos ni se han implementado estas entidades.
 
@@ -262,5 +262,5 @@ En v1 no se permiten operaciones multimoneda dentro de un comercio, conversiones
 | Cálculos derivados (descuentos, impuestos, márgenes, prorrateos) | Mantener precisión interna suficiente; redondeo determinista en límites definidos |
 | Snapshots históricos | Conservar valores, moneda y resultados efectivamente aplicados; no recalcular por cambios posteriores |
 
-Los tipos NUMERIC/DECIMAL y sus escalas concretas se fijarán en el diccionario físico por columna. Antes del DDL quedan pendientes el modo exacto de redondeo, el punto de redondeo por renglón/cabecera y las tolerancias de conciliación.
+Los tipos NUMERIC/DECIMAL y sus escalas concretas se fijarán en el diccionario físico por columna. La regla de redondeo y su secuencia están confirmadas; antes del DDL quedan pendientes los tratamientos de descuentos e impuestos, los ajustes de conciliación y sus tolerancias.
 

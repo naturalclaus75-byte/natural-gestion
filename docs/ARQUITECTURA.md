@@ -132,3 +132,12 @@ Los controles de autorización deberán impedir escrituras desde web, API y Andr
 
 Los formatos y contenidos de la exportación, avisos, tratamiento de copias de seguridad, retenciones legales y prueba de eliminación se definirán antes de implementar este proceso. Este apartado describe la arquitectura objetivo y la política acordada, no una función ya implementada.
 
+
+
+## Conciliación de ventas offline bajo bloqueo de stock
+
+La aplicación Android aplicará la última política de stock sincronizada, que es única por comercio. Con bloqueo activo, solo permitirá encolar una venta offline si el stock disponible local resulta suficiente. La operación conservará la versión y marca temporal de los datos de stock empleados en la validación, además de su UUID, clave idempotente, dispositivo, usuario y sucursal.
+
+La API de sincronización deberá ejecutar una validación transaccional contra el estado vigente del servidor. Si la venta ya no puede aceptarse sin vulnerar la política de bloqueo, no se aplicará ningún efecto parcial sobre venta, stock, caja ni cuentas; la operación pasará a conflicto/revisión y se expondrá para resolución autorizada. Los reintentos deberán devolver el mismo resultado lógico y nunca duplicar efectos. No se debe resolver este conflicto mediante “última escritura gana”.
+
+Cuando el bloqueo esté desactivado, la venta podrá sincronizarse aunque genere stock negativo, de acuerdo con la política general. Debido a la concurrencia offline, la validación local no constituye una reserva de stock ni garantiza disponibilidad exclusiva.

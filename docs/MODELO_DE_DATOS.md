@@ -352,3 +352,19 @@ El diseño debe respetar la pertenencia de cada caja a una sucursal y la regla y
 
 Estos movimientos internos quedan fuera del alcance offline de la primera versión Android. El esquema físico, restricciones, estados y transacciones se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
 
+## Inventarios físicos y ajustes de stock
+
+El modelo deberá contemplar inventarios físicos completos y parciales, siempre asociados a una sucursal y a un alcance de conteo (productos seleccionados, categoría, sector o inventario general).
+
+Entidades y relaciones conceptuales:
+- Cabecera de inventario: comercio, sucursal, alcance, estado, fecha/hora de inicio y cierre, usuario responsable y versión/corte de movimientos considerado.
+- Renglones de conteo: producto, stock teórico de referencia, cantidad física contada, diferencia calculada y observaciones.
+- Movimientos concurrentes: referencias a ventas, recepciones, devoluciones, transferencias u otros movimientos producidos durante el conteo, para reconstruir una comparación consistente sin detener la operación.
+- Revisión y aprobación: usuario revisor, decisión, fecha/hora, motivo y reglas/umbrales que determinaron si se requería autorización.
+- Ajustes de inventario: movimientos positivos o negativos generados únicamente al confirmar el inventario, vinculados a su cabecera y renglón, con sucursal, producto, cantidad, motivo, usuario y fecha/hora.
+
+El stock teórico no se modificará durante la captura del conteo. La diferencia se calculará sobre una base temporal coherente, considerando los movimientos ocurridos durante el proceso. La confirmación deberá generar los ajustes de forma transaccional e idempotente.
+
+Los inventarios confirmados y sus movimientos serán inmutables desde el punto de vista histórico. Las correcciones se modelarán mediante reversos/compensaciones auditables. El diseño deberá separar permisos de conteo, revisión, confirmación y autorización de diferencias.
+
+Los inventarios y ajustes quedan fuera del alcance offline de la primera versión Android. Las tablas, restricciones, estrategia de corte y tratamiento de concurrencia se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.

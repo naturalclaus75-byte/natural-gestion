@@ -368,3 +368,21 @@ El stock teórico no se modificará durante la captura del conteo. La diferencia
 Los inventarios confirmados y sus movimientos serán inmutables desde el punto de vista histórico. Las correcciones se modelarán mediante reversos/compensaciones auditables. El diseño deberá separar permisos de conteo, revisión, confirmación y autorización de diferencias.
 
 Los inventarios y ajustes quedan fuera del alcance offline de la primera versión Android. Las tablas, restricciones, estrategia de corte y tratamiento de concurrencia se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+
+## Compras y recepción física de mercadería
+
+El modelo deberá separar el documento de compra de la recepción física y de los movimientos de inventario y costo que esta produce. Registrar una compra no debe incrementar el stock.
+
+Entidades y relaciones conceptuales:
+- Cabecera de compra y renglones: comercio, proveedor, sucursal prevista o asignada, cantidades solicitadas, precios/costos documentados, estado y saldo pendiente de recepción.
+- Recepciones: una compra podrá tener múltiples recepciones parciales, cada una con sucursal receptora, usuario, fecha/hora, estado y referencia al documento de compra.
+- Renglones de recepción: producto, cantidad efectivamente recibida, unidad, costo de referencia y vínculo al renglón de compra.
+- Diferencias y resolución: cantidades faltantes, sobrantes, dañadas o rechazadas, motivo, responsable, autorización y resolución.
+- Movimientos de inventario: entradas generadas exclusivamente por recepciones físicas confirmadas, vinculadas a la recepción y a sus renglones.
+- Historial de costos: actualización por sucursal al confirmar cada recepción, aplicando el método único seleccionado por comercio (último costo o promedio ponderado móvil) y conservando trazabilidad del costo de origen.
+
+Las cantidades recibidas acumuladas deberán controlarse contra las cantidades pendientes del renglón de compra. Las recepciones parciales deben mantener visible el saldo pendiente hasta completar o resolver la recepción. La confirmación de recepción, sus movimientos de stock y la actualización de costo deberán ser atómicas e idempotentes.
+
+Los documentos y recepciones confirmados serán inmutables en su historial. Las correcciones se registrarán mediante reversos o movimientos compensatorios auditables. Compras y recepciones quedan fuera del alcance offline de la primera versión Android.
+
+Las entidades, restricciones, estados y transacciones físicas se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.

@@ -305,3 +305,18 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - Los reintegros serán movimientos de débito específicos, autorizados y vinculados al crédito original y al medio de devolución.
 - Las reversiones serán nuevos movimientos compensatorios, auditados e idempotentes; no se borrarán asientos confirmados.
 - La operatoria offline de anticipos, aplicaciones y reintegros no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.
+
+## Pagos a proveedores y cuenta corriente
+
+**Decisión funcional confirmada:** el modelo deberá soportar una cuenta corriente única por proveedor y comercio, compartida entre sucursales, con compras al contado o a crédito, pagos parciales, anticipos y créditos a favor del comercio.
+
+- Las compras y sus obligaciones pendientes conservarán sus documentos y renglones originales.
+- Los pagos serán entidades independientes, con cabecera y distribución por uno o más medios de pago; la suma de las distribuciones deberá coincidir con el total del pago.
+- Cada pago registrará comercio, proveedor, sucursal pagadora, usuario, fecha/hora, moneda, importe, estado, referencias y clave de idempotencia.
+- Las aplicaciones de pagos a una o más obligaciones identificarán importe, documento, sucursal y fecha. Podrán aplicarse pagos originados en una sucursal a deudas de compras de otra sucursal.
+- Anticipos y excesos de pago se representarán como créditos del comercio frente al proveedor mediante movimientos de ledger. Sus aplicaciones a compras futuras y los reintegros/notas de crédito se registrarán como movimientos separados.
+- El saldo de deuda y el crédito disponible serán derivados de movimientos confirmados o proyecciones reconciliables; no serán saldos editables directamente.
+- La aplicación de pagos y créditos deberá ser transaccional, con bloqueo o control de versión e idempotencia para impedir doble aplicación, sobregiros y pagos duplicados.
+- Los movimientos que afecten caja identificarán la sucursal y caja correspondientes. Un pago realizado en una sucursal no trasladará ni mezclará saldos de caja de otra.
+- Anulaciones y correcciones generarán movimientos compensatorios auditados, vinculados a los asientos originales; nunca se borrarán pagos confirmados.
+- La operatoria offline de pagos a proveedores, anticipos y aplicación de créditos no está incluida en el alcance offline aprobado y requerirá una decisión específica.

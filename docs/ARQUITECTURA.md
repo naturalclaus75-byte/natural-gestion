@@ -161,3 +161,14 @@ El servidor emitirá/confirmará el estado de suscripción y su instante de veri
 Las operaciones generadas localmente antes del bloqueo se conservarán en la outbox y se sincronizarán al recuperar conectividad. El servidor evaluará cada una con sus marcas temporales, usuario, dispositivo, comercio y sucursal, y con el historial de vigencia/suspensión de la suscripción. No se descartarán automáticamente operaciones ya registradas. Una suspensión administrativa o por incumplimiento podrá aplicarse inmediatamente al dispositivo desde que este reciba la actualización; desde ese momento no podrá iniciar nuevas operaciones. El tratamiento de operaciones encoladas antes de recibir el aviso dependerá de la fecha efectiva y el alcance de la suspensión y deberá quedar auditado.
 
 La marca temporal del dispositivo es evidencia operativa, no autoridad absoluta. La arquitectura deberá registrar también el tiempo de recepción del servidor, detectar desviaciones relevantes del reloj local y definir reglas de validación frente a alteraciones o períodos de desconexión prolongados. El período de gracia no extiende la suscripción contractual ni reemplaza la verificación del servidor.
+
+
+## Reversión de puntos del Club
+
+La anulación total o parcial de una venta con puntos acreditados genera un evento compensatorio enlazado con la venta, sus renglones anulados y la acreditación original. El proceso debe ejecutarse transaccionalmente y con clave idempotente para impedir una doble reversión.
+
+El motor identifica los lotes de puntos originados por la venta. Descuenta primero los puntos de esos lotes que aún estén disponibles, sin modificar su historial. Si una parte ya fue consumida, la porción no recuperable genera saldo negativo de puntos/deuda del socio. Los vencimientos ya procesados no se revierten ni se reactivan: se conserva su estado vencido y se registra la compensación correspondiente; si los puntos vencidos ya habían sido utilizados mediante un flujo permitido, la porción no recuperable se refleja en el saldo negativo.
+
+Las acreditaciones posteriores se aplican primero contra el saldo negativo. Solo el excedente crea puntos disponibles en un nuevo lote y con vencimiento calculado según la política vigente en la fecha de esa acreditación. El ledger debe permitir reconstruir acreditación, consumo, vencimiento, reversión, deuda y compensaciones posteriores, manteniendo la sucursal y el actor de cada evento.
+
+Las anulaciones parciales revierten únicamente los puntos atribuibles a la parte anulada, aplicando la regla y snapshot de acumulación de la operación original. Las resoluciones manuales requieren autorización y auditoría. No se permite borrar movimientos ni alterar retrospectivamente lotes consumidos o vencidos.

@@ -230,9 +230,22 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Android offline | Decisión confirmada para primera versión: consulta de productos/clientes/precios y stock sincronizados; registro offline de ventas y cobros; cola idempotente. Compras, transferencias, ajustes de inventario y canjes del Club quedan para etapas posteriores |
 | Anulaciones | Reversiones auditadas; no borrado destructivo |
 
+## 14.1. Copias de seguridad y recuperación
+
+**Decisión confirmada:** NaturalGestion tendrá una política centralizada de respaldo y recuperación con estos mínimos:
+
+- Copias automáticas diarias de la base de datos.
+- Recuperación a un momento determinado (PITR) con una ventana de 7 días.
+- Retención de copias diarias durante 30 días.
+- Restauración selectiva de un comercio (tenant), sin afectar los datos de otros comercios.
+- Toda restauración requiere autorización y deja auditoría de solicitante, autorizador, ejecutor, alcance, momento objetivo y resultado.
+- Se realizarán pruebas periódicas de restauración y verificación de integridad.
+
+La política de respaldo deberá cubrir también los archivos del comercio y definir cómo se coordinan con la recuperación de la base de datos. Los objetivos cuantitativos RPO/RTO, proveedor, región y detalles de implementación se fijarán al seleccionar la infraestructura, sin reducir los mínimos aquí aprobados.
+
 ## 15. Decisiones que requieren validación del usuario
 
-Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual, incluido el vencimiento de puntos por lote. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
+Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual, incluido el vencimiento de puntos por lote y la política inicial de copias de seguridad y recuperación. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

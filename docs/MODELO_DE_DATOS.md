@@ -786,3 +786,10 @@ Esta regla es documental; no implica DDL implementado.
 Al alcanzar la fecha prevista de una promesa sin que exista un pago correspondiente registrado y aplicado, el sistema deberá transicionar su estado a «Incumplida». Este estado será terminal a efectos de la unicidad de promesa activa y permitirá crear otra promesa para el mismo cliente. El proceso automático deberá ser idempotente, auditable y seguro ante concurrencia con el registro de pagos o nuevas promesas. No deberá crear pagos, aplicaciones, movimientos de caja ni alertas, ni modificar saldos o snapshots de vencimiento de los documentos asociados.
 
 Antes del DDL deberán precisarse la zona horaria de evaluación, el instante de corte de la fecha prevista y cómo se determina el pago correspondiente cuando la promesa esté asociada a varios documentos o exista un pago parcial. Esta definición es documental; no implica DDL ni implementación.
+
+
+## Decisión confirmada: cumplimiento por pago íntegro del importe prometido
+
+El estado «Cumplida» solo podrá asignarse cuando la suma de los pagos reales válidamente registrados y aplicados a la promesa alcance el importe total comprometido. Los pagos parciales no cumplen la promesa ni liberan el cupo de promesa activa. Si llega la fecha prevista y el importe comprometido no está totalmente cubierto, la promesa transiciona a «Incumplida», aunque existan pagos parciales. Cada pago parcial conserva su registro y aplicación independiente y reduce la cuenta por cobrar únicamente por el importe efectivamente cobrado. El importe comprometido original de la promesa se conserva como dato histórico.
+
+El diseño físico deberá definir cómo vincular e imputar pagos a una promesa, especialmente cuando esta se asocie a varios documentos, y cómo evitar doble contabilización entre pagos y aplicaciones. Esta definición es documental; no implica DDL ni implementación.

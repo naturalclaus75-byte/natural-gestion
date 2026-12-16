@@ -589,3 +589,12 @@ El modelo físico deberá permitir conservar, para cada venta originada offline,
 La aceptación de una venta con bloqueo de stock activo deberá realizarse en una transacción que serialice o controle la concurrencia sobre los saldos de los productos/sucursal afectados. Si la disponibilidad vigente es insuficiente, se registrará un conflicto de sincronización sin confirmar la venta ni generar movimientos financieros o de inventario. La resolución autorizada deberá quedar auditada y ser idempotente. No se permite descartar la operación local ni aplicar parcialmente sus efectos.
 
 La operación conservará el snapshot de precio y el stock observado en el dispositivo; el snapshot de precio no se recalcula al sincronizar. Si la política del comercio permite stock negativo, la venta se procesa conforme a esa regla. El diseño DDL deberá definir las restricciones, bloqueos/aislamiento transaccional y relaciones necesarias; este requisito no constituye implementación.
+
+
+## Requisitos del modelo: sesiones de caja offline
+
+El modelo deberá distinguir la apertura confirmada por servidor, los movimientos locales pendientes de sincronización, el cierre local pendiente, el cierre procesado y los estados de conflicto/conciliación. Cada movimiento de caja y cada cierre conservarán identificador idempotente, sesión, caja, sucursal, comercio, usuario, dispositivo, secuencia local y marcas temporales del dispositivo y del servidor cuando estén disponibles.
+
+La apertura deberá registrarse online en una transacción que garantice una única sesión abierta por caja. Una sesión abierta puede recibir operaciones offline; estas deberán quedar vinculadas a su identificador de sesión ya confirmado. El cierre offline conservará el arqueo y el conjunto/posición de secuencia local al cerrar. La siguiente apertura quedará bloqueada hasta que el servidor procese el cierre anterior.
+
+El esquema deberá permitir identificar movimientos pendientes, cierres pendientes y diferencias de conciliación sin reescribir los asientos originales. El procesamiento del cierre y de sus movimientos deberá ser idempotente y transaccional. Se deberá definir una restricción única o mecanismo equivalente para impedir sesiones abiertas concurrentes por caja, incluso ante solicitudes simultáneas. Los conflictos deberán tener responsable, estado, resolución y auditoría. Estos requisitos no constituyen DDL ni implementación.

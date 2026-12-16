@@ -97,11 +97,12 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 
 ## 7. Clientes compartidos
 
-- La ficha del cliente se comparte entre sucursales del mismo comercio.
+**Decisión confirmada:** el registro de clientes es único para todo el comercio y está disponible desde todas sus sucursales. No se crean fichas separadas por sucursal para una misma persona.
+
 - Cada venta registra la sucursal y el usuario que la originó.
-- El historial puede filtrarse por sucursal o verse consolidado, según permiso.
-- Datos de contacto y observaciones tienen permisos específicos.
-- Los duplicados se resuelven mediante una operación de fusión auditada, no borrando ventas.
+- El historial del cliente es unificado y puede filtrarse por sucursal, sujeto a los permisos del usuario.
+- Los datos de contacto y observaciones mantienen controles de acceso.
+- Los duplicados se resuelven mediante una operación de fusión auditada, sin borrar ni alterar las ventas históricas.
 - Un cliente “Consumidor final” puede representarse como cliente opcional/nulo o entidad especial de sistema; se elegirá una única convención técnica para evitar duplicados.
 
 ## 8. Club de Beneficios entre sucursales

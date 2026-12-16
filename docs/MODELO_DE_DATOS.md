@@ -292,3 +292,16 @@ El saldo pendiente se derivará de la venta, cobros confirmados, anulaciones y d
 
 Los cobros confirmados serán inmutables; las correcciones se representarán mediante anulaciones o movimientos compensatorios auditados e idempotentes. El diseño físico de entidades, restricciones e índices se definirá durante la validación del modelo PostgreSQL.
 
+## Anticipos y saldos a favor de clientes
+
+**Decisión funcional confirmada:** el modelo deberá representar anticipos y créditos de clientes como un ledger inmutable de movimientos, compartido por todas las sucursales del comercio.
+
+- Registrar créditos por anticipos previos a una venta y por importes cobrados que excedan el saldo exigible, siempre mediante una operación explícita y autorizada.
+- Registrar por separado las aplicaciones del crédito a ventas futuras y los reintegros al cliente.
+- Cada movimiento conservará comercio, cliente, sucursal, usuario, fecha/hora, importe, tipo, estado, referencia al documento de origen y clave de idempotencia.
+- El saldo disponible será derivable de los movimientos confirmados o mantenerse como proyección reconciliable; nunca será un campo editable directamente.
+- Las aplicaciones deberán vincularse con la venta y el cobro que corresponda. El crédito podrá originarse en una sucursal y aplicarse en otra.
+- La reserva/consumo del crédito y la aplicación financiera deberán ejecutarse transaccionalmente, bloqueando o versionando el saldo para impedir sobregiros y doble aplicación concurrente.
+- Los reintegros serán movimientos de débito específicos, autorizados y vinculados al crédito original y al medio de devolución.
+- Las reversiones serán nuevos movimientos compensatorios, auditados e idempotentes; no se borrarán asientos confirmados.
+- La operatoria offline de anticipos, aplicaciones y reintegros no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.

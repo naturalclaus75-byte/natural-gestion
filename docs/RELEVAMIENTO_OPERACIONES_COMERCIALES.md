@@ -278,3 +278,15 @@ Toda corrección posterior se realizará mediante reversión auditada e idempote
 
 Este acuerdo es una especificación funcional; no significa que el módulo esté implementado.
 
+## Cobros parciales y múltiples medios de pago
+
+**Decisión confirmada para NaturalGestion:** una venta podrá cobrarse totalmente en un solo pago o mediante varios pagos parciales. Cada pago podrá combinar uno o más medios de pago, cuya distribución deberá coincidir con el importe recibido.
+
+Los pagos podrán registrarse en fechas y sucursales diferentes de la sucursal donde se realizó la venta. Cada cobro conservará la sucursal receptora, el usuario, la fecha/hora, el importe y los medios utilizados. El movimiento de caja corresponderá a la sucursal que recibió el dinero, según la naturaleza del medio de pago.
+
+El saldo pendiente se mantendrá actualizado a partir de los cobros confirmados y de las anulaciones o devoluciones aplicables. No se permitirá cobrar por encima del saldo pendiente. Anticipos y saldos a favor quedan pendientes de una decisión específica y no se habilitarán por inferencia.
+
+Los cobros confirmados no se borrarán; cualquier corrección se registrará mediante movimientos compensatorios auditados e idempotentes. El historial de la venta y la cuenta corriente mostrarán los pagos y saldos, sujetos a permisos.
+
+Este acuerdo es una especificación funcional; no implica que la funcionalidad esté implementada.
+

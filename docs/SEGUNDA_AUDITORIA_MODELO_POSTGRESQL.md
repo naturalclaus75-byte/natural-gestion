@@ -124,3 +124,28 @@ El hallazgo M2 queda **parcialmente resuelto**: moneda funcional, precisión bas
 
 La decisión es documental: no implica que existan tablas, migraciones ni lógica implementada.
 
+## 8. Decisión confirmada: descuentos e impuestos
+
+Se confirma el criterio común para documentos de venta y compra:
+
+1. El descuento específico se aplica al renglón correspondiente.
+2. El descuento general se distribuye proporcionalmente entre renglones según sus importes previos al descuento.
+3. La base imponible se calcula después de los descuentos.
+4. Los impuestos se calculan por renglón según categoría fiscal y tasa/condición aplicable.
+5. Se aplica el redondeo comercial aprobado: ARS a múltiplos de $0,50 para precios unitarios, renglones y totales, con empates hacia arriba; otras monedas según su escala habitual, también con empates hacia arriba.
+6. Los documentos conservan snapshots de importes originales, descuentos y distribución, bases imponibles, categorías/tasas/condiciones, impuestos y totales. No se recalculan por cambios posteriores.
+
+Las reglas fiscales deben ser configurables y versionadas por jurisdicción y condición fiscal. No se presumen tasas ni cumplimiento fiscal argentino hasta completar el relevamiento normativo y de comprobantes. El modelo debe permitir ajustes de conciliación explícitos y auditables.
+
+### Impacto en hallazgo M2
+
+El tratamiento funcional de descuentos e impuestos queda definido. M2 continúa **parcialmente resuelto** porque siguen pendientes los requisitos fiscales por jurisdicción, comprobantes, tasas/exenciones concretas y tolerancias de conciliación. También debe formalizarse el algoritmo de distribución de residuos de redondeo del descuento general para que servidor y Android produzcan resultados idénticos.
+
+### Próximas verificaciones
+
+1. Definir un método determinista para asignar centavos/residuos del descuento general proporcional entre renglones, sin perder igualdad entre suma de asignaciones y descuento de cabecera.
+2. Preparar casos de prueba compartidos para descuentos por renglón, descuento general, bases imponibles, múltiples impuestos, exenciones y redondeo.
+3. Completar relevamiento fiscal y de comprobantes para las jurisdicciones objetivo.
+4. Incorporar tablas, claves, snapshots, restricciones y RLS al diccionario físico antes de generar DDL.
+
+La decisión es documental; no implica que exista lógica implementada, DDL ni base de datos.

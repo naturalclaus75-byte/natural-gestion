@@ -369,3 +369,13 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 - La excepción queda vinculada a la venta y registra autorizador, fecha/hora, motivo, límite vigente, exposición previa/posterior, importe financiado y sucursal.
 - El control debe ser atómico/concurrente entre sucursales. El servidor valida el límite y la autorización; una operación offline no puede confirmar por sí sola una excepción central.
 - Entidades conceptuales a reflejar en el diccionario físico: política/límite de crédito por cliente y comercio; permiso de autorización de excepción; evento de autorización de crédito asociado a la venta.
+
+
+## Aclaración confirmada: límite predeterminado y sobrescritura por cliente
+
+- El comercio configura un límite general predeterminado.
+- Cada cliente puede tener un límite particular que reemplaza al general.
+- Límite efectivo: particular vigente si existe; en caso contrario, general del comercio.
+- Cambiar el límite general no modifica los límites particulares.
+- Se identifica si el límite efectivo es heredado o personalizado y se conserva historial de cambios/vigencias.
+- La política y la exposición siguen siendo consolidadas a nivel comercio, no por sucursal.

@@ -28,7 +28,7 @@ Este documento describe el comportamiento observable en el código fuente. Las d
 
 1. Separar costo, precio de lista, presentación y precio efectivamente aplicado en cada operación.
 2. Mantener precios históricos/snapshots por renglón vendido; una modificación posterior del catálogo no debe alterar ventas anteriores.
-3. Definir si los precios son comunes al comercio con excepciones por sucursal, según el modelo multi-sucursal propuesto.
+3. **Decisión confirmada para NaturalGestion:** los precios son comunes por defecto a todo el comercio, con posibilidad de establecer excepciones para productos específicos en sucursales determinadas. La excepción no modifica el precio general ni el de otras sucursales; debe conservar vigencia, autoría e historial.
 4. No usar el nombre del producto como clave primaria de importación. NaturalGestion deberá ofrecer una estrategia de correspondencia estable y revisión de conflictos.
 
 ## 2. Compras y costos

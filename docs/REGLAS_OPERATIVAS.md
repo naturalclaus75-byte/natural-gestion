@@ -938,3 +938,11 @@ Los usuarios con permiso específico de auditoría podrán consultar el historia
 El resultado mostrará la trazabilidad necesaria para identificar quién accedió, cuándo, a qué recurso y con qué resultado, sin exponer innecesariamente el contenido sensible consultado. La consulta será de solo lectura y sus accesos y exportaciones, si se habilitan, quedarán registrados en la auditoría común. Esta decisión no concede acceso a los datos subyacentes que el usuario no esté autorizado a consultar; el permiso de auditoría habilita la revisión de los eventos, no amplía los permisos operativos sobre clientes o finanzas.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: auditoría de consultas al propio historial de auditoría
+
+Toda consulta del historial de auditoría deberá generar, a su vez, un evento en la auditoría común. El evento identificará al usuario y su membresía, comercio, alcance/sucursales consultados, fecha y hora autoritativas del servidor, período revisado, filtros aplicados, tipo de historial consultado y resultado de la consulta. Se registrarán también los intentos denegados cuando un usuario intente acceder sin autorización.
+
+El registro de la consulta no duplicará el contenido de los eventos revisados ni expondrá datos sensibles innecesarios. La exportación del historial seguirá generando su propio evento, con formato, filtros y alcance, sin sustituir el evento de consulta. Estos eventos tendrán las mismas reglas de inmutabilidad, acceso restringido y conservación indefinida. El registro debe evitar recursión: auditar una consulta no debe provocar una cadena infinita de nuevas consultas auditadas.
+
+Esta decisión es documental y no implica implementación.

@@ -63,15 +63,15 @@ La pantalla debe indicar si un valor es heredado o personalizado. Cambiar el val
 
 ## 5. Transferencias entre sucursales
 
-### Flujo propuesto
-1. Crear transferencia en sucursal de origen con destino y detalle.
-2. Validar disponibilidad y mostrar advertencias; no reservar ni descontar hasta despachar, salvo futura configuración de reserva.
-3. Despachar: registrar salida de origen y estado “En tránsito”.
-4. Recibir en destino: registrar entrada por cantidades efectivamente recibidas.
-5. Si hay diferencias, registrar faltantes/sobrantes y motivo; no ajustar silenciosamente.
-6. Cerrar la transferencia y mantener historial de quién preparó, despachó y recibió.
+### Flujo confirmado
+1. Crear la transferencia en la sucursal de origen, indicando destino y detalle.
+2. Validar disponibilidad y mostrar advertencias; no se descuenta stock ni se considera transferida la mercadería antes del despacho.
+3. **Despacho obligatorio:** registrar la salida de origen y cambiar el estado a «En tránsito». No existe transferencia inmediata.
+4. **Recepción obligatoria:** la sucursal de destino confirma las cantidades efectivamente recibidas. Solo entonces se registra la entrada en destino.
+5. Si hay diferencias, registrar faltantes/sobrantes y su motivo; nunca ajustar silenciosamente. Se admite recepción parcial y quedan pendientes las cantidades no recibidas hasta su resolución.
+6. Cerrar la transferencia una vez resueltas las cantidades despachadas, recibidas y las diferencias; conservar quién preparó, despachó y recibió.
 
-Estados: borrador → despachada/en tránsito → recibida total o parcialmente → cerrada. Cancelar antes del despacho no genera movimientos. Después del despacho, la cancelación requiere una operación de retorno o reversión auditada.
+Estados: borrador → despachada/en tránsito → recibida parcial o totalmente → cerrada. Cancelar antes del despacho no genera movimientos. Después del despacho, cualquier cancelación o corrección requiere retorno o reversión auditada. La mercadería en tránsito se informa separada del stock disponible.
 
 ### Controles
 - Origen y destino deben ser sucursales activas del mismo comercio y no pueden coincidir.
@@ -170,7 +170,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Método de costo | Seleccionable por comercio; el mismo método rige en todas sus sucursales |
 | Stock | Independiente por sucursal |
 | Stock negativo | Decisión confirmada: permitido con advertencia por defecto; bloqueo configurable por comercio y uniforme entre sucursales |
-| Transferencias | Despacho y recepción explícitos |
+| Transferencias | Decisión confirmada: despacho y recepción obligatorios; sin transferencia inmediata; recepción parcial y diferencias auditadas |
 | Cajas | Independientes por sucursal |
 | Clientes | Compartidos por comercio |
 | Club | Compartido por comercio; canje sujeto a política |
@@ -181,11 +181,10 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 ## 13. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
-1. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
-3. Si un usuario puede abrir caja en más de un dispositivo.
-4. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
-5. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
-6. Qué operaciones offline deben quedar disponibles en la primera versión.
+1. Si un usuario puede abrir caja en más de un dispositivo.
+2. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
+3. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
+4. Qué operaciones offline deben quedar disponibles en la primera versión.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

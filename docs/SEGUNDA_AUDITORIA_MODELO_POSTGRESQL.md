@@ -100,3 +100,27 @@ Antes de aprobar el esquema, cada invariante debe tener una prueba positiva y un
 La especificación documental está más completa y los hallazgos críticos anteriores tienen una respuesta de diseño. Sin embargo, el modelo aún no está listo para considerarse un esquema PostgreSQL definitivo: faltan decisiones monetarias/fiscales, formalización financiera y de costos, diccionario físico completo, políticas RLS concretas y pruebas.
 
 **No se creó DDL, no se creó una base PostgreSQL y no se modificó Natural Claus.** NaturalGestion continúa en etapa de especificación y validación.
+
+## 7. Decisión confirmada: precisión numérica y monetaria
+
+Se aprobó una política base para cantidades, precios, costos e importes:
+
+- Cantidades con precisión definida por unidad de medida; referencia inicial de hasta 3 decimales para peso y volumen, con mayor precisión interna admitida cuando corresponda.
+- Precios y costos unitarios con hasta 4 decimales internos como referencia inicial, sin truncamiento y ampliables cuando el dominio lo requiera.
+- Importes monetarios redondeados a la escala de la moneda funcional del comercio; no asumir dos decimales universales.
+- Cálculos intermedios con precisión suficiente, evitando redondeos prematuros.
+- Snapshots documentales que preservan valores y moneda efectivamente aplicados.
+
+### Impacto en hallazgos
+
+El hallazgo M2 queda **parcialmente resuelto**: moneda funcional y política general de precisión confirmadas. Permanecen abiertos el modo exacto de redondeo, los límites de redondeo por renglón y cabecera, tolerancias de conciliación, impuestos y requisitos fiscales por jurisdicción. Los tipos y escalas SQL definitivos se establecerán en el diccionario físico.
+
+### Próximas verificaciones
+
+1. Definir el modo de redondeo y el tratamiento de valores exactamente a mitad de escala.
+2. Definir si cada renglón se redondea antes de sumar la cabecera, y cómo se calculan descuentos e impuestos.
+3. Crear casos de prueba compartidos para Android y servidor, incluyendo cantidades fraccionarias, precios unitarios de alta precisión, monedas con distintas escalas, descuentos, impuestos y operaciones offline.
+4. Actualizar el diccionario físico y las restricciones antes de generar DDL.
+
+La decisión es documental: no implica que existan tablas, migraciones ni lógica implementada.
+

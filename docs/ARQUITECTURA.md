@@ -461,3 +461,7 @@ Esta decisión es documental y no implica implementación.
 Se prevé un panel de seguridad para seguimiento de alertas críticas. La alerta seguirá pendiente de atención aunque haya sido notificada o visualizada; solo una acción explícita autorizada podrá marcarla como atendida. La autorización se validará en servidor. Los cambios de estado y observaciones se persistirán con identidad del actor y tiempo autoritativo, mediante historial auditable. La consulta del panel respetará aislamiento tenant y alcance de sucursales; la atención no borrará la alerta ni su evento original.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: escalamiento automático de alertas críticas no atendidas
+
+La arquitectura deberá incluir un proceso confiable que evalúe alertas críticas aún no atendidas y active el escalamiento al vencer el plazo configurado por comercio. La política definirá etapas, plazos y responsables/grupos; su configuración y cambios estarán auditados y versionados. El proceso deberá ser idempotente, tolerante a reintentos y concurrencia, y desacoplar el escalamiento de la entrega por cada canal. Un fallo de correo, WhatsApp o notificación interna no deberá impedir los demás intentos ni cambiar el estado de atención. El escalamiento nunca marcará la alerta como atendida: permanecerá en el panel hasta la intervención autorizada. La ejecución debe usar tiempo autoritativo del servidor. Cantidad de etapas, repetición y límites temporales quedan pendientes. Es especificación, no implementación.

@@ -453,3 +453,16 @@ Esta política define el comportamiento funcional; los estados detallados del pe
 
 La habilitación de modalidades podrá configurarse por comercio. La disponibilidad de sucursales y condiciones logísticas deberá respetar las opciones habilitadas. Los estados logísticos detallados, costos de envío, zonas cubiertas, horarios y cambios de modalidad quedan para decisiones posteriores. Esta regla es una especificación funcional, no una funcionalidad implementada.
 
+## Importación inicial y actualización de datos
+
+**Decisión confirmada:** NaturalGestion permitirá importar productos, clientes y proveedores desde archivos Excel (.xlsx) y CSV.
+
+- Antes de ejecutar la importación, el usuario podrá relacionar las columnas del archivo con los campos correspondientes de NaturalGestion y revisar una vista previa.
+- El sistema detectará posibles duplicados y advertirá sobre ellos antes de confirmar.
+- Para registros coincidentes, el usuario podrá elegir omitirlos o actualizar los datos existentes, según las opciones disponibles para cada entidad.
+- La importación de productos no modificará existencias. El stock inicial se cargará mediante un proceso específico de inventario inicial, separado de la importación del catálogo.
+- Se registrará quién ejecutó la importación, fecha/hora, archivo de origen y resultado, incluyendo cantidades creadas, actualizadas, omitidas y rechazadas, además de los errores detectados.
+- La operación estará limitada al comercio del usuario y su ejecución requerirá los permisos correspondientes.
+
+La importación deberá validar formatos, campos obligatorios, tipos de datos y relaciones antes de confirmar. El detalle de claves de coincidencia, resolución de conflictos por campo, tratamiento de errores parciales y límites de tamaño se definirá en casos de uso y diseño técnico. Esta regla no significa que el importador esté implementado.
+

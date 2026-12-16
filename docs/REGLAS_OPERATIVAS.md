@@ -622,3 +622,14 @@ Las reglas, importes, zonas, mínimos, vigencias y sucursales alcanzadas serán 
 Al sincronizar, el servidor volverá a validar la disponibilidad considerando las operaciones ya aceptadas y la concurrencia entre dispositivos. Si otra operación concurrente consumió el stock y la venta offline produciría un saldo negativo, la venta quedará en estado de conflicto/revisión y no se confirmará ni se descartará automáticamente. Se conservarán íntegramente la operación local, su identidad idempotente y los datos necesarios para que un usuario autorizado resuelva el conflicto.
 
 Si el comercio permite stock negativo, las ventas offline continuarán y el saldo negativo se registrará en la sucursal correspondiente. Esta política es uniforme para todas las sucursales del comercio. La validación local reduce el riesgo, pero no garantiza impedir faltantes cuando varios dispositivos venden simultáneamente sin conexión.
+
+
+## Política de sesiones de caja sin conexión
+
+**Decisión confirmada:** la apertura de una sesión de caja requiere conexión con el servidor. El servidor verificará que la caja no tenga otra sesión abierta y registrará la apertura antes de habilitar la operatoria.
+
+Una sesión abierta y sincronizada podrá continuar operando desde Android si el dispositivo pierde conexión. Las ventas y los cobros se registrarán localmente y se encolarán con identificadores idempotentes, vinculados a la sesión, caja, sucursal, usuario y dispositivo.
+
+Se permitirá cerrar la sesión offline. El cierre y su arqueo quedarán pendientes de sincronización y deberán conservar el detalle local de los movimientos, importes declarados, diferencias y momento del cierre. No se permitirá abrir otra sesión para esa caja hasta que el servidor reciba y procese el cierre anterior. El servidor mantendrá la exclusividad de sesión abierta.
+
+Al sincronizar, se conciliará el cierre con los movimientos recibidos y los registros del servidor. Las diferencias o inconsistencias quedarán pendientes de revisión autorizada; no se modificarán ni descartarán silenciosamente los movimientos originales. Los reintentos serán idempotentes y no duplicarán ventas, cobros, movimientos de caja ni cierres.

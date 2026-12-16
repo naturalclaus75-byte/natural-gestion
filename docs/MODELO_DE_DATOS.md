@@ -655,3 +655,15 @@ La escala de cantidades, importes, precios unitarios y redondeos se definirá po
 
 Antes del DDL se deberán formalizar el tratamiento de descuentos e impuestos, los ajustes de conciliación y las tolerancias. La secuencia funcional aprobada es redondear el precio unitario, luego el importe de cada renglón y finalmente el total del documento; cualquier ajuste necesario para conciliar detalle y cabecera deberá quedar explícito. Los tipos SQL y escalas definitivos se elegirán en el diccionario físico, evitando tipos binarios aproximados para importes financieros.
 
+## Descuentos, bases imponibles e impuestos
+
+**Decisión funcional confirmada:**
+
+- Descuento de renglón: se aplica directamente al renglón correspondiente.
+- Descuento general: se distribuye proporcionalmente entre los renglones según sus importes anteriores al descuento general. El modelo debe conservar el importe total del descuento y su asignación por renglón.
+- Base imponible: se calcula después de los descuentos asignados.
+- Impuestos: se calculan por renglón, de acuerdo con la categoría fiscal, tasa y condición aplicables.
+- Redondeo: se aplica la regla comercial confirmada a precios unitarios, importes de renglón y totales; ARS a múltiplos de $0,50 con empates hacia arriba y otras monedas según su escala habitual.
+- Snapshot: cada documento confirmado conserva importes originales, descuentos de renglón, descuento general distribuido, base imponible, categoría/tasa/condición fiscal, importe de impuesto y total resultante. Las modificaciones posteriores de listas, tasas o configuración no alteran históricos.
+
+El modelo relacional deberá permitir varias categorías/tasas por documento y renglón, conservar la versión de la regla fiscal aplicada y registrar ajustes explícitos de conciliación. Tasas, exenciones y reglas fiscales serán parametrizadas por jurisdicción; no se codifican alícuotas ni se declara cumplimiento fiscal hasta validar requisitos legales y de comprobantes.

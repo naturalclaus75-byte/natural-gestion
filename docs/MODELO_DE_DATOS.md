@@ -733,3 +733,12 @@ El modelo admitirá múltiples componentes de cancelación para una misma compra
 ## Decisión confirmada: cuenta corriente de clientes y ventas sin pago inicial
 
 El modelo permitirá confirmar una venta sin pagos ni aplicaciones de crédito al momento de emitirla. El total pendiente se registrará en la cuenta corriente del cliente y se reducirá mediante cobros/aplicaciones posteriores. Debe distinguirse el documento de venta, el saldo de cuenta por cobrar, los pagos recibidos y las aplicaciones de esos pagos. Se conservarán snapshots del documento y un ledger auditable; el estado de cancelación se deriva de importes aplicados y reversiones válidas. Los límites, autorizaciones y evaluación de crédito quedan sujetos a configuración y definición posterior.
+
+
+## Decisión confirmada: límite de crédito por cliente y autorización excepcional
+
+El modelo contempla un límite de deuda configurable por comercio y cliente, compartido entre todas las sucursales. La exposición crediticia debe calcularse sobre la cuenta corriente consolidada del cliente dentro del comercio, sumando obligaciones pendientes y descontando pagos y créditos válidamente aplicados.
+
+La confirmación de una venta que alcance o supere el límite requiere un permiso especial. Sin ese permiso, el sistema bloquea la venta a crédito; con autorización, permite la excepción sin modificar el límite permanente. Debe existir un registro auditable de autorización vinculado a la venta, con autorizador, fecha/hora, sucursal, límite vigente, exposición previa y posterior e importe financiado. El control de límite y la confirmación de la venta deben ser atómicos para evitar que operaciones concurrentes en sucursales distintas excedan el límite sin autorización.
+
+A nivel relacional deberán modelarse la política/límite por cliente y comercio, los permisos de excepción y los eventos de autorización. La estructura física, las restricciones y el aislamiento transaccional se definirán en el diccionario físico; no se presupone DDL implementado.

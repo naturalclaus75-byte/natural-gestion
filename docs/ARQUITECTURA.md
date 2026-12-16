@@ -262,3 +262,9 @@ Al aplicar un anticipo o saldo a favor, el sistema cubrirá automáticamente el 
 ## Decisión confirmada: composición de pagos mixtos
 
 La arquitectura permitirá cancelar una compra mediante una combinación de crédito del cliente y múltiples pagos nuevos, incluso con medios distintos dentro de la misma operación. La aplicación del crédito se limita al saldo pendiente; el importe restante puede dividirse libremente entre los medios habilitados en la sucursal. Cada aplicación/pago será persistido de forma independiente, con idempotencia y trazabilidad, y la operación completa deberá mantener consistencia transaccional. El saldo de crédito sobrante permanece en la cuenta corriente.
+
+
+
+## Decisión confirmada: ventas con saldo financiado en cuenta corriente
+
+La arquitectura admitirá ventas entregadas sin cobro inicial, registrando el importe impago como cuenta por cobrar del cliente. La operación podrá cancelarse posteriormente mediante uno o varios pagos y medios diferentes, o mediante crédito disponible del cliente, respetando las reglas de aplicación ya confirmadas. La venta y su saldo no se confunden con el movimiento de caja: solo los cobros efectivamente recibidos generan los movimientos financieros correspondientes. Las políticas de autorización y límites de crédito quedan configurables y pendientes de especificación.

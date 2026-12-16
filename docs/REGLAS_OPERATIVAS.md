@@ -667,3 +667,14 @@ Cuando ingrese una compra, la cantidad recibida se aplicará primero a cubrir el
 Ejemplo ilustrativo: stock de −5 kg con costo provisional de $1.000/kg; se reciben 8 kg a $1.200/kg. Los primeros 5 kg cubren el faltante y generan una diferencia de costo de $1.000 (5 × $200), registrada como ajuste. Los 3 kg restantes ingresan al stock positivo con costo de $1.200/kg. El ajuste debe poder consultarse por comercio, sucursal, producto, compra y período, y conservar el vínculo con los movimientos que lo originaron.
 
 La implementación deberá definir el tratamiento de devoluciones, recepciones parciales y costos adicionales atribuibles a la compra sin romper esta regla ni modificar asientos históricos. Los ajustes deberán ser idempotentes y auditables.
+
+
+## Valuación y diferencias en transferencias entre sucursales
+
+**Decisión confirmada:** una transferencia conserva el costo contable que la mercadería tenía en la sucursal de origen al momento del despacho. La sucursal receptora incorpora las cantidades efectivamente recibidas con ese costo de origen; no se reemplaza por el promedio que ya tuviera la sucursal de destino.
+
+Los gastos de transporte atribuibles a la transferencia se registran por separado. Cuando el comercio decida incorporarlos al costo de la mercadería, se distribuyen entre los productos transferidos usando un criterio configurable para la operación: por importe, cantidad o peso. Deben conservarse el gasto original, el criterio, la base de distribución y el importe asignado a cada producto para permitir su auditoría. El gasto no se incorpora silenciosamente.
+
+Las diferencias entre lo despachado y lo recibido (faltantes, daños u otras pérdidas) se registran como diferencias de transferencia, con motivo, cantidades, producto, sucursales y responsable cuando corresponda. Solo la cantidad efectivamente recibida ingresa al inventario de destino. La diferencia no se transforma en una compra, venta ni ajuste sin trazabilidad.
+
+La transferencia debe mantener el vínculo entre despacho, recepción —incluidas recepciones parciales—, gastos asociados y diferencias. Los informes permitirán conciliar costo de origen, costo recibido, transporte distribuido y pérdidas/diferencias. La contabilización y el reconocimiento de responsabilidad deberán respetar las reglas contables del comercio y no alterar operaciones confirmadas.

@@ -964,3 +964,10 @@ Esta decisión define los canales disponibles y seleccionables, no implica que l
 Las alertas de auditoría tendrán cuatro niveles de severidad: **informativa**, **advertencia**, **alta** y **crítica**. La severidad permitirá distinguir eventos de seguimiento de situaciones que requieren atención prioritaria. Los criterios que asignan cada nivel y las acciones asociadas deberán poder configurarse de forma controlada por el servicio/comercio, dentro de límites de seguridad definidos por el sistema. La severidad asignada, la regla que la determinó y cualquier cambio posterior quedarán trazables. La severidad no modifica ni reemplaza el evento original de auditoría.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: envío inmediato de alertas críticas
+
+Las alertas clasificadas como **críticas** tendrán prioridad de notificación y deberán iniciar su envío inmediatamente después de generarse, sin esperar los intervalos o lotes normales de notificación. Se utilizarán los canales habilitados y configurados por el comercio. La prioridad inmediata no elimina los controles de autorización, disponibilidad del canal, protección de datos ni trazabilidad. Cada intento y resultado de entrega quedará registrado; los reintentos serán controlados e idempotentes para evitar duplicados. Si un canal no está disponible, se registrará el fallo y se continuará por los demás canales habilitados.
+
+Esta decisión es documental y no implica implementación.

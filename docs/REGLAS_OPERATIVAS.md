@@ -687,3 +687,18 @@ La transferencia debe mantener el vínculo entre despacho, recepción —incluid
 Cada documento conservará la moneda en la que fue emitido y sus importes originales. En v1 no se habilitarán operaciones multimoneda dentro de un mismo comercio, conversiones entre monedas ni gestión de diferencias de cambio. La arquitectura deberá dejar preparado el modelo para incorporar esos procesos en una etapa posterior sin alterar documentos históricos.
 
 La moneda funcional no podrá cambiarse si existen operaciones confirmadas sin un procedimiento de migración autorizado, auditado y con fecha de vigencia. El cambio no reexpresará automáticamente operaciones históricas. La precisión decimal y las reglas de redondeo se definirán por moneda y tipo de importe antes del DDL definitivo.
+
+## 16. Precisión de cantidades, precios, costos y redondeo
+
+**Decisión confirmada:** se adopta una política de precisión interna y redondeo monetario explícito, sin asumir que todas las monedas utilizan dos decimales.
+
+- **Cantidades:** la precisión de captura y almacenamiento se definirá por unidad de medida. Para unidades de peso y volumen, la referencia inicial será de hasta 3 decimales; el modelo permitirá mayor precisión interna cuando la unidad, el instrumento de medición o una operación lo requiera. No se truncarán cantidades válidas por una limitación genérica.
+- **Precios unitarios y costos:** se conservarán internamente hasta 4 decimales como precisión inicial, con capacidad técnica para mayor precisión cuando sea necesario. La presentación podrá mostrar menos decimales según la configuración y el contexto, sin alterar el valor almacenado.
+- **Importes monetarios:** se redondearán a la escala admitida por la moneda funcional configurada para el comercio. La escala se obtendrá de la definición de moneda; no se supondrán dos decimales para todas las monedas.
+- **Cálculos intermedios:** descuentos, impuestos, márgenes, recargos, prorrateos y costos unitarios conservarán precisión interna suficiente. No se redondeará prematuramente cada operación intermedia.
+- **Documentos:** los importes de renglón y los totales se calcularán con una política uniforme y reproducible. La especificación técnica deberá fijar en qué puntos se redondea cada concepto y cómo se reconcilian los renglones con el total del documento.
+- **Trazabilidad:** se conservarán los valores unitarios, cantidades, descuentos, impuestos informativos, moneda y resultados aplicados como snapshots del documento. Cambios posteriores de configuración no recalculan documentos históricos.
+- **Validación:** antes del DDL se definirán el modo exacto de redondeo, las reglas de cálculo por línea/documento y las tolerancias de conciliación.
+
+Esta política aplica a ventas, compras, costos, caja, cuentas corrientes, gastos, Club, informes, importaciones y sincronización offline.
+

@@ -385,3 +385,6 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 La matriz deberá contemplar entidades o agregados para avisos de deuda próxima a vencer, su destinatario/contenido versionado, aprobación individual y despacho/resultado. La relación debe permitir rastrear el aviso hasta el cliente y saldo/documento que lo originó, además de comercio y sucursal de alcance.
 
 Invariantes obligatorios: un aviso preparado no se puede despachar; cada despacho requiere una aprobación explícita vigente para ese destinatario y esa versión del mensaje; la autorización general del comercio no sustituye esa aprobación; reintentos idempotentes no generan envíos duplicados. Se deben definir FK, restricciones de estado, permisos, retención y auditoría antes del DDL. No se han creado estas entidades ni restricciones.
+## Aclaración confirmada: primer recordatorio tres días antes del vencimiento
+
+El sistema preparará el primer aviso de deuda próxima a vencer con una anticipación de tres días corridos respecto de la fecha de vencimiento. El aviso quedará pendiente de revisión y aprobación individual; esta anticipación no habilita el envío automático. La zona horaria del comercio y la fecha de vencimiento registrada serán la referencia para determinar cuándo preparar el aviso.

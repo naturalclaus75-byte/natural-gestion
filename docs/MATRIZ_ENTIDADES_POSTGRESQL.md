@@ -409,3 +409,15 @@ Incorporar a la matriz una entidad para promesas de pago con FK al comercio, cli
 | Efecto sobre deuda y crédito | No altera saldo, vencimiento original, mora ni bloqueo de crédito. | El cálculo debe depender de saldos/documentos y cobros reales, no del estado de la promesa. |
 
 La matriz describe requisitos; no representa tablas o restricciones ya implementadas.
+
+
+## Promesas de pago: unicidad de promesa activa
+
+| Elemento | Regla funcional confirmada | Control para el diseño físico |
+|---|---|---|
+| Ámbito de unicidad | Máximo una promesa activa por cliente y comercio. | Clave lógica comercio + cliente, independiente de la sucursal. |
+| Alta concurrente | No se pueden activar dos promesas simultáneamente. | Restricción única parcial por estado activo o serialización transaccional equivalente. |
+| Historial | Las promesas anteriores se conservan. | No sobrescribir ni eliminar promesas finalizadas. |
+| Liberación | Depende de estados terminales aún por definir. | Formalizar catálogo y transiciones de estado antes del DDL. |
+
+La matriz describe requisitos; no representa tablas o restricciones ya implementadas.

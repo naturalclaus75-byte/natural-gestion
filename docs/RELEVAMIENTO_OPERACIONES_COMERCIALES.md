@@ -187,16 +187,19 @@ Modelar recetas/versiones, órdenes de producción, consumos y productos termina
 - Las promociones guardan nombre, multiplicador, fechas y estado activo.
 - Las recompensas guardan nombre, descripción, costo en puntos y estado activo.
 
-### Vencimiento: discrepancia confirmada
+### Vencimiento: comportamiento observado y decisión para NaturalGestion
 
-Existe una configuración `club_expiry_months` con valor inicial 12, pero el cálculo de saldo utiliza literalmente 12 meses desde la fecha del último movimiento. La configuración no gobierna ese cálculo en el código inspeccionado. Además, el vencimiento se registra al consultar el saldo cuando se detecta inactividad y saldo positivo.
+En Natural Claus existe una configuración `club_expiry_months` con valor inicial 12, pero el cálculo observado utiliza 12 meses desde la fecha del último movimiento y registra el vencimiento al consultar el saldo cuando detecta inactividad y saldo positivo. Esta lógica de vencimiento global por inactividad no se trasladará a NaturalGestion.
+
+**Decisión confirmada para NaturalGestion:** los puntos vencerán individualmente por lote de acreditación. Cada lote tendrá fecha de generación, cantidad, saldo remanente y vencimiento. El plazo predeterminado será de 12 meses y será configurable por comercio. Al consumir puntos se utilizarán primero los lotes con vencimiento más próximo (FEFO); a igualdad de vencimiento, los más antiguos. El socio podrá consultar los puntos disponibles y próximos a vencer. Cada vencimiento generará un movimiento auditable vinculado al lote en el ledger.
 
 ### Implicancias para NaturalGestion
 
 - Usar un ledger de puntos inmutable y transaccional, vinculado a ventas, canjes, ajustes y vencimientos.
+- Modelar lotes de acreditación y su saldo remanente; cada consumo debe asignarse a uno o más lotes.
 - Evitar recalcular saldos borrando movimientos.
-- Definir explícitamente si el vencimiento es por lote de puntos o por inactividad total; el comportamiento fuente es por saldo completo después de 12 meses sin movimiento.
-- Hacer configurable y efectivo el plazo de vencimiento, o eliminar la configuración engañosa.
+- Aplicar el plazo configurado por comercio a cada lote y conservar la política/plazo aplicado al momento de la acreditación.
+- Procesar vencimientos y consumos de forma transaccional e idempotente para evitar doble consumo o doble vencimiento.
 - **Decisión confirmada para NaturalGestion:** el Club es único y compartido por todo el comercio. Se acumulan puntos por compras elegibles en cualquier sucursal, el socio consulta saldo e historial desde cualquiera y puede canjear recompensas en cualquiera. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento registra la sucursal donde se generó o canjeó. Los canjes deben descontar el saldo compartido de forma transaccional y los movimientos offline se concilian con idempotencia.
 - Evitar que dos canjes concurrentes consuman el mismo saldo; validar y registrar dentro de una transacción con bloqueo apropiado.
 
@@ -220,7 +223,7 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 | Stock | Saldo único por producto | Saldo por sucursal |
 | Costo | Último costo o promedio ponderado configurable | Método seleccionable por comercio y uniforme entre sucursales; costos calculados por sucursal |
 | Combo | Consumo y producto terminado dentro de una transacción | Órdenes de producción con receta versionada |
-| Club | Ledger de movimientos; vencimiento fijo efectivo de 12 meses | Ledger robusto, vencimiento configurable y concurrencia segura |
+| Club | Ledger de movimientos; vencimiento observado por inactividad global con plazo efectivo fijo de 12 meses | Ledger robusto con vencimiento por lote, plazo configurable por comercio, consumo FEFO y concurrencia segura |
 | Historial de cliente | Cabecera y renglones mantienen redundancia de cliente | Una sola fuente de verdad con relaciones normalizadas |
 
 ## 10. Límites de este relevamiento
@@ -236,5 +239,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones aún abiertas sobre anulaciones y vencimientos del Club. El alcance offline inicial ya fue confirmado y está documentado en las reglas operativas y el modelo de datos.
+4. Completar los detalles técnicos de anulaciones y vencimientos del Club en casos de uso y criterios de aceptación. Las políticas funcionales de ambos temas ya fueron confirmadas.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

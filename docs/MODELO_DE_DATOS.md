@@ -136,7 +136,7 @@ Una compra que ingresa mercadería afecta el inventario de la sucursal receptora
 ## 7. Clientes, ventas, caja y cobros
 
 ### Clientes
-`clients` es una agenda compartida del comercio, con identificador interno, nombre, contacto, dirección y estado. La sucursal donde se originó cada operación se registra en la operación, no duplicando la ficha del cliente. Se podrá definir privacidad/visibilidad de clientes por sucursal en una etapa posterior.
+`clients` es una agenda única y compartida por todo el comercio, con identificador interno, nombre, contacto, dirección y estado. Todas las sucursales autorizadas consultan la misma ficha y el historial comercial unificado. La sucursal donde se originó cada operación se registra en la venta u otra operación correspondiente, no duplicando la ficha. La visualización de datos y operaciones se controla mediante permisos.
 
 ### Ventas
 - `sales`: comercio, sucursal, caja/turno, cliente opcional, estado, fecha, moneda, totales, usuario vendedor y clave idempotente.
@@ -210,7 +210,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 3. **Resuelto:** stock negativo permitido por defecto con advertencia; el comercio puede activar el bloqueo de ventas sin existencias. La política es uniforme entre sucursales y se aplica también en Android offline.
 4. **Resuelto:** todas las transferencias requieren despacho y recepción; no se permite transferencia inmediata. Se admite recepción parcial y las diferencias deben quedar justificadas y auditadas.
 5. **Resuelto:** las cajas, sesiones, aperturas, cierres y saldos son independientes por sucursal. Los informes pueden consolidar resultados, sin mezclar saldos ni movimientos. Se mantiene la exclusividad de una sesión abierta por caja, entre todos los dispositivos.
-6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta pendiente de aprobación:** sí.
+6. **Resuelto:** los clientes tienen una ficha única por comercio, compartida entre sucursales; cada operación conserva la sucursal de origen y el historial puede consultarse de forma unificada según permisos.
 7. **Resuelto:** el Club es compartido por comercio; se acumulan, consultan y canjean puntos en cualquier sucursal. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento identifica la sucursal de origen.
 8. **Resuelto:** Android permitirá consultar productos, clientes, precios y stock sincronizados, y registrar ventas y cobros offline. Las operaciones se encolan y sincronizan con idempotencia. Compras, transferencias, ajustes de inventario y canjes del Club quedan excluidos del modo offline en la primera versión.
 

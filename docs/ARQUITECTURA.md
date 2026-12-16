@@ -256,3 +256,9 @@ Los pagos anticipados y los importes no aplicados se mantienen como crédito del
 ## Aclaración confirmada: uso del crédito y conservación del remanente
 
 Al aplicar un anticipo o saldo a favor, el sistema cubrirá automáticamente el importe de la compra hasta donde alcance el crédito disponible. Si el crédito es mayor que el importe de esa compra, el excedente permanece en la cuenta corriente del cliente para compras posteriores. La operación no obliga a consumir el crédito completo y nunca aplicará un importe superior al pendiente de la compra.
+
+
+
+## Decisión confirmada: composición de pagos mixtos
+
+La arquitectura permitirá cancelar una compra mediante una combinación de crédito del cliente y múltiples pagos nuevos, incluso con medios distintos dentro de la misma operación. La aplicación del crédito se limita al saldo pendiente; el importe restante puede dividirse libremente entre los medios habilitados en la sucursal. Cada aplicación/pago será persistido de forma independiente, con idempotencia y trazabilidad, y la operación completa deberá mantener consistencia transaccional. El saldo de crédito sobrante permanece en la cuenta corriente.

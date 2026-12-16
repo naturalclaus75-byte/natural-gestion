@@ -254,3 +254,15 @@ La política de stock negativo ya confirmada se mantiene: las ventas offline se 
 
 Esta es una regla funcional acordada; no significa que la sincronización ya esté desarrollada.
 
+## Devoluciones de ventas
+
+**Decisión confirmada para NaturalGestion:** las devoluciones se vincularán con la venta original y sus renglones, y podrán ser parciales o totales. El sistema impedirá devolver más unidades de las efectivamente vendidas, considerando devoluciones anteriores.
+
+La mercadería incrementará el stock únicamente cuando se confirme su recepción física. El movimiento se atribuirá a la sucursal receptora y quedará relacionado con la venta original. El reintegro al cliente se registrará como movimiento financiero separado, con su medio de devolución.
+
+Cuando la venta haya generado puntos del Club, se registrará el ajuste correspondiente en el ledger, considerando los puntos acreditados, consumidos y vencidos. No se eliminarán movimientos anteriores. Cada devolución conservará usuario, fecha/hora, sucursal, motivo y referencias al documento original.
+
+La confirmación de la devolución y sus efectos sobre inventario, finanzas y puntos deberán ser transaccionales. Las correcciones posteriores se harán mediante reversiones auditadas e idempotentes. Los detalles de tratamiento de puntos cuando el socio ya no tenga saldo suficiente, permisos y devoluciones originadas offline se resolverán en los casos de uso.
+
+Este acuerdo es una especificación funcional; no implica que el módulo de devoluciones esté implementado.
+

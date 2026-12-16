@@ -183,3 +183,12 @@ Al recibirse mercadería, el motor separará la cantidad recibida en dos tramos:
 Ejemplo: saldo −5 kg, costo provisional $1.000/kg y recepción de 8 kg a $1.200/kg. Se compensan 5 kg y se registra ajuste por $1.000; los 3 kg excedentes ingresan a $1.200/kg. Los ajustes deben ser trazables por producto, sucursal, recepción, período y origen del faltante, y procesarse de forma transaccional e idempotente.
 
 El diseño deberá distinguir costo provisional de salida, costo de recepción, ajuste por regularización del negativo y costo promedio vigente del inventario positivo. Los informes mostrarán el ajuste por separado y permitirán reconciliarlo con los movimientos originales. Devoluciones, costos adicionales y recepciones parciales deberán respetar la inmutabilidad de los documentos confirmados.
+
+
+## Valuación de transferencias entre sucursales
+
+El despacho de una transferencia transporta el costo contable unitario vigente en la sucursal de origen para cada producto. La recepción en destino registra las cantidades efectivamente recibidas al costo de origen transportado, sin sustituirlo por el costo promedio preexistente en destino. El movimiento deberá preservar snapshots de cantidad, costo, moneda y método de valuación aplicable al origen en el momento del despacho.
+
+Los gastos de transporte vinculados se modelan como conceptos separados de la mercadería. Si se incorporan al costo, su distribución se configura para cada transferencia mediante una base seleccionable: importe, cantidad o peso. El sistema conserva el importe total, la base seleccionada, los valores base por línea y el prorrateo resultante. No se capitaliza el gasto automáticamente sin una decisión explícita.
+
+La recepción puede ser parcial. Las cantidades no recibidas permanecen en tránsito hasta su resolución; si se determina un faltante, daño o pérdida, se registra una diferencia vinculada al despacho y a la recepción, con motivo y responsable cuando corresponda. Solo la cantidad recibida se incorpora al stock de destino. Los eventos de despacho, recepción, diferencia y resolución son auditables e idempotentes; nunca se reemplazan ni eliminan silenciosamente.

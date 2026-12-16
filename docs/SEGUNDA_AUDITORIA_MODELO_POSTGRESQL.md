@@ -338,3 +338,13 @@ La resolución es documental y no implica DDL ni lógica implementada.
 ## Nueva decisión confirmada para auditoría: promesa asociada a varios documentos
 
 Una promesa podrá abarcar varias deudas/documentos pendientes del mismo cliente dentro del comercio, aunque tengan distintas sucursales de origen. La auditoría previa al DDL deberá verificar: integridad tenant/cliente en cada asociación; imposibilidad de asociar documentos ajenos; compatibilidad con la restricción de una promesa activa por cliente/comercio; conciliación del importe comprometido con cobros reales aplicados; ausencia de doble contabilización cuando un pago se distribuya entre documentos; pagos parciales y pagos concurrentes con la transición automática a «Incumplida»; y preservación de saldos/vencimientos originales. La asociación documental no debe generar movimientos financieros. Esta decisión no implica DDL ni implementación.
+
+## Aclaración confirmada: imputación global de pagos a una promesa con varios documentos
+
+Cuando una promesa esté asociada a varias deudas o documentos pendientes del mismo cliente, no se fijará de antemano un importe comprometido individual para cada documento. La promesa tendrá un único importe total comprometido. Para evaluar su cumplimiento se computarán los pagos reales efectivamente registrados y aplicados a cualquiera de los documentos asociados, hasta alcanzar ese importe total.
+
+Cada pago solo podrá computarse una vez, aunque se distribuya entre varios documentos. Los pagos aplicados a documentos no asociados a la promesa no computarán para ella. La imputación financiera seguirá las reglas generales de pagos y aplicaciones: esta regla solo determina el seguimiento del compromiso y no altera la distribución real del cobro, los saldos, ni los vencimientos de los documentos.
+
+La promesa se marcará «Cumplida» únicamente cuando la suma de pagos computables alcance el 100 % del importe comprometido. Los pagos parciales mantienen la promesa activa; si llega la fecha prevista y queda cualquier parte del compromiso sin cubrir, pasará a «Incumplida» según las reglas ya aprobadas. El importe comprometido histórico no se reduce ni se redistribuye por pagos parciales.
+
+Pruebas previas al DDL: pagos aplicados a uno o varios documentos asociados; pagos mixtos y parciales; pagos aplicados a documentos no asociados; pagos distribuidos entre varios documentos sin doble cómputo; pago total concurrente con la transición por fecha; y compromiso superior o inferior al total de las deudas asociadas. Esta aclaración es documental y no implica DDL ni implementación.

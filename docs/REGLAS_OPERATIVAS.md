@@ -812,3 +812,6 @@ El flujo previsto será:
 5. Se registra la decisión, el usuario aprobador, fecha/hora del servidor, destinatario, contenido/versión, operación relacionada y resultado informado por el proveedor. Si no hay aprobación, se conserva como no enviado.
 
 La configuración del comercio podrá habilitar o deshabilitar la preparación de estos avisos, pero nunca suprimir la aprobación individual previa. Deben contemplarse corrección del número, rechazo/cancelación, fallas del proveedor y reintentos idempotentes sin duplicar mensajes. La integración y el proveedor de WhatsApp siguen pendientes de selección; esta regla es especificación, no implementación.
+## Aclaración confirmada: primer recordatorio tres días antes del vencimiento
+
+El sistema preparará el primer aviso de deuda próxima a vencer con una anticipación de tres días corridos respecto de la fecha de vencimiento. El aviso quedará pendiente de revisión y aprobación individual; esta anticipación no habilita el envío automático. La zona horaria del comercio y la fecha de vencimiento registrada serán la referencia para determinar cuándo preparar el aviso.

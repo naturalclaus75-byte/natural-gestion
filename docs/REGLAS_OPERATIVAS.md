@@ -563,3 +563,17 @@ Al convertir el pedido en venta, el sistema deberá consumir correctamente la re
 Quedan para los casos de uso las reservas parciales, la gestión de faltantes, la modificación de cantidades después de aceptar, la expiración automática y la resolución de concurrencia con ventas realizadas desde otros dispositivos o sucursales. La reserva se gestionará en la sucursal elegida para atender el pedido y no mezclará existencias de otras sucursales.
 
 Esta decisión es una especificación funcional y no significa que la reserva de stock esté implementada.
+
+## Atención parcial de pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** un pedido podrá atenderse parcialmente cuando no sea posible o conveniente entregar la totalidad de los productos o cantidades solicitadas.
+
+El comercio podrá proponer al cliente cantidades inferiores o la atención de solo algunos renglones. La propuesta deberá quedar registrada y el cliente deberá aceptarla o rechazarla antes de continuar con esa modalidad parcial. La respuesta del cliente, fecha/hora y detalle aceptado quedarán asociados al pedido.
+
+Si el cliente acepta, el pedido podrá mantenerse con cantidades pendientes para una entrega posterior, siempre que ambas partes acuerden mantener el remanente. Cada entrega parcial registrará productos y cantidades efectivamente entregadas, fecha/hora, sucursal y responsable. La venta se generará únicamente por las cantidades efectivamente entregadas, conservando el vínculo con el pedido y evitando facturar o descontar dos veces las mismas unidades.
+
+Cuando no queden cantidades pendientes, el pedido pasará a entregado. Si el remanente no se continuará atendiendo, deberá cancelarse expresamente, con motivo y trazabilidad; no se considerará entregado por el solo hecho de haber realizado una entrega parcial.
+
+Las reservas de stock, si existen, se consumirán por las cantidades efectivamente entregadas y se liberarán para las cantidades canceladas o cuya reserva venza. Las reglas de precios para entregas sucesivas, aceptación de cambios, plazos del remanente y tratamiento de devoluciones se detallarán en los casos de uso.
+
+Esta decisión es una especificación funcional y no significa que la atención parcial esté implementada.

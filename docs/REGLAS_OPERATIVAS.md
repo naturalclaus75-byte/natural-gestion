@@ -308,3 +308,15 @@ Los permisos, el tratamiento de costos según el método de valuación seleccion
 
 La distribución de un cobro entre medios de pago deberá sumar exactamente el importe total del cobro. Las reglas de conciliación, comisiones y liquidaciones de medios electrónicos se especificarán en los casos de uso.
 
+## 6.2. Anticipos y saldos a favor de clientes
+
+**Decisión confirmada:** el comercio podrá registrar anticipos entregados por clientes antes de una compra y créditos originados por importes cobrados por encima del saldo exigible de sus ventas. Estos importes constituirán saldo a favor del cliente en su cuenta corriente.
+
+- El saldo a favor pertenece al cliente y es compartido por todas las sucursales del comercio.
+- Podrá aplicarse total o parcialmente al pago de una o más ventas futuras, incluso si se originó en otra sucursal.
+- Cada anticipo, crédito, aplicación, reversión o reintegro identificará comercio, sucursal, usuario, fecha/hora, importe y operación relacionada cuando corresponda.
+- La aplicación se registrará como movimiento explícito y reducirá el crédito disponible; no modificará ni sobrescribirá el cobro original.
+- El sistema impedirá aplicar un importe superior al saldo disponible o consumir dos veces el mismo crédito, incluso ante operaciones concurrentes. La validación y el débito del saldo serán transaccionales e idempotentes.
+- Los reintegros de dinero al cliente requerirán una operación específica, permisos y autorización según la política del comercio, con referencia al crédito que se reintegra y al medio utilizado.
+- Las correcciones se harán mediante movimientos compensatorios auditados; no se eliminarán movimientos confirmados.
+- Esta decisión no habilita por sí sola la creación ni la aplicación offline de anticipos/saldos a favor. Su alcance offline se definirá expresamente en una etapa posterior.

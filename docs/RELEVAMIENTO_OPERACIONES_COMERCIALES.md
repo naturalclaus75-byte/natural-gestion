@@ -355,3 +355,17 @@ Se distinguirán los permisos para contar, revisar, confirmar y autorizar. Podr�
 Los inventarios físicos y ajustes quedan fuera del alcance offline de la primera versión Android. Su incorporación posterior requerirá definir y probar controles de concurrencia, idempotencia y conciliación.
 
 Este acuerdo es una especificación funcional; no significa que el módulo de inventarios esté implementado.
+
+## Compras y recepción física de mercadería
+
+**Decisión confirmada para NaturalGestion:** el registro de una compra no incrementará automáticamente el stock. La existencia de cada sucursal aumentará únicamente cuando se confirme la recepción física de la mercadería.
+
+Una compra podrá quedar registrada antes de la llegada de los productos y mantener cantidades pendientes. Se permitirán recepciones parciales en una o varias fechas, siempre vinculadas a la compra y a sus renglones. Cada recepción identificará la sucursal receptora, productos, cantidades efectivamente recibidas, usuario y fecha/hora.
+
+El sistema mantendrá visibles las cantidades pendientes y controlará que las recepciones acumuladas no superen lo pendiente, salvo corrección autorizada y documentada. Las diferencias (faltantes, sobrantes, productos dañados o rechazados) deberán registrarse y resolverse explícitamente.
+
+Al confirmar una recepción se generarán los movimientos de entrada de stock y se actualizará el costo de inventario de la sucursal receptora conforme al método seleccionado por el comercio: último costo o promedio ponderado móvil. El cálculo se realizará sobre las cantidades efectivamente recibidas y conservará la trazabilidad del costo aplicado.
+
+Las recepciones confirmadas no se modificarán ni eliminarán. Las correcciones posteriores se harán mediante movimientos compensatorios auditados. Las compras y recepciones quedan fuera del alcance offline de la primera versión Android.
+
+Este acuerdo es una especificación funcional; no significa que los módulos de compras y recepción estén implementados.

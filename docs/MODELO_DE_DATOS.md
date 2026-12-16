@@ -552,3 +552,13 @@ Se deberán representar una o varias entregas parciales vinculadas al pedido, ca
 La venta se vinculará al pedido y corresponderá únicamente a las cantidades efectivamente entregadas en cada operación de entrega, sin duplicar ventas ni movimientos de stock ante reintentos. El pedido alcanzará el estado entregado cuando no queden cantidades pendientes; si se cancela el remanente, deberá conservarse el detalle de lo entregado y lo cancelado.
 
 Las reservas asociadas se consumirán por cantidades efectivamente entregadas y se liberarán por cantidades canceladas o expiradas. Se requieren controles transaccionales e idempotencia para evitar excedentes y duplicaciones. Los detalles de cardinalidad pedido-entregas-ventas, precios en entregas sucesivas, plazos y estados específicos se validarán en los casos de uso y diseño PostgreSQL. Esta sección define requisitos conceptuales y no implica implementación.
+
+## Conversión de entregas parciales en ventas
+
+Cada entrega parcial podrá originar una venta independiente, relacionada tanto con el pedido original como con la entrega específica. La venta contendrá únicamente las cantidades efectivamente entregadas en esa entrega.
+
+El modelo deberá conservar el precio y snapshot económico confirmado para cada entrega/venta, sin recalcular operaciones ya confirmadas. Los cobros podrán ser totales o parciales conforme al modelo general de cobros. El pedido deberá permitir reconstruir su historial completo de entregas y ventas asociadas.
+
+La relación entre entrega y venta deberá impedir que una misma entrega se convierta más de una vez. Se requieren claves de idempotencia y controles transaccionales para evitar ventas duplicadas y repetición de efectos sobre stock y finanzas ante reintentos. La aceptación del pedido, por sí sola, no crea venta ni cobro.
+
+La cardinalidad definitiva, restricciones únicas y estrategia transaccional se precisarán durante el diseño PostgreSQL. Esta sección establece requisitos conceptuales, no implementación.

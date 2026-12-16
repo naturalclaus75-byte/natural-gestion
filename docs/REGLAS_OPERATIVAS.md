@@ -135,6 +135,18 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 
 ## 10. Operación sin conexión y sincronización
 
+### Alcance offline confirmado para la primera versión
+
+**Decisión confirmada:** la primera versión Android permitirá trabajar sin conexión con el siguiente alcance:
+
+- Consultar productos, clientes y precios previamente sincronizados.
+- Registrar ventas con la última lista de precios sincronizada, aunque esté desactualizada. La interfaz debe advertirlo e indicar cuándo se sincronizó por última vez.
+- Registrar cobros asociados a ventas.
+- Consultar stock según la última información sincronizada, identificándolo como dato potencialmente desactualizado.
+- Encolar las operaciones realizadas offline y sincronizarlas cuando vuelva la conexión.
+
+Quedan fuera del alcance offline de la primera versión: compras, transferencias entre sucursales, ajustes de inventario y canjes del Club de Beneficios. Se podrán incorporar en etapas posteriores, una vez definidos y probados sus controles de concurrencia, autorización y conciliación. La exclusión offline no impide que esas operaciones estén disponibles cuando el dispositivo esté conectado.
+
 ### Datos y operaciones
 - Android conserva localmente los datos necesarios para las sucursales autorizadas y la actividad operativa.
 - Cada operación offline recibe UUID, identificador de dispositivo, usuario, comercio, sucursal, hora local, secuencia y clave idempotente.
@@ -189,14 +201,12 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Clientes | Compartidos por comercio |
 | Club | Decisión confirmada: programa, socios, puntos, reglas y recompensas compartidos; acumular, consultar y canjear en cualquier sucursal; movimientos identifican sucursal |
 | Informes | Por sucursal o consolidados |
-| Android offline | Operaciones en cola, idempotencia y conciliación |
+| Android offline | Decisión confirmada para primera versión: consulta de productos/clientes/precios y stock sincronizados; registro offline de ventas y cobros; cola idempotente. Compras, transferencias, ajustes de inventario y canjes del Club quedan para etapas posteriores |
 | Anulaciones | Reversiones auditadas; no borrado destructivo |
 
 ## 14. Decisiones que requieren validación del usuario
 
-Antes de cerrar el diseño se deben confirmar:
-1. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
-2. Qué operaciones offline deben quedar disponibles en la primera versión.
+Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

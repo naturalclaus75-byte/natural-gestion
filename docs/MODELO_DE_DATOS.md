@@ -914,3 +914,10 @@ El modelo deberá permitir una configuración de canales por comercio y registra
 El modelo deberá conservar en cada alerta su nivel de severidad (informativa, advertencia, alta o crítica), la regla/versión de configuración que lo asignó y la fecha/hora de evaluación. Los cambios de severidad o reclasificaciones se registrarán como eventos adicionales, sin sobrescribir el historial. La severidad será un atributo de la alerta, distinto del resultado del evento de auditoría y del estado de entrega por canal.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: envío inmediato de alertas críticas
+
+El modelo deberá representar la prioridad inmediata de las alertas críticas y conservar timestamps de generación, puesta en cola, inicio de cada intento y resultado por canal. La política de envío aplicada y los intentos/reintentos se registrarán de forma trazable, con claves idempotentes y referencias al evento y alerta originales. La indisponibilidad de un canal no deberá borrar ni cerrar como entregada la alerta en otros canales.
+
+Esta decisión es documental y no implica implementación.

@@ -285,3 +285,9 @@ Las tasas, exenciones y categorías fiscales deben ser configurables por jurisdi
 **Decisión confirmada:** aplicar el método de mayores restos para distribuir el descuento de cabecera entre renglones. Las cuotas se calculan proporcionalmente sobre los importes previos al descuento; la asignación inicial toma la parte entera en unidades de redondeo y las unidades residuales se entregan a los mayores restos fraccionarios. Empates por orden original del renglón. La suma de asignaciones debe ser exactamente igual al descuento de cabecera.
 
 El diccionario físico deberá persistir la asignación efectiva por renglón y permitir verificar mediante validación transaccional que la suma coincide con el total de cabecera. El cálculo debe ser determinista y común a servidor/Android.
+
+## Alcance documental y fiscal de v1
+
+**Decisión confirmada:** v1 contempla documentos internos de gestión exclusivamente; no contempla comprobantes fiscales electrónicos ni integración con ARCA. El modelo físico deberá identificar el tipo documental y su condición interna/no fiscal, evitando reutilizarlo como comprobante fiscal autorizado. No se implementan en esta etapa CAE/CAI, numeración fiscal ni estados de autorización tributaria.
+
+Los campos de descuentos, bases e impuestos aprobados para gestión deben conservar su naturaleza informativa/administrativa mientras no exista módulo fiscal. Una futura etapa requerirá entidades y restricciones separadas para comprobantes fiscales, numeración, autorización, respuestas, contingencias y auditoría.

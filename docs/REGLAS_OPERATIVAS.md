@@ -844,3 +844,7 @@ Si llega la fecha prevista de una promesa y no se registró el pago correspondie
 ## Decisión confirmada: cumplimiento total de la promesa
 
 Una promesa de pago se considerará cumplida únicamente cuando se haya abonado y registrado el importe total comprometido. Un pago parcial no cambia la promesa a «Cumplida»: permanece activa hasta completar el importe o hasta alcanzar su fecha prevista. Si al llegar esa fecha el importe comprometido no está íntegramente pagado, la promesa pasa automáticamente a «Incumplida» y libera la posibilidad de registrar una nueva promesa. Los pagos parciales sí se registran y aplican normalmente a la deuda, reduciendo el saldo por el importe efectivamente cobrado; no modifican el importe histórico comprometido de la promesa.
+
+## Decisión confirmada: promesa asociada a varias deudas o documentos
+
+Una promesa de pago podrá asociarse a una o varias deudas/documentos pendientes del mismo cliente, incluso cuando correspondan a distintas sucursales del mismo comercio. La promesa tendrá un único importe total comprometido y una única fecha prevista. La asociación identifica las obligaciones contempladas, pero no altera sus saldos, vencimientos originales ni reglas de mora. Los pagos reales deberán registrarse y aplicarse conforme a las reglas generales; solo se imputará a la promesa el importe efectivamente cobrado y aplicado a las obligaciones asociadas, sin duplicar pagos ni aplicaciones. El cumplimiento exige cubrir el 100 % del importe comprometido. La decisión es documental y no implica implementación.

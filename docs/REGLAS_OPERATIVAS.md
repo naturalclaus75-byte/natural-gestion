@@ -466,3 +466,15 @@ La habilitación de modalidades podrá configurarse por comercio. La disponibili
 
 La importación deberá validar formatos, campos obligatorios, tipos de datos y relaciones antes de confirmar. El detalle de claves de coincidencia, resolución de conflictos por campo, tratamiento de errores parciales y límites de tamaño se definirá en casos de uso y diseño técnico. Esta regla no significa que el importador esté implementado.
 
+## Reglas de actualización durante importaciones
+
+**Decisión confirmada:** al importar registros que ya existen, el usuario podrá optar por omitirlos o actualizar únicamente los campos incluidos en el archivo y expresamente autorizados para actualización.
+
+- La opción **Omitir** conserva íntegramente el registro existente.
+- La opción **Actualizar** modifica solo los campos mapeados, presentes en el archivo y habilitados por el usuario para esa importación.
+- Los campos vacíos no borrarán ni reemplazarán información existente por defecto. La limpieza de un campo requerirá una indicación expresa del usuario y deberá mostrarse en la vista previa.
+- En productos, los cambios de datos importados no modificarán precios ni existencias cuando esos campos no estén incluidos y autorizados expresamente.
+- Antes de confirmar, el sistema mostrará un resumen de registros y campos que se crearán, actualizarán, omitirán o limpiarán.
+
+La vista previa deberá permitir revisar los cambios efectivos antes de aplicarlos. Se conservará auditoría de las opciones elegidas y del resultado. Esta regla complementa la política general de importación y no significa que el importador esté implementado.
+

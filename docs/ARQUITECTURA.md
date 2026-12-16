@@ -231,3 +231,9 @@ La distribución proporcional del descuento general debe ser reproducible en tod
 **Decisión confirmada:** la primera versión opera con documentos internos no fiscales. No incluye emisión electrónica ni conexión con ARCA. La capa documental debe marcar de forma inequívoca los documentos internos como no fiscales y mantener separada cualquier futura integración fiscal para evitar confundir documentos de gestión con comprobantes autorizados.
 
 Los cálculos o desgloses de impuestos que se utilicen para gestión interna no constituyen por sí mismos liquidación fiscal ni validación de cumplimiento. Una futura etapa fiscal deberá incorporarse como módulo separado, sujeto a relevamiento legal, diseño de numeración/autorización, integración y pruebas.
+
+## Catálogo de medios de pago
+
+El catálogo de medios de pago se configura una sola vez por comercio y se habilita por sucursal. La primera versión ofrece efectivo, transferencia bancaria, tarjetas de débito y crédito, billeteras virtuales y medios personalizados. Las operaciones guardan snapshots del medio utilizado y su alcance, de modo que cambios posteriores de configuración no alteren el historial.
+
+La arquitectura debe mantener separados el cobro comercial, el movimiento de caja y la acreditación/liquidación bancaria o del adquirente. La disponibilidad de un medio en una sucursal no implica que el dinero esté acreditado ni conciliado. Las integraciones con proveedores de pago y sus reglas específicas se definirán por separado.

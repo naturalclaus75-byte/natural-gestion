@@ -282,3 +282,13 @@ El efecto económico se modelará según el documento y acuerdo con el proveedor
 
 La operación confirmada será inmutable; las correcciones se harán mediante reversión auditada e idempotente. El diseño físico de entidades, restricciones e índices queda sujeto a la validación del modelo PostgreSQL.
 
+## Cobros parciales y múltiples medios de pago
+
+**Política funcional confirmada.** El modelo deberá permitir que una venta tenga múltiples cobros parciales, registrados en fechas y sucursales diferentes. Cada cobro podrá distribuirse entre varios medios de pago, y la suma de sus componentes deberá coincidir con el importe total del cobro.
+
+Cada cobro conservará fecha/hora, usuario, comercio, sucursal receptora, importe y referencia a la venta o cuenta corriente que cancela. Los componentes del cobro identificarán el medio de pago y el importe correspondiente. El registro afectará la caja y sesión de la sucursal receptora cuando corresponda.
+
+El saldo pendiente se derivará de la venta, cobros confirmados, anulaciones y devoluciones aplicables. No se admitirán cobros por encima del saldo pendiente. Anticipos y saldos a favor quedan fuera del alcance hasta aprobar una política específica.
+
+Los cobros confirmados serán inmutables; las correcciones se representarán mediante anulaciones o movimientos compensatorios auditados e idempotentes. El diseño físico de entidades, restricciones e índices se definirá durante la validación del modelo PostgreSQL.
+

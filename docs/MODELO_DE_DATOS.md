@@ -528,7 +528,7 @@ El modelo deberá conservar el estado actual y un historial inmutable de transic
 
 La aceptación del pedido no creará por sí sola una venta ni un cobro. La conversión a venta será una operación explícita y trazable, con vínculo entre pedido y venta. Se deberán aplicar restricciones transaccionales e idempotencia para evitar conversiones duplicadas. La venta conservará sus propios snapshots económicos y la sucursal correspondiente.
 
-Las reglas de reserva de stock, conversiones parciales, transiciones excepcionales y cardinalidad entre pedido y venta se definirán en los casos de uso y en la validación del modelo PostgreSQL. Esta sección establece requisitos conceptuales y no implica implementación.
+Las reglas funcionales están acordadas: reserva opcional al aceptar el pedido, plazo predeterminado de 48 horas configurable, propuestas parciales con aceptación del cliente y conversión de cada entrega en una venta independiente. La matriz maestra define las entidades conceptuales; los estados excepcionales, constraints y transacciones se precisarán en el DDL revisado. Esta sección no implica implementación.
 
 ## Reservas de stock de pedidos
 
@@ -538,7 +538,7 @@ El modelo deberá distinguir stock físico, stock reservado y stock disponible. 
 
 La cancelación o expiración liberará las cantidades comprometidas. Al convertir un pedido a venta, la reserva se consumirá y el movimiento de salida se registrará una sola vez; sin reserva previa, se aplicarán las validaciones de disponibilidad y la política de stock del comercio. Las operaciones deberán usar transacciones e identificadores idempotentes para prevenir reservas, liberaciones o descuentos duplicados y controlar concurrencia.
 
-El modelo deberá permitir definir reservas parciales y registrar faltantes sin alterar silenciosamente cantidades. La duración predeterminada, reglas de renovación, tratamiento de modificaciones y demás condiciones se precisarán en los casos de uso y el diseño PostgreSQL. Esta sección expresa requisitos conceptuales y no implica implementación.
+El modelo deberá permitir definir reservas parciales y registrar faltantes sin alterar silenciosamente cantidades. El plazo predeterminado es de 48 horas, configurable por comercio y uniforme entre sucursales. La renovación requiere confirmación del cliente y registro de actor/fecha/nuevo vencimiento. Las excepciones de modificaciones y concurrencia se detallarán en el diseño técnico. Esta sección expresa requisitos conceptuales y no implica implementación.
 
 ## Atención parcial y entregas de pedidos
 
@@ -568,7 +568,7 @@ El sistema deberá soportar avisos previos al vencimiento. Una renovación reque
 
 Al expirar una reserva, el sistema liberará automáticamente las cantidades aún reservadas. La expiración y liberación deberán ser transaccionales e idempotentes. El vencimiento de la reserva no cambiará por sí solo el estado del pedido ni lo cancelará; el pedido podrá permanecer pendiente de revisión.
 
-El modelo deberá distinguir cantidades reservadas, consumidas por entregas/ventas y liberadas por cancelación o expiración, manteniendo trazabilidad por sucursal y producto. Los detalles de programación de avisos, renovaciones múltiples y concurrencia se definirán en diseño técnico. Esta sección establece requisitos conceptuales y no implica implementación.
+El modelo deberá distinguir cantidades reservadas, consumidas por entregas/ventas y liberadas por cancelación o expiración, manteniendo trazabilidad por sucursal y producto. El diseño técnico definirá programación de avisos y mecanismos de concurrencia, respetando el plazo de 48 horas, la renovación confirmada y la liberación idempotente del remanente. Esta sección establece requisitos conceptuales y no implica implementación.
 
 ## Configuración de costos de envío
 

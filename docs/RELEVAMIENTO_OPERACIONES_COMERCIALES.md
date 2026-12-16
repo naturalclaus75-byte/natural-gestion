@@ -479,3 +479,13 @@ Cada transición deberá quedar registrada con fecha/hora y responsable, respeta
 La aceptación no crea automáticamente una venta ni un cobro. El comercio deberá ejecutar expresamente la conversión a venta, conservando la relación con el pedido de origen y evitando duplicados. Quedan para los casos de uso las transiciones permitidas en detalle, la reserva de stock, los pedidos parciales, las cancelaciones en etapas avanzadas y las condiciones de entrega.
 
 Esta definición es una especificación funcional; no significa que el flujo esté desarrollado.
+
+## Reserva de stock para pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** no se reservarán existencias cuando el cliente envíe el pedido. Al aceptar el pedido, el comercio decidirá si compromete las cantidades disponibles.
+
+Si reserva, las unidades comprometidas dejarán de estar disponibles para otras ventas y quedarán identificadas como stock reservado. Si acepta sin reservar, las existencias continuarán disponibles y podrán cambiar antes de la preparación. La cancelación o el vencimiento de la reserva liberarán las cantidades comprometidas. El plazo de vencimiento será configurable y sus valores concretos se definirán en los casos de uso.
+
+Al convertir el pedido en venta, el sistema deberá consumir la reserva sin generar un segundo descuento de stock. Si no hubo reserva, se aplicará la política general de disponibilidad y stock del comercio. La gestión deberá ser transaccional, auditable e idempotente.
+
+Se deberán detallar posteriormente reservas parciales, faltantes, cambios de cantidades, vencimiento automático y concurrencia. La reserva se asociará a la sucursal que atenderá el pedido. Esta definición es funcional y no significa que la reserva esté desarrollada.

@@ -141,3 +141,14 @@ La aplicación Android aplicará la última política de stock sincronizada, que
 La API de sincronización deberá ejecutar una validación transaccional contra el estado vigente del servidor. Si la venta ya no puede aceptarse sin vulnerar la política de bloqueo, no se aplicará ningún efecto parcial sobre venta, stock, caja ni cuentas; la operación pasará a conflicto/revisión y se expondrá para resolución autorizada. Los reintentos deberán devolver el mismo resultado lógico y nunca duplicar efectos. No se debe resolver este conflicto mediante “última escritura gana”.
 
 Cuando el bloqueo esté desactivado, la venta podrá sincronizarse aunque genere stock negativo, de acuerdo con la política general. Debido a la concurrencia offline, la validación local no constituye una reserva de stock ni garantiza disponibilidad exclusiva.
+
+
+## Operación offline de sesiones de caja
+
+La apertura de caja es una operación online obligatoria: requiere autorización vigente y confirmación transaccional del servidor, que comprueba la exclusividad de la sesión abierta. Android no debe crear una apertura provisional offline ni habilitar una nueva sesión sin confirmación del servidor.
+
+Una sesión abierta y confirmada puede continuar operando offline. Las ventas, cobros y movimientos permitidos se registran localmente, vinculados a la sesión confirmada, y se envían mediante outbox idempotente al recuperar conectividad. La aplicación conserva la secuencia local y el orden causal de los movimientos.
+
+El cierre puede efectuarse offline y queda como cierre local pendiente de sincronización. El dispositivo conserva el arqueo, los importes declarados y el conjunto de operaciones conocidas al momento del cierre. El servidor no habilita una nueva apertura para esa caja hasta procesar el cierre pendiente y resolver cualquier conflicto que impida aceptarlo.
+
+La sincronización debe procesar los movimientos de la sesión y el cierre con controles transaccionales e idempotencia. Si aparecen movimientos faltantes, duplicados, inconsistencias de secuencia o diferencias de arqueo, se conserva el cierre y sus movimientos y se crea un caso de conciliación. No se altera ni elimina el registro original. La exclusividad de sesión abierta se garantiza en servidor mediante restricciones y/o bloqueo transaccional, no mediante la interfaz del dispositivo.

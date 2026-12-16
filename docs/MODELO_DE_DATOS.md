@@ -779,3 +779,10 @@ Esta definición es documental; no implica DDL ni implementación.
 Dentro de cada comercio, un cliente podrá tener como máximo una promesa de pago en estado activo. El modelo físico deberá permitir identificar inequívocamente las promesas activas y proteger esta regla ante altas concurrentes, preferentemente mediante una restricción/índice único parcial o un mecanismo transaccional equivalente, considerando el ámbito comercio-cliente. Las promesas históricas se conservan. La definición exacta de los estados terminales que liberan la unicidad queda pendiente.
 
 Esta regla es documental; no implica DDL implementado.
+
+
+## Decisión confirmada: transición automática a promesa incumplida
+
+Al alcanzar la fecha prevista de una promesa sin que exista un pago correspondiente registrado y aplicado, el sistema deberá transicionar su estado a «Incumplida». Este estado será terminal a efectos de la unicidad de promesa activa y permitirá crear otra promesa para el mismo cliente. El proceso automático deberá ser idempotente, auditable y seguro ante concurrencia con el registro de pagos o nuevas promesas. No deberá crear pagos, aplicaciones, movimientos de caja ni alertas, ni modificar saldos o snapshots de vencimiento de los documentos asociados.
+
+Antes del DDL deberán precisarse la zona horaria de evaluación, el instante de corte de la fecha prevista y cómo se determina el pago correspondiente cuando la promesa esté asociada a varios documentos o exista un pago parcial. Esta definición es documental; no implica DDL ni implementación.

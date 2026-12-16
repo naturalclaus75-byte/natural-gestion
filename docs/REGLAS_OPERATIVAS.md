@@ -732,3 +732,18 @@ La suma de los descuentos asignados debe coincidir exactamente con el descuento 
 La primera versión de NaturalGestion **no emitirá comprobantes fiscales electrónicos ni se integrará con ARCA**. Generará únicamente documentos internos de gestión (por ejemplo, presupuestos, pedidos, ventas, compras, recibos internos e informes), claramente identificados como documentos internos/no fiscales y sin presentarlos como facturas o comprobantes fiscales válidos.
 
 La emisión fiscal electrónica queda fuera del alcance de v1 y podrá evaluarse como etapa posterior, mediante un proyecto específico de requisitos legales, autorización, integración y pruebas. Esta decisión no elimina la necesidad de registrar importes, descuentos e impuestos informativos/administrativos cuando el comercio los necesite para su gestión; esos datos no convierten al documento interno en comprobante fiscal ni acreditan cumplimiento tributario.
+
+## Medios de pago (decisión confirmada)
+
+Los medios de pago se administrarán desde la configuración del comercio y podrán habilitarse o deshabilitarse individualmente en cada sucursal. El catálogo inicial incluirá:
+
+- Efectivo.
+- Transferencia bancaria.
+- Tarjeta de débito.
+- Tarjeta de crédito.
+- Billeteras virtuales.
+- Otros medios personalizados, definidos por el comercio.
+
+La definición del medio es común al comercio; la habilitación determina en qué sucursales puede utilizarse. Los cobros y pagos conservarán el medio efectivamente utilizado, comercio, sucursal, fecha, importe, usuario y vínculo con la operación correspondiente. La configuración posterior no modificará operaciones históricas.
+
+La clasificación del medio de pago no reemplaza el registro de caja, cuenta bancaria, liquidación de tarjeta, comisión, retención o conciliación. Esos movimientos financieros deberán modelarse y vincularse explícitamente, evitando considerar que una venta cobrada equivale necesariamente a fondos ya acreditados.

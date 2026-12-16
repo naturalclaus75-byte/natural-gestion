@@ -460,3 +460,10 @@ La revisión del modelo deberá comprobar aislamiento por comercio, permisos sob
 Verificar que el modelo distinga los cuatro niveles de severidad (informativa, advertencia, alta y crítica), preserve la regla/versión que determinó cada clasificación y registre reclasificaciones sin sobrescribir datos históricos. Comprobar que severidad no se confunda con resultado del evento ni con estado de entrega, y que fallos de canales no alteren la clasificación.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: envío inmediato de alertas críticas
+
+Verificar que las alertas críticas se despachen por una vía prioritaria sin esperar intervalos ordinarios; que la prioridad opere por cada canal habilitado; que los intentos y reintentos sean idempotentes; que los fallos parciales no oculten el resultado de otros canales; y que se conserven timestamps suficientes para medir latencia. Comprobar que el modelo no prometa recepción instantánea cuando depende de proveedores externos y que preserve la trazabilidad.
+
+Esta decisión es documental y no implica implementación.

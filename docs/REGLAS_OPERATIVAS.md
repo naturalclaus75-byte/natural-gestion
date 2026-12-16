@@ -375,3 +375,15 @@ Las cajas y sus saldos siguen siendo independientes por sucursal. Cada caja admi
 - Se podrán configurar umbrales o tipos de diferencia que requieran aprobación de un encargado o administrador. Los permisos para contar, revisar, confirmar y autorizar deberán distinguirse.
 - El conteo original y sus resultados permanecerán auditables. Las correcciones posteriores se harán mediante movimientos compensatorios vinculados, nunca editando o eliminando movimientos confirmados.
 - **Alcance offline:** los inventarios físicos y ajustes no estarán disponibles offline en la primera versión Android. Su incorporación posterior requerirá controles de concurrencia, idempotencia y conciliación.
+
+## 6.7. Compras y recepción física de mercadería
+
+**Decisión confirmada:** registrar una compra no incrementará por sí mismo el stock. El inventario aumentará únicamente al confirmar la recepción física de los productos en una sucursal.
+
+- Una compra podrá registrarse antes de que llegue la mercadería y conservará sus cantidades pendientes de recepción.
+- Se permitirán una o varias recepciones parciales, en fechas diferentes, vinculadas a la misma compra y a sus renglones.
+- Cada recepción identificará sucursal receptora, productos, cantidades efectivamente recibidas, usuario y fecha/hora. Las cantidades recibidas no podrán superar lo pendiente de recepción, salvo que exista una corrección autorizada y documentada de la compra.
+- Las cantidades aún no recibidas permanecerán pendientes y visibles. Las diferencias entre lo solicitado/documentado y lo recibido deberán registrarse y resolverse explícitamente; no se cerrarán ni ajustarán de manera silenciosa.
+- Al confirmar cada recepción, se generarán los movimientos de entrada de stock y se actualizará el costo de inventario de la sucursal receptora según el método seleccionado por el comercio (último costo o promedio ponderado móvil). El costo se calculará sobre mercadería efectivamente recibida y conforme a las reglas de costeo aprobadas.
+- Las recepciones confirmadas conservarán su detalle e historial. Las correcciones posteriores se realizarán mediante movimientos compensatorios y auditoría, sin modificar ni eliminar los registros originales.
+- **Alcance offline:** compras y recepciones no estarán disponibles offline en la primera versión Android.

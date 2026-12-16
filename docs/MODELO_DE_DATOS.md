@@ -485,3 +485,13 @@ Antes de ejecutar, la interfaz presentará un resumen de altas, actualizaciones,
 Los informes se podrán imprimir y exportar a PDF y Excel. El modelo deberá permitir consultas trazables sobre los documentos y movimientos de origen, respetando el aislamiento por comercio y los permisos de consulta y exportación, incluidos los alcances de sucursal. Los consolidados serán agregaciones de información identificable; no implicarán fusionar movimientos, cajas ni saldos independientes.
 
 El detalle de indicadores, dimensiones, fórmulas, snapshots, formatos y auditoría de exportaciones se precisará durante los casos de uso y el diseño técnico. Esta sección define requisitos funcionales, no tablas ni código ya implementados.
+
+## Combos, recetas y producción
+
+**Decisión confirmada:** NaturalGestion deberá contemplar combos comerciales compuestos por varios productos y con precio de venta propio, además de recetas que definan ingredientes y cantidades para elaborar productos.
+
+El modelo deberá representar la composición de combos y recetas, sus productos/ingredientes, cantidades y unidades, y las operaciones de producción por sucursal. Una producción confirmada registrará consumos de ingredientes y entrada del producto elaborado. Las mermas y desperdicios se identificarán como cantidades y movimientos trazables, con sus motivos.
+
+El costo del producto elaborado se calculará con los costos vigentes de los ingredientes y el método de valuación seleccionado a nivel comercio, manteniendo el mismo método para todas sus sucursales. Cada operación deberá conservar relaciones entre receta aplicada, ingredientes consumidos, mermas, producto resultante, costo, sucursal, usuario y fecha/hora. Los movimientos confirmados serán inmutables y las correcciones se representarán mediante compensaciones auditadas.
+
+El diseño detallado deberá resolver versionado de recetas, rendimientos, unidades y conversiones, producción parcial, redondeos, permisos y asignación del costo. Esta sección expresa requisitos funcionales y no define todavía tablas definitivas ni código implementado.

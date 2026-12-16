@@ -177,3 +177,13 @@ Los descuentos, bases e impuestos definidos anteriormente podrán conservarse pa
 ### Impacto en hallazgos fiscales
 
 El alcance de producto para v1 queda definido; no queda resuelto el cumplimiento fiscal de una futura integración. La auditoría deberá mantener ese trabajo como fuera de alcance actual y requisito previo a cualquier módulo fiscal posterior.
+
+## 11. Decisión confirmada: catálogo y habilitación de medios de pago
+
+Se confirma que cada comercio administra un catálogo común de medios de pago y puede habilitar o deshabilitar cada medio por sucursal. El catálogo inicial incluye efectivo, transferencia bancaria, tarjeta de débito, tarjeta de crédito, billeteras virtuales y medios personalizados por el comercio.
+
+El modelo debe distinguir definición del medio, habilitación por sucursal, aplicación del pago, movimiento de caja y eventual liquidación/acreditación/conciliación. Las operaciones históricas conservan el medio utilizado aunque cambie la configuración. Un pago registrado no equivale necesariamente a fondos acreditados: tarjetas y billeteras pueden requerir liquidación, comisiones, retenciones y conciliación separadas.
+
+### Impacto en la matriz financiera
+
+La regla funcional queda confirmada. Antes del DDL deben detallarse las relaciones entre pagos, cajas, cuentas financieras, liquidaciones, comisiones, retenciones, devoluciones y conciliaciones, con sus invariantes y pruebas de consistencia. Esta decisión no implica implementación ni integración con proveedores de pago.

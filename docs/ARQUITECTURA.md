@@ -250,3 +250,9 @@ El saldo pendiente se calcula desde el total documental y las aplicaciones vigen
 ## Decisión confirmada: anticipos de clientes con aplicación exclusiva a futuras compras
 
 Los pagos anticipados y los importes no aplicados se mantienen como crédito del cliente. Su único destino permitido es la aplicación total o parcial a futuras compras del mismo cliente y comercio. La arquitectura no ofrecerá flujo de devolución en efectivo, transferencia de crédito entre clientes ni salida de caja para cancelar ese saldo. La aplicación se procesa de forma transaccional e idempotente, conserva la trazabilidad del pago de origen y registra el documento de destino. El saldo no aplicado permanece disponible en la cuenta corriente.
+
+
+
+## Aclaración confirmada: uso del crédito y conservación del remanente
+
+Al aplicar un anticipo o saldo a favor, el sistema cubrirá automáticamente el importe de la compra hasta donde alcance el crédito disponible. Si el crédito es mayor que el importe de esa compra, el excedente permanece en la cuenta corriente del cliente para compras posteriores. La operación no obliga a consumir el crédito completo y nunca aplicará un importe superior al pendiente de la compra.

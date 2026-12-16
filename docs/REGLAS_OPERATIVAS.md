@@ -82,6 +82,8 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 
 ## 6. Caja, turnos y medios de pago
 
+**Decisión confirmada:** las cajas, sesiones, aperturas, cierres y saldos se administran de forma independiente por sucursal. Los informes podrán consolidar resultados de varias sucursales, pero sin mezclar ni trasladar sus movimientos o saldos de caja. Cada caja admite una sola sesión abierta simultáneamente, incluso si se intenta operar desde dispositivos diferentes; para abrir una nueva sesión, la anterior debe estar cerrada o resuelta mediante un procedimiento autorizado.
+
 - Cada caja pertenece a una sucursal.
 - Una caja puede tener sesiones/turnos sucesivos, pero **no puede tener más de una sesión abierta simultáneamente**, independientemente del usuario o dispositivo.
 - Apertura: fondo inicial por medio de pago.

@@ -397,3 +397,15 @@ No se preparará un tercer recordatorio cuando termine el período de gracia y l
 ## Requisito de entidad: promesas de pago
 
 Incorporar a la matriz una entidad para promesas de pago con FK al comercio, cliente y usuario creador; importe, fecha prevista, timestamps, observaciones y estado. Prever relación opcional con los saldos/documentos a los que se refiere y una bitácora de cambios. Restricciones y pruebas deben garantizar importes positivos, pertenencia al mismo comercio, permisos y trazabilidad, y que la promesa no genere pagos ni aplicaciones ni reduzca deuda. La definición física queda pendiente.
+
+
+## Promesas de pago: tratamiento del incumplimiento
+
+| Elemento | Regla funcional confirmada | Control para el diseño físico |
+|---|---|---|
+| Fecha prevista incumplida | No genera alerta automática. | No crear una obligación de notificación ni un disparador automático por este evento. |
+| Estado de promesa | Se conserva para consulta y seguimiento autorizado. | Mantener estado e historial de cambios auditables. |
+| Efecto financiero | Ninguno; la promesa no es un pago. | No insertar movimientos de caja, pagos ni aplicaciones por cambio de estado. |
+| Efecto sobre deuda y crédito | No altera saldo, vencimiento original, mora ni bloqueo de crédito. | El cálculo debe depender de saldos/documentos y cobros reales, no del estado de la promesa. |
+
+La matriz describe requisitos; no representa tablas o restricciones ya implementadas.

@@ -262,3 +262,13 @@ Las ventas y los cobros creados offline deberán conservar los snapshots económ
 
 El diseño físico de tablas, índices, retención de la cola, orden de aplicación y mecanismos de concurrencia queda sujeto a la validación del modelo PostgreSQL. Esta especificación no implica que el esquema o el sincronizador estén implementados.
 
+## Devoluciones de ventas
+
+**Política funcional confirmada.** El modelo deberá representar devoluciones vinculadas a la venta original y a sus renglones, permitiendo devoluciones parciales o totales y controlando que la cantidad acumulada devuelta no supere la cantidad vendida.
+
+Cada devolución deberá conservar sucursal de recepción, usuario, fecha/hora, motivo, cantidades e importes devueltos, y referencias a la venta y renglones originales. El ingreso de mercadería al inventario se registrará únicamente al confirmar su recepción física, en la sucursal receptora. El reintegro, cuando corresponda, se representará mediante un movimiento financiero identificable por medio de devolución.
+
+Si la venta generó puntos del Club, la devolución deberá producir los ajustes correspondientes en el ledger, vinculados a la venta y a la devolución, sin borrar movimientos. El cálculo deberá considerar los puntos efectivamente acreditados, consumidos y vencidos; las reglas detalladas de saldo insuficiente se especificarán en los casos de uso.
+
+Los efectos del documento, inventario, finanzas y Club deberán confirmarse transaccionalmente. Las devoluciones confirmadas serán inmutables y cualquier corrección se realizará mediante reversión auditada e idempotente. El esquema físico, las restricciones e índices se definirán durante la validación del modelo PostgreSQL.
+

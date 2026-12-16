@@ -187,3 +187,14 @@ El modelo debe distinguir definición del medio, habilitación por sucursal, apl
 ### Impacto en la matriz financiera
 
 La regla funcional queda confirmada. Antes del DDL deben detallarse las relaciones entre pagos, cajas, cuentas financieras, liquidaciones, comisiones, retenciones, devoluciones y conciliaciones, con sus invariantes y pruebas de consistencia. Esta decisión no implica implementación ni integración con proveedores de pago.
+
+
+## 12. Decisión confirmada: pagos múltiples, cobros parciales y anticipos
+
+Se confirma que una venta podrá recibir uno o varios pagos y combinar medios diferentes. Se admiten cobros parciales, anticipos previos o no aplicados y saldos pendientes. El diseño separará el pago recibido de su aplicación a una venta: un pago puede distribuirse entre varias ventas y una venta puede cancelarse con varias aplicaciones. Los importes no aplicados se conservan como crédito/anticipo del cliente; el excedente no se absorbe de forma implícita. El saldo pendiente y el estado de cancelación se derivan de los documentos y aplicaciones vigentes.
+
+### Impacto en el modelo y controles pendientes
+
+La decisión funcional queda confirmada y debe reflejarse en pagos, aplicaciones, cuentas de crédito de clientes y saldos de cuentas por cobrar. Antes del DDL deben definirse las FK/UNIQUE/CHECK, el aislamiento transaccional y las pruebas para impedir sobreaplicaciones, dobles cobros por reintento, aplicación concurrente del mismo anticipo, y reversiones duplicadas. También debe comprobarse la separación entre cobro, movimiento de caja y liquidación/acreditación del medio de pago.
+
+La decisión es documental; no implica tablas, DDL ni lógica implementada.

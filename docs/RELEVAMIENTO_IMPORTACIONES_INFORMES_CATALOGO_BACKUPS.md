@@ -389,7 +389,7 @@ Las tablas que contengan información de un comercio deberán incluir `business_
 9. La publicación del catálogo no depende de tokens personales del comerciante.
 10. El respaldo principal de NaturalGestion es centralizado y cubre datos y archivos.
 11. La restauración de un comercio debe estar aislada y no afectar a otros tenants.
-12. RPO, RTO y retenciones se definirán antes de seleccionar y costear la infraestructura definitiva.
+12. Política mínima aprobada: backups diarios, PITR de 7 días y retención de copias diarias durante 30 días, con restauración selectiva por comercio. Los RPO/RTO objetivo, proveedor, región, cifrado, costo y procedimiento de recuperación coordinada de objetos se definirán antes de seleccionar la infraestructura definitiva.
 
 ## 7. Próximo paso
 

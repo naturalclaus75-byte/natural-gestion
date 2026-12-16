@@ -347,3 +347,14 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 - La suma de crédito aplicado y pagos imputados no puede superar el importe pendiente de la compra.
 - Cada pago y aplicación conserva importe, medio/snapshot, fecha, sucursal, usuario y referencia; el saldo de crédito no utilizado permanece en la cuenta corriente.
 - El registro debe ser atómico e idempotente, sin duplicar pagos ni aplicaciones ante reintentos.
+
+
+
+## Decisión confirmada: ventas a cuenta corriente sin pago inicial
+
+- Se permite confirmar y entregar una venta sin recibir pago inicial.
+- El total impago se registra como saldo pendiente en la cuenta corriente del cliente.
+- Los cobros posteriores pueden ser parciales o totales, en uno o varios pagos y con distintos medios.
+- Los pagos recibidos y sus aplicaciones al saldo de la venta se registran por separado y con trazabilidad.
+- La venta a crédito no genera por sí misma un movimiento de caja ni acredita fondos.
+- Límites de crédito, autorizaciones, vencimientos y permisos para vender a cuenta corriente requieren configuración y definición funcional posterior.

@@ -209,3 +209,15 @@ La precisión de cantidades dependerá de la unidad de medida (referencia inicia
 
 El orden determinista será: redondear el precio unitario, calcular y redondear cada renglón y, por último, calcular y redondear el total del documento. Cualquier ajuste necesario para conciliar detalle y cabecera debe quedar explícito. La misma regla deberá ejecutarse en backend y Android offline y cubrirse con pruebas compartidas para impedir diferencias entre dispositivos, servidor e informes. Los documentos conservarán snapshots inmutables de los valores aplicados. Quedan por precisar los tratamientos particulares de descuentos e impuestos y las tolerancias de conciliación.
 
+## Política transversal de descuentos e impuestos
+
+La arquitectura comercial aplica descuentos e impuestos de forma determinista y reproducible tanto en servidor como en Android:
+
+- Descuentos específicos sobre cada renglón.
+- Descuento general del documento distribuido proporcionalmente entre renglones según sus importes previos.
+- Base imponible calculada después de los descuentos.
+- Impuestos calculados por renglón según categoría fiscal y tasa/condición aplicable.
+- Redondeo conforme a la política comercial confirmada: ARS a múltiplos de $0,50 para precios unitarios, renglones y totales, con empates hacia arriba; otras monedas según escala habitual, con empates hacia arriba.
+- Persistencia de snapshots completos para que los documentos históricos no cambien al actualizar precios, reglas fiscales o configuración.
+
+El cálculo debe compartir reglas y casos de prueba entre servidor y cliente Android. Las reglas fiscales serán configurables/versionadas por jurisdicción y condición; no se asumirán tasas ni cumplimiento normativo antes de completar la validación fiscal. Los ajustes de conciliación deben ser explícitos y trazables.

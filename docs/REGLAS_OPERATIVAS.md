@@ -280,3 +280,17 @@ Los algoritmos de ordenamiento, bloqueo, conciliación de concurrencia y resoluc
 
 La operación deberá ser transaccional en sus efectos sobre documento de devolución, stock, movimientos financieros y puntos. Las reglas para devoluciones de ventas originalmente registradas offline se ajustarán al protocolo de sincronización y conciliación aprobado.
 
+## 12.2. Devoluciones a proveedores
+
+**Decisión confirmada:** toda devolución a proveedor deberá vincularse con la compra original y con sus renglones. Se admitirán devoluciones parciales o totales, sin superar las cantidades compradas que permanezcan disponibles para devolución, descontando devoluciones anteriores.
+
+- La salida de mercadería se registrará en la sucursal que efectivamente la entrega, al confirmar el despacho físico.
+- Se registrará el motivo, proveedor, sucursal, usuario, fecha/hora, cantidades, costos de referencia y comprobantes asociados.
+- El efecto económico se documentará según corresponda como reintegro del proveedor, nota de crédito o saldo a favor. Se conservará el vínculo con la compra original y el documento del proveedor.
+- El costo de inventario y los informes de compras se ajustarán mediante movimientos compensatorios trazables, sin modificar ni borrar la compra original ni su historial.
+- Si el proveedor emite una nota de crédito pendiente de aplicación o un reintegro posterior, el documento y su estado financiero deberán poder consultarse separadamente de la salida física.
+- Las devoluciones confirmadas no se eliminarán físicamente. Toda corrección posterior requerirá una reversión auditada e idempotente.
+- La confirmación deberá mantener consistencia transaccional entre el documento de devolución y el movimiento de inventario; los efectos financieros se registrarán con su propio estado y trazabilidad.
+
+Los permisos, el tratamiento de costos según el método de valuación seleccionado y los casos de devolución sin reintegro inmediato se detallarán en los casos de uso.
+

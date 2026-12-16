@@ -216,3 +216,9 @@ Estos son criterios de diseño derivados del relevamiento, sujetos a aprobación
 Completar el cierre del relevamiento funcional y validar el **modelo PostgreSQL definitivo** contra todos los módulos, incluyendo importaciones, informes, catálogo, copias de seguridad, multiempresa, multisucursal, permisos y sincronización offline. Las decisiones preliminares de estos cuatro bloques están documentadas en [RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md](RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md).
 
 No crear tablas productivas ni comenzar la implementación comercial hasta aprobar el modelo y las reglas pendientes.
+
+## 8.1. Alcance fiscal confirmado para NaturalGestion v1
+
+La primera versión de NaturalGestion generará exclusivamente documentos internos de gestión. No emitirá comprobantes fiscales electrónicos ni se conectará con ARCA. Los documentos deberán identificarse de manera visible e inequívoca como internos/no fiscales y no podrán presentarse como facturas o comprobantes tributarios autorizados.
+
+Los datos de descuentos, bases e impuestos podrán utilizarse para control comercial/administrativo según las reglas aprobadas, sin que ello represente liquidación fiscal ni cumplimiento normativo. Una futura etapa de facturación fiscal requerirá un relevamiento legal y funcional independiente, definición de comprobantes y numeración, integración, manejo de contingencias y pruebas de autorización.

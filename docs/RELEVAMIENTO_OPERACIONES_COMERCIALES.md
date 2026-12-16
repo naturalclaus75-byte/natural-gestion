@@ -369,3 +369,16 @@ Al confirmar una recepción se generarán los movimientos de entrada de stock y 
 Las recepciones confirmadas no se modificarán ni eliminarán. Las correcciones posteriores se harán mediante movimientos compensatorios auditados. Las compras y recepciones quedan fuera del alcance offline de la primera versión Android.
 
 Este acuerdo es una especificación funcional; no significa que los módulos de compras y recepción estén implementados.
+
+## Gastos del comercio
+
+**Decisión confirmada para NaturalGestion:** se registrarán gastos generales y gastos asociados a compras. Cada comercio podrá configurar sus categorías de gastos.
+
+El registro identificará sucursal, fecha, categoría, descripción, importe, usuario y comprobante cuando exista. Podrá incluir proveedor y vínculo con una compra. Los gastos podrán quedar pagados o pendientes; se admitirán pagos parciales y pagos compuestos por varios medios, con desglose que coincida con el importe abonado. Cada pago se atribuirá a la sucursal que efectivamente lo realiza y afectará sus fondos/caja según el medio utilizado.
+
+Los gastos atribuibles a la adquisición de mercadería podrán distribuirse explícitamente entre compras y sus renglones mediante un criterio definido y auditable. Esa distribución incidirá en el costo de adquisición de los productos recibidos y respetará el método de valuación del comercio. No creará un segundo gasto, deuda ni movimiento de pago: el registro financiero se conserva una sola vez y la distribución es una imputación de costo. Los gastos no atribuibles a inventario se reconocen como gastos del período.
+
+Los gastos y pagos confirmados no se eliminarán ni reescribirán. Las correcciones se realizarán mediante movimientos compensatorios auditados, con motivo y responsable. La gestión de gastos queda fuera del alcance offline de la primera versión Android.
+
+Este acuerdo es una especificación funcional; no significa que el módulo de gastos esté implementado.
+

@@ -294,3 +294,17 @@ La operación deberá ser transaccional en sus efectos sobre documento de devolu
 
 Los permisos, el tratamiento de costos según el método de valuación seleccionado y los casos de devolución sin reintegro inmediato se detallarán en los casos de uso.
 
+## 6.1. Cobros parciales y múltiples medios de pago
+
+**Decisión confirmada:** una venta podrá cancelarse en un único pago o mediante varios cobros parciales. Cada cobro podrá componerse de uno o más medios de pago.
+
+- Cada pago registrará importe, fecha/hora, usuario, sucursal receptora, medios de pago e importes asignados a cada medio.
+- El saldo pendiente de la venta se calculará a partir de su importe y los cobros confirmados, considerando las anulaciones y devoluciones que correspondan.
+- Los pagos podrán realizarse en fechas diferentes y en sucursales distintas de aquella donde se originó la venta. Se conservará la sucursal que recibió cada pago.
+- Cada cobro recibido afectará la caja de la sucursal receptora y la sesión de caja correspondiente, cuando el medio y la operación impliquen movimiento de caja.
+- No se permitirá cobrar un importe superior al saldo pendiente. Los anticipos o saldos a favor requerirán una política específica antes de habilitarse.
+- Los cobros confirmados no se eliminarán físicamente. Las anulaciones o correcciones se registrarán mediante movimientos compensatorios auditados e idempotentes.
+- El historial de la venta y la cuenta corriente del cliente mostrarán los pagos, saldos y sucursales intervinientes, respetando los permisos de consulta.
+
+La distribución de un cobro entre medios de pago deberá sumar exactamente el importe total del cobro. Las reglas de conciliación, comisiones y liquidaciones de medios electrónicos se especificarán en los casos de uso.
+

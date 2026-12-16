@@ -714,3 +714,15 @@ Esta política aplica a ventas, compras, costos, caja, cuentas corrientes, gasto
 6. El documento conserva snapshots de importes originales, descuentos, distribución del descuento general, bases imponibles, categorías/alícuotas, impuestos y totales efectivamente aplicados. Cambios posteriores de configuración no recalculan documentos históricos.
 
 Las categorías fiscales, tasas, exenciones y tratamientos deben ser configurables y versionados por jurisdicción y condición fiscal. No se presumen alícuotas ni cumplimiento fiscal argentino hasta completar el relevamiento normativo y de comprobantes. Los descuentos e impuestos deben quedar desglosados y auditables; no se permite ocultar ajustes de conciliación entre renglones y cabecera.
+
+### Distribución determinista del descuento general (decisión confirmada)
+
+La distribución proporcional del descuento general utilizará el método de mayores restos:
+
+1. Determinar el descuento general total ya expresado en la unidad mínima de redondeo aplicable a la moneda.
+2. Calcular para cada renglón su cuota proporcional exacta según el importe del renglón previo al descuento general.
+3. Asignar inicialmente a cada renglón la parte entera de su cuota, expresada en unidades de redondeo.
+4. Distribuir las unidades restantes, una por una, a los renglones con mayor resto fraccionario.
+5. Si hay empate en el resto, respetar el orden original de los renglones del documento.
+
+La suma de los descuentos asignados debe coincidir exactamente con el descuento general de cabecera. El procedimiento debe ser determinista e idéntico en servidor y Android; se guardan las cuotas/ asignaciones efectivas en el snapshot del documento. No se admiten diferencias ocultas ni ajustes implícitos.

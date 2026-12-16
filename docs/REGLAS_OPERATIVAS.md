@@ -958,3 +958,9 @@ WhatsApp y correo requerirán configuración válida del canal y destinatarios a
 
 Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
 
+
+## Decisión confirmada: niveles de severidad de alertas
+
+Las alertas de auditoría tendrán cuatro niveles de severidad: **informativa**, **advertencia**, **alta** y **crítica**. La severidad permitirá distinguir eventos de seguimiento de situaciones que requieren atención prioritaria. Los criterios que asignan cada nivel y las acciones asociadas deberán poder configurarse de forma controlada por el servicio/comercio, dentro de límites de seguridad definidos por el sistema. La severidad asignada, la regla que la determinó y cualquier cambio posterior quedarán trazables. La severidad no modifica ni reemplaza el evento original de auditoría.
+
+Esta decisión es documental y no implica implementación.

@@ -54,8 +54,9 @@ La pantalla debe indicar si un valor es heredado o personalizado. Cambiar el val
 - Cada sucursal mantiene saldo propio por producto.
 - El stock mínimo y punto de reposición se configuran por producto y sucursal.
 - Al vender, el sistema muestra advertencias de stock insuficiente o mínimo alcanzado.
-- Propuesta: permitir continuar con stock negativo, salvo que el comercio active una política de bloqueo.
-- Las advertencias deben ser visibles tanto online como offline.
+- **Decisión confirmada:** por defecto se permite continuar con stock insuficiente y registrar saldo negativo. Cada comercio puede activar una política que bloquee la venta cuando no haya stock suficiente.
+- La política es única por comercio y rige en todas sus sucursales; el saldo negativo, si se permite, se registra únicamente en la sucursal de la venta.
+- La validación y la advertencia deben funcionar tanto online como offline. El dispositivo debe aplicar la última configuración sincronizada y registrar su versión; al sincronizar, las operaciones se concilian sin duplicarse.
 - Los ajustes requieren motivo y permiso; los ajustes sensibles pueden requerir autorización.
 - Los saldos se obtienen del libro de movimientos; cualquier saldo almacenado es una proyección reconciliable.
 - No se permite editar directamente un saldo sin generar su movimiento correspondiente.
@@ -168,7 +169,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Costos | Calculados por sucursal |
 | Método de costo | Seleccionable por comercio; el mismo método rige en todas sus sucursales |
 | Stock | Independiente por sucursal |
-| Stock negativo | Permitido con advertencia por defecto; bloqueo configurable |
+| Stock negativo | Decisión confirmada: permitido con advertencia por defecto; bloqueo configurable por comercio y uniforme entre sucursales |
 | Transferencias | Despacho y recepción explícitos |
 | Cajas | Independientes por sucursal |
 | Clientes | Compartidos por comercio |
@@ -180,8 +181,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 ## 13. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
-1. Si se permite stock negativo o si algunas operaciones deben bloquearse.
-2. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
+1. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
 3. Si un usuario puede abrir caja en más de un dispositivo.
 4. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
 5. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.

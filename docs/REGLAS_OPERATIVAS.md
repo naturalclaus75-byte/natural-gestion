@@ -16,10 +16,11 @@ La pantalla debe indicar si un valor es heredado o personalizado. Cambiar el val
 
 ## 2. Precios de venta
 
-### Propuesta predeterminada
-- La lista de precios pertenece al comercio y se comparte entre sucursales.
-- Cada sucursal puede tener una lista propia o excepciones de precio para productos seleccionados.
-- Para resolver el precio efectivo: excepción activa de sucursal → lista asignada a la sucursal → lista general del comercio.
+### Decisión confirmada
+- Los precios serán comunes a todo el comercio por defecto.
+- Se podrán definir excepciones de precio para productos determinados en sucursales específicas, sin modificar el precio general ni los precios de las demás sucursales.
+- Para resolver el precio efectivo: excepción activa del producto en la sucursal → precio/lista general del comercio.
+- La excepción debe conservar alcance, vigencia, autoría e historial; al retirarla, vuelve a aplicarse el precio general.
 - Cada venta conserva una instantánea del nombre, código, presentación, cantidad, precio unitario, descuento e impuestos informativos aplicados.
 - Modificar el precio del catálogo no modifica ventas anteriores.
 - Los precios manuales tienen prioridad sobre los sugeridos.

@@ -454,3 +454,10 @@ Esta decisión es documental y no implica implementación.
 El despachador de notificaciones deberá separar la cola prioritaria de alertas críticas del procesamiento ordinario, iniciando su entrega sin esperar ventanas periódicas ni lotes normales. La prioridad se aplicará a los canales configurados y disponibles para el comercio. El diseño contemplará límites técnicos, idempotencia, reintentos controlados, fallos parciales y registro de tiempos por canal. La entrega inmediata no significa garantizar recepción instantánea por redes o proveedores externos; se medirá y conservará el tiempo real de procesamiento y la respuesta del proveedor.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: panel de seguridad y atención de alertas críticas
+
+Se prevé un panel de seguridad para seguimiento de alertas críticas. La alerta seguirá pendiente de atención aunque haya sido notificada o visualizada; solo una acción explícita autorizada podrá marcarla como atendida. La autorización se validará en servidor. Los cambios de estado y observaciones se persistirán con identidad del actor y tiempo autoritativo, mediante historial auditable. La consulta del panel respetará aislamiento tenant y alcance de sucursales; la atención no borrará la alerta ni su evento original.
+
+Esta decisión es documental y no implica implementación.

@@ -244,3 +244,21 @@ El respaldo debe contemplar también los archivos asociados al comercio y manten
 
 ---
 Este documento es una propuesta de diseño. No se han creado tablas, servicios ni aplicaciones funcionales.
+
+## Sincronización offline: identidad, cola y conflictos
+
+**Política funcional confirmada.** El modelo deberá representar cada operación originada offline con, como mínimo:
+
+- UUID/identificador global de operación y clave de idempotencia única.
+- Comercio, sucursal, usuario y dispositivo de origen.
+- Fecha/hora local de creación y marcas temporales de recepción/procesamiento del servidor.
+- Tipo de operación, referencia al documento o entidad afectada, y versión de los datos/configuración relevantes cuando aplique.
+- Estado de sincronización: pendiente, en proceso, sincronizada, fallida, requiere revisión o rechazada.
+- Número de intentos y detalle/código del último error o conflicto, sin sustituir el registro original.
+
+El servidor deberá validar permisos vigentes, membresía, sucursal y reglas de negocio antes de aplicar la operación. Las claves idempotentes deberán impedir que reintentos creen documentos o efectos duplicados. Los eventos originales y sus resultados de sincronización serán trazables.
+
+Las ventas y los cobros creados offline deberán conservar los snapshots económicos aceptados en el dispositivo; no se recalcularán por cambios posteriores de precios o configuración. Los conflictos que no puedan resolverse con reglas deterministas quedarán pendientes de revisión, con sus datos preservados. La interfaz deberá permitir consultar operaciones pendientes, sincronizadas, fallidas y que requieren intervención.
+
+El diseño físico de tablas, índices, retención de la cola, orden de aplicación y mecanismos de concurrencia queda sujeto a la validación del modelo PostgreSQL. Esta especificación no implica que el esquema o el sincronizador estén implementados.
+

@@ -394,3 +394,6 @@ Si el saldo continúa pendiente, el sistema preparará un segundo aviso en la pr
 ## Decisión confirmada: no generar un tercer aviso al finalizar el período de gracia
 
 No se preparará un tercer recordatorio cuando termine el período de gracia y la deuda pase a considerarse vencida. El esquema de avisos de vencimiento queda limitado a dos instancias: una tres días corridos antes y otra en la fecha de vencimiento, ambas sujetas a aprobación individual previa. La mora y sus efectos operativos (incluido el bloqueo de nuevas ventas a crédito según las reglas aprobadas) se siguen calculando independientemente de estos avisos.
+## Requisito de entidad: promesas de pago
+
+Incorporar a la matriz una entidad para promesas de pago con FK al comercio, cliente y usuario creador; importe, fecha prevista, timestamps, observaciones y estado. Prever relación opcional con los saldos/documentos a los que se refiere y una bitácora de cambios. Restricciones y pruebas deben garantizar importes positivos, pertenencia al mismo comercio, permisos y trazabilidad, y que la promesa no genere pagos ni aplicaciones ni reduzca deuda. La definición física queda pendiente.

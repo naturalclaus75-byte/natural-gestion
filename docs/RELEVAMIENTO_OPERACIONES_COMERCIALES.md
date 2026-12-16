@@ -241,3 +241,16 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
 4. Completar los detalles técnicos de anulaciones y vencimientos del Club en casos de uso y criterios de aceptación. Las políticas funcionales de ambos temas ya fueron confirmadas.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.
+
+## Sincronización y conciliación de operaciones offline
+
+**Decisión confirmada para NaturalGestion:** cuando Android recupere conexión, enviará su cola de operaciones pendientes mediante identificadores únicos y claves idempotentes. Cada operación conservará comercio, sucursal, usuario, dispositivo, fecha/hora local y contexto necesario para validación y auditoría.
+
+El servidor volverá a validar permisos y estado de la sucursal, además de las reglas de negocio. Los reintentos no podrán duplicar documentos ni movimientos. Las ventas y los cobros offline conservarán los precios e importes que el usuario aceptó al registrarlos; no se recalcularán al sincronizar.
+
+Los conflictos no resolubles automáticamente permanecerán preservados y marcados para revisión o con rechazo explícito y motivo. El usuario podrá distinguir operaciones pendientes, en proceso, sincronizadas, fallidas y que requieren intervención. No se permitirá descartar operaciones silenciosamente ni aplicar «última escritura gana» de forma general a movimientos financieros o de inventario.
+
+La política de stock negativo ya confirmada se mantiene: las ventas offline se concilian respetando la configuración aplicable y atribuyendo sus movimientos a la sucursal donde se originaron. Los mecanismos técnicos concretos de concurrencia y resolución por dominio se definirán en el diseño posterior.
+
+Esta es una regla funcional acordada; no significa que la sincronización ya esté desarrollada.
+

@@ -511,3 +511,11 @@ Se conservarán los precios aceptados para esa entrega y el snapshot económico 
 La conversión será idempotente: una misma entrega no podrá generar más de una venta. Los reintentos no duplicarán ventas, movimientos de stock ni movimientos financieros. La aceptación del pedido no generará automáticamente una venta ni un cobro.
 
 Los detalles de restricciones, claves únicas y transacciones se resolverán en el diseño PostgreSQL.
+
+## Vencimiento y renovación de reservas de stock
+
+**Decisión confirmada:** la reserva de stock tendrá un plazo predeterminado de 48 horas, configurable por comercio y uniforme para sus sucursales. El sistema deberá avisar al comercio antes del vencimiento.
+
+Si el cliente confirma que mantiene el pedido, el comercio podrá renovar la reserva. La renovación registrará responsable, fecha/hora y nuevo vencimiento. Al vencer, las cantidades aún reservadas se liberarán automáticamente, con registro auditable e idempotencia.
+
+La expiración de la reserva no cancela automáticamente el pedido: este podrá permanecer pendiente de revisión. Para continuar con la atención deberá verificarse nuevamente la disponibilidad. Los avisos previos, cantidad de renovaciones y manejo de reservas parcialmente consumidas se detallarán en casos de uso.

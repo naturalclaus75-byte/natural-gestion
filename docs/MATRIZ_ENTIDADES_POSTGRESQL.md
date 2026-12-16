@@ -581,3 +581,7 @@ Esta decisión es documental y no implica implementación.
 La matriz deberá contemplar el ciclo de vida de atención de alertas críticas, separado del estado de entrega multicanal: pendiente de revisión/atención, revisada y atendida (estados finales o intermedios sujetos a definición detallada). Registrar transiciones con actor/membresía, timestamp servidor, estado anterior/nuevo y observación. Mantener relación con alerta y evento de origen, historial inmutable y alcance tenant/sucursal. No fijar aún DDL ni enumeraciones físicas.
 
 Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: escalamiento automático de alertas críticas no atendidas
+
+Incluir en la revisión de entidades y relaciones los conceptos de política de escalamiento por comercio, versiones de política, etapas/plazos/destinatarios configurados y ejecuciones de escalamiento asociadas a alertas críticas. Las ejecuciones deben conservar timestamps de servidor, etapa, destinatarios, canales, resultados por canal, correlación e idempotencia. Mantener separados el estado de atención de la alerta y el estado de entrega/escalamiento. Una ejecución no podrá cerrar ni reconocer la alerta. Los cambios de política y cada ejecución deben ser auditables e inmutables en su historial. Aún no se fijan cardinalidad de etapas, repetición ni plazos máximos. No implica DDL ni implementación.

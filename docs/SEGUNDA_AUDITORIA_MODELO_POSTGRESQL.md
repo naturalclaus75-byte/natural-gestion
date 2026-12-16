@@ -263,3 +263,12 @@ Cuando la operación alcance o supere el límite, el sistema bloqueará la venta
 El modelo debe representar el límite por cliente y comercio, el permiso para autorizar excepciones y el evento de autorización vinculado a la venta. La exposición se calcula a nivel comercio, no por sucursal, para evitar que el cliente eluda el límite operando en otra sede. La comprobación del límite, la autorización (si corresponde) y la confirmación de la venta deben ser atómicas o usar un mecanismo de serialización equivalente para evitar que ventas concurrentes desde sucursales diferentes excedan el límite sin control.
 
 La validación definitiva corresponde al servidor. Una operación offline no puede presumir ni conceder una excepción central; si requiere superar el límite, queda sin confirmar hasta obtener autorización online. Deben agregarse pruebas de límite justo por debajo, exactamente en el límite, por encima, excepción autorizada/no autorizada, revocación de permiso y concurrencia entre sucursales. La decisión es documental: no implica DDL, tablas implementadas ni lógica desplegada.
+
+
+## 18. Aclaración confirmada: límite general predeterminado y límite particular por cliente
+
+Cada comercio podrá definir un límite de crédito general predeterminado para sus clientes y, cuando lo necesite, establecer un límite particular para un cliente determinado. El límite particular reemplaza al general para ese cliente; si no existe, se aplica el límite general. Los cambios al límite general solo afectan a clientes que lo heredan y nunca sobrescriben límites particulares. La interfaz debe identificar el origen del límite efectivo y el modelo conservará historial de cambios y vigencias.
+
+### Impacto en el modelo y controles
+
+El límite general se configura en el ámbito del comercio y los límites particulares se vinculan al cliente dentro de ese mismo comercio. La resolución del límite efectivo debe ser determinista y utilizarse en todas las sucursales. Se mantienen el bloqueo al alcanzar o superar el límite y la excepción puntual autorizada, con registro auditable. Deben probarse herencia, sobrescritura, modificación del valor general, retiro de un límite particular para volver a heredar y concurrencia entre sucursales. Esta aclaración es documental y no implica DDL ni implementación.

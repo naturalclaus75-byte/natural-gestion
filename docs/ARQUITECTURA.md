@@ -319,3 +319,10 @@ Definición documental; no existe implementación asociada.
 Un proceso del sistema deberá revisar las promesas cuya fecha prevista haya llegado y cambiar a «Incumplida» aquellas para las que no se haya registrado el pago correspondiente. La transición libera la unicidad de promesa activa y permite registrar una nueva. El proceso debe ser idempotente y coordinarse transaccionalmente con el registro/aplicación de cobros y la creación de promesas para evitar estados inconsistentes. No se enviarán notificaciones por este evento ni se producirán efectos financieros o sobre mora/crédito.
 
 Quedan por definir el instante de corte y la zona horaria aplicable, así como el criterio para pagos parciales o promesas asociadas a varios documentos. Definición documental; no existe implementación asociada.
+
+
+## Decisión funcional: cumplimiento total de promesas de pago
+
+La promesa solo se considerará «Cumplida» cuando los pagos reales registrados y aplicados cubran el importe total comprometido. Un pago parcial mantiene la promesa activa; al llegar la fecha prevista, si resta cualquier importe comprometido sin cubrir, el proceso automático la marca «Incumplida». Los cobros parciales se procesan por el circuito financiero habitual y reducen la deuda por el importe efectivamente cobrado, sin alterar el importe comprometido histórico. La evaluación del cumplimiento debe coordinarse transaccionalmente con el registro y aplicación de pagos.
+
+Queda por especificar la imputación de pagos a promesas asociadas a uno o varios documentos y la prevención de doble contabilización. Definición documental; no existe implementación asociada.

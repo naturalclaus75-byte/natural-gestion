@@ -305,3 +305,10 @@ La aplicación deberá ofrecer registro y consulta de promesas de pago, con impo
 La arquitectura no deberá disparar alertas automáticas por el mero incumplimiento de la fecha prevista de una promesa de pago. La consulta y seguimiento del estado quedarán disponibles para usuarios autorizados. Los procesos de mora, vencimiento y bloqueo de crédito continuarán basándose en las fechas y reglas de los saldos/documentos, nunca en la promesa. No se requiere un servicio de notificaciones para este evento.
 
 Definición documental; no existe implementación asociada.
+
+
+## Decisión funcional: una promesa activa por cliente
+
+La lógica de aplicación y la validación central deberán impedir que un cliente tenga más de una promesa de pago activa en el mismo comercio. La validación debe ser segura ante solicitudes concurrentes desde distintas sucursales o dispositivos. Las promesas finalizadas se mantienen en el historial; el conjunto de estados que permiten una nueva promesa se especificará al cerrar el ciclo de vida.
+
+Definición documental; no existe implementación asociada.

@@ -478,3 +478,12 @@ La importación deberá validar formatos, campos obligatorios, tipos de datos y 
 
 La vista previa deberá permitir revisar los cambios efectivos antes de aplicarlos. Se conservará auditoría de las opciones elegidas y del resultado. Esta regla complementa la política general de importación y no significa que el importador esté implementado.
 
+## Informes, consultas y exportaciones
+
+**Decisión confirmada para NaturalGestion:** el sistema contará con un módulo de informes que incluirá ventas, compras, gastos, stock, clientes, proveedores, caja y reportes específicos del Club de Beneficios.
+
+Los informes ofrecerán filtros por período y sucursal y, según corresponda a cada informe, por producto, categoría, cliente o proveedor. Se podrán consultar resultados de una sucursal individual o consolidados para todo el comercio. Los consolidados mantendrán la identificación de la sucursal de origen de cada operación y no mezclarán saldos ni movimientos operativos que deban permanecer separados.
+
+Los informes podrán imprimirse y exportarse a PDF y Excel. Los permisos distinguirán la consulta de información de la autorización para exportarla; se aplicarán además los alcances de sucursal y comercio asignados al usuario. La generación y exportación deberán respetar el aislamiento entre comercios y quedar sujetas a auditoría cuando corresponda.
+
+Este acuerdo es una especificación funcional; no significa que los informes estén implementados. El detalle de indicadores, fórmulas, diseños y permisos por informe se definirá en los casos de uso.

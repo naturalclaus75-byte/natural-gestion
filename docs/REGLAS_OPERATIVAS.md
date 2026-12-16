@@ -824,3 +824,8 @@ No se preparará un tercer recordatorio cuando termine el período de gracia y l
 ## Decisión confirmada: registro y seguimiento de promesas de pago
 
 NaturalGestion permitirá registrar promesas de pago realizadas por clientes, indicando como mínimo cliente, importe comprometido y fecha prevista de pago. La promesa quedará vinculada a la cuenta corriente y, cuando corresponda, a los saldos/documentos que el cliente indique que desea cancelar. Se conservarán fecha de registro, usuario responsable, observaciones y estado de seguimiento. Una promesa no equivale a un cobro: solo el pago efectivamente recibido y aplicado reducirá la deuda. El tratamiento de promesas incumplidas y su efecto —si alguno— sobre mora, vencimientos y bloqueo de crédito requiere definición específica.
+
+
+## Aclaración confirmada: seguimiento de promesas incumplidas sin alerta automática
+
+No se generará una alerta automática cuando llegue la fecha prevista de una promesa de pago y el cliente no haya cumplido. La promesa conservará su estado y sus datos para consulta y seguimiento por los usuarios autorizados. Su incumplimiento no constituye un pago ni modifica el saldo, la fecha de vencimiento original, el cómputo de mora ni las reglas de bloqueo de nuevas ventas a crédito. Cualquier cobro real deberá registrarse y aplicarse por los mecanismos habituales.

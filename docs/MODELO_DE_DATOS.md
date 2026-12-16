@@ -142,7 +142,7 @@ Una compra que ingresa mercadería afecta el inventario de la sucursal receptora
 - `sales`: comercio, sucursal, caja/turno, cliente opcional, estado, fecha, moneda, totales, usuario vendedor y clave idempotente.
 - `sale_items`: producto, presentación, cantidad, precio unitario aplicado, descuentos y total. Se guarda una instantánea de nombre/código/unidad y precio para preservar el comprobante histórico aunque el catálogo cambie.
 - `sale_payments`: uno o varios pagos, medio, importe, fecha y referencia.
-- `cash_registers`, `cash_sessions`, `cash_movements`: caja por sucursal, apertura/cierre y movimientos de efectivo/medios de pago.
+- `cash_registers`, `cash_sessions`, `cash_movements`: caja por sucursal, apertura/cierre y movimientos de efectivo/medios de pago. **Regla confirmada:** cada caja admite una sola sesión abierta simultáneamente, sin excepción por dispositivo; una nueva apertura requiere que la sesión anterior esté cerrada o resuelta mediante un procedimiento autorizado.
 
 Cada venta pertenece a una sola sucursal. Los reportes consolidados suman operaciones de sucursales autorizadas, sin mover ni mezclar sus saldos.
 

@@ -698,3 +698,14 @@ El modelo relacional deberá separar como mínimo:
 - Movimientos de caja y, cuando corresponda, referencias a cuentas, liquidaciones y conciliaciones.
 
 Una operación histórica conserva el medio y condiciones efectivamente utilizados aunque luego se deshabilite o modifique su configuración. El estado “cobrado” no implica por sí solo que una liquidación de tarjeta o billetera haya sido acreditada en banco; el modelo debe permitir registrar esa etapa separadamente.
+
+
+## Cobros múltiples, aplicaciones, anticipos y saldos de clientes (decisión confirmada)
+
+Una venta admite múltiples pagos y cada pago puede utilizar un medio distinto. El modelo debe separar al menos:
+- **Pago recibido:** hecho financiero independiente, con importe, fecha, moneda funcional, medio y snapshot de sus condiciones, sucursal, usuario y referencia idempotente.
+- **Aplicación de pago:** asignación total o parcial de un pago a una venta u obligación. Permite que un pago cubra varias ventas y que una venta reciba varios pagos, sin duplicar el registro financiero.
+- **Anticipo/saldo a favor:** parte de un pago recibido que todavía no fue aplicada. Debe conservar titular, origen, saldo disponible y movimientos de aplicación/reversión.
+- **Saldo pendiente:** importe documental todavía no cancelado, derivado de las aplicaciones y créditos válidos; no es un importe editable independiente.
+
+Las restricciones transaccionales impedirán aplicar más importe del disponible del pago/anticipo y más importe que el saldo de la obligación, excepto excedentes expresamente convertidos en crédito del cliente. Las aplicaciones parciales y múltiples serán válidas. Toda reversión conservará el pago y la aplicación originales y generará compensaciones auditables. La condición de la venta se deriva: sin aplicaciones = pendiente; aplicación parcial = parcialmente pagada; saldo cero = pagada.

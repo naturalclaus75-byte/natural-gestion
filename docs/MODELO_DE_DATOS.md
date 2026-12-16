@@ -320,3 +320,17 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - Los movimientos que afecten caja identificarán la sucursal y caja correspondientes. Un pago realizado en una sucursal no trasladará ni mezclará saldos de caja de otra.
 - Anulaciones y correcciones generarán movimientos compensatorios auditados, vinculados a los asientos originales; nunca se borrarán pagos confirmados.
 - La operatoria offline de pagos a proveedores, anticipos y aplicación de créditos no está incluida en el alcance offline aprobado y requerirá una decisión específica.
+
+## Medios de pago y conciliación
+
+**Decisión funcional confirmada:** el modelo deberá permitir definir medios de pago a nivel comercio y habilitarlos por sucursal. El catálogo inicial incluirá efectivo, transferencias bancarias, tarjetas de débito/crédito, billeteras virtuales, cheques y medios personalizados.
+
+- Cada medio de pago tendrá configuración y clasificación que permita distinguir fondos disponibles de importes pendientes de acreditación.
+- Los componentes de cobros y pagos conservarán el medio utilizado, importe, moneda, referencia externa y estado financiero, sin asumir que el registro del cobro equivale a acreditación efectiva.
+- Para tarjetas, billeteras y otros operadores con liquidación diferida se modelarán liquidaciones agrupadas, con detalle de los cobros incluidos y sus referencias.
+- Cada liquidación registrará operador, referencia externa, fecha de presentación/proceso, fecha prevista y efectiva de acreditación, importe bruto, comisiones, retenciones, ajustes e importe neto acreditado.
+- Se deberán representar diferencias de conciliación y partidas pendientes sin reescribir los cobros originales. Los ajustes serán movimientos separados, auditados y vinculados a la liquidación.
+- Los informes distinguirán cobros registrados, fondos pendientes, acreditaciones efectivas, comisiones y diferencias.
+- La habilitación de medios por sucursal deberá conservar vigencia e historial. Los movimientos que afecten caja o fondos identificarán sucursal y cuenta/caja correspondiente.
+- Los medios personalizados tendrán nombre, estado y clasificación operativa configurables dentro de los límites definidos por el comercio.
+- Las entidades, relaciones, restricciones e índices físicos se definirán durante la validación del modelo PostgreSQL; esta política no implica que estén implementados.

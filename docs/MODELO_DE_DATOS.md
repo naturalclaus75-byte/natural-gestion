@@ -88,8 +88,8 @@ El producto se crea una vez por comercio y se ofrece en las sucursales habilitad
 ### `product_branch_settings`
 Disponibilidad y parámetros operativos por sucursal: `business_id`, `branch_id`, `product_id`, `enabled`, `minimum_stock`, `reorder_level`, opcionalmente ubicación física.
 
-### `product_costs`
-Historial de costos con origen, fecha efectiva, costo unitario, moneda y referencia a compra. La política de costo (último costo, promedio ponderado u otra) se definirá explícitamente por comercio y podrá requerir alcance por sucursal.
+### `product_costs` y política de valuación
+Historial de costos con origen, fecha efectiva, costo unitario, moneda y referencia a compra. Cada comercio selecciona un único método: último costo o promedio ponderado móvil. La política se configura a nivel de comercio y se aplica uniformemente a todas sus sucursales; no hay selección independiente por sucursal. El costo y su historial siguen siendo propios de cada sucursal, porque las recepciones, cantidades y costos de compra pueden diferir. El método elegido no se cambia retroactivamente; todo cambio posterior requiere fecha de vigencia, autorización y procedimiento de transición.
 
 ### `price_lists`, `product_prices`, `price_history`
 Las listas podrán tener alcance de comercio (compartida) o sucursal (específica). Una sucursal usa el precio propio si existe; de lo contrario hereda el precio de la lista del comercio. Se conservarán snapshots y autoría de cambios. Precio sugerido, precio publicado y precio efectivamente vendido son conceptos separados.
@@ -198,7 +198,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 ## 13. Decisiones funcionales pendientes de aprobación
 
 1. ¿Los precios serán por defecto iguales en todas las sucursales, permitiendo excepciones por sucursal? **Propuesta:** sí.
-2. ¿El costo/valuación de inventario será independiente por sucursal? **Propuesta:** sí, con política de cálculo seleccionable por comercio.
+2. **Resuelto:** el costo/valuación se calcula por sucursal, con un método seleccionado por comercio y uniforme para todas sus sucursales (último costo o promedio ponderado móvil).
 3. ¿Las transferencias requerirán despacho y recepción, o se permitirá transferencia inmediata? **Propuesta:** ambos flujos, con registro explícito.
 4. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta:** sí.
 5. ¿Los clientes serán compartidos por todo el comercio? **Propuesta:** sí.

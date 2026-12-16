@@ -445,3 +445,11 @@ Al confirmar una producción, el sistema descontará los ingredientes efectivame
 La trazabilidad deberá relacionar cada producción con la receta aplicada, ingredientes, cantidades consumidas, mermas, producto elaborado, costo, sucursal, usuario y fecha/hora. Los stocks y movimientos serán independientes por sucursal; las operaciones confirmadas no se borrarán y sus correcciones serán auditadas.
 
 Quedan para los casos de uso la definición de versiones de recetas, rendimientos, unidades y conversiones, producción parcial, permisos, tratamiento de diferencias y detalle de cómo se reflejará el costo en el producto terminado. Este acuerdo es una especificación funcional; no significa que estas funciones estén implementadas.
+
+## Fotografías y archivos adjuntos
+
+**Decisión confirmada para NaturalGestion:** se podrán cargar y administrar fotografías de productos para sus fichas y el catálogo online, logotipos e imágenes del comercio, comprobantes de compras y gastos, documentos asociados a clientes y proveedores cuando corresponda, y archivos adjuntos a operaciones específicas.
+
+Los archivos estarán aislados por comercio y vinculados al registro correspondiente. Su consulta, carga y administración respetarán los permisos del usuario y el alcance de sucursales cuando corresponda. Se mantendrá trazabilidad de su asociación con productos, entidades y operaciones.
+
+Las copias de seguridad deberán contemplar tanto los archivos como sus metadatos y relaciones en la base de datos, de manera que una restauración por comercio no deje referencias rotas ni afecte archivos de otros comercios. Los formatos admitidos, tamaños máximos, versionado, almacenamiento, retención y reglas de eliminación se definirán en el diseño técnico. Esta decisión es una especificación funcional y no implica que la gestión de archivos esté implementada.

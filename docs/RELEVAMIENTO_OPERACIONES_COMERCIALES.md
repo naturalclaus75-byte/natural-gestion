@@ -63,7 +63,7 @@ La confirmación del carrito crea la cabecera de compra y luego registra cada re
 
 - La compra completa, sus renglones, actualización de inventario, actualización de costo y gastos asociados deben confirmarse en una única transacción de servidor.
 - La compra debe conservar cantidades, costo unitario, subtotal, proveedor, comprobante, fecha y sucursal.
-- El costo debe definirse por sucursal; el método de valuación debe ser configurable por comercio o sucursal y auditable.
+- El costo se calcula por sucursal, pero el método de valuación se selecciona una sola vez por comercio (último costo o promedio ponderado móvil) y rige para todas sus sucursales. La decisión fue confirmada por el usuario; debe ser auditable y no aplicarse retroactivamente.
 - Debe existir una política explícita para devoluciones, notas de crédito y correcciones de compras; no se observa un flujo específico completo en el código relevado.
 
 ## 3. Ventas y renglones
@@ -206,7 +206,7 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 | Anulación | Eliminación física de venta y renglones | Anulación lógica + reversos auditables |
 | Ajuste de stock | Puede modificar saldo sin movimiento | Documento de ajuste obligatorio |
 | Stock | Saldo único por producto | Saldo por sucursal |
-| Costo | Último costo o promedio ponderado configurable | Método definido y trazable por sucursal |
+| Costo | Último costo o promedio ponderado configurable | Método seleccionable por comercio y uniforme entre sucursales; costos calculados por sucursal |
 | Combo | Consumo y producto terminado dentro de una transacción | Órdenes de producción con receta versionada |
 | Club | Ledger de movimientos; vencimiento fijo efectivo de 12 meses | Ledger robusto, vencimiento configurable y concurrencia segura |
 | Historial de cliente | Cabecera y renglones mantienen redundancia de cliente | Una sola fuente de verdad con relaciones normalizadas |
@@ -224,5 +224,5 @@ Esto es una reparación de compatibilidad histórica propia de la base local; no
 1. Relevar importaciones, informes, catálogo y copias de seguridad.
 2. Completar el mapa de índices, consultas frecuentes y relaciones implícitas.
 3. Convertir las reglas operativas en casos de uso y criterios de aceptación.
-4. Revisar con el usuario las decisiones de costos, stock negativo, anulaciones, vencimientos del Club y transferencias entre sucursales.
+4. Revisar con el usuario las decisiones aún abiertas de stock negativo, anulaciones, vencimientos del Club y transferencias entre sucursales.
 5. Después de validar el modelo, diseñar migraciones PostgreSQL y pruebas automatizadas. No crear ni migrar datos productivos antes de esa aprobación.

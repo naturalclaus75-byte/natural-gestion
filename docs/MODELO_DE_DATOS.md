@@ -772,3 +772,10 @@ El modelo deberá permitir registrar promesas de pago por cliente y comercio, co
 El vencimiento de la fecha prevista de una promesa no generará por sí mismo una alerta automática ni un movimiento financiero. El modelo deberá conservar el estado de la promesa y permitir su consulta/seguimiento por usuarios autorizados. El estado de promesa incumplida es informativo: no reduce ni incrementa saldos, no cambia el vencimiento de los documentos asociados y no altera el cálculo de mora o bloqueo de crédito. Los cobros y sus aplicaciones siguen siendo los únicos eventos que reducen la cuenta por cobrar.
 
 Esta definición es documental; no implica DDL ni implementación.
+
+
+## Decisión confirmada: unicidad de promesa activa por cliente
+
+Dentro de cada comercio, un cliente podrá tener como máximo una promesa de pago en estado activo. El modelo físico deberá permitir identificar inequívocamente las promesas activas y proteger esta regla ante altas concurrentes, preferentemente mediante una restricción/índice único parcial o un mecanismo transaccional equivalente, considerando el ámbito comercio-cliente. Las promesas históricas se conservan. La definición exacta de los estados terminales que liberan la unicidad queda pendiente.
+
+Esta regla es documental; no implica DDL implementado.

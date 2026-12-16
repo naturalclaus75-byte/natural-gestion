@@ -560,3 +560,10 @@ WhatsApp y correo requerirán configuración válida del canal y destinatarios a
 
 Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
 La matriz deberá contemplar configuración de canales por comercio y entidades/relaciones para alerta, canal de entrega, destinatario, intento, estado y referencia del proveedor, con tenant_id y trazabilidad. No definir aún tablas físicas ni DDL.
+
+
+## Decisión confirmada: niveles de severidad de alertas
+
+La matriz deberá incluir el nivel de severidad de cada alerta (informativa, advertencia, alta o crítica), referencia a la regla y versión de configuración que la asignó, y trazabilidad de eventuales reclasificaciones. Severidad, resultado del evento de origen y estado de entrega multicanal son conceptos separados. No definir todavía DDL ni tipos físicos definitivos.
+
+Esta decisión es documental y no implica implementación.

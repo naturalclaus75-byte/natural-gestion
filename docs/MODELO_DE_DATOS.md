@@ -797,3 +797,13 @@ El diseño físico deberá definir cómo vincular e imputar pagos a una promesa,
 ## Aclaración confirmada: asociación múltiple de documentos a una promesa
 
 Una promesa de pago puede relacionarse con múltiples saldos/documentos pendientes del mismo cliente y comercio, potencialmente originados en distintas sucursales. El modelo lógico deberá representar esta relación mediante una asociación de detalle entre la promesa y cada documento/saldo incluido, con integridad referencial que impida vincular documentos de otro cliente o comercio. La promesa conserva un importe comprometido único y una fecha prevista única; la asociación no constituye una aplicación financiera. Los pagos reales y sus aplicaciones permanecen en sus entidades propias. Para determinar el cumplimiento, el modelo deberá poder conciliar el importe comprometido contra cobros reales efectivamente aplicados a los documentos asociados, sin contar dos veces un pago. Esta definición es documental; no implica DDL ni tablas implementadas.
+
+## Aclaración confirmada: imputación global de pagos a una promesa con varios documentos
+
+Cuando una promesa esté asociada a varias deudas o documentos pendientes del mismo cliente, no se fijará de antemano un importe comprometido individual para cada documento. La promesa tendrá un único importe total comprometido. Para evaluar su cumplimiento se computarán los pagos reales efectivamente registrados y aplicados a cualquiera de los documentos asociados, hasta alcanzar ese importe total.
+
+Cada pago solo podrá computarse una vez, aunque se distribuya entre varios documentos. Los pagos aplicados a documentos no asociados a la promesa no computarán para ella. La imputación financiera seguirá las reglas generales de pagos y aplicaciones: esta regla solo determina el seguimiento del compromiso y no altera la distribución real del cobro, los saldos, ni los vencimientos de los documentos.
+
+La promesa se marcará «Cumplida» únicamente cuando la suma de pagos computables alcance el 100 % del importe comprometido. Los pagos parciales mantienen la promesa activa; si llega la fecha prevista y queda cualquier parte del compromiso sin cubrir, pasará a «Incumplida» según las reglas ya aprobadas. El importe comprometido histórico no se reduce ni se redistribuye por pagos parciales.
+
+Pruebas previas al DDL: pagos aplicados a uno o varios documentos asociados; pagos mixtos y parciales; pagos aplicados a documentos no asociados; pagos distribuidos entre varios documentos sin doble cómputo; pago total concurrente con la transición por fecha; y compromiso superior o inferior al total de las deudas asociadas. Esta aclaración es documental y no implica DDL ni implementación.

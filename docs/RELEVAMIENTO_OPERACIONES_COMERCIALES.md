@@ -298,7 +298,7 @@ La aplicación podrá ser total o parcial. Cada aplicación identificará la ven
 
 El reintegro de dinero al cliente requerirá una operación específica y autorizada, vinculada al crédito original y al medio de devolución. Los movimientos confirmados se conservarán; las correcciones se realizarán mediante reversiones auditadas.
 
-La confirmación no amplía el alcance offline inicial: la creación, aplicación y reintegro de anticipos/saldos a favor offline quedan pendientes de una decisión y diseño específicos.
+La confirmación no amplía el alcance offline inicial: la creación, aplicación y reintegro de anticipos/saldos a favor offline quedan fuera de la primera versión y requerirán diseño y aprobación específica para una etapa posterior.
 
 Esta es una regla funcional acordada; no significa que la cuenta corriente de anticipos y saldos a favor esté implementada.
 
@@ -312,7 +312,7 @@ Los anticipos entregados al proveedor y los importes pagados por encima de la de
 
 Las notas de crédito y los reintegros se registrarán mediante movimientos financieros propios, vinculados al documento de origen. Los movimientos de caja se atribuirán a la sucursal que efectuó el pago o recibió el reintegro. Las compras y pagos originales permanecerán intactos; las correcciones se harán mediante reversiones auditadas e idempotentes.
 
-La confirmación no amplía el alcance offline inicial: los pagos a proveedores, anticipos y aplicaciones de créditos offline quedan pendientes de una decisión y diseño específicos.
+La confirmación no amplía el alcance offline inicial: los pagos a proveedores, anticipos y aplicaciones de créditos offline quedan fuera de la primera versión y requerirán diseño y aprobación específica para una etapa posterior.
 
 Esta es una regla funcional acordada; no significa que los módulos de compras, pagos o cuenta corriente estén implementados.
 
@@ -484,11 +484,11 @@ Esta definición es una especificación funcional; no significa que el flujo est
 
 **Decisión confirmada para NaturalGestion:** no se reservarán existencias cuando el cliente envíe el pedido. Al aceptar el pedido, el comercio decidirá si compromete las cantidades disponibles.
 
-Si reserva, las unidades comprometidas dejarán de estar disponibles para otras ventas y quedarán identificadas como stock reservado. Si acepta sin reservar, las existencias continuarán disponibles y podrán cambiar antes de la preparación. La cancelación o el vencimiento de la reserva liberarán las cantidades comprometidas. El plazo de vencimiento será configurable y sus valores concretos se definirán en los casos de uso.
+Si reserva, las unidades comprometidas dejarán de estar disponibles para otras ventas y quedarán identificadas como stock reservado. Si acepta sin reservar, las existencias continuarán disponibles y podrán cambiar antes de la preparación. La cancelación o el vencimiento de la reserva liberarán las cantidades comprometidas. El plazo predeterminado será de 48 horas, configurable por comercio y uniforme para todas sus sucursales.
 
 Al convertir el pedido en venta, el sistema deberá consumir la reserva sin generar un segundo descuento de stock. Si no hubo reserva, se aplicará la política general de disponibilidad y stock del comercio. La gestión deberá ser transaccional, auditable e idempotente.
 
-Se deberán detallar posteriormente reservas parciales, faltantes, cambios de cantidades, vencimiento automático y concurrencia. La reserva se asociará a la sucursal que atenderá el pedido. Esta definición es funcional y no significa que la reserva esté desarrollada.
+Las reservas parciales, faltantes y cambios de cantidades se registrarán con trazabilidad; vencimiento y liberación serán automáticos, transaccionales e idempotentes. Los mecanismos de concurrencia se definirán en el diseño técnico. La reserva se asociará a la sucursal que atenderá el pedido. Esta definición es funcional y no significa que la reserva esté desarrollada.
 
 ## Atención parcial de pedidos del catálogo
 

@@ -616,3 +616,12 @@ El ledger del Club deberá soportar movimientos de acreditación, consumo, venci
 El modelo deberá representar saldo negativo/deuda de puntos cuando una reversión no pueda recuperar puntos ya consumidos. Las acreditaciones futuras deberán aplicarse primero a cancelar esa deuda; únicamente el excedente se asignará a un lote disponible nuevo, conservando la fecha de acreditación y el plazo de vencimiento aplicable. Los puntos vencidos no se reactivarán por la anulación de la venta que los originó.
 
 La reversión deberá ser idempotente y transaccional, con restricción que impida revertir más de una vez la misma porción de acreditación. Para anulaciones parciales, el modelo deberá vincular cantidades/renglones anulados con la porción de puntos revertida. Cada evento conservará comercio, socio, sucursal, usuario/proceso, fecha/hora, motivo, operación origen y referencia compensatoria. Los cálculos y restricciones de consistencia se concretarán en el DDL; estos requisitos no constituyen implementación.
+
+
+## Requisitos del modelo: regularización del stock negativo con promedio ponderado
+
+El modelo deberá conservar por producto y sucursal el método de costeo aplicable (heredado del comercio), el último promedio válido, los costos provisionales asignados a salidas con stock negativo y los movimientos de recepción que regularizan esos saldos. Cada venta conservará su snapshot de costo, sin recalcularse al recibir mercadería posteriormente.
+
+La recepción deberá poder descomponerse en cantidad aplicada a cubrir el saldo negativo y cantidad excedente que ingresa al stock positivo. Para la porción que cubre el negativo se registrará un ajuste de costo calculado contra el costo provisional de las salidas que generaron el faltante. El ajuste tendrá referencias a la recepción, al producto/sucursal y a los movimientos o conjunto de salidas regularizados, además de importe, moneda, fecha, autoría y clave idempotente. No se modificarán los asientos históricos.
+
+El excedente ingresará al stock positivo y participará en el cálculo del nuevo promedio ponderado móvil. El esquema deberá permitir conciliar: cantidad negativa cubierta, costo provisional asociado, costo de recepción, diferencia ajustada, cantidad positiva resultante y nuevo costo promedio. Los ajustes no podrán duplicarse ante reintentos ni quedar parcialmente aplicados. Los informes deberán separar el ajuste de costo del margen histórico de las ventas. Estos requisitos no constituyen DDL ni implementación.

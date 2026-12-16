@@ -416,3 +416,13 @@ Cada ejecución conservará usuario, comercio, fecha/hora, origen y resultado, c
 
 Quedan para los casos de uso y el diseño técnico las claves exactas para detectar coincidencias, el detalle de qué campos pueden actualizarse, el tratamiento de errores parciales y los límites de archivo. Este acuerdo es una especificación funcional; no significa que la importación esté implementada.
 
+## Actualización selectiva de registros durante importaciones
+
+**Decisión confirmada para NaturalGestion:** cuando un registro del archivo coincida con uno existente, el usuario podrá omitirlo o actualizarlo selectivamente. La actualización afectará solo los campos incluidos en el archivo y expresamente autorizados para esa importación.
+
+Los campos vacíos no eliminarán ni sobrescribirán datos existentes, salvo que el usuario marque de forma expresa la limpieza del campo. Esa acción deberá aparecer claramente en la vista previa antes de confirmar.
+
+En productos, precios y existencias no cambiarán si esos campos no están incluidos y autorizados expresamente; la importación no sustituye el proceso específico de inventario inicial. Antes de ejecutar, se mostrará un resumen de altas, modificaciones, omisiones y limpiezas previstas.
+
+Este acuerdo complementa la política de importación y es una especificación funcional; no significa que estas reglas estén implementadas.
+

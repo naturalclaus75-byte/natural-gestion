@@ -90,7 +90,7 @@ Quedan fuera del modo offline inicial las compras, transferencias entre sucursal
 
 ### Caja y sesiones
 
-Cada caja pertenece a una sucursal y admite turnos sucesivos, pero no más de una sesión abierta simultáneamente. **Decisión confirmada para NaturalGestion:** la exclusividad rige entre todos los dispositivos; si una caja ya tiene una sesión activa, otro dispositivo no puede abrirla hasta que esa sesión se cierre o se resuelva mediante un procedimiento autorizado. El mecanismo técnico de coordinación y su comportamiento ante desconexión se definirá en el diseño de sincronización.
+**Decisión confirmada para NaturalGestion:** las cajas, sesiones, aperturas, cierres y saldos son independientes por sucursal. Los informes podrán consolidar resultados, pero no mezclarán ni trasladarán movimientos o saldos entre sucursales. Cada caja admite turnos sucesivos, pero no más de una sesión abierta simultáneamente. La exclusividad rige entre todos los dispositivos: si una caja ya tiene una sesión activa, otro dispositivo no puede abrirla hasta que esa sesión se cierre o se resuelva mediante un procedimiento autorizado. El mecanismo técnico de coordinación y su comportamiento ante desconexión se definirá en el diseño de sincronización.
 
 ### Cobros
 

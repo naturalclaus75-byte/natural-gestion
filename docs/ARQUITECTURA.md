@@ -286,3 +286,6 @@ La configuración de crédito tendrá un límite general predeterminado por come
 El servicio de notificaciones podrá detectar vencimientos próximos y generar avisos pendientes, pero el componente de despacho debe exigir una aprobación individual, explícita y verificable antes de invocar al proveedor de WhatsApp. La activación de la función por parte del comercio solo habilita la preparación de avisos; no concede permiso para enviarlos automáticamente.
 
 La autorización debe validarse en servidor, asociarse a una versión concreta del mensaje y destinatario, y consumirse de forma segura para impedir envíos sin aprobación o duplicados por concurrencia/reintentos. Deben persistirse estados, auditoría y resultado del proveedor. La selección del proveedor/API y la implementación técnica siguen pendientes; esto es un requisito de arquitectura, no una integración existente.
+## Aclaración confirmada: primer recordatorio tres días antes del vencimiento
+
+El sistema preparará el primer aviso de deuda próxima a vencer con una anticipación de tres días corridos respecto de la fecha de vencimiento. El aviso quedará pendiente de revisión y aprobación individual; esta anticipación no habilita el envío automático. La zona horaria del comercio y la fecha de vencimiento registrada serán la referencia para determinar cuándo preparar el aviso.

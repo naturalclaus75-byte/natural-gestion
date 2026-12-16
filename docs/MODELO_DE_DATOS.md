@@ -572,3 +572,11 @@ El sistema deberá soportar avisos previos al vencimiento. Una renovación reque
 Al expirar una reserva, el sistema liberará automáticamente las cantidades aún reservadas. La expiración y liberación deberán ser transaccionales e idempotentes. El vencimiento de la reserva no cambiará por sí solo el estado del pedido ni lo cancelará; el pedido podrá permanecer pendiente de revisión.
 
 El modelo deberá distinguir cantidades reservadas, consumidas por entregas/ventas y liberadas por cancelación o expiración, manteniendo trazabilidad por sucursal y producto. Los detalles de programación de avisos, renovaciones múltiples y concurrencia se definirán en diseño técnico. Esta sección establece requisitos conceptuales y no implica implementación.
+
+## Configuración de costos de envío
+
+El modelo deberá permitir configurar por comercio modalidades de envío gratuito, tarifa fija por pedido, tarifas por zona, envío gratuito a partir de un importe mínimo de compra y condiciones particulares por sucursal.
+
+El costo de envío se representará separado de los importes de productos. Cada pedido conservará un snapshot de la modalidad, tarifa, zona, mínimo y condiciones aplicadas al momento de informar/confirmar el pedido, para que cambios posteriores de configuración no alteren operaciones existentes.
+
+Cuando un pedido se atienda parcialmente y origine varias ventas, el importe de envío deberá mantenerse trazable y no duplicarse automáticamente en cada venta. El criterio de asignación entre entregas/ventas parciales, junto con vigencias, rangos de zonas, acumulación de mínimos y excepciones, se precisará en los casos de uso y diseño PostgreSQL. Esta sección expresa requisitos conceptuales y no implica implementación.

@@ -291,3 +291,17 @@ El diccionario físico deberá persistir la asignación efectiva por renglón y 
 **Decisión confirmada:** v1 contempla documentos internos de gestión exclusivamente; no contempla comprobantes fiscales electrónicos ni integración con ARCA. El modelo físico deberá identificar el tipo documental y su condición interna/no fiscal, evitando reutilizarlo como comprobante fiscal autorizado. No se implementan en esta etapa CAE/CAI, numeración fiscal ni estados de autorización tributaria.
 
 Los campos de descuentos, bases e impuestos aprobados para gestión deben conservar su naturaleza informativa/administrativa mientras no exista módulo fiscal. Una futura etapa requerirá entidades y restricciones separadas para comprobantes fiscales, numeración, autorización, respuestas, contingencias y auditoría.
+
+## Medios de pago: entidades y reglas confirmadas
+
+El modelo físico deberá contemplar:
+
+- Catálogo de medios de pago por comercio (incluidos los tipos estándar y los personalizados).
+- Relación de habilitación por sucursal, con estado y vigencia si corresponde.
+- Detalle/aplicación de pagos con importe, moneda funcional, medio utilizado y snapshots históricos.
+- Movimientos de caja asociados a pagos en efectivo u otros movimientos que afecten caja.
+- Entidades separadas para cuentas financieras, liquidaciones, comisiones, retenciones y conciliaciones cuando sean aplicables.
+
+Catálogo inicial aprobado: efectivo, transferencia bancaria, tarjeta de débito, tarjeta de crédito, billeteras virtuales y otros medios personalizados por el comercio. La definición pertenece al comercio; la habilitación pertenece a la sucursal. Las FK y restricciones deberán impedir utilizar un medio deshabilitado para nuevas operaciones de esa sucursal, sin invalidar documentos históricos.
+
+No se debe equiparar pago registrado con liquidación/acreditación confirmada. La conciliación de fondos se modelará como proceso separado.

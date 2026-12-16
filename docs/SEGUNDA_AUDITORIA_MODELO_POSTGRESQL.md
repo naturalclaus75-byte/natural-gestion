@@ -198,3 +198,15 @@ Se confirma que una venta podrá recibir uno o varios pagos y combinar medios di
 La decisión funcional queda confirmada y debe reflejarse en pagos, aplicaciones, cuentas de crédito de clientes y saldos de cuentas por cobrar. Antes del DDL deben definirse las FK/UNIQUE/CHECK, el aislamiento transaccional y las pruebas para impedir sobreaplicaciones, dobles cobros por reintento, aplicación concurrente del mismo anticipo, y reversiones duplicadas. También debe comprobarse la separación entre cobro, movimiento de caja y liquidación/acreditación del medio de pago.
 
 La decisión es documental; no implica tablas, DDL ni lógica implementada.
+
+
+
+## 13. Decisión confirmada: anticipos y saldos a favor aplicables únicamente a futuras compras
+
+Se confirma que los anticipos y saldos a favor de clientes no serán reembolsables ni transferibles. Solo podrán utilizarse para futuras compras del mismo cliente dentro del mismo comercio. No se generará una salida de caja ni un movimiento financiero de devolución para cancelar ese crédito. El saldo no aplicado permanecerá en la cuenta corriente y se reducirá mediante aplicaciones válidas a documentos de compra/venta posteriores.
+
+### Impacto en el modelo y auditoría
+
+La regla debe reflejarse en las restricciones del dominio de aplicaciones de crédito: cliente y comercio de origen y destino deben coincidir; la aplicación no puede superar el saldo disponible; debe ser transaccional e idempotente. Se preservan el pago original y el historial de aplicaciones. Las pruebas deberán verificar que no se pueda transferir crédito entre clientes, reembolsarlo en efectivo ni sobregirar el saldo, incluso con solicitudes concurrentes.
+
+La decisión es documental; no implica DDL, tablas implementadas ni lógica desplegada.

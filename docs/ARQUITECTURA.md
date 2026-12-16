@@ -244,3 +244,9 @@ La arquitectura debe mantener separados el cobro comercial, el movimiento de caj
 **Decisión confirmada:** una venta puede recibir varios pagos, combinando medios de pago en una misma operación comercial. La arquitectura debe desacoplar el registro del pago de su aplicación a una venta: un pago puede aplicarse parcialmente o distribuirse entre varias obligaciones, y una venta puede recibir aplicaciones de varios pagos. Los importes recibidos aún no aplicados constituyen anticipos/saldos a favor del cliente y podrán aplicarse total o parcialmente después.
 
 El saldo pendiente se calcula desde el total documental y las aplicaciones vigentes. La API debe ejecutar registro y aplicación con transacciones, control de concurrencia e idempotencia; nunca duplicar el pago por reintentos. Los excedentes solo se aceptan si quedan registrados expresamente como crédito del cliente. Caja, cuenta financiera y liquidación del medio continúan siendo dimensiones separadas: registrar un cobro no significa que los fondos estén acreditados.
+
+
+
+## Decisión confirmada: anticipos de clientes con aplicación exclusiva a futuras compras
+
+Los pagos anticipados y los importes no aplicados se mantienen como crédito del cliente. Su único destino permitido es la aplicación total o parcial a futuras compras del mismo cliente y comercio. La arquitectura no ofrecerá flujo de devolución en efectivo, transferencia de crédito entre clientes ni salida de caja para cancelar ese saldo. La aplicación se procesa de forma transaccional e idempotente, conserva la trazabilidad del pago de origen y registra el documento de destino. El saldo no aplicado permanece disponible en la cuenta corriente.

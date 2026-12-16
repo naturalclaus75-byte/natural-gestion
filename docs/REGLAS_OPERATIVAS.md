@@ -971,3 +971,10 @@ Esta decisión es documental y no implica implementación.
 Las alertas clasificadas como **críticas** tendrán prioridad de notificación y deberán iniciar su envío inmediatamente después de generarse, sin esperar los intervalos o lotes normales de notificación. Se utilizarán los canales habilitados y configurados por el comercio. La prioridad inmediata no elimina los controles de autorización, disponibilidad del canal, protección de datos ni trazabilidad. Cada intento y resultado de entrega quedará registrado; los reintentos serán controlados e idempotentes para evitar duplicados. Si un canal no está disponible, se registrará el fallo y se continuará por los demás canales habilitados.
 
 Esta decisión es documental y no implica implementación.
+
+
+## Decisión confirmada: panel de seguridad y atención de alertas críticas
+
+Las alertas críticas permanecerán visibles en un panel de seguridad hasta que un usuario autorizado las revise y las marque expresamente como atendidas. La generación, notificación, visualización, revisión y atención son estados/acciones distintos: el envío de una notificación o la apertura de la alerta no la marcarán como atendida. La acción de atención registrará usuario responsable, fecha/hora del servidor y observación o resolución cuando corresponda. La alerta y su evento de origen no se eliminarán ni modificarán; el historial de cambios de estado será inmutable y auditable. El panel respetará permisos y alcance del comercio/sucursales.
+
+Esta decisión es documental y no implica implementación.

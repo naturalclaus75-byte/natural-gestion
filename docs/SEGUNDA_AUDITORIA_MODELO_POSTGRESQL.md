@@ -53,7 +53,9 @@ Antes del DDL deben formalizarse:
 - Orden de eventos concurrentes de inventario y reconstrucción/reconciliación de proyecciones.
 
 ### 3.4 Moneda, impuestos y comprobantes
-Falta cerrar moneda funcional del comercio, monedas admitidas por documento, precisión de cantidades por unidad, escalas de precios/importes, regla de redondeo, impuestos y alcance de comprobantes fiscales por jurisdicción. No debe inferirse un cumplimiento fiscal argentino hasta definir requisitos y revisar normativa aplicable.
+**Moneda funcional resuelta:** cada comercio configura una moneda funcional principal; ARS es el valor predeterminado para Argentina. En v1 ventas, compras, caja y cuentas corrientes operan en esa moneda; los documentos conservan código e importes originales. No se habilitan operaciones multimoneda, conversiones ni diferencias de cambio en v1. Cambiar moneda exige procedimiento autorizado y auditado, sin reexpresión automática de históricos.
+
+Siguen pendientes precisión de cantidades por unidad, escalas de precios/importes, regla de redondeo, impuestos y alcance de comprobantes fiscales por jurisdicción. No debe inferirse cumplimiento fiscal argentino hasta definir requisitos y revisar normativa aplicable.
 
 ### 3.5 Pedidos, precios y logística
 Se acordó reserva de 48 horas por defecto y entrega parcial, pero aún falta precisar asignación del costo de envío entre varias entregas, qué snapshot de precio prevalece si hay cambio antes de aceptar una propuesta parcial, y reglas de cancelación/modificación cuando ya hubo entregas. Los documentos históricos no se reescriben.
@@ -85,7 +87,7 @@ Antes de aprobar el esquema, cada invariante debe tener una prueba positiva y un
 
 ## 5. Plan inmediato
 
-1. Cerrar las decisiones monetarias/fiscales y la política de redondeo.
+1. Definir precisión de cantidades e importes, redondeos, impuestos y requisitos fiscales por jurisdicción (la moneda funcional ya fue confirmada).
 2. Formalizar el diccionario financiero y las fórmulas de costo/inventario.
 3. Completar un diccionario físico por tabla con columnas, tipos, PK, FK, UNIQUE, CHECK, índices, RLS y retención.
 4. Revisar la matriz contra cada sección de los relevamientos y eliminar toda duplicación/ambigüedad restante.

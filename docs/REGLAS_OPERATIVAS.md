@@ -320,3 +320,18 @@ La distribución de un cobro entre medios de pago deberá sumar exactamente el i
 - Los reintegros de dinero al cliente requerirán una operación específica, permisos y autorización según la política del comercio, con referencia al crédito que se reintegra y al medio utilizado.
 - Las correcciones se harán mediante movimientos compensatorios auditados; no se eliminarán movimientos confirmados.
 - Esta decisión no habilita por sí sola la creación ni la aplicación offline de anticipos/saldos a favor. Su alcance offline se definirá expresamente en una etapa posterior.
+
+## 6.3. Pagos a proveedores y cuenta corriente
+
+**Decisión confirmada:** las compras podrán registrarse pagadas al contado o a crédito. Cada proveedor tendrá una cuenta corriente única dentro del comercio, compartida por todas sus sucursales.
+
+- Se admitirán pagos totales y parciales, en uno o varios momentos y desde distintas sucursales.
+- Cada pago identificará proveedor, comercio, sucursal que realiza el pago, usuario, fecha/hora, importe, uno o más medios de pago y documentos/deudas a los que se aplica.
+- Cuando un pago combine medios, la suma de sus componentes deberá coincidir con el importe total del pago.
+- Los anticipos al proveedor y los importes pagados en exceso generarán crédito a favor del comercio en la cuenta corriente del proveedor.
+- Los créditos podrán aplicarse total o parcialmente a compras o deudas futuras del mismo proveedor, aunque se originaran en otra sucursal.
+- El sistema impedirá aplicar créditos inexistentes, duplicados o superiores al saldo disponible, y evitará pagos superiores a la deuda pendiente salvo que se registren explícitamente como anticipo/crédito. Las validaciones y aplicaciones serán transaccionales e idempotentes.
+- Las notas de crédito y reintegros del proveedor se registrarán como movimientos independientes, vinculados a la compra, devolución o crédito que corresponda; no modificarán ni eliminarán la compra original.
+- Cada movimiento conservará sucursal, usuario, fecha/hora, importe, medio y referencia documental. Los movimientos de efectivo y otros medios que afecten caja se imputarán a la sucursal que efectuó el pago o recibió el reintegro.
+- Las correcciones se harán mediante movimientos compensatorios auditados; no se borrarán movimientos confirmados.
+- Esta decisión no habilita por sí sola pagos, anticipos ni aplicaciones de créditos offline. Su alcance offline se definirá separadamente.

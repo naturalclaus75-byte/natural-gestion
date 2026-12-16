@@ -264,3 +264,18 @@ En v1 no se permiten operaciones multimoneda dentro de un comercio, conversiones
 
 Los tipos NUMERIC/DECIMAL y sus escalas concretas se fijarán en el diccionario físico por columna. La regla de redondeo y su secuencia están confirmadas; antes del DDL quedan pendientes los tratamientos de descuentos e impuestos, los ajustes de conciliación y sus tolerancias.
 
+## Descuentos e impuestos: entidades y restricciones
+
+La decisión funcional confirmada requiere que el diccionario físico contemple, como mínimo:
+
+- Descuento por renglón y su importe/base de cálculo.
+- Descuento general de cabecera y distribución proporcional persistida por renglón.
+- Base imponible por renglón después de descuentos.
+- Categoría fiscal, regla/tasa aplicada y versión/vigencia de la regla.
+- Uno o varios componentes impositivos por renglón cuando corresponda, con base, tasa/condición e importe calculado.
+- Snapshot monetario completo de los valores aplicados en el documento confirmado.
+- Ajustes explícitos de conciliación entre detalle y cabecera, con motivo, autoría y trazabilidad.
+
+**Reglas:** el descuento general se asigna proporcionalmente según importes de renglón previos a ese descuento; los impuestos se calculan por renglón sobre la base posterior a descuentos; se conserva el resultado aplicado y nunca se recalculan documentos históricos por cambios posteriores. El redondeo sigue la política aprobada: ARS a múltiplos de $0,50 para precios unitarios, renglones y totales, empates hacia arriba; otras monedas según su escala habitual.
+
+Las tasas, exenciones y categorías fiscales deben ser configurables por jurisdicción y condición fiscal. No se fija ninguna alícuota ni se presume cumplimiento fiscal argentino en esta etapa. Antes del DDL deben definirse las tablas concretas, claves, restricciones y pruebas de cálculo.

@@ -501,3 +501,13 @@ Las cantidades no entregadas podrán permanecer pendientes si ambas partes acuer
 Las reservas de stock se consumirán según las cantidades efectivamente entregadas y se liberarán para el remanente cancelado o cuya reserva venza. Quedan para los casos de uso los plazos para atender remanentes, la gestión de cambios de precio entre entregas y los estados detallados de entregas parciales.
 
 Esta definición es una especificación funcional; no significa que la atención parcial esté desarrollada.
+
+## Conversión de entregas parciales en ventas
+
+**Decisión confirmada:** cada entrega parcial podrá convertirse en una venta independiente, vinculada al pedido y a la entrega correspondiente. La venta incluirá solamente las cantidades efectivamente entregadas.
+
+Se conservarán los precios aceptados para esa entrega y el snapshot económico de la venta. Los cobros podrán ser totales o parciales, conforme a las reglas generales ya aprobadas. El pedido mantendrá el historial de todas las entregas y ventas vinculadas.
+
+La conversión será idempotente: una misma entrega no podrá generar más de una venta. Los reintentos no duplicarán ventas, movimientos de stock ni movimientos financieros. La aceptación del pedido no generará automáticamente una venta ni un cobro.
+
+Los detalles de restricciones, claves únicas y transacciones se resolverán en el diseño PostgreSQL.

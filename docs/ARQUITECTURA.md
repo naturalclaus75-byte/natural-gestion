@@ -440,3 +440,10 @@ WhatsApp y correo requerirán configuración válida del canal y destinatarios a
 
 Esta decisión define los canales disponibles y seleccionables, no implica que las integraciones o el motor de alertas estén implementados.
 La arquitectura deberá desacoplar la detección de alertas de la entrega multicanal mediante una cola/outbox o mecanismo equivalente. Cada canal tendrá adaptador, control de disponibilidad, reintentos acotados, idempotencia y observabilidad. La indisponibilidad de correo o WhatsApp no deberá bloquear la generación ni la persistencia de la alerta.
+
+
+## Decisión confirmada: niveles de severidad de alertas
+
+El motor de alertas clasificará cada alerta en uno de cuatro niveles: informativa, advertencia, alta o crítica. La evaluación utilizará reglas versionadas y configurables, con valores predeterminados seguros. La severidad deberá permanecer independiente de los canales y estados de entrega: un fallo de notificación no reduce la severidad. Las reclasificaciones se conservarán de forma trazable y no alterarán el evento de auditoría de origen.
+
+Esta decisión es documental y no implica implementación.

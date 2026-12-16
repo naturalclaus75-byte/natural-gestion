@@ -117,6 +117,17 @@ Estados: borrador → despachada/en tránsito → recibida parcial o totalmente 
 - Los canjes deben validar y descontar el saldo compartido de forma transaccional para impedir que dos sucursales consuman simultáneamente los mismos puntos.
 - La operatoria offline deberá encolar los movimientos con identificadores idempotentes y conciliar el saldo compartido al sincronizar; la resolución de concurrencia se definirá en el diseño técnico de sincronización.
 
+## 8.1. Vencimiento de puntos del Club
+
+**Decisión confirmada:** los puntos vencerán por antigüedad de cada lote de acreditación, no por inactividad global del socio.
+
+- Cada acreditación constituye un lote identificable, con fecha de generación, cantidad original, saldo remanente y fecha de vencimiento.
+- El plazo predeterminado será de 12 meses y podrá configurarse por comercio; se conservará el plazo aplicado al crear cada lote.
+- Al utilizar puntos, se consumirán primero los lotes con vencimiento más próximo (FEFO); a igualdad de vencimiento, los más antiguos.
+- El socio podrá consultar saldo disponible y puntos próximos a vencer.
+- Cada vencimiento generará un movimiento auditable en el ledger, vinculado al lote y con sucursal/fecha de procesamiento.
+- Los vencimientos y consumos deberán ser transaccionales e idempotentes.
+
 ## 9. Usuarios, roles y permisos
 
 ### Roles iniciales sugeridos
@@ -214,14 +225,14 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Transferencias | Decisión confirmada: despacho y recepción obligatorios; sin transferencia inmediata; recepción parcial y diferencias auditadas |
 | Cajas | Independientes por sucursal; una sola sesión abierta por caja, sin aperturas simultáneas desde distintos dispositivos (decisión confirmada) |
 | Clientes | Compartidos por comercio |
-| Club | Decisión confirmada: programa, socios, puntos, reglas y recompensas compartidos; acumular, consultar y canjear en cualquier sucursal; movimientos identifican sucursal |
+| Club | Decisión confirmada: programa, socios, puntos, reglas y recompensas compartidos; acumular, consultar y canjear en cualquier sucursal; movimientos identifican sucursal; vencimiento por lote, 12 meses predeterminados y configurable por comercio |
 | Informes | Por sucursal o consolidados |
 | Android offline | Decisión confirmada para primera versión: consulta de productos/clientes/precios y stock sincronizados; registro offline de ventas y cobros; cola idempotente. Compras, transferencias, ajustes de inventario y canjes del Club quedan para etapas posteriores |
 | Anulaciones | Reversiones auditadas; no borrado destructivo |
 
 ## 15. Decisiones que requieren validación del usuario
 
-Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
+Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual, incluido el vencimiento de puntos por lote. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

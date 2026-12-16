@@ -709,3 +709,9 @@ Una venta admite múltiples pagos y cada pago puede utilizar un medio distinto. 
 - **Saldo pendiente:** importe documental todavía no cancelado, derivado de las aplicaciones y créditos válidos; no es un importe editable independiente.
 
 Las restricciones transaccionales impedirán aplicar más importe del disponible del pago/anticipo y más importe que el saldo de la obligación, excepto excedentes expresamente convertidos en crédito del cliente. Las aplicaciones parciales y múltiples serán válidas. Toda reversión conservará el pago y la aplicación originales y generará compensaciones auditables. La condición de la venta se deriva: sin aplicaciones = pendiente; aplicación parcial = parcialmente pagada; saldo cero = pagada.
+
+
+
+## Decisión confirmada: uso de anticipos y saldos a favor de clientes
+
+Los anticipos y créditos no aplicados solo podrán utilizarse para futuras compras del mismo cliente dentro del mismo comercio. No serán reembolsables en efectivo, transferibles a otro cliente ni convertibles en movimientos de salida de caja. El modelo conservará el pago/anticipo original y sus aplicaciones como registros separados; el saldo disponible será una proyección del crédito recibido menos sus aplicaciones y reversiones válidas. Cada aplicación deberá referenciar el documento de compra/venta de destino, importe, fecha, usuario y sucursal. El crédito no utilizado permanece en la cuenta corriente del cliente.

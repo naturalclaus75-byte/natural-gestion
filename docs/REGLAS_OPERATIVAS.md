@@ -266,3 +266,17 @@ Estas reglas son una base de diseño, no una declaración de funciones implement
 
 Los algoritmos de ordenamiento, bloqueo, conciliación de concurrencia y resolución automática por tipo de operación se definirán durante el diseño técnico; esta decisión establece el comportamiento funcional esperado, no una implementación ya realizada.
 
+## 12.1. Devoluciones de ventas
+
+**Decisión confirmada:** las devoluciones deberán vincularse siempre con la venta original y con los renglones devueltos. Se admitirán devoluciones totales o parciales, sin superar las cantidades efectivamente vendidas menos devoluciones anteriores.
+
+- La devolución registrará productos, cantidades, importes y condiciones correspondientes a los renglones originales.
+- La mercadería solo incrementará el stock después de confirmar su recepción física. El movimiento se registrará en la sucursal donde se recibe la devolución, que no necesariamente tiene que ser la sucursal de la venta original; cualquier diferencia de sucursal deberá quedar identificada y auditada.
+- El reintegro al cliente se registrará como movimiento financiero separado, con importe, fecha, usuario, sucursal y medio de devolución. Si no corresponde reintegro, deberá quedar explícita la condición y su motivo.
+- Si la venta generó puntos del Club, se calculará y registrará la reversión que corresponda a los importes devueltos, respetando el ledger, los lotes de acreditación, los consumos ya realizados y los vencimientos. No se borrarán ni reescribirán movimientos previos.
+- La devolución conservará usuario responsable, fecha/hora, sucursal, motivo y vínculo con la venta y sus renglones.
+- Las devoluciones confirmadas no se eliminarán físicamente; cualquier corrección posterior se hará mediante una reversión auditada e idempotente.
+- Los permisos para registrar, aprobar y reintegrar devoluciones se definirán en los casos de uso y matriz de permisos.
+
+La operación deberá ser transaccional en sus efectos sobre documento de devolución, stock, movimientos financieros y puntos. Las reglas para devoluciones de ventas originalmente registradas offline se ajustarán al protocolo de sincronización y conciliación aprobado.
+

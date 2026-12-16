@@ -279,3 +279,9 @@ La decisión funcional confirmada requiere que el diccionario físico contemple,
 **Reglas:** el descuento general se asigna proporcionalmente según importes de renglón previos a ese descuento; los impuestos se calculan por renglón sobre la base posterior a descuentos; se conserva el resultado aplicado y nunca se recalculan documentos históricos por cambios posteriores. El redondeo sigue la política aprobada: ARS a múltiplos de $0,50 para precios unitarios, renglones y totales, empates hacia arriba; otras monedas según su escala habitual.
 
 Las tasas, exenciones y categorías fiscales deben ser configurables por jurisdicción y condición fiscal. No se fija ninguna alícuota ni se presume cumplimiento fiscal argentino en esta etapa. Antes del DDL deben definirse las tablas concretas, claves, restricciones y pruebas de cálculo.
+
+### Restricciones de distribución del descuento general
+
+**Decisión confirmada:** aplicar el método de mayores restos para distribuir el descuento de cabecera entre renglones. Las cuotas se calculan proporcionalmente sobre los importes previos al descuento; la asignación inicial toma la parte entera en unidades de redondeo y las unidades residuales se entregan a los mayores restos fraccionarios. Empates por orden original del renglón. La suma de asignaciones debe ser exactamente igual al descuento de cabecera.
+
+El diccionario físico deberá persistir la asignación efectiva por renglón y permitir verificar mediante validación transaccional que la suma coincide con el total de cabecera. El cálculo debe ser determinista y común a servidor/Android.

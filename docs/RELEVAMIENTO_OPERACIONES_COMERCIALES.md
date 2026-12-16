@@ -467,3 +467,15 @@ Se requiere trazabilidad de generación y entrega, estados por canal, registro d
 Quedan expresamente fuera de esta decisión WhatsApp, SMS y notificaciones push de Android. Su eventual incorporación deberá aprobarse por separado.
 
 Esta definición completa el relevamiento funcional de notificaciones, pero no significa que el módulo esté desarrollado.
+
+## Estados y flujo de pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** el pedido enviado por el cliente recorrerá un flujo con los estados recibido, en revisión, aceptado, rechazado, preparando, listo para retirar o en camino, entregado y cancelado.
+
+El estado recibido indica que el pedido quedó registrado; en revisión, que el comercio verifica disponibilidad y condiciones; aceptado, que confirma que puede atenderlo; rechazado, que no puede atenderlo y debe informar el motivo; preparando, que comenzó a armarlo; listo para retirar y en camino representan las etapas logísticas según la modalidad; entregado confirma la recepción por el cliente; cancelado registra la cancelación con su motivo e historial.
+
+Cada transición deberá quedar registrada con fecha/hora y responsable, respetando los permisos. El cliente y el comercio deberán poder consultar el estado correspondiente. Los cambios relevantes podrán generar notificaciones según las preferencias aprobadas.
+
+La aceptación no crea automáticamente una venta ni un cobro. El comercio deberá ejecutar expresamente la conversión a venta, conservando la relación con el pedido de origen y evitando duplicados. Quedan para los casos de uso las transiciones permitidas en detalle, la reserva de stock, los pedidos parciales, las cancelaciones en etapas avanzadas y las condiciones de entrega.
+
+Esta definición es una especificación funcional; no significa que el flujo esté desarrollado.

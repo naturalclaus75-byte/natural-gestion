@@ -598,3 +598,12 @@ El modelo deberá distinguir la apertura confirmada por servidor, los movimiento
 La apertura deberá registrarse online en una transacción que garantice una única sesión abierta por caja. Una sesión abierta puede recibir operaciones offline; estas deberán quedar vinculadas a su identificador de sesión ya confirmado. El cierre offline conservará el arqueo y el conjunto/posición de secuencia local al cerrar. La siguiente apertura quedará bloqueada hasta que el servidor procese el cierre anterior.
 
 El esquema deberá permitir identificar movimientos pendientes, cierres pendientes y diferencias de conciliación sin reescribir los asientos originales. El procesamiento del cierre y de sus movimientos deberá ser idempotente y transaccional. Se deberá definir una restricción única o mecanismo equivalente para impedir sesiones abiertas concurrentes por caja, incluso ante solicitudes simultáneas. Los conflictos deberán tener responsable, estado, resolución y auditoría. Estos requisitos no constituyen DDL ni implementación.
+
+
+## Requisitos del modelo: vigencia de suscripción y operaciones offline
+
+El modelo deberá conservar el historial de estados de suscripción, períodos de vigencia, suspensiones, reactivaciones, motivo/categoría, fecha efectiva, fecha de registro y actor/proceso que realizó el cambio. La última confirmación de estado entregada a cada dispositivo deberá poder identificarse con versión, fecha/hora de emisión y vigencia de la política de gracia.
+
+Cada operación offline deberá conservar fecha/hora declarada por el dispositivo, secuencia local, dispositivo, usuario, comercio, sucursal y fecha/hora de recepción del servidor. El servidor deberá poder evaluar la operación contra el estado de suscripción efectivo en el momento relevante, diferenciando operaciones ya registradas antes de una suspensión de las nuevas operaciones intentadas después de que el dispositivo recibió el bloqueo.
+
+La política aprobada establece un máximo de 72 horas desde la última confirmación válida para crear nuevas operaciones offline. Cumplido ese plazo, el cliente bloquea nuevas operaciones hasta verificar online. Las operaciones previamente encoladas se conservan y se someten a validación; no se eliminan por el bloqueo. El esquema deberá soportar auditoría de decisiones, rechazos, conflictos y reactivaciones, así como detección de desvíos del reloj del dispositivo. Estos requisitos no constituyen DDL ni implementación.

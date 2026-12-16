@@ -109,7 +109,7 @@ En ambos casos se revierten los puntos acreditados y se eliminan físicamente lo
 
 ### Implicancias para NaturalGestion
 
-NaturalGestion no debería replicar la eliminación física. Se recomienda conservar documentos y renglones, con estados explícitos (borrador, confirmada, parcialmente cobrada, cobrada, anulada) y eventos de reversión de inventario/finanzas. La anulación debe exigir motivo, usuario, fecha y sucursal, y ser idempotente.
+**Decisión confirmada para NaturalGestion:** no se permitirá eliminar físicamente ventas ni ninguna otra operación confirmada (compras, cobros, movimientos de inventario, transferencias, ajustes u otros documentos). Se conservarán cabeceras y renglones con estados explícitos; la anulación o corrección generará eventos y movimientos compensatorios enlazados al original. Se registrarán usuario responsable, fecha/hora, sucursal y motivo, y la reversión será idempotente. Los efectos sobre stock, saldos financieros y puntos del Club se compensarán sin borrar el historial. Las reglas específicas de permisos y condiciones se detallarán por tipo de operación.
 
 ## 4. Inventario y movimientos
 

@@ -434,3 +434,17 @@ La matriz describe requisitos; no representa tablas o restricciones ya implement
 | Precisión pendiente | Zona horaria/instante de corte y tratamiento de pagos parciales o múltiples documentos. | Definir antes del DDL y cubrir con pruebas de límites y concurrencia. |
 
 La matriz describe requisitos; no representa tablas o restricciones ya implementadas.
+
+
+## Promesas de pago: cumplimiento íntegro y pagos parciales
+
+| Elemento | Regla funcional confirmada | Control para el diseño físico |
+|---|---|---|
+| Cumplimiento | Solo se considera «Cumplida» cuando está cubierto el 100 % del importe comprometido mediante pagos reales registrados y aplicados. | Comparar el importe comprometido con pagos válidamente imputados a la promesa. |
+| Pago parcial | No cumple ni libera la promesa activa. | Mantener la promesa activa hasta completar el importe o alcanzar la fecha prevista. |
+| Fecha prevista | Si al llegar la fecha queda importe comprometido sin cubrir, pasa a «Incumplida». | Proceso idempotente y seguro ante concurrencia con cobros. |
+| Efecto del cobro parcial | Reduce la deuda por el importe efectivamente cobrado, según su aplicación válida. | Mantener separados promesa, pago y aplicación; evitar doble contabilización. |
+| Importe prometido | Se conserva como dato histórico original. | No sobrescribir el compromiso por el importe parcial abonado. |
+| Imputación | Pendiente definir el detalle para promesas asociadas a varios documentos. | Especificar asignación y conciliación antes del DDL. |
+
+La matriz describe requisitos; no representa tablas o restricciones ya implementadas.

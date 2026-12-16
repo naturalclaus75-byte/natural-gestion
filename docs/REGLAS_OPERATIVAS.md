@@ -177,7 +177,18 @@ Quedan fuera del alcance offline de la primera versión: compras, transferencias
 - Los informes financieros distinguen ventas, cobros, cuentas pendientes, devoluciones y anulaciones.
 - Los totales deben poder rastrearse hasta las operaciones que los componen.
 
-## 12. Auditoría y trazabilidad
+## 12. Anulaciones y reversiones
+
+**Decisión confirmada:** ninguna operación confirmada podrá eliminarse físicamente. Las ventas, compras, cobros, movimientos de inventario, transferencias, ajustes y demás documentos confirmados conservarán su registro original.
+
+- La anulación o corrección se realizará mediante un evento de anulación y los movimientos compensatorios que correspondan, enlazados con la operación original.
+- Se conservarán usuario responsable, fecha/hora, sucursal, motivo y autorización cuando corresponda.
+- Los movimientos financieros, de stock y de puntos del Club se revertirán mediante asientos compensatorios; no se borrarán ni reescribirán los movimientos originales.
+- La operación original quedará identificada con su estado (por ejemplo, anulada o parcialmente revertida) y seguirá disponible para consulta y auditoría.
+- La reversión debe ser idempotente para impedir que un reintento genere compensaciones duplicadas.
+- Las reglas específicas de qué operaciones pueden anularse, los plazos y los permisos se detallarán por tipo de documento.
+
+## 13. Auditoría y trazabilidad
 
 Registrar al menos:
 - usuario y membresía que ejecutaron la acción;
@@ -190,7 +201,7 @@ Registrar al menos:
 
 No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las auditorías no deben poder ser editadas por usuarios operativos.
 
-## 13. Matriz de decisiones propuestas
+## 14. Matriz de decisiones propuestas
 
 | Tema | Propuesta inicial |
 |---|---|
@@ -208,7 +219,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Android offline | Decisión confirmada para primera versión: consulta de productos/clientes/precios y stock sincronizados; registro offline de ventas y cobros; cola idempotente. Compras, transferencias, ajustes de inventario y canjes del Club quedan para etapas posteriores |
 | Anulaciones | Reversiones auditadas; no borrado destructivo |
 
-## 14. Decisiones que requieren validación del usuario
+## 15. Decisiones que requieren validación del usuario
 
 Las decisiones operativas enumeradas en este documento ya fueron confirmadas para el alcance actual. Las cuestiones de detalle técnico que aún requieran definición se resolverán durante el diseño de sincronización y la especificación de casos de uso.
 

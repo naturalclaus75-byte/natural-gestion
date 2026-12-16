@@ -316,3 +316,13 @@ El modelo relacional deberá representar separadamente:
 - **Receivables/document balances:** saldo pendiente derivado de documentos y aplicaciones; evitar duplicar saldos autoritativos editables.
 
 Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicarse a varias ventas; un pago puede conservar una parte sin aplicar como crédito. Las FK compuestas deben garantizar mismo comercio y titular/documento compatible. Constraints y transacciones deben impedir sobreaplicar el saldo de pago/crédito o la obligación. El excedente de un cobro solo se admite si se convierte explícitamente en crédito. Deben contemplarse aplicaciones parciales, reversión compensatoria, idempotencia y concurrencia. Los nombres son conceptuales y deberán cerrarse en el diccionario físico.
+
+
+
+## Decisión confirmada: restricción de uso de créditos de clientes
+
+- Los anticipos y saldos a favor de clientes solo se pueden aplicar a futuras compras del mismo cliente y comercio.
+- No se permite reembolsar ese crédito en efectivo, transferirlo a otro cliente ni generar una salida de caja para cancelarlo.
+- El saldo disponible se deriva de los anticipos/pagos recibidos menos las aplicaciones y reversiones válidas.
+- Cada aplicación referencia el pago de origen y el documento de destino, y conserva comercio, sucursal, usuario, fecha e importe.
+- La restricción debe validarse en servidor y en las operaciones online; cualquier operación offline futura deberá respetarla al sincronizar.

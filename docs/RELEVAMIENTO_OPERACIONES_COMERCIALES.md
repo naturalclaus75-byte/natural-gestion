@@ -394,3 +394,13 @@ Se permitirá compartir el pedido mediante WhatsApp, manteniendo además el regi
 
 Este acuerdo es una especificación funcional y no significa que el catálogo online o la gestión de pedidos estén implementados.
 
+## Entrega y retiro de pedidos del catálogo
+
+**Decisión confirmada para NaturalGestion:** el comercio podrá habilitar retiro en sucursal, envío a domicilio o ambas modalidades.
+
+En modalidad de retiro, el cliente seleccionará la sucursal donde desea retirar el pedido. En modalidad de envío, informará dirección y datos necesarios para coordinar la entrega. El pedido conservará la modalidad y los datos seleccionados/informados, incluso si luego se modifican los datos del cliente o las opciones logísticas del comercio.
+
+Al revisar y aceptar el pedido, el comercio podrá confirmar las condiciones de entrega o retiro. Esta aceptación no crea automáticamente una venta ni un cobro. La conversión a venta, reserva de stock, costos de envío, zonas cubiertas, horarios y estados logísticos detallados quedan pendientes de definición específica.
+
+Este acuerdo es una especificación funcional y no significa que la logística de pedidos esté implementada.
+

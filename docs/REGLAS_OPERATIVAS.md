@@ -613,3 +613,12 @@ La duración exacta de avisos previos, cantidad de renovaciones y tratamiento de
 El costo de envío deberá mostrarse separado del importe de los productos y conservarse en el pedido. Cuando el pedido se convierta total o parcialmente en una o varias ventas, el importe de envío aplicado deberá quedar registrado de forma trazable, sin duplicarlo por cada entrega o conversión. La asignación del costo de envío entre entregas/ventas parciales se definirá en los casos de uso.
 
 Las reglas, importes, zonas, mínimos, vigencias y sucursales alcanzadas serán configurables por el comercio. Los cambios de configuración no modificarán retroactivamente pedidos ya recibidos o aceptados: cada pedido conservará un snapshot de las condiciones de envío informadas al cliente.
+
+
+## Política de ventas offline con bloqueo de stock negativo
+
+**Decisión confirmada:** cuando el comercio tenga activado el bloqueo de ventas con stock insuficiente, Android podrá registrar una venta offline únicamente si el stock local sincronizado indica disponibilidad suficiente para las cantidades vendidas. El dispositivo deberá identificar que la validación se realizó con información local potencialmente desactualizada y conservar la versión/fecha de sincronización del stock utilizado.
+
+Al sincronizar, el servidor volverá a validar la disponibilidad considerando las operaciones ya aceptadas y la concurrencia entre dispositivos. Si otra operación concurrente consumió el stock y la venta offline produciría un saldo negativo, la venta quedará en estado de conflicto/revisión y no se confirmará ni se descartará automáticamente. Se conservarán íntegramente la operación local, su identidad idempotente y los datos necesarios para que un usuario autorizado resuelva el conflicto.
+
+Si el comercio permite stock negativo, las ventas offline continuarán y el saldo negativo se registrará en la sucursal correspondiente. Esta política es uniforme para todas las sucursales del comercio. La validación local reduce el riesgo, pero no garantiza impedir faltantes cuando varios dispositivos venden simultáneamente sin conexión.

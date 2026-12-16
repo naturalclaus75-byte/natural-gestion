@@ -315,3 +315,15 @@ Las notas de crédito y los reintegros se registrarán mediante movimientos fina
 La confirmación no amplía el alcance offline inicial: los pagos a proveedores, anticipos y aplicaciones de créditos offline quedan pendientes de una decisión y diseño específicos.
 
 Esta es una regla funcional acordada; no significa que los módulos de compras, pagos o cuenta corriente estén implementados.
+
+## Medios de pago y conciliación
+
+**Decisión confirmada para NaturalGestion:** los medios de pago se configurarán una sola vez a nivel comercio y podrán habilitarse o deshabilitarse por sucursal. El catálogo inicial incluirá efectivo, transferencias bancarias, tarjetas de débito y crédito, billeteras virtuales, cheques y medios personalizados.
+
+El sistema distinguirá los importes disponibles inmediatamente de aquellos pendientes de acreditación. En consecuencia, registrar un cobro con tarjeta o billetera no significará necesariamente que el dinero ya esté disponible en la cuenta bancaria o caja.
+
+Para medios con liquidación posterior se registrarán las liquidaciones del operador, vinculadas con los cobros originales. La conciliación permitirá comparar importe bruto, comisiones, retenciones, ajustes e importe neto efectivamente acreditado, conservando fechas previstas y reales, referencias externas y diferencias pendientes.
+
+Las comisiones y diferencias se registrarán como conceptos independientes, sin modificar los cobros originales. Los informes mostrarán por separado cobros registrados, fondos pendientes, acreditaciones efectivas, comisiones y diferencias. Los movimientos de caja y fondos conservarán su sucursal de origen.
+
+Esta es una regla funcional acordada; no significa que la configuración de medios ni la conciliación estén implementadas.

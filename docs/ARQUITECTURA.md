@@ -298,3 +298,10 @@ No se preparará un tercer recordatorio cuando termine el período de gracia y l
 ## Requisito arquitectónico: seguimiento de promesas de pago
 
 La aplicación deberá ofrecer registro y consulta de promesas de pago, con importe y fecha prevista, asociadas al cliente y opcionalmente a los documentos/saldos indicados. El registro será una entidad de seguimiento separada del flujo de cobros y no podrá alterar saldos contables. Las modificaciones deberán ser auditables y sincronizables de forma idempotente. Las reglas de vencimiento, mora y crédito no deben modificarse por registrar una promesa; cualquier efecto adicional requerirá una decisión funcional explícita.
+
+
+## Decisión funcional: promesas incumplidas sin notificación automática
+
+La arquitectura no deberá disparar alertas automáticas por el mero incumplimiento de la fecha prevista de una promesa de pago. La consulta y seguimiento del estado quedarán disponibles para usuarios autorizados. Los procesos de mora, vencimiento y bloqueo de crédito continuarán basándose en las fechas y reglas de los saldos/documentos, nunca en la promesa. No se requiere un servicio de notificaciones para este evento.
+
+Definición documental; no existe implementación asociada.

@@ -727,3 +727,9 @@ La aplicación de crédito de cliente se realizará por el menor valor entre el 
 ## Decisión confirmada: pagos mixtos por documento de compra
 
 El modelo admitirá múltiples componentes de cancelación para una misma compra: aplicación de crédito/anticipo del cliente y uno o varios pagos nuevos con distintos medios. Las aplicaciones de crédito y los pagos recibidos seguirán siendo entidades relacionadas pero diferenciadas. La suma de las aplicaciones y pagos imputados no podrá superar el saldo pendiente del documento. Cada componente conservará su snapshot del medio de pago y su trazabilidad; el remanente de crédito no aplicado continuará disponible para el cliente.
+
+
+
+## Decisión confirmada: cuenta corriente de clientes y ventas sin pago inicial
+
+El modelo permitirá confirmar una venta sin pagos ni aplicaciones de crédito al momento de emitirla. El total pendiente se registrará en la cuenta corriente del cliente y se reducirá mediante cobros/aplicaciones posteriores. Debe distinguirse el documento de venta, el saldo de cuenta por cobrar, los pagos recibidos y las aplicaciones de esos pagos. Se conservarán snapshots del documento y un ledger auditable; el estado de cancelación se deriva de importes aplicados y reversiones válidas. Los límites, autorizaciones y evaluación de crédito quedan sujetos a configuración y definición posterior.

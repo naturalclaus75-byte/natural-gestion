@@ -316,3 +316,12 @@ La resolución es documental y no implica DDL ni lógica implementada.
 **Pendiente:** definir qué estados (por ejemplo, cumplida, cancelada o incumplida) son terminales y liberan la posibilidad de registrar una nueva promesa. Antes del DDL deberán probarse altas concurrentes desde sucursales distintas y transiciones de estado.
 
 La resolución es documental y no implica DDL ni lógica implementada.
+
+
+## Hallazgo/resolución: transición automática de promesa a «Incumplida»
+
+**Decisión confirmada:** al llegar la fecha prevista sin que se haya registrado el pago correspondiente, la promesa pasará automáticamente a «Incumplida». Dejará de considerarse activa y permitirá registrar una nueva promesa para el cliente. No se generará alerta ni efecto financiero; tampoco se modificarán saldo, vencimiento original, mora o bloqueo de crédito.
+
+**Controles y pruebas previos al DDL:** idempotencia del proceso, carrera entre pago y cambio de estado, carrera entre transición y alta de nueva promesa, preservación del historial y ausencia de movimientos/notificaciones colaterales. Queda por definir el instante de corte y zona horaria, y el tratamiento de pagos parciales o promesas vinculadas a varios documentos.
+
+La resolución es documental y no implica DDL ni lógica implementada.

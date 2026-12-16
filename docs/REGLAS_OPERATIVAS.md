@@ -690,13 +690,13 @@ La moneda funcional no podrá cambiarse si existen operaciones confirmadas sin u
 
 ## 16. Precisión de cantidades, precios, costos y redondeo
 
-**Decisión confirmada:** se adopta una política de precisión interna y redondeo monetario explícito, sin asumir que todas las monedas utilizan dos decimales.
+**Decisión confirmada:** se adopta una política de precisión interna y redondeo monetario explícito. Para comercios cuya moneda funcional sea el peso argentino (ARS), el redondeo comercial se realiza al múltiplo de $0,50 más cercano y se aplica tanto a precios unitarios como a importes de renglón y totales. Los empates exactos se redondean hacia arriba. Para las demás monedas se utiliza la escala monetaria habitual definida para cada moneda, con redondeo al valor representable más cercano y empates hacia arriba.
 
 - **Cantidades:** la precisión de captura y almacenamiento se definirá por unidad de medida. Para unidades de peso y volumen, la referencia inicial será de hasta 3 decimales; el modelo permitirá mayor precisión interna cuando la unidad, el instrumento de medición o una operación lo requiera. No se truncarán cantidades válidas por una limitación genérica.
 - **Precios unitarios y costos:** se conservarán internamente hasta 4 decimales como precisión inicial, con capacidad técnica para mayor precisión cuando sea necesario. La presentación podrá mostrar menos decimales según la configuración y el contexto, sin alterar el valor almacenado.
-- **Importes monetarios:** se redondearán a la escala admitida por la moneda funcional configurada para el comercio. La escala se obtendrá de la definición de moneda; no se supondrán dos decimales para todas las monedas.
+- **Importes monetarios:** en ARS, precios unitarios, importes de cada renglón y total final del documento se redondean al múltiplo de $0,50 más cercano; si el valor queda exactamente a mitad de camino, se redondea hacia arriba. Ejemplos: $125,12 → $125,00; $125,25 → $125,50; $125,75 → $126,00. En otras monedas se redondea según la escala monetaria habitual de su definición, también con empates hacia arriba.
 - **Cálculos intermedios:** descuentos, impuestos, márgenes, recargos, prorrateos y costos unitarios conservarán precisión interna suficiente. No se redondeará prematuramente cada operación intermedia.
-- **Documentos:** los importes de renglón y los totales se calcularán con una política uniforme y reproducible. La especificación técnica deberá fijar en qué puntos se redondea cada concepto y cómo se reconcilian los renglones con el total del documento.
+- **Documentos:** primero se aplica el redondeo comercial al precio unitario; luego se calcula y redondea el importe de cada renglón; finalmente se calcula y redondea el total del documento, incluidos los conceptos globales que correspondan. La implementación deberá mostrar y registrar cualquier ajuste de redondeo necesario para que el total sea conciliable con el detalle.
 - **Trazabilidad:** se conservarán los valores unitarios, cantidades, descuentos, impuestos informativos, moneda y resultados aplicados como snapshots del documento. Cambios posteriores de configuración no recalculan documentos históricos.
 - **Validación:** antes del DDL se definirán el modo exacto de redondeo, las reglas de cálculo por línea/documento y las tolerancias de conciliación.
 

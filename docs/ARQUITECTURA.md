@@ -275,3 +275,8 @@ La arquitectura admitirá ventas entregadas sin cobro inicial, registrando el im
 La política de crédito se configura por comercio y cliente y se comparte entre sus sucursales. Antes de confirmar una venta a crédito, el backend evalúa la exposición consolidada del cliente (saldo pendiente vigente más el nuevo importe financiado, menos pagos y créditos aplicados). Si la operación alcanza o supera el límite, se bloquea para el usuario común y solo puede continuar mediante autorización de un usuario con permiso especial.
 
 La excepción es puntual: no aumenta ni reemplaza el límite configurado. Se registra como evento auditable relacionado con la venta y conserva el autorizador, el motivo, el límite y la exposición evaluados, la sucursal y la fecha/hora del servidor. La verificación y la confirmación deben compartir una transacción o mecanismo de serialización que impida autorizaciones eludidas por ventas simultáneas entre sucursales. Una operación offline no puede presumir una autorización central ni confirmar una excepción sin validación del servidor.
+
+
+## Aclaración confirmada: herencia de límites de crédito
+
+La configuración de crédito tendrá un límite general predeterminado por comercio y permitirá excepciones particulares por cliente. La resolución del límite efectivo será: límite particular vigente del cliente, si existe; en caso contrario, límite general del comercio. Modificar el valor general solo afectará a clientes que lo hereden. La aplicación debe mostrar el origen del valor y conservar historial/versionado de cambios. El límite y la exposición se comparten entre todas las sucursales.

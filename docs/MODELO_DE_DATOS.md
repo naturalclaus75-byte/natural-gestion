@@ -452,3 +452,11 @@ Al momento del envío se conservará una instantánea de los datos relevantes mo
 
 El diseño detallado de estados, entrega/retiro, conversión de pedido aceptado en venta, reserva de stock, expiración y tratamiento de pedidos cuando el comercio desactive el catálogo queda pendiente de casos de uso y decisiones específicas. Esta especificación no constituye tablas ni funcionalidad implementada.
 
+## Modalidad de entrega o retiro de pedidos
+
+El pedido web deberá conservar la modalidad seleccionada por el cliente: retiro en sucursal o envío a domicilio. El comercio podrá habilitar una o ambas modalidades.
+
+Para retiro, el pedido identificará la sucursal seleccionada. Para envío, conservará la dirección y los datos de entrega informados por el cliente. Estos datos deberán quedar asociados al pedido como una instantánea, de modo que cambios posteriores en la ficha del cliente o en la configuración logística no alteren el pedido histórico.
+
+Al aceptar el pedido, el comercio podrá confirmar sus condiciones de entrega/retiro. La aceptación no crea por sí sola una venta, cobro, reserva ni movimiento de stock. Los estados logísticos, tarifas, zonas, horarios, modificación de modalidad y eventual reserva de stock se definirán en casos de uso posteriores. Esta sección documenta reglas funcionales; no constituye un esquema físico implementado.
+

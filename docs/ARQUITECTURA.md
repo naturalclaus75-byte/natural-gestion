@@ -200,3 +200,12 @@ La recepción puede ser parcial. Las cantidades no recibidas permanecen en trán
 La configuración del comercio incluye una moneda funcional principal, con ARS como valor predeterminado para Argentina. En v1, ventas, compras, caja y cuentas corrientes usan esa moneda; cada documento persiste su código de moneda y snapshots originales. No se habilitan operaciones multimoneda, conversiones ni diferencias de cambio en esta etapa.
 
 El backend validará que los documentos nuevos usen la moneda funcional vigente. Cambiarla requiere un proceso administrativo explícito, autorización, fecha de vigencia y auditoría; nunca reexpresa operaciones anteriores de forma automática. La representación monetaria y las reglas de redondeo se parametrizarán según moneda y tipo de importe. El diseño deja abierta una futura extensión multimoneda.
+
+## Precisión numérica y consistencia de importes
+
+**Decisión confirmada:** la arquitectura utilizará precisión decimal exacta para cantidades, precios, costos e importes financieros. La escala monetaria se resolverá según la moneda funcional del comercio, sin asumir dos decimales universales.
+
+La precisión de cantidades dependerá de la unidad de medida (referencia inicial de hasta 3 decimales para peso/volumen, con mayor precisión interna cuando sea necesario). Precios y costos unitarios conservarán hasta 4 decimales internos como referencia inicial, ampliables cuando el dominio lo requiera. Los cálculos intermedios mantendrán precisión suficiente y no redondearán prematuramente.
+
+Los límites de redondeo de renglones y documentos deberán ser deterministas e idénticos en backend y Android offline. La regla exacta de desempate, secuencia de redondeo y tolerancias se definirá antes del DDL y se cubrirá con pruebas compartidas para impedir diferencias entre dispositivos, servidor e informes. Los documentos conservarán snapshots inmutables de los valores aplicados.
+

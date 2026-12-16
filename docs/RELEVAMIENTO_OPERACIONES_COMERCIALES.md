@@ -382,3 +382,15 @@ Los gastos y pagos confirmados no se eliminarán ni reescribirán. Las correccio
 
 Este acuerdo es una especificación funcional; no significa que el módulo de gastos esté implementado.
 
+## Catálogo online y pedidos web
+
+**Decisión confirmada para NaturalGestion:** cada comercio podrá activar o desactivar su catálogo online y decidir qué productos publica. La publicación será explícita por producto; los artículos no habilitados no aparecerán al público.
+
+El catálogo podrá presentar fotografías, descripciones, presentaciones, precios y disponibilidad. El cliente deberá elegir la sucursal o modalidad de atención que utilizará para que el sistema determine el contexto de precio y disponibilidad. Se aplicará la política de precios ya confirmada: excepción vigente de sucursal para el producto, cuando exista; de lo contrario, precio general del comercio.
+
+El carrito enviado se registrará como pedido pendiente de revisión, nunca como venta automática. El comercio deberá revisar disponibilidad y condiciones y podrá aceptar o rechazar el pedido. El pedido conservará una instantánea de productos, presentaciones, cantidades y precios que se mostraron al cliente al enviarlo, sin recalcularse por cambios posteriores.
+
+Se permitirá compartir el pedido mediante WhatsApp, manteniendo además el registro y la gestión del pedido dentro de NaturalGestion. Quedan para una definición posterior los estados detallados, la logística de entrega/retiro, la reserva de existencias y el procedimiento para convertir un pedido aceptado en venta.
+
+Este acuerdo es una especificación funcional y no significa que el catálogo online o la gestión de pedidos estén implementados.
+

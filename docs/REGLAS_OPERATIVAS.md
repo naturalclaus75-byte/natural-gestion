@@ -497,3 +497,11 @@ La producción confirmada descontará del stock de la sucursal los ingredientes 
 Cada operación conservará la trazabilidad entre receta, ingredientes, cantidades consumidas, mermas, producto elaborado, costo calculado, sucursal, usuario y fecha/hora. Los movimientos de stock y costos serán auditables; las correcciones se realizarán mediante movimientos compensatorios, sin alterar operaciones confirmadas. La gestión de existencias y producción será independiente por sucursal.
 
 El detalle de versiones de recetas, rendimientos, unidades, permisos, producción parcial y tratamiento de diferencias se precisará en los casos de uso. Este acuerdo es una especificación funcional y no significa que combos, recetas o producción estén implementados.
+
+## Fotografías y archivos adjuntos
+
+**Decisión confirmada para NaturalGestion:** el sistema permitirá almacenar fotografías de productos para fichas y catálogo, logotipos e imágenes del comercio, comprobantes de compras y gastos, documentos asociados a clientes y proveedores cuando corresponda, y archivos vinculados a operaciones específicas.
+
+Cada archivo quedará asociado al comercio propietario y, cuando corresponda, a la entidad, sucursal u operación relacionada. El acceso respetará los permisos del usuario y el aislamiento entre comercios. Se conservarán los vínculos y metadatos necesarios para identificar el archivo, su tipo, origen y registro asociado.
+
+Los archivos deberán incluirse en la política de copias de seguridad y recuperación, manteniendo consistencia con los registros de base de datos. El diseño técnico definirá almacenamiento, límites de tamaño y formatos, versiones, eliminación lógica/física, retención, seguridad y entrega de archivos. Este acuerdo es una especificación funcional; no significa que la gestión de archivos esté implementada.

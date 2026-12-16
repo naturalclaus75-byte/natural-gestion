@@ -155,7 +155,7 @@ Modelar recetas/versiones, órdenes de producción, consumos y productos termina
 
 ### Implicancias para NaturalGestion
 
-Los clientes deben ser compartidos dentro del comercio y no duplicarse por sucursal salvo decisión funcional posterior. Los proveedores también pertenecen al comercio. Deben contemplarse identificadores externos, normalización de teléfono y detección de duplicados sin fusionar automáticamente registros.
+**Decisión confirmada:** los clientes tienen una ficha única compartida por todo el comercio; las ventas y demás operaciones conservan la sucursal donde se originaron. El historial del cliente es unificado y su consulta respeta los permisos del usuario. Los proveedores también pertenecen al comercio. Deben contemplarse identificadores externos, normalización de teléfono y detección de duplicados sin fusionar automáticamente registros.
 
 ## 7. Club de Beneficios
 

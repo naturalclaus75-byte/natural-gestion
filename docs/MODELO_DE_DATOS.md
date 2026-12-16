@@ -170,6 +170,14 @@ Los puntos se acreditan conforme a las reglas comunes del programa del comercio.
 
 ## 10. Auditoría, archivos y sincronización
 
+### Alcance offline confirmado para la primera versión Android
+
+Se almacenarán localmente los datos sincronizados necesarios para consultar productos, clientes, precios y stock de las sucursales autorizadas. Sin conexión se permitirá registrar ventas y cobros asociados a ventas. Las ventas conservarán el precio aplicado y la versión de lista utilizada; el stock consultado se identificará como dato de la última sincronización y potencialmente desactualizado.
+
+La cola local registrará cada operación con UUID, dispositivo, usuario, comercio, sucursal, secuencia y clave idempotente. Al recuperar la conexión, ventas y cobros se sincronizarán sin duplicaciones ni modificación retroactiva de sus importes.
+
+**Fuera del alcance offline de la primera versión:** compras, transferencias entre sucursales, ajustes de inventario y canjes del Club. Estas operaciones podrán ejecutarse online y su disponibilidad offline se evaluará en etapas posteriores, después de definir y probar los controles de concurrencia, autorización y conciliación.
+
 - `audit_events`: actor, comercio, sucursal opcional, acción, entidad, identificador, fecha y metadatos permitidos.
 - `files`: metadatos de imágenes/documentos; los objetos se guardan en almacenamiento privado con rutas separadas por comercio.
 - `sync_operations` o outbox local: UUID de operación, comercio, sucursal, dispositivo, secuencia, payload versionado, estado, reintentos y error.
@@ -204,7 +212,7 @@ El contexto del comercio debe establecerse de forma segura y limitada a la trans
 5. ¿Las cajas y cierres serán independientes por sucursal? **Propuesta pendiente de aprobación:** sí.
 6. ¿Los clientes serán compartidos por todo el comercio? **Propuesta pendiente de aprobación:** sí.
 7. **Resuelto:** el Club es compartido por comercio; se acumulan, consultan y canjean puntos en cualquier sucursal. Las reglas, categorías, promociones y recompensas son comunes; cada movimiento identifica la sucursal de origen.
-8. ¿Se permitirá vender desde una sucursal sin conexión y sincronizar más tarde? **Propuesta:** sí, con secuencia local, idempotencia y conciliación de conflictos.
+8. **Resuelto:** Android permitirá consultar productos, clientes, precios y stock sincronizados, y registrar ventas y cobros offline. Las operaciones se encolan y sincronizan con idempotencia. Compras, transferencias, ajustes de inventario y canjes del Club quedan excluidos del modo offline en la primera versión.
 
 ## 14. Criterios de aceptación del diseño
 

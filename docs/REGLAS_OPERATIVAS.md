@@ -487,3 +487,13 @@ Los informes ofrecerán filtros por período y sucursal y, según corresponda a 
 Los informes podrán imprimirse y exportarse a PDF y Excel. Los permisos distinguirán la consulta de información de la autorización para exportarla; se aplicarán además los alcances de sucursal y comercio asignados al usuario. La generación y exportación deberán respetar el aislamiento entre comercios y quedar sujetas a auditoría cuando corresponda.
 
 Este acuerdo es una especificación funcional; no significa que los informes estén implementados. El detalle de indicadores, fórmulas, diseños y permisos por informe se definirá en los casos de uso.
+
+## Combos, recetas y producción
+
+**Decisión confirmada para NaturalGestion:** el sistema permitirá crear combos comerciales integrados por varios productos, con un precio de venta propio, y definir recetas de elaboración con ingredientes y cantidades.
+
+La producción confirmada descontará del stock de la sucursal los ingredientes efectivamente utilizados y registrará el producto elaborado como entrada de inventario. Se podrán registrar mermas y desperdicios durante el proceso, identificando cantidades y motivos. El costo de producción se calculará a partir de los costos vigentes de los ingredientes, respetando el método de valuación seleccionado por el comercio.
+
+Cada operación conservará la trazabilidad entre receta, ingredientes, cantidades consumidas, mermas, producto elaborado, costo calculado, sucursal, usuario y fecha/hora. Los movimientos de stock y costos serán auditables; las correcciones se realizarán mediante movimientos compensatorios, sin alterar operaciones confirmadas. La gestión de existencias y producción será independiente por sucursal.
+
+El detalle de versiones de recetas, rendimientos, unidades, permisos, producción parcial y tratamiento de diferencias se precisará en los casos de uso. Este acuerdo es una especificación funcional y no significa que combos, recetas o producción estén implementados.

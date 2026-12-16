@@ -829,3 +829,8 @@ NaturalGestion permitirá registrar promesas de pago realizadas por clientes, in
 ## Aclaración confirmada: seguimiento de promesas incumplidas sin alerta automática
 
 No se generará una alerta automática cuando llegue la fecha prevista de una promesa de pago y el cliente no haya cumplido. La promesa conservará su estado y sus datos para consulta y seguimiento por los usuarios autorizados. Su incumplimiento no constituye un pago ni modifica el saldo, la fecha de vencimiento original, el cómputo de mora ni las reglas de bloqueo de nuevas ventas a crédito. Cualquier cobro real deberá registrarse y aplicarse por los mecanismos habituales.
+
+
+## Decisión confirmada: una sola promesa activa por cliente
+
+Un cliente no podrá mantener más de una promesa de pago activa simultáneamente dentro del mismo comercio. El sistema deberá impedir el registro o la activación de una segunda promesa mientras exista otra activa para ese cliente. Las promesas anteriores se conservarán para consulta e historial. Los estados que liberan la posibilidad de registrar una nueva promesa deberán precisarse en el diseño detallado del ciclo de vida.

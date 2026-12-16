@@ -249,3 +249,20 @@ Las decisiones operativas enumeradas en este documento ya fueron confirmadas par
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.
+
+## 10.1. Política confirmada de sincronización y conflictos offline
+
+**Decisión confirmada:** al recuperar conexión, Android enviará las operaciones offline pendientes mediante una cola durable y un protocolo idempotente. La sincronización no descartará silenciosamente operaciones ni alterará los importes históricos aceptados.
+
+- Cada operación tendrá un identificador único global y una clave de idempotencia estable, además de comercio, sucursal, usuario, dispositivo, fecha/hora de creación local y contexto/versiones relevantes.
+- El servidor verificará identidad, pertenencia al comercio, permisos vigentes, acceso a la sucursal, estado de las entidades y reglas de negocio antes de aceptar cada operación.
+- Los reintentos con el mismo identificador no podrán duplicar ventas, cobros ni sus efectos asociados.
+- Las ventas y los cobros registrados offline conservarán sus importes, precios, descuentos y demás datos efectivamente aceptados en el dispositivo. La sincronización no los recalculará retroactivamente.
+- Si una operación no puede aplicarse por permisos revocados, sucursal inactiva, referencias incompatibles u otro conflicto, quedará identificada como pendiente de revisión o rechazada con motivo explícito; no se eliminará de la cola sin resolución trazable.
+- El usuario podrá consultar el estado de las operaciones: pendientes, en proceso, sincronizadas, fallidas o que requieren intervención, con detalle del motivo cuando corresponda.
+- La resolución de conflictos financieros, de inventario y de caja deberá respetar las reglas específicas de cada dominio. No se aplicará una política general de «última escritura gana».
+- La política de stock negativo previamente aprobada seguirá rigiendo al conciliar ventas offline; la sincronización deberá registrar los efectos en la sucursal de origen y aplicar la configuración vigente según las reglas de versionado definidas.
+- Toda aceptación, rechazo, reintento y resolución deberá conservar trazabilidad e idempotencia.
+
+Los algoritmos de ordenamiento, bloqueo, conciliación de concurrencia y resolución automática por tipo de operación se definirán durante el diseño técnico; esta decisión establece el comportamiento funcional esperado, no una implementación ya realizada.
+

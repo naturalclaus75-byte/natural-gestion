@@ -773,3 +773,9 @@ Los anticipos y saldos a favor de clientes solo podrán aplicarse como crédito 
 ## Aclaración confirmada: aplicación automática del crédito a compras
 
 Al utilizar un anticipo o saldo a favor, el sistema aplicará automáticamente hasta cubrir el importe total de la compra. Si el crédito disponible supera el importe de la compra, la diferencia permanecerá como saldo a favor en la cuenta corriente del mismo cliente y comercio. No se exigirá que el cliente consuma todo su crédito en una única compra ni se permitirá aplicar más crédito que el total adeudado por esa compra. El remanente no se devuelve ni se transfiere.
+
+
+
+## Decisión confirmada: combinación de crédito y múltiples medios de pago en una compra
+
+Una misma compra podrá cancelarse combinando el saldo a favor del cliente con uno o varios medios de pago. El crédito disponible se aplicará hasta el importe pendiente de la compra; el resto podrá abonarse, en uno o varios pagos, con distintos medios habilitados en la sucursal (por ejemplo, efectivo, transferencia y tarjeta). La suma de crédito aplicado y pagos imputados no podrá superar el total pendiente. Cada componente conservará su medio, importe, fecha, sucursal y referencia, y el crédito no utilizado permanecerá en la cuenta corriente.

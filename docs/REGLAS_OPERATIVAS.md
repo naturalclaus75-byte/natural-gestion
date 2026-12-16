@@ -644,3 +644,15 @@ Al cumplirse las 72 horas sin poder verificar el estado, la aplicación bloquear
 Al sincronizar, el servidor validará cada operación con su fecha/hora de origen, identidad del dispositivo, usuario, comercio y sucursal, y determinará el estado de suscripción aplicable. Una suspensión administrativa o por incumplimiento podrá tener efecto inmediato: al reconectarse y recibir esa condición, el dispositivo deberá impedir nuevas operaciones. Las operaciones registradas antes de recibir la notificación se conservarán para validación y resolución según la vigencia efectiva de la suspensión y las reglas contractuales; no se descartarán automáticamente.
 
 El dispositivo deberá mostrar el momento de la última verificación, el tiempo de gracia restante y el motivo del bloqueo cuando corresponda. El reloj local no será autoridad definitiva para determinar la vigencia: se conservarán marcas temporales del dispositivo y del servidor, y el diseño técnico deberá contemplar manipulación o desajuste del reloj. Esta política no autoriza a continuar indefinidamente sin verificar la suscripción.
+
+
+## Reversión de puntos por anulación de ventas
+
+**Decisión confirmada:** cuando se anule una venta que haya acreditado puntos, el Club generará un movimiento compensatorio vinculado a la venta y a la acreditación originales; nunca borrará ni reescribirá el ledger.
+
+- Si los puntos acreditados siguen disponibles, la reversión los descontará de los lotes correspondientes.
+- Si el socio ya utilizó parte de esos puntos, se descontará lo que permanezca disponible y el importe no recuperable se registrará como saldo de puntos negativo/deuda de puntos.
+- Las acreditaciones futuras compensarán primero el saldo negativo; solo el remanente quedará disponible para canje y se asignará a un nuevo lote con su vencimiento propio.
+- Si los puntos originales ya vencieron, la reversión no los reactivará ni creará un lote nuevo. Se registrará el ajuste compensatorio y, cuando corresponda, el saldo negativo por la parte previamente utilizada.
+
+La reversión deberá ser transaccional e idempotente, conservar cantidades, lotes, fechas, sucursal, usuario, motivo y referencias a la venta/anulación y acreditación originales. Si la anulación es parcial, la reversión de puntos será proporcional a los renglones/cantidades efectivamente anulados según la regla de acumulación aplicada originalmente. Cualquier excepción manual requerirá permiso y auditoría.

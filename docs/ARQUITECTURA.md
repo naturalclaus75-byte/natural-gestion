@@ -203,9 +203,9 @@ El backend validará que los documentos nuevos usen la moneda funcional vigente.
 
 ## Precisión numérica y consistencia de importes
 
-**Decisión confirmada:** la arquitectura utilizará precisión decimal exacta para cantidades, precios, costos e importes financieros. La escala monetaria se resolverá según la moneda funcional del comercio, sin asumir dos decimales universales.
+**Decisión confirmada:** la arquitectura utilizará precisión decimal exacta para cantidades, precios, costos e importes financieros. En ARS, el redondeo comercial se aplica a precios unitarios, importes de renglón y totales al múltiplo de $0,50 más cercano, con empates hacia arriba. Para otras monedas se utiliza la escala monetaria habitual de la moneda, con empates hacia arriba.
 
 La precisión de cantidades dependerá de la unidad de medida (referencia inicial de hasta 3 decimales para peso/volumen, con mayor precisión interna cuando sea necesario). Precios y costos unitarios conservarán hasta 4 decimales internos como referencia inicial, ampliables cuando el dominio lo requiera. Los cálculos intermedios mantendrán precisión suficiente y no redondearán prematuramente.
 
-Los límites de redondeo de renglones y documentos deberán ser deterministas e idénticos en backend y Android offline. La regla exacta de desempate, secuencia de redondeo y tolerancias se definirá antes del DDL y se cubrirá con pruebas compartidas para impedir diferencias entre dispositivos, servidor e informes. Los documentos conservarán snapshots inmutables de los valores aplicados.
+El orden determinista será: redondear el precio unitario, calcular y redondear cada renglón y, por último, calcular y redondear el total del documento. Cualquier ajuste necesario para conciliar detalle y cabecera debe quedar explícito. La misma regla deberá ejecutarse en backend y Android offline y cubrirse con pruebas compartidas para impedir diferencias entre dispositivos, servidor e informes. Los documentos conservarán snapshots inmutables de los valores aplicados. Quedan por precisar los tratamientos particulares de descuentos e impuestos y las tolerancias de conciliación.
 

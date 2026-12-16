@@ -44,8 +44,10 @@ La pantalla debe indicar si un valor es heredado o personalizado. Cambiar el val
 - Una transferencia conserva el costo contable de origen como costo de entrada en destino, salvo que una política de costeo aprobada defina otro tratamiento.
 - Los cambios de método requieren fecha de vigencia, autorización y procedimiento de transición.
 
-### Pendiente de definición comercial
-Determinar si el sistema permitirá seleccionar el método por comercio o si se fijará un único método global. Recomendación: selección por comercio, uniforme para todas sus sucursales para evitar resultados difíciles de consolidar.
+### Decisión confirmada
+- El comercio podrá seleccionar entre último costo y promedio ponderado móvil.
+- La selección será única para todo el comercio y se aplicará a todas sus sucursales; no se permitirá elegir un método distinto por sucursal.
+- El método elegido quedará registrado y no se aplicará retroactivamente. Cualquier cambio posterior requerirá fecha de vigencia, autorización y procedimiento de transición.
 
 ## 4. Stock, mínimos y faltantes
 
@@ -164,7 +166,7 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 | Catálogo | Compartido por comercio |
 | Precios | Comunes por defecto; excepciones por sucursal |
 | Costos | Calculados por sucursal |
-| Método de costo | Seleccionable por comercio; promedio ponderado o último costo |
+| Método de costo | Seleccionable por comercio; el mismo método rige en todas sus sucursales |
 | Stock | Independiente por sucursal |
 | Stock negativo | Permitido con advertencia por defecto; bloqueo configurable |
 | Transferencias | Despacho y recepción explícitos |
@@ -178,13 +180,12 @@ No almacenar contraseñas, tokens ni secretos en eventos de auditoría. Las audi
 ## 13. Decisiones que requieren validación del usuario
 
 Antes de cerrar el diseño se deben confirmar:
-1. Método de costo preferido y si debe ser común a todas las sucursales.
-2. Si se permite stock negativo o si algunas operaciones deben bloquearse.
-3. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
-4. Si un usuario puede abrir caja en más de un dispositivo.
-5. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
-6. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
-7. Qué operaciones offline deben quedar disponibles en la primera versión.
+1. Si se permite stock negativo o si algunas operaciones deben bloquearse.
+2. Si las transferencias deben tener recepción obligatoria o admitir transferencia inmediata.
+3. Si un usuario puede abrir caja en más de un dispositivo.
+4. Si el precio desactualizado en un dispositivo offline puede utilizarse sin autorización.
+5. Si el Club permite acumular puntos y canjear premios en cualquier sucursal.
+6. Qué operaciones offline deben quedar disponibles en la primera versión.
 
 ---
 Estas reglas son una base de diseño, no una declaración de funciones implementadas.

@@ -562,3 +562,13 @@ El modelo deberá conservar el precio y snapshot económico confirmado para cada
 La relación entre entrega y venta deberá impedir que una misma entrega se convierta más de una vez. Se requieren claves de idempotencia y controles transaccionales para evitar ventas duplicadas y repetición de efectos sobre stock y finanzas ante reintentos. La aceptación del pedido, por sí sola, no crea venta ni cobro.
 
 La cardinalidad definitiva, restricciones únicas y estrategia transaccional se precisarán durante el diseño PostgreSQL. Esta sección establece requisitos conceptuales, no implementación.
+
+## Vencimiento y renovación de reservas de stock
+
+Las reservas de stock para pedidos del catálogo deberán conservar fecha/hora de creación, vencimiento vigente, sucursal, cantidades por producto, estado e historial de renovaciones y liberaciones. El plazo predeterminado será de 48 horas, configurable a nivel comercio y común a sus sucursales.
+
+El sistema deberá soportar avisos previos al vencimiento. Una renovación requerirá confirmación del cliente de que mantiene el pedido y deberá registrar quién la realizó, cuándo y el nuevo vencimiento.
+
+Al expirar una reserva, el sistema liberará automáticamente las cantidades aún reservadas. La expiración y liberación deberán ser transaccionales e idempotentes. El vencimiento de la reserva no cambiará por sí solo el estado del pedido ni lo cancelará; el pedido podrá permanecer pendiente de revisión.
+
+El modelo deberá distinguir cantidades reservadas, consumidas por entregas/ventas y liberadas por cancelación o expiración, manteniendo trazabilidad por sucursal y producto. Los detalles de programación de avisos, renovaciones múltiples y concurrencia se definirán en diseño técnico. Esta sección establece requisitos conceptuales y no implica implementación.

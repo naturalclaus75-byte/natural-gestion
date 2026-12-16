@@ -422,3 +422,21 @@ El control de acceso deberá aplicar el estado de suscripción en el ámbito del
 
 Los planes, pagos, suscripciones e historial deberán ser auditables. La estructura física, las restricciones y la integración con el proveedor de pagos se definirán durante la validación del modelo PostgreSQL; esta sección no constituye DDL ni implementación.
 
+## Cancelación de suscripción y ciclo de vida de los datos
+
+El modelo deberá conservar el estado de cancelación y el ciclo de vida posterior de cada comercio sin confundir la cancelación comercial con la eliminación de sus datos.
+
+Conceptos a contemplar:
+
+- **Solicitud de cancelación:** comercio, suscripción, solicitante, fecha/hora, motivo opcional y fecha efectiva prevista.
+- **Período de servicio abonado:** fecha de finalización del período vigente, durante el cual se mantiene la operatoria normal.
+- **Estado posterior al servicio:** al finalizar el período abonado, el tenant pasa a modo de solo lectura.
+- **Ventana de conservación:** plazo de 90 días desde la finalización del servicio, con fecha de inicio y vencimiento explícitas.
+- **Solicitud/registro de exportación:** solicitante, alcance, fecha/hora, estado, formato y resultado de la exportación completa.
+- **Avisos:** notificaciones de cancelación, vencimiento del plazo de conservación y eventual eliminación, con canal y resultado de entrega.
+- **Proceso de eliminación:** ejecución limitada al tenant, con fecha, alcance, resultado, responsable/proceso y constancia de las excepciones aplicadas.
+
+La eliminación definitiva podrá ejecutarse al concluir los 90 días, previa notificación y siempre que no haya obligaciones legales de conservación. Las retenciones legales deberán poder identificar qué datos se conservan, por qué fundamento y hasta qué fecha, sin impedir innecesariamente la eliminación del resto de la información.
+
+Los registros de auditoría necesarios para demostrar cancelación, exportación, notificación y eliminación deberán tratarse conforme a sus propios plazos legales. El esquema físico, la política de archivos y copias, y los mecanismos de borrado verificable se definirán durante la validación del modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+

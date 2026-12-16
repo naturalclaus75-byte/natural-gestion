@@ -470,3 +470,11 @@ La importación de productos no generará movimientos de inventario ni alterará
 
 El diseño deberá permitir registrar errores de validación y conservar trazabilidad del proceso sin cruzar datos entre tenants. Las claves de coincidencia, reglas de actualización por campo, atomicidad o procesamiento por lotes y límites de archivos se concretarán en el diseño técnico. Esta especificación no implica tablas ni procesos implementados.
 
+## Política de actualización de registros importados
+
+El proceso de importación deberá conservar, por registro, la acción propuesta y los campos que se modificarán. Para coincidencias con registros existentes, el usuario podrá elegir omitir el registro o actualizar únicamente los campos mapeados, presentes en el archivo y autorizados para esa ejecución.
+
+Los valores vacíos del archivo no deberán interpretarse como instrucciones de borrado. La limpieza de un campo requerirá una marca/acción explícita del usuario, visible en la vista previa y registrada en la auditoría. Para productos, los campos de precio y stock no se modificarán si no fueron incluidos y autorizados expresamente; la importación no generará movimientos de inventario.
+
+Antes de ejecutar, la interfaz presentará un resumen de altas, actualizaciones, omisiones y limpiezas previstas. El registro de importación deberá permitir reconstruir qué opciones se eligieron y qué campos se aplicaron, respetando el aislamiento por comercio. Esta definición es funcional y no implica implementación.
+

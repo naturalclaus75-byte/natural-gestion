@@ -404,3 +404,21 @@ El saldo pendiente del gasto será derivado del importe confirmado menos pagos y
 
 Los gastos, pagos e imputaciones confirmados serán inmutables. Las correcciones se representarán mediante eventos o movimientos compensatorios auditables e idempotentes. La gestión de gastos no formará parte de la cola offline de la primera versión Android.
 
+## Suscripciones y estado de servicio
+
+El modelo deberá representar la suscripción comercial separada de los datos operativos del comercio.
+
+Entidades/conceptos a contemplar:
+
+- **Plan:** definición comercial de prestaciones, precio, periodicidad y límites aplicables.
+- **Suscripción:** relación con un comercio, plan vigente, periodicidad mensual, fechas de inicio y vencimiento, estado y referencias a cambios de plan.
+- **Historial de estado:** transiciones de la suscripción (activa, en período de gracia, suspendida y reactivada), con fecha/hora, motivo y actor o proceso que produjo el cambio.
+- **Aviso de vencimiento:** registro de notificaciones al administrador, canal, fecha/hora y resultado de entrega.
+- **Pago de suscripción:** registro de cobros, referencias del proveedor de pagos y estado de conciliación, cuyo diseño detallado queda pendiente.
+
+Reglas funcionales confirmadas: el impago al vencimiento inicia un período de gracia de 7 días con avisos; durante la gracia el comercio continúa operando normalmente. Cumplida la gracia sin regularización, la suscripción se suspende: se bloquean nuevas operaciones comerciales, pero se permite acceso de solo lectura y exportación de los datos propios. La regularización reactiva el servicio sin pérdida de información ni historial.
+
+El control de acceso deberá aplicar el estado de suscripción en el ámbito del comercio, sin afectar otros tenants. El acceso de solo lectura durante suspensión no debe permitir escrituras por API, web ni Android; las operaciones offline pendientes requerirán una política de conciliación explícita que se definirá en los casos de uso antes de implementar el bloqueo.
+
+Los planes, pagos, suscripciones e historial deberán ser auditables. La estructura física, las restricciones y la integración con el proveedor de pagos se definirán durante la validación del modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+

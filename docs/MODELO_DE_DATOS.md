@@ -334,3 +334,21 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - La habilitación de medios por sucursal deberá conservar vigencia e historial. Los movimientos que afecten caja o fondos identificarán sucursal y cuenta/caja correspondiente.
 - Los medios personalizados tendrán nombre, estado y clasificación operativa configurables dentro de los límites definidos por el comercio.
 - Las entidades, relaciones, restricciones e índices físicos se definirán durante la validación del modelo PostgreSQL; esta política no implica que estén implementados.
+
+## Movimientos internos de caja, arqueos y cierres
+
+**Decisión funcional confirmada:** el modelo deberá representar los movimientos internos de caja separadamente de ventas y cobros.
+
+Entidades/conceptos a contemplar en el diseño:
+- Movimiento de ingreso o retiro, con comercio, sucursal, caja, sesión, tipo, motivo, importe, medio de pago, usuario, fecha/hora y referencias/destino cuando corresponda.
+- Transferencia entre cajas con caja y sucursal de origen/destino, importe, medio, estados de despacho y recepción, usuarios, marcas temporales y diferencias justificadas. La recepción deberá confirmarse; no se tratará como transferencia instantánea.
+- Arqueo asociado a una sesión/caja, con detalle por medio de pago, saldo teórico, importe contado/declarado y diferencia.
+- Diferencias de caja (sobrante/faltante) con motivo, responsable y autorización cuando corresponda.
+- Cierre de sesión con snapshot de saldos teóricos, valores arqueados, diferencias y resumen de movimientos. El cierre confirmado debe conservarse como registro histórico inmutable; reaperturas excepcionales serán eventos auditados, no una edición destructiva del cierre.
+
+Los movimientos deben conservar relaciones y claves idempotentes para impedir duplicaciones por reintentos. Una transferencia debe vincular sus etapas de salida y recepción y permitir identificar importes en tránsito. Ninguno de estos registros debe alterar ni reemplazar ventas o cobros originales.
+
+El diseño debe respetar la pertenencia de cada caja a una sucursal y la regla ya confirmada de una sola sesión abierta por caja, independientemente del dispositivo. Los informes consolidados no deben perder la atribución de sucursal/caja.
+
+Estos movimientos internos quedan fuera del alcance offline de la primera versión Android. El esquema físico, restricciones, estados y transacciones se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+

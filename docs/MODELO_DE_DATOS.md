@@ -163,7 +163,10 @@ La producción se ejecuta como una operación atómica: consume componentes en l
 El programa se configura una sola vez por comercio y es común a todas sus sucursales; los socios se relacionan con clientes compartidos. El socio acumula puntos, consulta su saldo y canjea recompensas en cualquiera de las sucursales. Las reglas de acumulación, categorías, promociones, recompensas y condiciones de canje son comunes al comercio, sin configuración independiente por sucursal. Tablas propuestas:
 - `loyalty_programs`: estado, reglas de puntos, vencimiento y límites.
 - `loyalty_memberships`: alta del cliente, identificador y estado.
-- `loyalty_point_ledger`: libro de puntos inmutable, con venta origen, sucursal, motivo y reversión.
+- `loyalty_point_ledger`: libro de puntos inmutable, con venta origen, sucursal, motivo, lote de origen y reversión.
+- `loyalty_point_lots`: lotes de acreditación con fecha de generación, cantidad original, saldo remanente, plazo aplicado y fecha de vencimiento.
+
+**Decisión confirmada:** los puntos vencerán individualmente por lote, no por inactividad global del socio. El plazo predeterminado será de 12 meses y será configurable por comercio; el plazo aplicado quedará fijado en cada lote. Los consumos utilizarán primero los lotes con vencimiento más próximo (FEFO) y, a igualdad de vencimiento, los más antiguos. El socio podrá consultar saldo y puntos próximos a vencer. Cada vencimiento generará un movimiento auditable del ledger vinculado al lote. Los consumos y vencimientos serán transaccionales e idempotentes.
 - `loyalty_rewards`, `loyalty_redemptions`, `loyalty_promotions`.
 
 Los puntos se acreditan conforme a las reglas comunes del programa del comercio. Cada movimiento del ledger registra la sucursal donde se originó (venta, ajuste, vencimiento o canje) para informes y auditoría. El saldo es compartido: un canje puede realizarse en cualquier sucursal y debe validar/descontar el saldo de forma transaccional para evitar consumos concurrentes duplicados. Los movimientos generados offline se encolan con idempotencia y se concilian al sincronizar.

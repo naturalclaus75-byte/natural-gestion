@@ -298,3 +298,12 @@ Se confirma el registro y seguimiento de promesas de pago por cliente, con impor
 ### Verificaciones pendientes
 
 Auditar permisos, integridad de relaciones dentro del mismo comercio, cambios y cancelaciones, promesas parciales o múltiples, cumplimiento parcial, vencimiento de la fecha prometida y concurrencia. Aún debe decidirse si una promesa incumplida produce algún efecto operativo sobre mora o autorización de crédito. Requisito documental; no implica DDL ni implementación.
+
+
+## Hallazgo/resolución: promesas de pago incumplidas
+
+**Decisión confirmada:** no generar alertas automáticas cuando una promesa alcance su fecha prevista sin cumplirse. La promesa debe seguir disponible para consulta y seguimiento de usuarios autorizados, conservando estado e historial. El incumplimiento no debe crear pagos, movimientos de caja ni aplicaciones, ni modificar saldos, vencimientos originales, mora o bloqueos de crédito.
+
+**Pruebas requeridas antes del DDL:** comprobar que el cambio de estado por fecha no produce efectos financieros ni notificaciones; que los cobros reales se registran y aplican por separado; y que los cálculos de mora/bloqueo permanecen determinados exclusivamente por los documentos/saldos y sus reglas de vencimiento y gracia.
+
+La resolución es documental y no implica DDL ni lógica implementada.

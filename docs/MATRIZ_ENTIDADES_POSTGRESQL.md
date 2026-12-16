@@ -358,3 +358,14 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 - Los pagos recibidos y sus aplicaciones al saldo de la venta se registran por separado y con trazabilidad.
 - La venta a crédito no genera por sí misma un movimiento de caja ni acredita fondos.
 - Límites de crédito, autorizaciones, vencimientos y permisos para vender a cuenta corriente requieren configuración y definición funcional posterior.
+
+
+## Decisión confirmada: límite de crédito por cliente y excepción autorizada
+
+- Configuración de límite por cliente dentro del comercio, compartida por todas sus sucursales.
+- La exposición considera la deuda pendiente consolidada del cliente en el comercio y el importe que la nueva venta dejaría financiado, neto de pagos y créditos aplicados.
+- Si la operación alcanza o supera el límite, se bloquea para usuarios sin permiso especial.
+- Un usuario autorizado puede aprobar una excepción puntual; la aprobación no modifica el límite ni concede permisos permanentes.
+- La excepción queda vinculada a la venta y registra autorizador, fecha/hora, motivo, límite vigente, exposición previa/posterior, importe financiado y sucursal.
+- El control debe ser atómico/concurrente entre sucursales. El servidor valida el límite y la autorización; una operación offline no puede confirmar por sí sola una excepción central.
+- Entidades conceptuales a reflejar en el diccionario físico: política/límite de crédito por cliente y comercio; permiso de autorización de excepción; evento de autorización de crédito asociado a la venta.

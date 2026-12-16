@@ -440,3 +440,15 @@ La eliminación definitiva podrá ejecutarse al concluir los 90 días, previa no
 
 Los registros de auditoría necesarios para demostrar cancelación, exportación, notificación y eliminación deberán tratarse conforme a sus propios plazos legales. El esquema físico, la política de archivos y copias, y los mecanismos de borrado verificable se definirán durante la validación del modelo PostgreSQL; esta sección no constituye DDL ni implementación.
 
+## Catálogo online y pedidos web
+
+**Decisión funcional confirmada:** el catálogo se habilita o deshabilita por comercio y cada producto requiere una habilitación explícita de publicación. El modelo deberá permitir conservar la configuración del catálogo y los datos editoriales/publicables del producto (por ejemplo, descripción, fotografías y presentaciones), sin confundirlos con el maestro interno ni publicar automáticamente todo el inventario.
+
+La consulta del catálogo deberá tener un contexto de sucursal o modalidad de atención para resolver precio y disponibilidad. El precio efectivo se obtiene aplicando la excepción vigente de la sucursal seleccionada, si existe, o el precio general del comercio. La disponibilidad informada deberá corresponder al contexto seleccionado y presentarse como información operativa, no como reserva de stock.
+
+El carrito enviado por el cliente crea un **pedido web**, no una venta. El pedido requiere revisión del comercio para verificar disponibilidad y condiciones y ser aceptado o rechazado. El modelo deberá separar pedido, renglones y sus estados del ciclo de vida de ventas, cobros y movimientos de inventario.
+
+Al momento del envío se conservará una instantánea de los datos relevantes mostrados al cliente: producto, presentación, cantidad y precio unitario/importe. Las modificaciones posteriores del catálogo o de las listas de precios no modificarán el pedido recibido. El pedido podrá compartirse por WhatsApp y deberá conservarse también para su administración dentro de NaturalGestion.
+
+El diseño detallado de estados, entrega/retiro, conversión de pedido aceptado en venta, reserva de stock, expiración y tratamiento de pedidos cuando el comercio desactive el catálogo queda pendiente de casos de uso y decisiones específicas. Esta especificación no constituye tablas ni funcionalidad implementada.
+

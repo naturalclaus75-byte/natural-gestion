@@ -1,0 +1,100 @@
+# Segunda auditoría cruzada — modelo PostgreSQL NaturalGestion
+
+**Estado:** revisión documental de la iteración posterior a `AUDITORIA_CRUZADA_MODELO_POSTGRESQL.md`.  
+**Resultado:** avance importante; todavía no se autoriza generar ni desplegar DDL definitivo.  
+**Alcance revisado:** modelo de datos, arquitectura, reglas operativas, relevamiento comercial, importaciones/informes/catálogo/backups y matriz maestra de entidades.
+
+## 1. Cambios realizados en esta iteración
+
+1. Creada `MATRIZ_ENTIDADES_POSTGRESQL.md` con entidades agrupadas por dominio, ámbito global/comercio/sucursal, claves y unicidades principales, relaciones, restricciones de negocio, borrado/retención e invariantes.
+2. Corregida la autorización: se explicitó la asignación de roles a membresías mediante `membership_roles`, y la relación `membership_branch_scopes` / `membership_branches` con FK compuestas del mismo tenant.
+3. Reconciliado el modelo financiero: anticipos y saldos a favor de clientes/proveedores forman parte del alcance funcional online mediante ledgers, documentos, pagos y aplicaciones; no se habilita por ello su operatoria offline en v1.
+4. Alineada la arquitectura con la política aprobada de suscripción offline: máximo de 72 horas desde la última confirmación válida; operaciones ya encoladas se conservan y validan, sin confiar en el reloj local.
+5. Alineado el flujo de catálogo: pedido separado de venta, estados e historial, retiro/envío, reserva opcional al aceptar, vencimiento predeterminado de 48 horas configurable, atención parcial con aceptación del cliente y una venta idempotente por entrega.
+6. Alineado el documento de backups: mínimo aprobado de backups diarios, PITR 7 días, retención diaria 30 días y restauración selectiva por comercio; RPO/RTO objetivo e infraestructura permanecen abiertos.
+7. Incorporadas las reglas recientemente confirmadas de costeo de stock negativo y valuación de transferencias entre sucursales en los tres documentos principales.
+
+## 2. Estado de los hallazgos anteriores
+
+| Hallazgo anterior | Estado documental | Observación |
+|---|---|---|
+| C1 — roles y alcance de sucursal | Corregido conceptualmente | Se definieron asignación de roles y relaciones de alcance; falta materializar y probar constraints/RLS |
+| C2 — matriz exhaustiva de entidades | Avanzado | Nueva matriz maestra; requiere convertir relaciones descriptivas en diccionario físico y DDL |
+| C3 — reservas y tránsito | Avanzado | Entidades de reservas, eventos, despacho, recepción, tránsito y diferencias identificadas |
+| C4 — exclusividad de caja | Especificado | Índice único parcial recomendado y flujo offline descrito; falta prueba concurrente real |
+| A1 — costos e historial | Avanzado | Política, estado, eventos, stock negativo, transferencias y cargos identificados; falta formalizar ecuaciones y asientos |
+| A2/A3 — cuentas por cobrar/pagar y gastos | Avanzado | Entidades de documentos, pagos, componentes, aplicaciones, ledgers y asignaciones identificadas |
+| A4 — medios y liquidaciones | Avanzado | Medios, habilitación por sucursal, fondos, liquidaciones y ajustes identificados |
+| A5 — Club FEFO y reversión | Avanzado | Lotes, ledger y asignación de consumos a lotes identificados; falta especificación de constraints y pruebas de concurrencia |
+| A6 — pedidos y entregas | Avanzado | Pedido, historial, propuesta parcial, reservas, entregas y relación única entrega-venta identificados |
+| A7 — importaciones, informes y archivos | Avanzado | Ejecuciones, filas, archivos, exportaciones y notificaciones identificados |
+| A8 — dispositivos y conflictos | Avanzado | Dispositivos, cursores, operaciones, conflictos y resultados identificados |
+| M1 — herencia de configuración | Parcial | La matriz separa configuración de comercio y excepción de sucursal; falta catálogo cerrado de parámetros y alcance |
+| M2 — moneda, precisión, impuestos y redondeo | Abierto | Requiere decisión comercial/fiscal y definición técnica |
+| M3 — precios y snapshots | Avanzado | Vigencias, excepciones por sucursal y snapshots identificados; falta constraint exacto para no solapamiento |
+| M4 — suscripción y ciclo de vida | Parcial | Reglas de gracia, suspensión, 72 horas offline y cancelación descritas; faltan detalles de pagos/proveedor y retención |
+| M5 — backups y restauración | Parcial | Mínimos aprobados corregidos; RPO/RTO, proveedor, región y consistencia de objetos pendientes |
+| M6 — índices e invariantes | Avanzado | Se enumeran mecanismos recomendados; faltan DDL y pruebas de concurrencia |
+
+## 3. Riesgos e inconsistencias que siguen abiertos
+
+### 3.1 Integridad multiempresa y autorización
+La matriz enumera FK compuestas, pero el modelo físico debe revisar entidad por entidad que ninguna FK comercial pueda omitir `business_id`. Deben definirse las políticas RLS concretas, cómo se establece el contexto tenant por transacción y cómo se prueba el aislamiento con roles de aplicación reales. También debe definirse el modelo exacto de rol propietario y recuperación administrativa.
+
+### 3.2 Finanzas y contabilidad
+Se debe acordar un diccionario de documentos y asientos para evitar duplicar pasivos/egresos al imputar gastos a costo de inventario. Debe formalizarse el tratamiento de notas de crédito, reintegros, devoluciones, fondos en tránsito, comisiones, retenciones y liquidaciones. La matriz es un inventario de entidades, no sustituye el modelo contable ni fiscal.
+
+### 3.3 Costos e inventario
+Antes del DDL deben formalizarse:
+- Fórmula de promedio ponderado móvil y precisión/redondeo.
+- Tratamiento de devoluciones de clientes/proveedores y mercadería dañada.
+- Cómo se vinculan ajustes por regularización del stock negativo con las salidas que originaron el faltante.
+- Cómo se incorpora flete/costos adicionales en compras y transferencias sin duplicar gasto.
+- Orden de eventos concurrentes de inventario y reconstrucción/reconciliación de proyecciones.
+
+### 3.4 Moneda, impuestos y comprobantes
+Falta cerrar moneda funcional del comercio, monedas admitidas por documento, precisión de cantidades por unidad, escalas de precios/importes, regla de redondeo, impuestos y alcance de comprobantes fiscales por jurisdicción. No debe inferirse un cumplimiento fiscal argentino hasta definir requisitos y revisar normativa aplicable.
+
+### 3.5 Pedidos, precios y logística
+Se acordó reserva de 48 horas por defecto y entrega parcial, pero aún falta precisar asignación del costo de envío entre varias entregas, qué snapshot de precio prevalece si hay cambio antes de aceptar una propuesta parcial, y reglas de cancelación/modificación cuando ya hubo entregas. Los documentos históricos no se reescriben.
+
+### 3.6 Operación offline y caja
+Las políticas funcionales están documentadas, pero falta especificar el protocolo exacto de sincronización, secuencia, idempotencia, respuesta almacenada, política por dominio y resolución manual. Debe probarse la caja cerrada por otro dispositivo mientras existe una cola local, y las ventas concurrentes offline con bloqueo de stock.
+
+### 3.7 Infraestructura y SaaS
+Proveedor de autenticación, backend/API, pagos de suscripción, almacenamiento, región, cifrado, rotación de claves, RPO/RTO objetivo, monitoreo y recuperación de archivos continúan pendientes.
+
+## 4. Matriz de invariantes a convertir en pruebas
+
+Antes de aprobar el esquema, cada invariante debe tener una prueba positiva y una negativa, incluyendo concurrencia cuando corresponda:
+
+1. Una membresía no puede operar en sucursales fuera de su alcance.
+2. Ninguna referencia de comercio/sucursal puede apuntar a otro tenant.
+3. No pueden existir dos sesiones abiertas para la misma caja.
+4. Una clave idempotente no produce dos ventas, cobros, movimientos ni recepciones.
+5. Una entrega no puede originar más de una venta.
+6. Recepciones, entregas y devoluciones acumuladas no superan cantidades autorizadas.
+7. Reservas concurrentes no superan stock disponible cuando rige el bloqueo.
+8. Dos cobros o créditos concurrentes no pueden aplicar más que el saldo.
+9. El consumo FEFO de puntos no puede sobregirar lotes ni duplicar débitos.
+10. La regularización de stock negativo no modifica snapshots de ventas históricas.
+11. El despacho/recepción de transferencias concilia cantidad enviada, recibida, pendiente y diferencia.
+12. Los gastos imputados al costo no duplican el pasivo ni el egreso original.
+13. RLS bloquea consultas y escrituras cruzadas incluso manipulando IDs enviados por el cliente.
+14. La restauración de un tenant no afecta filas ni objetos de otros comercios.
+
+## 5. Plan inmediato
+
+1. Cerrar las decisiones monetarias/fiscales y la política de redondeo.
+2. Formalizar el diccionario financiero y las fórmulas de costo/inventario.
+3. Completar un diccionario físico por tabla con columnas, tipos, PK, FK, UNIQUE, CHECK, índices, RLS y retención.
+4. Revisar la matriz contra cada sección de los relevamientos y eliminar toda duplicación/ambigüedad restante.
+5. Diseñar DDL en rama de desarrollo, nunca en producción.
+6. Ejecutar pruebas automatizadas multiempresa, multisucursal, concurrencia, idempotencia, offline y restauración.
+7. Solo después de aprobar pruebas, planificar migraciones y despliegue.
+
+## 6. Conclusión
+
+La especificación documental está más completa y los hallazgos críticos anteriores tienen una respuesta de diseño. Sin embargo, el modelo aún no está listo para considerarse un esquema PostgreSQL definitivo: faltan decisiones monetarias/fiscales, formalización financiera y de costos, diccionario físico completo, políticas RLS concretas y pruebas.
+
+**No se creó DDL, no se creó una base PostgreSQL y no se modificó Natural Claus.** NaturalGestion continúa en etapa de especificación y validación.

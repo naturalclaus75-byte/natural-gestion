@@ -387,3 +387,16 @@ Las cajas y sus saldos siguen siendo independientes por sucursal. Cada caja admi
 - Al confirmar cada recepción, se generarán los movimientos de entrada de stock y se actualizará el costo de inventario de la sucursal receptora según el método seleccionado por el comercio (último costo o promedio ponderado móvil). El costo se calculará sobre mercadería efectivamente recibida y conforme a las reglas de costeo aprobadas.
 - Las recepciones confirmadas conservarán su detalle e historial. Las correcciones posteriores se realizarán mediante movimientos compensatorios y auditoría, sin modificar ni eliminar los registros originales.
 - **Alcance offline:** compras y recepciones no estarán disponibles offline en la primera versión Android.
+
+## 16. Gastos del comercio
+
+**Decisión confirmada:** NaturalGestion permitirá registrar gastos generales del comercio y gastos vinculados a compras. Las categorías serán configurables por comercio.
+
+Cada gasto conservará, como mínimo, sucursal a la que se atribuye, fecha, categoría, descripción, importe, usuario responsable y comprobante adjunto cuando exista. También podrá vincularse con un proveedor y, cuando corresponda, con una compra.
+
+Los gastos podrán registrarse pagados o pendientes. Se admitirán pagos totales o parciales y la combinación de uno o más medios de pago; la suma de los componentes de cada pago deberá coincidir con el importe efectivamente pagado. Cada pago identificará la sucursal que lo realiza y afectará únicamente sus fondos/caja, según el medio utilizado. Los importes pendientes permanecerán identificados como deuda hasta su cancelación.
+
+Los gastos directamente atribuibles a la adquisición de mercadería podrán distribuirse entre los renglones de la compra mediante un criterio explícito y trazable (por ejemplo, importe, cantidad o peso). La distribución afectará el costo de adquisición de los productos recibidos, respetando el método de valuación seleccionado por el comercio. El gasto financiero original y sus pagos se registrarán una sola vez: su asignación al costo no generará un segundo egreso, una segunda deuda ni un segundo gasto financiero. Los importes no atribuibles a mercadería permanecerán como gastos del período.
+
+Los gastos y pagos confirmados no se eliminarán ni modificarán destructivamente. Las correcciones se harán mediante movimientos compensatorios vinculados, con motivo, usuario, fecha/hora y autorización cuando corresponda. El registro y la gestión de gastos quedan fuera del alcance offline de la primera versión Android.
+

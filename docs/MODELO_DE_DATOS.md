@@ -715,3 +715,9 @@ Las restricciones transaccionales impedirán aplicar más importe del disponible
 ## Decisión confirmada: uso de anticipos y saldos a favor de clientes
 
 Los anticipos y créditos no aplicados solo podrán utilizarse para futuras compras del mismo cliente dentro del mismo comercio. No serán reembolsables en efectivo, transferibles a otro cliente ni convertibles en movimientos de salida de caja. El modelo conservará el pago/anticipo original y sus aplicaciones como registros separados; el saldo disponible será una proyección del crédito recibido menos sus aplicaciones y reversiones válidas. Cada aplicación deberá referenciar el documento de compra/venta de destino, importe, fecha, usuario y sucursal. El crédito no utilizado permanece en la cuenta corriente del cliente.
+
+
+
+## Aclaración confirmada: aplicación limitada al total de la compra
+
+La aplicación de crédito de cliente se realizará por el menor valor entre el saldo a favor disponible y el importe pendiente de la compra. Si queda crédito sin utilizar, continuará disponible en la cuenta corriente del cliente para futuras compras. No se permitirá aplicar crédito por encima del importe de la compra ni generar un saldo negativo artificial en el documento de destino. La aplicación y el saldo remanente se registran de forma transaccional y auditable.

@@ -335,3 +335,16 @@ La distribución de un cobro entre medios de pago deberá sumar exactamente el i
 - Cada movimiento conservará sucursal, usuario, fecha/hora, importe, medio y referencia documental. Los movimientos de efectivo y otros medios que afecten caja se imputarán a la sucursal que efectuó el pago o recibió el reintegro.
 - Las correcciones se harán mediante movimientos compensatorios auditados; no se borrarán movimientos confirmados.
 - Esta decisión no habilita por sí sola pagos, anticipos ni aplicaciones de créditos offline. Su alcance offline se definirá separadamente.
+
+## 6.4. Medios de pago y conciliación
+
+**Decisión confirmada:** los medios de pago serán configurables a nivel comercio y podrán habilitarse o deshabilitarse por sucursal. El catálogo inicial contemplará efectivo, transferencia bancaria, tarjetas de débito y crédito, billeteras virtuales, cheques y medios personalizados.
+
+- Cada medio tendrá una clasificación operativa y financiera que determine si representa fondos disponibles inmediatamente o importes pendientes de acreditación.
+- El registro de un cobro no implicará que todos los medios estén acreditados o disponibles. Se conservarán por separado la fecha del cobro, la fecha prevista y la fecha efectiva de acreditación.
+- Los medios electrónicos con liquidación posterior deberán permitir registrar liquidaciones por lote o período, vinculándolas con los cobros originales.
+- La conciliación comparará importes brutos cobrados con importes efectivamente acreditados y permitirá identificar comisiones, retenciones, ajustes, diferencias y operaciones aún pendientes.
+- Cada liquidación conservará proveedor/operador, referencia externa, fechas, importe bruto, comisiones, retenciones, importe neto acreditado, cuenta receptora y estado de conciliación.
+- Las diferencias no se corregirán modificando el cobro original: se registrarán como conceptos separados, con motivo, usuario y trazabilidad.
+- Los fondos disponibles y pendientes se mostrarán diferenciados en informes y consultas financieras. Los saldos de caja seguirán perteneciendo a la sucursal correspondiente; la conciliación bancaria o del operador no trasladará fondos entre cajas.
+- Los medios personalizados deberán permitir definir nombre y comportamiento operativo, respetando los controles de permisos y auditoría.

@@ -139,7 +139,7 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `payment_promises` | T | `id`; UNIQUE parcial cliente/comercio activo | Una promesa activa por cliente; no es pago ni reduce deuda |
 | `payment_promise_receivables` | H/T | `id`; UNIQUE promesa/obligación | Asociación sin efecto financiero; documentos del mismo cliente |
 | `payment_promise_events` | H/T | `id`; idempotencia única | Historial append-only; cambios/cancelación/cumplimiento/incumplimiento |
-| `account_statement_exports` | H/T | `id` | Snapshot de filtros, alcance, período y contenido exportado |
+| `account_statement_exports` | H/T | `id` | Snapshot de estado de cuenta vinculado a report_runs y, cuando exista archivo, a report_exports; no duplica el artefacto |
 | `receivables` | B/H | `id`; UNIQUE(`business_id,sale_id`) | Obligación por venta; sucursal de origen; cuenta consolidada por cliente/comercio |
 | `receivable_payments` | B/H | `id`; idempotencia única y número por sucursal | Cobro independiente, puede aplicarse a varias obligaciones; sucursal receptora |
 | `payment_components` | B/H | `id` | Componentes de cobros de clientes; suma exacta igual al cobro |
@@ -246,8 +246,8 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
 | `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
 | `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |
-| `report_runs` | X/T | `id` | Parámetros, usuario, sucursales, estado |
-| `report_exports` | X/T | `id` | Archivo generado, formato y retención |
+| `report_runs` | X/T | `id`; idempotencia/correlación por tenant | Código/versión del informe, actor/membresía, filtros validados, alcance y sucursales fijadas, corte server-side, estado y resultado mínimo; sin SQL arbitrario |
+| `report_exports` | X/T | `id` | FK tenant-safe a report_runs; artefacto privado, formato, hash/tamaño, estado, expiración/revocación y descarga reautorizada |
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
 | `notification_deliveries` | X/T | `id` | Intentos, proveedor y estado |
@@ -258,6 +258,10 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `audit_events` | H/T | `id` | Actor, tenant, sucursal opcional, entidad y acción |
 
 Los payloads de sincronización deben versionarse. No usar «última escritura gana» en ventas, caja, inventario ni finanzas. Operaciones offline preservadas hasta resolución.
+
+## Especificación física de informes y exportaciones
+
+El detalle de `report_runs`, `report_exports`, el snapshot especializado `account_statement_exports`, el catálogo versionado, permisos, cortes, RLS, archivos y auditoría se encuentra en [DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md](DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md). No se propone una tabla editable `report_definitions`, una tabla duplicada de eventos de exportación ni programación recurrente para v1.
 
 ## 11. Restricciones e invariantes obligatorias
 

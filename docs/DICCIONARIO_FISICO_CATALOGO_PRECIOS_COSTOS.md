@@ -1,0 +1,537 @@
+# Diccionario físico — catálogo, unidades, presentaciones, precios y costos
+
+**Estado:** especificación física preliminar para revisión; no es DDL ejecutable ni implementación.
+**Dependencias:** `MODELO_DE_DATOS.md`, `MATRIZ_ENTIDADES_POSTGRESQL.md`, `INVENTARIO_FISICO_Y_PERFILES_RLS.md`, `DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md` y `DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md`.
+**Alcance:** categorías, unidades, conversiones, productos, habilitación por sucursal, presentaciones, listas/versiones de precios, excepciones de sucursal, políticas e historial de costos y regularización de costo con stock negativo.
+
+Este documento define el maestro de catálogo compartido por comercio y las proyecciones/operaciones que tienen alcance de sucursal. No incluye todavía el diccionario físico de inventario, compras, ventas ni movimientos de stock; sus referencias se modelan mediante claves externas preparadas para esos dominios.
+
+## 1. Convenciones y reglas comunes
+
+- UUID como identificador; `TIMESTAMPTZ` UTC para instantes; timestamps generados por servidor.
+- Todas las tablas tenant-scoped incluyen `business_id`; todas las relaciones entre entidades del mismo comercio usan FK compuestas `(business_id,id)`.
+- Valores cuantitativos y monetarios usan `NUMERIC`, nunca `REAL` ni `DOUBLE PRECISION`.
+- Cantidades de referencia: hasta 3 decimales en peso/volumen; el sistema admite precisión interna mayor cuando la unidad lo requiere.
+- Precio y costo unitario: hasta 4 decimales como referencia inicial. No truncar cálculos intermedios.
+- Los importes ARS se redondean comercialmente al múltiplo de $0,50 más cercano, empate hacia arriba. Otras monedas respetan su escala habitual, empate hacia arriba. La regla se aplica en los límites definidos del documento/operación; no se usa como factor de conversión de unidades.
+- Los productos, categorías, unidades y presentaciones son compartidos por todas las sucursales del comercio. Stock, disponibilidad operativa, mínimos y costo vigente son por sucursal.
+- El precio general pertenece al comercio. Una excepción por sucursal solo afecta a ese producto/presentación en esa sucursal.
+- Un cambio de catálogo o precio nunca modifica snapshots de ventas, compras, recepciones o movimientos ya confirmados.
+- Bajas lógicas para maestros referenciados; no borrar físicamente entidades que tengan historial.
+- Las proyecciones actuales son reconstruibles desde eventos/documentos fuente y deben poder conciliarse.
+- Los servicios derivan el tenant del contexto autenticado; no confían en `business_id` enviado por web/Android.
+
+## 2. Categorías — `categories`
+
+**Ámbito:** T.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `name` | TEXT | No | Nombre no vacío, normalizado para comparación |
+| `parent_id` | UUID | Sí | Categoría padre del mismo comercio |
+| `sort_order` | INTEGER | No | Orden de presentación, default 0 |
+| `active` | BOOLEAN | No | Default true |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `deleted_at` | TIMESTAMPTZ | Sí | Baja lógica |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK `(business_id,parent_id)` a `categories(business_id,id)`.
+- CHECK nombre no vacío y `parent_id IS NULL OR parent_id <> id`.
+- Índice único por comercio y nombre normalizado entre categorías no eliminadas; la política de duplicados de nombre bajo padres distintos debe quedar consistente en API e índice (se recomienda unicidad por `business_id,parent_id,name_normalized`).
+- La API impide ciclos en la jerarquía y no permite asignar como padre una categoría eliminada.
+- Desactivar una categoría no desactiva ni elimina sus productos. La reasignación de productos es una operación separada y auditada.
+
+## 3. Catálogo global de unidades — `unit_definitions`
+
+**Ámbito:** G, administrado por plataforma. Contiene unidades canónicas de referencia, no unidades comerciales particulares.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `code` | TEXT | No | Código estable global |
+| `name` | TEXT | No | Nombre de presentación |
+| `symbol` | TEXT | No | Símbolo |
+| `dimension` | TEXT | No | `mass`, `volume`, `count`, `length`, `other` |
+| `precision_scale` | SMALLINT | No | Decimales de cantidad admitidos |
+| `active` | BOOLEAN | No | Disponible para nuevos comercios |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `code`.
+- CHECK de dimensión y `precision_scale BETWEEN 0 AND 9`.
+- Solo plataforma puede crear, modificar o desactivar. Cambios de símbolo/nombre no alteran snapshots históricos.
+- Ejemplos de unidades canónicas: kilogramo, gramo, litro, mililitro y unidad. No se presupone que todos los productos se venden por peso.
+
+## 4. Unidades de medida del comercio — `units_of_measure`
+
+**Ámbito:** T. Cada comercio dispone de su catálogo de unidades activas, que puede incorporar definiciones globales o unidades personalizadas.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `unit_definition_id` | UUID | Sí | Definición global de origen, si aplica |
+| `code` | TEXT | No | Código único por comercio |
+| `name` | TEXT | No | Nombre comercial |
+| `symbol` | TEXT | No | Símbolo |
+| `dimension` | TEXT | No | Dimensión física o de conteo |
+| `precision_scale` | SMALLINT | No | Precisión de cantidades |
+| `is_base_eligible` | BOOLEAN | No | Puede ser unidad base de producto |
+| `active` | BOOLEAN | No | Default true |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `deleted_at` | TIMESTAMPTZ | Sí | Baja lógica |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,code)`.
+- FK opcional `unit_definition_id` a `unit_definitions(id)`.
+- CHECK de dimensión y precisión.
+- Si se deriva de una definición global, dimensión y precisión deben ser compatibles con ella.
+- Una unidad utilizada por productos o movimientos no se elimina físicamente ni se cambia de dimensión; se desactiva.
+- Los códigos de unidad son inmutables después de ser utilizados en documentos confirmados.
+
+## 5. Conversiones — `unit_conversions`
+
+**Ámbito:** T. Conversión explícita entre dos unidades del mismo comercio y dimensión.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `from_unit_id` | UUID | No | Unidad origen |
+| `to_unit_id` | UUID | No | Unidad destino |
+| `factor` | NUMERIC(24,12) | No | Multiplicador positivo |
+| `valid_from` | TIMESTAMPTZ | No | Inicio de vigencia |
+| `valid_to` | TIMESTAMPTZ | Sí | Fin exclusivo |
+| `created_by_membership_id` | UUID | Sí | Actor |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a ambas unidades y a membresía creadora.
+- CHECK `from_unit_id <> to_unit_id`, `factor > 0`, `valid_to IS NULL OR valid_to > valid_from`.
+- Índice por comercio/unidades/vigencia; no puede haber dos conversiones vigentes contradictorias para el mismo par y sentido.
+- La API valida misma dimensión, consistencia de conversiones inversas y ausencia de ciclos con factores incompatibles. No inferir conversión entre dimensiones diferentes.
+- Cambiar un factor crea nueva vigencia; no se reescriben conversiones utilizadas por documentos anteriores.
+- Cada producto conserva su unidad base. La cantidad operativa se normaliza a esa unidad y cada documento conserva la unidad/cantidad original y el factor aplicado.
+
+## 6. Productos — `products`
+
+**Ámbito:** T. Maestro compartido del comercio.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `category_id` | UUID | Sí | Categoría del mismo comercio |
+| `base_unit_id` | UUID | No | Unidad base comercial |
+| `sku` | TEXT | Sí | Código interno |
+| `barcode` | TEXT | Sí | Código de barras normalizado |
+| `name` | TEXT | No | Nombre no vacío |
+| `description` | TEXT | Sí | Descripción interna |
+| `tracks_stock` | BOOLEAN | No | Controla existencia |
+| `is_combo` | BOOLEAN | No | Producto compuesto; detalle de receta en dominio de producción |
+| `active` | BOOLEAN | No | Habilitado en catálogo |
+| `image_file_id` | UUID | Sí | Referencia a archivo privado |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `deleted_at` | TIMESTAMPTZ | Sí | Baja lógica |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a categoría y unidad de medida.
+- Índices únicos parciales por comercio para SKU normalizado y código de barras normalizado cuando no sean NULL y el producto no esté eliminado.
+- CHECK nombre no vacío.
+- El código de barras puede repetirse en comercios distintos; no se fuerza unicidad global.
+- La baja lógica impide nuevas operaciones, pero no borra snapshots ni historial.
+- `tracks_stock=false` no permite movimientos de stock ordinarios; cualquier excepción (por ejemplo, servicio) debe estar expresamente tipificada.
+- `is_combo` identifica un producto compuesto, pero sus componentes y movimientos se definirán en el diccionario de producción.
+
+## 7. Configuración por sucursal — `product_branch_settings`
+
+**Ámbito:** B. Relaciona un producto compartido con una sucursal donde está habilitado.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `product_id` | UUID | No | Producto |
+| `enabled` | BOOLEAN | No | Disponibilidad operativa |
+| `minimum_stock` | NUMERIC(24,6) | Sí | Umbral de advertencia |
+| `reorder_level` | NUMERIC(24,6) | Sí | Umbral sugerido de reposición |
+| `location_code` | TEXT | Sí | Ubicación física local |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_by_membership_id` | UUID | Sí | Actor |
+
+Restricciones:
+- PK y UNIQUE `(business_id,branch_id,product_id)`.
+- FK compuestas a sucursal, producto y membresía actualizadora.
+- CHECK mínimos no negativos cuando se informen.
+- Los mínimos son alertas, no bloqueos automáticos de venta. La política de permitir o bloquear stock negativo se define por comercio y se valida en el dominio de ventas/inventario, no en esta tabla.
+- Deshabilitar un producto en una sucursal no elimina su stock, costos ni historia; bloquea su uso en nuevas operaciones ordinarias según permisos.
+- Cada sucursal puede tener configuración distinta; el catálogo del producto no se duplica.
+
+## 8. Presentaciones — `product_presentations`
+
+**Ámbito:** T. Define unidades vendibles/paquetes para un producto sin codificar presentaciones fijas en la aplicación.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `product_id` | UUID | No | Producto |
+| `unit_id` | UUID | No | Unidad de la presentación |
+| `code` | TEXT | No | Código único dentro del producto |
+| `name` | TEXT | No | Nombre visible |
+| `quantity_in_base_unit` | NUMERIC(24,9) | No | Factor positivo a unidad base |
+| `is_default` | BOOLEAN | No | Presentación predeterminada |
+| `is_sellable` | BOOLEAN | No | Puede venderse |
+| `is_purchasable` | BOOLEAN | No | Puede comprarse, si aplica |
+| `rounding_increment` | NUMERIC(24,9) | Sí | Incremento permitido de cantidad |
+| `active` | BOOLEAN | No | Default true |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `deleted_at` | TIMESTAMPTZ | Sí | Baja lógica |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,product_id,code)`.
+- FK compuestas a producto y unidad.
+- CHECK `quantity_in_base_unit > 0`; `rounding_increment IS NULL OR rounding_increment > 0`.
+- Índice único parcial para una sola presentación predeterminada activa por producto.
+- La unidad de presentación debe tener dimensión compatible con la unidad base y su factor debe estar validado.
+- Una presentación usada en documentos no se elimina ni cambia de factor: se desactiva y se crea una nueva versión/presentación.
+- El precio no se almacena como verdad maestra en esta tabla; se mantiene en las tablas de precios. Los snapshots de venta conservan presentación, factor, cantidad, precio y redondeos aplicados.
+- Las reglas de recargo por presentación y la fórmula de precio sugerido se mantienen separadas del precio manual/publicado. Su alcance y parámetros requieren una definición funcional específica; no se inventan aquí.
+
+## 9. Listas de precios — `price_lists`
+
+**Ámbito:** T. Identidad lógica de una lista del comercio; las versiones contienen los importes efectivos por período.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `code` | TEXT | No | Código único |
+| `name` | TEXT | No | Nombre visible |
+| `is_default` | BOOLEAN | No | Lista principal del comercio |
+| `active` | BOOLEAN | No | Estado |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,code)`.
+- Índice único parcial para una lista predeterminada activa por comercio.
+- Una lista se desactiva, no se elimina si tiene versiones o ventas vinculadas.
+
+## 10. Versiones de lista — `price_list_versions`
+
+**Ámbito:** H/T. Cada modificación publicada crea una versión nueva, conservando la anterior.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `price_list_id` | UUID | No | Lista |
+| `version_number` | BIGINT | No | Secuencia por lista |
+| `status` | TEXT | No | `draft`, `published`, `superseded`, `cancelled` |
+| `effective_from` | TIMESTAMPTZ | No | Inicio |
+| `effective_to` | TIMESTAMPTZ | Sí | Fin exclusivo |
+| `created_by_membership_id` | UUID | No | Autor |
+| `published_by_membership_id` | UUID | Sí | Aprobador/publicador |
+| `published_at` | TIMESTAMPTZ | Sí | Publicación |
+| `change_summary` | TEXT | Sí | Motivo/resumen |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,price_list_id,version_number)`.
+- FK compuestas a lista y membresías actoras.
+- CHECK de estados y vigencia.
+- Una versión publicada es inmutable; una corrección crea versión nueva y no modifica la anterior.
+- No pueden existir dos versiones publicadas solapadas de la misma lista para el mismo alcance temporal.
+- La publicación es transaccional: validar todos los renglones, cerrar la vigencia previa, activar la nueva y emitir historial.
+- Una versión usada por ventas offline permanece disponible para auditar el snapshot sincronizado.
+
+## 11. Precios generales — `product_prices`
+
+**Ámbito:** T. Precios por producto y presentación en una versión de lista general del comercio.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `price_list_version_id` | UUID | No | Versión publicada/draft |
+| `product_id` | UUID | No | Producto |
+| `presentation_id` | UUID | Sí | NULL si el precio es por unidad base |
+| `unit_price` | NUMERIC(20,6) | No | Precio no negativo |
+| `currency_code` | CHAR(3) | No | Moneda funcional del comercio |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a versión, producto y presentación.
+- Unicidad por `(business_id,price_list_version_id,product_id,presentation_id)`; como PostgreSQL trata NULL como distinto, se requieren índices únicos parciales separados para precio base y precio por presentación.
+- CHECK `unit_price >= 0`.
+- La moneda debe coincidir con la moneda funcional del comercio al publicar la versión.
+- Las filas de una versión publicada no se actualizan ni eliminan. El precio nuevo se incorpora en otra versión.
+- Precio sugerido, precio manual y precio publicado son conceptos distintos; el precio de esta tabla es el publicado para esa versión.
+
+## 12. Excepciones por sucursal — `branch_product_prices`
+
+**Ámbito:** B. Sobrescribe el precio general solo para el producto/presentación y sucursal indicados.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `price_list_version_id` | UUID | No | Versión de lista |
+| `product_id` | UUID | No | Producto |
+| `presentation_id` | UUID | Sí | Presentación o unidad base |
+| `unit_price` | NUMERIC(20,6) | No | Precio excepcional |
+| `currency_code` | CHAR(3) | No | Moneda funcional |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a sucursal, versión, producto y presentación.
+- Índices únicos parciales equivalentes para NULL/no NULL de presentación.
+- CHECK `unit_price >= 0`.
+- Solo existe una excepción efectiva por sucursal/producto/presentación y período de versión.
+- Resolver precio efectivo: excepción vigente de sucursal, si existe; en su defecto, precio general de la misma versión. Nunca modificar el precio general al cargar una excepción.
+- La versión publicada y sus excepciones son inmutables; correcciones mediante nueva versión/evento.
+
+## 13. Historial de cambios de precio — `price_history` y `branch_price_history`
+
+**Ámbito:** H/T para precio general; H/B para excepción de sucursal. Ambos son append-only.
+
+Campos comunes:
+- `id UUID PK`
+- `business_id UUID NOT NULL`
+- `price_list_version_id UUID NOT NULL`
+- `product_id UUID NOT NULL`
+- `presentation_id UUID NULL`
+- `old_unit_price NUMERIC(20,6) NULL`
+- `new_unit_price NUMERIC(20,6) NOT NULL`
+- `currency_code CHAR(3) NOT NULL`
+- `change_type TEXT NOT NULL` (`created`, `changed`, `removed`, `restored`)
+- `actor_membership_id UUID NOT NULL`
+- `reason TEXT NULL`
+- `changed_at TIMESTAMPTZ NOT NULL`
+
+En `branch_price_history` se agrega `branch_id UUID NOT NULL`.
+
+Restricciones:
+- FK tenant-safe a versión, producto, presentación y membresía; en historial de sucursal también a sucursal.
+- CHECK de `change_type`; importes no negativos cuando no sean NULL.
+- No UPDATE/DELETE desde runtime. El cambio de lista registra un evento por precio afectado y el resumen de versión permite identificar productos modificados.
+- La lectura y exportación del historial requieren permiso específico y se auditan.
+- El historial conserva cambios de precio, no sustituye la versión completa de lista.
+
+## 14. Política de costeo — `costing_policies`
+
+**Ámbito:** T. Una única política vigente por comercio, aplicada uniformemente a todas sus sucursales.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `method` | TEXT | No | `last_cost` o `weighted_average` |
+| `effective_from` | TIMESTAMPTZ | No | Vigencia |
+| `effective_to` | TIMESTAMPTZ | Sí | Fin exclusivo |
+| `status` | TEXT | No | `active`, `superseded`, `cancelled` |
+| `created_by_membership_id` | UUID | No | Autor |
+| `approved_by_membership_id` | UUID | Sí | Aprobador si se exige separación |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a membresías actoras.
+- CHECK de método y estado; índice único parcial para una política activa/vigente por comercio.
+- El método se define a nivel comercio, no por sucursal. El costo y estado de valuación sí son por sucursal.
+- Cambiar método requiere permiso especial, aprobación, fecha efectiva y procedimiento de transición. No recalcula ventas ni documentos históricos.
+- La fila de política cerrada no se modifica; se registra nueva política y evento de cambio.
+
+## 15. Historial de política — `costing_policy_history`
+
+**Ámbito:** H/T. Registro append-only de cambios y transiciones de política.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `old_policy_id UUID NULL`, `new_policy_id UUID NOT NULL`, `old_method TEXT NULL`, `new_method TEXT NOT NULL`, `effective_at TIMESTAMPTZ NOT NULL`, `transition_strategy TEXT NOT NULL`, `reason TEXT NOT NULL`, `actor_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones:
+- FK tenant-safe a ambas políticas y membresías.
+- CHECK de métodos; `transition_strategy` debe pertenecer al catálogo controlado por API/migración.
+- Un evento de transición es inmutable y único por nueva política.
+- La transición nunca modifica snapshots de documentos ya confirmados.
+
+## 16. Estado de costo por producto/sucursal — `product_branch_cost_state`
+
+**Ámbito:** B. Proyección actual reconciliable con movimientos de inventario y eventos de costo.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `product_id` | UUID | No | Producto |
+| `current_unit_cost` | NUMERIC(20,6) | Sí | Costo efectivo para método último costo o promedio |
+| `last_valid_average_cost` | NUMERIC(20,6) | Sí | Último promedio válido previo a stock negativo |
+| `inventory_value_positive` | NUMERIC(24,6) | No | Valor de stock positivo |
+| `provisional_negative_value` | NUMERIC(24,6) | No | Valor provisional pendiente de regularización |
+| `valuation_sequence` | BIGINT | No | Secuencia de eventos aplicada |
+| `last_cost_event_id` | UUID | Sí | Último evento aplicado |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `(business_id,branch_id,product_id)`.
+- FK compuestas a sucursal y producto.
+- CHECK de valores no negativos para componentes de valor; la cantidad física se mantiene en `inventory_balances`, no se duplica aquí.
+- Esta tabla no es fuente de verdad histórica; se reconstruye/reconcilia desde eventos de costo y movimientos de inventario.
+- El método efectivo se obtiene de la política vigente del comercio. No se configura una política distinta por sucursal.
+- `current_unit_cost` representa el costo de referencia vigente según método; con stock negativo, el promedio válido anterior se conserva como costo provisional y no se promedia con una cantidad negativa como si fuera stock positivo.
+
+## 17. Eventos de costo — `product_cost_events`
+
+**Ámbito:** H/B. Libro append-only de impactos de valuación.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
+- `event_type TEXT NOT NULL`: `purchase_receipt`, `sale_issue`, `adjustment`, `transfer_in`, `transfer_out`, `negative_stock_provisional`, `negative_stock_regularization`, `reversal`, `policy_transition`.
+- `quantity_delta NUMERIC(24,9) NOT NULL`; `unit_cost NUMERIC(20,6) NULL`; `value_delta NUMERIC(24,6) NOT NULL`.
+- `source_type TEXT NOT NULL`; `source_id UUID NOT NULL`; `source_line_id UUID NULL`.
+- `idempotency_key TEXT NOT NULL`; `sequence_number BIGINT NOT NULL`; `occurred_at TIMESTAMPTZ NOT NULL`; `recorded_at TIMESTAMPTZ NOT NULL`.
+- `created_by_membership_id UUID NULL`; `reason TEXT NULL`; `reversal_of_event_id UUID NULL`.
+
+Restricciones:
+- UNIQUE `(business_id,id)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,product_id,sequence_number)`.
+- FK compuestas a sucursal, producto y membresía; FK autorreferente tenant-safe para reverso.
+- CHECK `event_type` y reglas de signo validadas por tipo.
+- No UPDATE/DELETE de eventos confirmados; corrección por evento compensatorio.
+- El servicio de dominio aplica evento, actualiza proyección y saldo de inventario dentro de una transacción idempotente.
+- Un evento de costo no sustituye el movimiento de inventario; ambos deben compartir referencias de origen y confirmarse atómicamente cuando una operación afecte stock y valuación.
+
+## 18. Capas de costo provisional por stock negativo — `negative_stock_cost_layers`
+
+**Ámbito:** H/B. Conserva la porción de salidas que quedó temporalmente valuada con costo provisional por falta de existencia.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
+- `source_cost_event_id UUID NOT NULL`: evento de salida/provisional que originó el saldo.
+- `source_movement_id UUID NOT NULL`: movimiento de inventario de origen.
+- `original_quantity NUMERIC(24,9) NOT NULL`; `remaining_quantity NUMERIC(24,9) NOT NULL`.
+- `provisional_unit_cost NUMERIC(20,6) NOT NULL`; `remaining_provisional_value NUMERIC(24,6) NOT NULL`.
+- `created_at TIMESTAMPTZ NOT NULL`; `closed_at TIMESTAMPTZ NULL`.
+
+Restricciones:
+- FK tenant-safe a sucursal/producto/evento; referencia al movimiento de inventario del dominio de inventario.
+- CHECK `original_quantity > 0`, `remaining_quantity >= 0 AND remaining_quantity <= original_quantity`, valores no negativos.
+- Índice por comercio/sucursal/producto y estado abierto.
+- La capa se consume al regularizar recepciones posteriores; no se altera ni borra su origen.
+- La asignación de recepciones a capas sigue orden determinista (FIFO por secuencia/fecha del evento), salvo que una regla contable aprobada defina otro criterio. No se permite selección arbitraria del cliente.
+
+## 19. Regularizaciones — `negative_stock_cost_regularizations` y `negative_stock_cost_regularization_items`
+
+**Cabecera — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
+- `receipt_source_type TEXT NOT NULL`, `receipt_source_id UUID NOT NULL`, `receipt_source_line_id UUID NOT NULL`.
+- `received_quantity NUMERIC(24,9) NOT NULL`, `quantity_applied_to_negative NUMERIC(24,9) NOT NULL`, `quantity_entering_positive_stock NUMERIC(24,9) NOT NULL`.
+- `receipt_unit_cost NUMERIC(20,6) NOT NULL`, `total_cost_difference NUMERIC(24,6) NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `created_by_membership_id UUID NULL`.
+
+**Detalle — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `regularization_id UUID NOT NULL`, `negative_stock_cost_layer_id UUID NOT NULL`.
+- `quantity_regularized NUMERIC(24,9) NOT NULL`, `provisional_unit_cost NUMERIC(20,6) NOT NULL`, `receipt_unit_cost NUMERIC(20,6) NOT NULL`, `cost_difference NUMERIC(24,6) NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones:
+- FK compuestas a sucursal/producto, recepción fuente, capa y cabecera.
+- UNIQUE `(business_id,idempotency_key)` en cabecera; UNIQUE por regularización/capa en detalle, o índice único según la granularidad aprobada.
+- CHECK cantidades positivas y `received_quantity = quantity_applied_to_negative + quantity_entering_positive_stock` dentro de tolerancia decimal definida.
+- La suma regularizada por capa nunca supera `remaining_quantity`; se valida bloqueando filas de capa y recepción en la transacción.
+- La regularización registra diferencia entre costo real de recepción y costo provisional atribuido a las salidas previas. No reescribe ventas ni movimientos históricos; crea ajuste compensatorio de valuación.
+- El excedente de recepción ingresa al stock positivo y participa del nuevo promedio ponderado. La parte que cubre negativo liquida la capa provisional; el servicio concilia cantidades, valores y nuevo estado.
+- Reintentos no duplican regularizaciones ni ajustes.
+
+## 20. Resolución del precio efectivo y snapshots
+
+1. Determinar la lista y versión vigentes para la fecha/operación según la política comercial del comercio.
+2. Buscar excepción publicada de sucursal para producto/presentación.
+3. Si existe, usarla; de lo contrario, usar el precio general de la misma versión.
+4. Validar producto y presentación activos y habilitados en la sucursal.
+5. Guardar en cada venta: ID de producto/presentación, SKU/código y nombre snapshot, unidad, cantidad original, factor a unidad base, precio unitario aplicado, moneda, lista/versión, alcance (general/sucursal), descuento, impuestos informativos y total redondeado.
+6. En ventas offline, usar la última versión sincronizada y registrar su ID y momento de sincronización. El servidor no repricia silenciosamente al sincronizar.
+7. Una excepción de sucursal nunca cambia el precio general ni otras sucursales.
+
+## 21. RLS y privilegios por entidad
+
+| Entidad | Ámbito | Perfil |
+|---|---|---|
+| `unit_definitions` | G | Lectura del catálogo activo; escritura solo por plataforma/migración; no contiene datos tenant |
+| `categories` | T | RLS tenant + membresía activa; escritura con permiso de catálogo; baja lógica |
+| `units_of_measure` | T | RLS tenant + membresía activa; escritura con permiso de configuración/catálogo |
+| `unit_conversions` | T | RLS tenant + permiso de unidades; conversiones solo dentro del comercio |
+| `products` | T | RLS tenant + permiso de catálogo; cambios de unidad base controlados y auditados |
+| `product_branch_settings` | B | Tenant + sucursal autorizada; cambios con permiso de catálogo/stock |
+| `product_presentations` | T | RLS tenant + permiso de catálogo/precios; presentaciones usadas históricamente se desactivan, no se reescriben |
+| `price_lists`, `price_list_versions`, `product_prices` | T/H | RLS tenant; publicación con permiso especial; versiones publicadas inmutables |
+| `branch_product_prices` | B | Tenant + sucursal autorizada; excepción solo con permiso de precios por sucursal |
+| `price_history` | H/T | Lectura con permiso de historial/auditoría; INSERT por servicio de publicación; UPDATE/DELETE denegados |
+| `branch_price_history` | H/B | Lectura con permiso y alcance de sucursal; INSERT por servicio; UPDATE/DELETE denegados |
+| `costing_policies` | T | Lectura administrativa; cambio solo con permiso especial y aprobación; una política vigente |
+| `costing_policy_history` | H/T | Lectura con permiso de auditoría/costos; INSERT por transición; UPDATE/DELETE denegados |
+| `product_branch_cost_state` | B | Lectura con permiso de costos/stock; escritura solo por servicio transaccional |
+| `product_cost_events` | H/B | Lectura sensible con permiso; INSERT por operación de dominio; UPDATE/DELETE denegados |
+| `negative_stock_cost_layers` | H/B | Solo servicio de costeo y lectura autorizada; consumo transaccional FIFO; sin borrado |
+| `negative_stock_cost_regularizations`, `negative_stock_cost_regularization_items` | H/B | Lectura con permiso de costos/auditoría; INSERT por servicio de recepción/costeo; UPDATE/DELETE denegados |
+
+Reglas transversales:
+- Tablas T: RLS habilitado y forzado; `business_id` debe coincidir con el tenant confiable de la transacción.
+- Tablas B: tenant y sucursal deben coincidir con el contexto autorizado; informes consolidados aplican filtro de sucursales permitidas.
+- Tablas H: no se admiten UPDATE/DELETE desde runtime; corrección por eventos compensatorios.
+- `unit_definitions` es global y no debe recibir `business_id` artificial ni política tenant.
+- Runtime sin `SUPERUSER`, `BYPASSRLS` ni ownership de tablas. Migraciones y servicios de plataforma con credenciales separadas.
+- La API valida además permiso atómico, estado de suscripción y reglas de negocio. RLS no reemplaza autorización ni validación de sucursal.
+
+## 22. Transacciones e invariantes
+
+- Alta/edición de producto: validar categoría/unidad/presentación; cambios que afecten operaciones históricas crean nueva presentación o baja lógica.
+- Publicación de lista: bloquear lista, validar versión y precios, cerrar vigencia anterior, publicar versión, escribir historial y notificar/sincronizar; todo o nada.
+- Precio excepcional: validar sucursal, producto, presentación y versión; nunca modificar el precio general.
+- Cambio de política de costo: requerir autorización, bloquear estado de política, registrar transición y aplicar estrategia de cambio sin reescribir historia.
+- Recepción que afecta stock/costo: inventario, evento de costo, estado proyectado y regularización de stock negativo deben confirmarse atómicamente.
+- Cada operación sensible lleva clave de idempotencia; reintentar no duplica eventos, precios ni ajustes.
+- Secuencia de costo por producto/sucursal debe serializarse o bloquear la fila de estado para impedir proyecciones divergentes ante recepciones/ventas concurrentes.
+
+## 23. Pruebas de aceptación mínimas
+
+1. Un usuario de un comercio no puede leer ni modificar categorías, productos, precios o costos de otro.
+2. Dos sucursales comparten el mismo producto, pero mantienen configuración operativa y costo independientes.
+3. Un precio excepcional de sucursal no altera el precio general ni el de otra sucursal.
+4. La resolución de precio prioriza excepción vigente y luego precio general.
+5. Una nueva versión de lista conserva la versión anterior y permite identificar productos modificados.
+6. Una venta conserva snapshots de producto, presentación, precio, versión, moneda y factor aunque el catálogo cambie.
+7. No se aceptan conversiones entre dimensiones incompatibles ni factores no positivos.
+8. Un producto no se vende en una sucursal donde esté deshabilitado, salvo operación autorizada que quede auditada.
+9. Los mínimos de stock generan advertencias y no bloquean automáticamente la venta; el bloqueo de stock negativo depende de la configuración comercial.
+10. La política de costeo es única por comercio y no puede divergir entre sucursales.
+11. Con stock negativo y promedio ponderado, las salidas usan último promedio válido provisional; la recepción cubre primero el negativo y regulariza diferencia sin reescribir ventas.
+12. El excedente de recepción se incorpora al stock positivo y al nuevo promedio ponderado.
+13. La misma recepción reintentada no duplica stock, costo ni regularización.
+14. Las proyecciones de costo se concilian con eventos y movimientos; una reconstrucción reproduce el mismo estado.
+15. Las versiones publicadas, snapshots y eventos históricos no se pueden modificar desde runtime.
+
+## 24. Pendientes antes del DDL definitivo
+
+- Confirmar nomenclatura final de unidad canónica y catálogo de unidades inicial.
+- Definir reglas de recargo por presentación, fórmula de precio sugerido, ámbito de porcentajes y redondeo del precio sugerido. Hasta entonces, el sugerido es un cálculo derivado y nunca reemplaza un precio manual/publicado.
+- Definir si se permitirán varias listas comerciales simultáneas además de la lista principal; la estructura admite varias, pero la política de selección debe aprobarse.
+- Definir precisión final por dimensión/unidad y tolerancias de conversión.
+- Definir procedimiento determinista de transición entre último costo y promedio ponderado, incluyendo stock negativo existente.
+- Completar referencias FK a tablas de inventario y recepción cuando se aprueben sus diccionarios físicos.
+- Convertir esta especificación a DDL, índices, triggers/procedimientos estrictamente necesarios, políticas RLS y pruebas automatizadas.
+- Revisar con contabilidad el tratamiento de ajustes de valuación por regularización de stock negativo antes de producción.
+
+**Estado real:** diseño físico documental. No existen todavía estas tablas ni servicios implementados en NaturalGestion.

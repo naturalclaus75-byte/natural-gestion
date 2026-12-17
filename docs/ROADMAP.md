@@ -71,7 +71,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 
 ### 2.3 Plataforma y operación SaaS
 
-- [~] Definir reglas principales de suscripción, período de gracia, suspensión, operación offline y cancelación.
+- [~] Definir reglas principales de suscripción, período de gracia, suspensión, operación offline y cancelación; diccionario físico preliminar de facturación SaaS, aplicaciones, estados, retención de 90 días y continuidad/restauración documentado en `docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md`; pendientes planes/precios, fiscalidad, proveedor de pagos, DDL, RLS ejecutable y pruebas.
 - [ ] Definir planes, límites comerciales, alta de comercios, cobro de suscripciones y proveedor de pagos.
 - [ ] Seleccionar proveedor y región de infraestructura, backend, base de datos y almacenamiento.
 - [ ] Definir cifrado, gestión y rotación de claves, secretos, monitoreo y recuperación.

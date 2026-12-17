@@ -275,6 +275,19 @@ Reglas:
 - Anticipos/créditos de proveedor no son otro pago ni otro movimiento de fondos.
 
 ### 16.3 Gastos
+
+Entidad de detalle — expense_payment_components:
+- id, business_id, branch_id, expense_payment_id, payment_method_id.
+- method_name_snapshot, method_type_snapshot, amount, currency_code, external_reference nullable, component_sequence.
+- cash_movement_id nullable, fund_movement_id nullable, fund_account_id nullable.
+- created_at, created_by_membership_id.
+
+Reglas:
+- UNIQUE(business_id, expense_payment_id, component_sequence).
+- Suma de componentes exactamente igual al importe del pago de gasto.
+- Exactamente uno de cash_movement_id/fund_movement_id cuando corresponda; efectivo exige caja/sesión, medio bancario/electrónico vincula cuenta de fondos.
+- Componentes confirmados inmutables; una reversión debe coordinar gasto, pago y movimiento fuente.
+- El mismo componente no puede originar dos movimientos de caja/fondos.
 - expenses conserva documento; expense_payments conserva cada pago.
 - Se propone expense_payment_components para soportar varios medios en un pago, suma exacta igual a cabecera.
 - Componente efectivo genera salida de cash_movements; bancario/electrónico genera fund_movements.

@@ -994,3 +994,7 @@ En el escalamiento de alertas críticas, al alcanzar la última etapa configurad
 ## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
 
 El intervalo de reiteración de avisos en la última etapa del escalamiento será configurable por comercio y podrá definirse de manera independiente para cada nivel de severidad. La política aplicable quedará versionada y sus cambios serán auditables. Las alertas ya generadas conservarán la política y el intervalo que les correspondan según la regla de vigencia que se defina en el diseño técnico; no se alterará el historial de intentos ya ejecutados. La reiteración continuará hasta la atención explícita por un usuario autorizado. Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: destinatarios configurables por etapa del escalamiento
+
+Cada etapa de la política de escalamiento podrá definir sus destinatarios de manera independiente. En cada etapa se podrán combinar usuarios individuales, roles y grupos de usuarios, sin heredar obligatoriamente los destinatarios de otra etapa. La configuración deberá validar que los destinatarios pertenezcan al comercio y tengan alcance y permisos compatibles con la atención de alertas; los cambios quedarán versionados y auditados. La resolución efectiva de destinatarios respetará el aislamiento por comercio y los permisos vigentes. Esta decisión es documental y no implica implementación.

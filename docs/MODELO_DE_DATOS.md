@@ -962,3 +962,9 @@ El modelo conceptual deberá distinguir, dentro de cada etapa y versión de pol�
 El modelo deberá representar destinatarios principales y de respaldo por etapa. La resolución será parcial: conserva a los principales que estén vigentes y habilitados, y utiliza respaldos para cubrir los principales que no puedan participar por indisponibilidad o ausencia de asignación vigente. Los respaldos pueden ser usuarios, roles o grupos y deben respetar las mismas restricciones de tenant, membresía, vigencia, permisos y sucursales.
 
 Para reconstruir cada ejecución deberán conservarse la versión de la política, el motivo por el que se activó cada respaldo, las asignaciones de origen, la lista efectiva deduplicada y los resultados por canal. La falla de entrega de un proveedor/canal se registra y reintenta por separado; no equivale por sí sola a que el destinatario principal carezca de asignación o esté indisponible. Revisar integridad, idempotencia y concurrencia de la resolución parcial. Especificación documental, sin DDL ni implementación.
+
+## Decisión confirmada: transición inmediata ante etapa sin destinatarios efectivos
+
+El modelo deberá permitir registrar una ejecución de etapa sin destinatarios efectivos y su transición inmediata a la etapa siguiente, sin consumir el plazo normal de espera. La condición se evalúa después de resolver principales y respaldos y validar sus asignaciones, vigencia, disponibilidad, membresía, permisos y alcance.
+
+Persistir etapa evaluada, política/versionado, causas de inelegibilidad o ausencia de asignaciones, timestamp de servidor, resultado de resolución y etapa de destino. La transición debe ser atómica, idempotente y segura ante concurrencia. Si ocurre en la última etapa, no hay etapa posterior: la alerta permanece sin atender y se aplica la reiteración prevista para el máximo nivel, registrando que no hubo destinatarios efectivos. No se debe crear un destinatario ficticio ni cerrar la alerta.

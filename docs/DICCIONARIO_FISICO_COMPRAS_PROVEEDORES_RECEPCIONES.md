@@ -223,12 +223,11 @@ Campos:
 - `quantity_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `description TEXT NULL`.
 - `detected_by_membership_id UUID NOT NULL`, `detected_at TIMESTAMPTZ NOT NULL`.
 - `initial_status TEXT NOT NULL`: estado inicial `open`; el estado actual se deriva de los eventos de resolución.
-- `resolution_code TEXT NULL`, `resolved_by_membership_id UUID NULL`, `resolved_at TIMESTAMPTZ NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
 - FK compuestas a sucursal, recepción, detalle, renglón y membresías.
-- CHECK cantidad positiva y estados/códigos controlados.
+- CHECK cantidad positiva; `initial_status` debe ser `open`; los códigos y transiciones posteriores pertenecen a los eventos de resolución.
 - Una diferencia abierta no modifica stock ni deuda por sí sola.
 - La fila base queda inmutable al confirmar la recepción; las transiciones posteriores se registran en `purchase_receipt_discrepancy_events`. El estado actual es una proyección derivada, no un campo editable.
 - Un faltante reduce la cantidad esperada pendiente solo mediante cierre explícito del saldo no entregado o modificación autorizada de la compra.

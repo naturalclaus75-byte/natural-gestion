@@ -1,0 +1,129 @@
+# Matriz inicial de roles y permisos — NaturalGestion
+
+**Estado:** propuesta de diseño para revisión y formalización. No es una configuración implementada ni DDL.  
+**Alcance:** permisos por comercio, con alcance de sucursal y validación obligatoria en servidor.
+
+## 1. Principios obligatorios
+
+1. La identidad autentica a una persona; la membresía determina su pertenencia a un comercio.
+2. Los roles son plantillas de permisos. Un usuario puede tener uno o más roles dentro de una membresía.
+3. Los permisos efectivos resultan de la combinación autorizada de roles asignados a esa membresía, limitada por su alcance de sucursales.
+4. Cada operación exige permiso para la acción concreta. Consultar, crear, editar, anular, aprobar, exportar y administrar son acciones distintas.
+5. El alcance puede ser todas las sucursales o una selección explícita. No se amplía por el hecho de pertenecer al comercio.
+6. Las operaciones sensibles se validan en el servidor, incluso si se iniciaron desde Android offline. Si al sincronizar el permiso ya no está vigente, no se aplican automáticamente.
+7. No se conceden permisos por ocultar o mostrar controles de interfaz. La API y la base de datos deben aplicar controles equivalentes.
+8. La asignación, revocación y modificación de roles, permisos y alcance se registra en auditoría.
+9. Ningún rol operativo puede modificar o eliminar registros históricos inmutables ni eludir controles de aislamiento entre comercios.
+10. La concesión de permisos especiales no altera límites, políticas ni reglas comerciales: autoriza únicamente la acción puntual prevista.
+
+## 2. Roles plantilla
+
+Los siguientes roles son perfiles iniciales. Cada comercio podrá asignarlos a sus membresías y limitar su alcance a sucursales. Los permisos especiales no se heredan implícitamente por ocupar un cargo o por tener acceso administrativo general.
+
+| Rol | Finalidad | Alcance habitual |
+|---|---|---|
+| Propietario | Control integral del comercio y su configuración, usuarios y suscripción | Todas las sucursales |
+| Administrador | Administración cotidiana del comercio y supervisión operativa | Todas o sucursales asignadas |
+| Encargado | Coordinación y control operativo | Una o varias sucursales asignadas |
+| Vendedor/cajero | Atención comercial, ventas y cobros | Sucursales asignadas |
+| Operador de stock | Compras, recepción e inventario | Sucursales asignadas |
+| Consulta | Lectura de información habilitada | Sucursales asignadas |
+
+La tabla es una plantilla de partida, no una asignación automática a usuarios. Los permisos efectivos deberán quedar explícitos en el catálogo de roles y sus asignaciones.
+
+## 3. Catálogo de permisos por dominio
+
+Cada permiso tendrá un código estable, descripción, dominio, acción y, cuando corresponda, condición de autorización especial. El catálogo inicial se organiza así:
+
+| Dominio | Permisos diferenciados mínimos |
+|---|---|
+| Comercio y sucursales | consultar; crear/editar sucursales; activar/desactivar; administrar configuración general |
+| Usuarios y membresías | consultar; invitar; activar/suspender/revocar membresías; asignar/revocar roles; modificar alcance |
+| Roles y permisos | consultar; administrar plantillas y asignaciones; conceder permisos especiales |
+| Productos y catálogo | consultar; crear; editar; activar/desactivar; administrar categorías, unidades y presentaciones |
+| Precios y costos | consultar; modificar precios; consultar costos; modificar política de costos; autorizar cambios sensibles |
+| Clientes y proveedores | consultar; crear; editar; desactivar; consultar datos de contacto |
+| Ventas y pedidos | consultar; crear; editar según estado; confirmar; cancelar/anular; aprobar excepciones de crédito |
+| Cobros y créditos | consultar; registrar cobros; aplicar pagos/créditos; revertir aplicaciones mediante procedimiento autorizado |
+| Cuenta corriente | consultar detalle y saldos; consultar deuda consolidada; registrar promesas; modificar promesas; cancelar promesas |
+| Compras y recepciones | consultar; crear; editar según estado; confirmar; recibir; devolver; anular mediante reversión |
+| Stock e inventario | consultar; contar; ajustar; aprobar ajustes; transferir; despachar; recibir transferencias |
+| Caja y gastos | consultar; abrir; registrar ingresos/egresos; arqueo; cerrar; solicitar/aprobar reapertura; registrar gastos |
+| Club de Beneficios | consultar socios y movimientos; administrar reglas; acreditar; canjear; revertir puntos |
+| Informes y exportaciones | consultar cada informe; consultar datos consolidados; exportar PDF/Excel; generar/compartir documentos |
+| Importaciones | preparar; validar; confirmar importación |
+| Catálogo público | configurar; publicar/despublicar; consultar pedidos recibidos; aceptar/rechazar; preparar/entregar |
+| Notificaciones | consultar; configurar preferencias/canales; aprobar envíos; administrar destinatarios |
+| Auditoría y seguridad | consultar auditoría; consultar accesos sensibles; exportar auditoría; consultar alertas; atender alertas; administrar políticas de escalamiento |
+| Suscripción | consultar estado; administrar plan/pago; cancelar suscripción; exportar datos del comercio |
+| Archivos y backups | consultar/descargar archivos autorizados; solicitar backup/restauración; autorizar restauración; ejecutar restauración |
+
+Los permisos de lectura de información sensible (clientes, contactos, cuenta corriente, costos, movimientos financieros y auditoría) se controlan expresamente. El permiso de auditoría no concede acceso operativo a los datos subyacentes.
+
+## 4. Permisos especiales y autorizaciones puntuales
+
+Estos permisos deben ser independientes y explícitos, no derivados automáticamente de permisos generales:
+
+- Autorizar una venta a crédito que alcance o supere el límite del cliente.
+- Autorizar una venta a crédito cuando exista deuda vencida.
+- Aprobar ajustes de inventario que superen umbrales configurados.
+- Reabrir una sesión de caja cerrada.
+- Autorizar cambios sensibles de costos o políticas.
+- Registrar, modificar y cancelar promesas de pago, cada acción con permiso propio.
+- Atender alertas críticas.
+- Autorizar restauraciones selectivas de datos.
+- Aprobar individualmente envíos de estados de cuenta y recordatorios por WhatsApp.
+
+Una excepción comercial se autoriza para una operación concreta, queda vinculada a ella y se audita. No cambia la configuración general ni concede permiso permanente. Las acciones que requieren autorización online no podrán considerarse aprobadas por un dispositivo offline.
+
+## 5. Separación entre consulta, exportación y administración
+
+- Consultar una pantalla no implica poder exportar su contenido.
+- Consultar una cuenta corriente no implica poder registrar cobros, créditos o promesas.
+- Consultar auditoría no implica poder modificar políticas ni atender alertas.
+- Consultar stock no implica poder ajustarlo o transferirlo.
+- Consultar caja no implica poder abrirla, mover fondos o cerrarla.
+- Administrar usuarios no implica poder concederse permisos a sí mismo ni elevar su propio rol.
+- El acceso consolidado entre sucursales requiere alcance explícito sobre todas las sucursales involucradas.
+
+## 6. Controles de administración de permisos
+
+- Solo una autoridad habilitada podrá asignar o revocar roles y alcances.
+- Un usuario no podrá aprobar su propia elevación de privilegios.
+- Los cambios tendrán actor, fecha/hora de servidor, comercio, membresía afectada, valores anteriores/nuevos y motivo cuando corresponda.
+- La revocación tendrá efecto en nuevas solicitudes inmediatamente después de confirmarse en servidor. Las operaciones offline pendientes se revalidarán al sincronizar.
+- No se eliminarán asignaciones históricas de auditoría; se conservarán sus períodos de vigencia.
+- El backend resolverá permisos efectivos en cada operación sensible. Se podrá usar caché solo si tiene invalidación segura ante cambios y revocaciones.
+- RLS impedirá acceso entre comercios, pero no sustituirá la evaluación de permisos de negocio ni el alcance de sucursal.
+
+## 7. Matriz de referencia para roles iniciales
+
+La siguiente orientación define el perfil funcional esperado, sujeto a completar el catálogo técnico de permisos. “Según permiso” significa que no se concede por el rol de forma implícita.
+
+| Función | Propietario | Administrador | Encargado | Vendedor/cajero | Operador stock | Consulta |
+|---|---|---|---|---|---|---|
+| Configuración general y suscripción | Sí | Según permiso | No | No | No | No |
+| Usuarios, roles y permisos | Sí | Según permiso | No | No | No | No |
+| Ventas y pedidos | Sí | Sí | Sí | Sí | Según permiso | Lectura |
+| Cobros y cuenta corriente | Sí | Sí | Según permiso | Según permiso | No | Lectura autorizada |
+| Compras y recepciones | Sí | Sí | Según permiso | No | Sí | Lectura |
+| Ajustes y transferencias de stock | Sí | Según permiso | Según permiso | No | Según permiso | Lectura |
+| Caja, arqueos y cierres | Sí | Según permiso | Según permiso | Según permiso | No | Lectura |
+| Club de Beneficios | Sí | Según permiso | Según permiso | Según permiso | No | Lectura autorizada |
+| Informes y exportaciones | Sí | Según permiso | Según permiso | Según permiso | Según permiso | Según permiso |
+| Auditoría y seguridad | Sí, sin alterar registros | Según permiso | Según permiso | No | No | Según permiso |
+| Restauración de datos | Solicitud/aprobación según procedimiento | Según permiso | No | No | No | No |
+
+Esta tabla no reemplaza permisos atómicos ni permite inferir autorizaciones especiales. Las asignaciones efectivas se almacenan y evalúan a nivel de membresía.
+
+## 8. Decisiones técnicas pendientes antes del DDL
+
+1. Definir si los permisos adicionales podrán asignarse directamente a una membresía además de mediante roles, y cómo se resolverán concesiones/revocaciones explícitas.
+2. Definir si el comercio puede crear roles personalizados y qué límites tendrá respecto de roles reservados.
+3. Formalizar el ciclo de vida del propietario, incluyendo transferencia de titularidad, recuperación y protección frente a auto-revocación o pérdida del último administrador.
+4. Definir catálogo atómico final de permisos, códigos, dependencias y pruebas.
+5. Definir la semántica de permisos cuando una membresía tiene varios roles y uno se revoca.
+6. Especificar restricciones y pruebas RLS por tenant y sucursal, junto con pruebas de escalamiento de privilegios.
+7. Definir quién puede conceder cada permiso especial y si algunas acciones requieren aprobación adicional. Se mantiene como regla general que una excepción puntual debe tener un autorizador distinto del actor cuando así lo exijan los controles específicos del flujo; no se presume doble aprobación para todos los casos.
+
+No se generará DDL definitivo hasta cerrar estos puntos y revisar que la matriz sea consistente con los casos de uso de cada módulo.

@@ -151,6 +151,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `cash_session_events` | H/T | H + tenant | Eventos append-only; transición solo por servicio de dominio; UPDATE/DELETE denegados. |
 | `cash_session_closures` | B/H | B + H | Snapshot de cierre; acceso por sucursal; procesamiento idempotente; inmutable tras confirmar. |
 | `cash_count_items` | B/H | B + H | Detalle de arqueo; validar pertenencia a sesión/caja/sucursal; cierre inmutable. |
+| `cash_count_adjustments` | B/H | B + H | Solicitud/aprobación con permiso específico; publicar movimiento solo por servicio; UPDATE/DELETE ordinarios denegados. |
 | `internal_cash_transfer_events` | H/T | H + tenant y alcance origen/destino | Eventos append-only; requiere permiso de ambas sucursales; UPDATE/DELETE denegados. |
 | `fund_movements` | B/H o T/H | Alcance de fund_account_id | Acceso heredado de cuenta; movimientos append-only; no exponer cuenta business sin permiso consolidado. |
 | `fund_transfers` | T/B | Alcance de cuentas origen/destino | Operación requiere permiso sobre ambas cuentas; validación de mismo comercio/moneda. |

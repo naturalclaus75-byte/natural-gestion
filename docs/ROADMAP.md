@@ -1,72 +1,131 @@
 # Roadmap de NaturalGestion
 
-Este roadmap es incremental. Cada etapa debe quedar documentada y probada antes de avanzar. No se migrarán datos reales ni se intervendrá Natural Claus durante el desarrollo.
+Este roadmap refleja el estado documental real del proyecto. Las etapas son secuenciales: una tarea marcada como definida no significa que esté programada ni desplegada. No se migrarán datos reales ni se intervendrá Natural Claus durante el desarrollo.
+
+**Estados:** [x] completado documentalmente; [~] avanzado, con trabajo de cierre pendiente; [ ] pendiente.
 
 ## Etapa 0 — Base del proyecto
+
 - [x] Crear repositorio privado e independiente.
 - [x] Definir principios, alcance y separación respecto de Natural Claus.
 - [x] Recibir ZIP fuente de referencia y realizar auditoría estática inicial.
-- [x] Incorporar matriz estructural de datos, relaciones y migraciones SQLite.
-- [ ] Documentar reglas comerciales y criterios de aceptación por módulo.
+- [x] Incorporar inventario estructural de las 15 tablas y migraciones SQLite identificadas.
+- [~] Documentar reglas comerciales y técnicas de referencia.
 - [ ] Definir entornos de desarrollo, pruebas y producción.
-- [ ] Establecer estrategia de ramas, revisiones y CI.
+- [ ] Establecer estrategia de ramas, revisiones de código y CI.
 
-## Etapa 1 — Relevamiento funcional
-- [x] Obtener el ZIP fuente vigente de Natural Claus (0.20.7, versionCode 38).
-- [x] Crear matriz estructural de las 15 tablas y migraciones SQLite (esquema 14).
+## Etapa 1 — Relevamiento de Natural Claus
+
 - [x] Identificar módulos, tablas principales y operaciones transaccionales.
-- [x] Documentar columnas, tipos, nullabilidad, defaults, claves y relaciones lógicas SQLite.
-- [ ] Completar el relevamiento de índices de consultas y reglas de integridad.
-- [x] Documentar en detalle productos, precios, compras, costos y gastos.
-- [x] Documentar en detalle stock, ventas, cobros, anulaciones y combos.
-- [ ] Relevar importaciones, informes, catálogo y copias de seguridad.
-- [x] Documentar reglas observadas del Club de Beneficios y sus discrepancias.
-- [ ] Separar reglas reutilizables de detalles propios de Android.
-- [x] Identificar riesgos de integridad y diferencias que NaturalGestion debe mejorar respecto de la app fuente.
-- [ ] Definir criterios de equivalencia funcional y pruebas de regresión.
+- [x] Documentar columnas, tipos, nulabilidad, valores por defecto, claves y relaciones lógicas SQLite.
+- [x] Relevar productos, precios, compras, costos, gastos, stock, ventas, cobros, anulaciones y combos.
+- [x] Relevar el Club de Beneficios y documentar discrepancias detectadas.
+- [x] Identificar riesgos de integridad y oportunidades de mejora para NaturalGestion.
+- [ ] Completar el relevamiento de índices de consulta y reglas de integridad.
+- [ ] Completar importaciones, informes, catálogo y copias de seguridad de la aplicación de referencia.
+- [ ] Separar explícitamente reglas comerciales reutilizables de particularidades propias de Android.
+- [ ] Definir criterios de equivalencia funcional y pruebas de regresión frente a los flujos de referencia.
 
-- [ ] Relevar y documentar importaciones, informes, catálogo y copias de seguridad.\n\n## Etapa 2 — Diseño SaaS
-- [x] Elaborar propuesta inicial de modelo de datos multiempresa, multiusuario y multisucursal.
-- [ ] Revisar y aprobar el modelo de datos con el usuario.
-- [ ] Definir roles, permisos y pertenencia de usuarios a comercios.
-- [ ] Diseñar aislamiento de datos y políticas de autorización.
-- [ ] Definir autenticación, recuperación de cuenta y administración de sesiones.
-- [x] Definir estructura inicial de sucursales y alcance de los datos por sucursal.
-- [x] Documentar propuesta inicial de precios, costos, transferencias, cajas, permisos y trabajo offline.
-- [ ] Validar las reglas operativas con el usuario.
-- [ ] Definir suscripciones, planes y límites.
-- [ ] Diseñar personalización de marca por comercio.
+## Etapa 2 — Definición funcional y diseño SaaS
+
+### 2.1 Reglas funcionales
+
+- [~] Ventas, pedidos, clientes, precios, descuentos, impuestos y documentos internos.
+- [~] Compras, proveedores, recepciones parciales, gastos, costos y devoluciones a proveedores.
+- [~] Stock por sucursal, inventario, transferencias, stock negativo y trazabilidad de movimientos.
+- [~] Cajas, sesiones, arqueos, diferencias y medios de pago.
+- [~] Cobros, pagos múltiples, aplicaciones, anticipos, créditos a favor y cuentas corrientes.
+- [~] Límites de crédito, vencimientos, mora, bloqueos y excepciones autorizadas.
+- [~] Devoluciones de clientes y acreditación del importe para futuras compras.
+- [~] Club de Beneficios: acumulación, lotes, vencimientos, canjes y reversión de puntos.
+- [~] Promesas de pago, estados, vencimientos, modificaciones, cancelaciones y permisos.
+- [~] Importaciones, informes, catálogo, reservas y notificaciones.
+- [~] Auditoría de accesos, alertas y escalamiento.
+- [~] Suscripciones, suspensión, cancelación y preservación de operaciones offline.
+- [~] Operación Android offline, cola durable y reglas generales de sincronización.
+
+Las marcas [~] indican que existe una definición funcional importante, pero aún deben completarse casos de uso, excepciones, permisos, invariantes o criterios de aceptación antes de considerar cerrada cada área.
+
+### 2.2 Modelo de datos y seguridad
+
+- [x] Definir el enfoque multiempresa, multiusuario y multisucursal.
+- [x] Definir separación de datos compartidos del comercio y datos propios de cada sucursal.
+- [~] Completar y aprobar el modelo lógico de entidades y relaciones.
+- [ ] Cerrar el diccionario físico: columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
+- [ ] Definir en detalle roles, permisos, membresías y alcance por sucursal.
+- [ ] Diseñar políticas RLS y contexto seguro de tenant por transacción.
+- [ ] Definir autenticación, recuperación de cuenta, sesiones y administración de dispositivos.
+- [ ] Formalizar invariantes financieros, de costos, inventario, Club y concurrencia.
+
+### 2.3 Plataforma y operación SaaS
+
+- [~] Definir reglas principales de suscripción, período de gracia, suspensión, operación offline y cancelación.
+- [ ] Definir planes, límites comerciales, alta de comercios, cobro de suscripciones y proveedor de pagos.
+- [ ] Seleccionar proveedor y región de infraestructura, backend, base de datos y almacenamiento.
+- [ ] Definir cifrado, gestión y rotación de claves, secretos, monitoreo y recuperación.
+- [~] Definir política de backups: copias diarias, PITR de 7 días, retención diaria de 30 días y restauración selectiva por comercio.
+- [ ] Definir RPO/RTO objetivo y consistencia entre base de datos y archivos.
+- [ ] Definir personalización de marca por comercio.
+
+### 2.4 Cierre de especificación y aprobación técnica
+
+- [ ] Resolver los pendientes funcionales y contradicciones detectadas en la documentación.
+- [ ] Completar casos de uso y criterios de aceptación por módulo.
+- [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
+- [ ] Especificar protocolo de sincronización: orden, idempotencia, respuestas, reintentos y resolución de conflictos por dominio.
+- [ ] Crear matriz de invariantes con pruebas positivas, negativas y de concurrencia.
+- [ ] Completar auditoría cruzada del modelo y aprobar el diseño antes de generar DDL.
+- [ ] Aprobar formalmente el alcance de la primera versión.
 
 ## Etapa 3 — Plataforma backend
-- [ ] Crear esquema PostgreSQL y migraciones versionadas.
-- [ ] Implementar autenticación y autorización.
-- [ ] Implementar API y validaciones del lado servidor.
-- [ ] Incorporar auditoría y pruebas de aislamiento entre comercios.
-- [ ] Configurar almacenamiento privado de archivos.
+
+- [ ] Crear esquema PostgreSQL y migraciones versionadas en entorno de desarrollo.
+- [ ] Implementar autenticación, membresías, roles y autorización.
+- [ ] Implementar aislamiento multiempresa y políticas RLS.
+- [ ] Implementar API y validaciones transaccionales del lado servidor.
+- [ ] Implementar auditoría, idempotencia y controles de concurrencia.
+- [ ] Configurar almacenamiento privado de archivos y backups.
+- [ ] Ejecutar pruebas automatizadas de integridad, seguridad, aislamiento y recuperación.
 
 ## Etapa 4 — Aplicación web
-- [ ] Acceso y selección de comercio.
-- [ ] Usuarios, roles y configuración.
-- [ ] Productos, categorías y precios.
-- [ ] Compras y stock.
-- [ ] Ventas, pedidos, clientes y cobros.
-- [ ] Informes y Club de beneficios.
+
+- [ ] Acceso, recuperación de cuenta y selección de comercio/sucursal.
+- [ ] Usuarios, roles, permisos y configuración.
+- [ ] Productos, categorías, unidades, precios y listas.
+- [ ] Compras, recepciones, proveedores y stock.
+- [ ] Ventas, pedidos, clientes, cobros y cuenta corriente.
+- [ ] Cajas, gastos, transferencias e inventario.
+- [ ] Club de Beneficios y promesas de pago.
+- [ ] Informes, importaciones, catálogo y exportaciones.
+- [ ] Auditoría, alertas y administración de suscripción.
 
 ## Etapa 5 — Aplicación Android offline-first
-- [ ] Persistencia local.
-- [ ] Cola transaccional de operaciones pendientes.
-- [ ] Sincronización idempotente y reintentos.
-- [ ] Resolución explícita de conflictos.
-- [ ] Indicadores de estado de sincronización.
-- [ ] Pruebas con conectividad intermitente y uso prolongado sin conexión.
 
-## Etapa 6 — Piloto controlado
-- [ ] Preparar comercio de prueba.
-- [ ] Importar datos de prueba y verificar totales.
-- [ ] Probar roles, permisos, aislamiento y copias de seguridad.
-- [ ] Validar ventas y stock offline/online.
+- [ ] Implementar persistencia local segura.
+- [ ] Implementar consulta de datos sincronizados y registro offline de ventas y cobros según el alcance aprobado.
+- [ ] Implementar cola transaccional durable.
+- [ ] Implementar sincronización idempotente, reintentos y confirmaciones del servidor.
+- [ ] Implementar resolución explícita de conflictos y operaciones que requieren revisión.
+- [ ] Aplicar controles de permisos, sucursal, caja, stock y estado de suscripción.
+- [ ] Mostrar estado de sincronización, última conexión y operaciones pendientes.
+- [ ] Probar conectividad intermitente, concurrencia entre dispositivos y uso prolongado sin conexión.
+
+## Etapa 6 — Integración, pruebas y piloto controlado
+
+- [ ] Preparar entornos y comercio de prueba.
+- [ ] Importar datos de prueba y verificar cantidades, saldos, costos y totales.
+- [ ] Ejecutar pruebas integrales web/Android y pruebas de regresión.
+- [ ] Probar roles, permisos, aislamiento, auditoría y restauración de backups.
+- [ ] Validar ventas, cobros, stock y sincronización online/offline.
+- [ ] Probar concurrencia, reintentos, duplicados, fallos de red y recuperación.
 - [ ] Ejecutar pruebas de aceptación con Natural Clau's como primer candidato, sin reemplazar su sistema actual.
-- [ ] Definir plan de salida y reversión antes de cualquier migración real.
+- [ ] Corregir hallazgos y obtener aprobación para el piloto.
+- [ ] Definir plan de salida, reversión y eventual migración antes de usar datos reales.
 
-## Criterio para pasar de etapa
-No se considera terminada una etapa por tener pantallas visibles. Deben existir pruebas, documentación, revisión de seguridad y aceptación de los flujos afectados.
+## Criterios para avanzar
+
+Una etapa no se considera terminada por tener documentación o pantallas visibles. Debe contar con reglas aprobadas, implementación correspondiente, pruebas automatizadas y de aceptación, revisión de seguridad y evidencia de que los flujos afectados funcionan. No se habilitará el uso productivo ni la migración real mientras existan defectos críticos de integridad, aislamiento, seguridad o recuperación.
+
+## Situación actual
+
+NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La prioridad inmediata es cerrar los pendientes de especificación, el diccionario físico, los permisos, la seguridad y los criterios de prueba antes de comenzar la implementación.

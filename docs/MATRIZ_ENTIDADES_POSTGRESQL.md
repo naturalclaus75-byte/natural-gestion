@@ -238,11 +238,19 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `plans` | G | `id`; código único | Prestaciones y límites versionados |
-| `subscriptions` | T | `id` | Una suscripción vigente por comercio |
-| `subscription_events` | H/T | `id` | Cambios de estado, gracia, suspensión y reactivación |
-| `subscription_payments` | H/T | `id` | Cobros, proveedor externo y conciliación |
-| `subscription_notices` | X/T | `id` | Avisos y resultados |
+| `subscription_plans` (formaliza `plans`) | G | `id`; código/versionado único | Catálogo global de prestaciones, límites, precio y vigencia; no duplicar `plans` |
+| `subscriptions` | T/control plataforma | `id` | Suscripción por comercio; historial y estado contractual autoritativo |
+| `subscription_periods` | H/T o control plataforma | `id`; no solapamiento por suscripción | Períodos mensuales, plan/precio/moneda/beneficios snapshot y vencimiento |
+| `subscription_invoices` | G/H plataforma | `id`; referencia documental única | Cargos SaaS emitidos por la plataforma; no son documentos del tenant |
+| `subscription_payments` | G/H plataforma | `id`; idempotencia y referencia externa | Pagos recibidos por plataforma, confirmación y conciliación |
+| `subscription_payment_applications` | G/H plataforma | `id`; idempotencia | Aplicaciones parciales/total a facturas SaaS; sin ledger tenant |
+| `subscription_events` | H/T o G/H plataforma | `id`; append-only | Cambios de estado, gracia, suspensión, reactivación y cancelación |
+| `subscription_notices` | X/G o X/T | `id`; idempotencia por evento/destinatario/canal | Avisos; la entrega no cambia estado contractual |
+| `subscription_access_grants` | X/T | `id`; dispositivo/tenant/vigencia | Confirmación server-side para autorización y tolerancia offline 72 h |
+| `subscription_retention_jobs` | X/G | `id`; claim/idempotencia | Evaluación y ejecución de ventana postcancelación y cierre |
+| `subscription_retention_events` | H/G | `id`; append-only | Evidencia de exportación, bloqueo, conservación, anonimización y baja |
+| `subscription_adjustments` | G/H plataforma (opcional) | `id`; referencia contractual | Créditos/descuentos/notas de plataforma, si se aprueban |
+| `subscription_backup_jobs` | X/G (opcional) | `id`; reutilizar jobs comunes si existen | Seguimiento técnico de backups/restauraciones; no duplicar motor de jobs |
 | `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
 | `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
 | `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |
@@ -806,3 +814,6 @@ La resolución debe ser idempotente y auditable. Si el riesgo reaparece, represe
 ## Requisito transversal: decisión de sincronización frente a suspensión de suscripción
 
 Las entidades de suscripciones, eventos de suscripción, dispositivos registrados, cursores de sincronización, operaciones de sincronización, conflictos y auditoría deberán relacionarse de forma suficiente para reconstruir: la suspensión efectiva, el último estado confirmado a cada dispositivo, el momento de creación declarado de la operación offline, la recepción por el servidor y la decisión final de sincronización. Cada operación de sincronización conservará un resultado y motivo de validación, con vínculo al evento de suscripción considerado. Las operaciones con fecha validada anterior a la suspensión podrán continuar las validaciones; las posteriores no se confirmarán como operaciones comerciales ordinarias; la incertidumbre requiere revisión. La restricción temporal debe ser verificable sin confiar exclusivamente en el reloj del dispositivo. Este requisito no prescribe todavía DDL ni columnas definitivas.
+
+
+**Reglas SaaS ampliadas:** el detalle físico, estados, cobros/aplicaciones, suspensión, cancelación, ventana de retención, grants offline y recuperación se especifica en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Los cobros de la plataforma son independientes de cajas, fondos y ledgers del tenant. No implica DDL ni implementación.

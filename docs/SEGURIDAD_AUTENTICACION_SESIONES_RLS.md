@@ -113,3 +113,14 @@ Las pruebas incluirán casos negativos, concurrencia, expiración, revocación, 
 - Crear matriz de pruebas automatizadas y revisión independiente.
 
 **Estado real:** controles especificados para el diseño. No hay proveedor elegido, autenticación, sesiones, API, RLS ni controles de seguridad implementados.
+
+
+## 9. Estado de suscripción y grants de operación offline
+
+La autorización server-side combina identidad, membresía, permiso, alcance de sucursal y estado contractual SaaS. La plataforma emite confirmaciones/grants de suscripción para dispositivos Android con vigencia máxima de 72 horas desde la última confirmación válida del servidor. El dispositivo no puede renovar ni extender ese plazo mediante reloj local o cambios de estado locales.
+
+Al superar la ventana sin conexión, se bloquean nuevas operaciones offline, preservando datos y cola pendiente. Al sincronizar se revalidan identidad, dispositivo, membresía, permisos, sucursal, caja, estado contractual y evidencia temporal de cada operación. Una suspensión efectiva se determina por servidor; las operaciones offline anteriores se evalúan con evidencia verificable y las posteriores o dudosas quedan en revisión, sin aceptación automática ni descarte.
+
+Tras siete días corridos de gracia por impago, se bloquean nuevas escrituras comerciales y se mantiene lectura/exportación autorizada. La cancelación conserva operación normal hasta fin del período abonado; luego solo lectura/exportación durante 90 días, sujeta a obligaciones legales. Restaurar una copia no reactiva una suscripción ni permisos revocados: el estado contractual se reconcilia desde el plano de control de plataforma.
+
+Los detalles de entidades, grants, estados y pruebas se encuentran en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Esta ampliación no implementa autenticación, grants ni políticas RLS.

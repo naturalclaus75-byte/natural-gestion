@@ -462,6 +462,7 @@ Las reglas funcionales están aprobadas, pero las entidades técnicas de mensaje
 - Si hubo puntos, el Club registra la reversión proporcional conforme a su diccionario, incluyendo deuda de puntos si ya fueron consumidos.
 
 ### Caja
+- Los movimientos de efectivo y fondos, las sesiones, cierres, arqueos y liquidaciones se rigen por [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md). Cada componente de cobro genera como máximo un efecto de caja/fondos; aplicar el cobro no genera un segundo movimiento.
 - Cobros en sucursal registran medios y caja/sesión receptora, sin trasladar ni mezclar saldos de caja entre sucursales.
 - La venta/cobro offline se vincula a sesión ya abierta y confirmada por servidor; el cierre offline queda pendiente de sincronización según las reglas de caja.
 - Las aplicaciones de crédito no son cobros nuevos ni generan entrada de caja.

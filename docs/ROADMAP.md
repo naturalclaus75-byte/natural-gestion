@@ -52,7 +52,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Definir separación de datos compartidos del comercio y datos propios de cada sucursal.
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
 - [ ] Cerrar el diccionario físico: columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
-- [ ] Definir en detalle roles, permisos, membresías y alcance por sucursal.
+- [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
 - [ ] Diseñar políticas RLS y contexto seguro de tenant por transacción.
 - [ ] Definir autenticación, recuperación de cuenta, sesiones y administración de dispositivos.
 - [ ] Formalizar invariantes financieros, de costos, inventario, Club y concurrencia.
@@ -128,4 +128,4 @@ Una etapa no se considera terminada por tener documentación o pantallas visible
 
 ## Situación actual
 
-NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La prioridad inmediata es cerrar los pendientes de especificación, el diccionario físico, los permisos, la seguridad y los criterios de prueba antes de comenzar la implementación.
+NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos ya está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`. La prioridad inmediata es cerrar sus decisiones de gobierno y asignación, junto con los pendientes de especificación, diccionario físico, seguridad y criterios de prueba antes de comenzar la implementación.

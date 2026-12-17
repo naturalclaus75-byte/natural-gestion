@@ -44,10 +44,11 @@ La selección definitiva de servicios, librerías y versiones se registrará en 
 
 ## Estado
 
-**Etapa inicial: relevamiento funcional y diseño.** La auditoría estática inicial de Natural Claus 0.20.7 fue documentada. Todavía no hay módulos funcionales de NaturalGestion implementados.
+**Etapa 2: definición funcional y diseño SaaS.** El relevamiento y las reglas operativas están avanzados; se está cerrando el modelo lógico, la matriz de permisos, la seguridad y los criterios de prueba. Todavía no hay módulos funcionales de NaturalGestion implementados.
 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)
+- [Matriz inicial de roles y permisos](docs/MATRIZ_ROLES_PERMISOS.md)
 - [Arquitectura inicial](docs/ARQUITECTURA.md)
 - [Reglas de desarrollo](docs/REGLAS_DE_DESARROLLO.md)
 - [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)

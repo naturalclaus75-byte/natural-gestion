@@ -108,7 +108,7 @@ No marcar automáticamente una alerta como atendida por envío, lectura de notif
 
 ## 5. Entidades físicas y responsabilidades
 
-Las entidades listadas son propuestas físicas preliminares. Las relaciones deberán incluir `business_id` y FK compuestas tenant-safe donde corresponda. Se reutilizan `notifications` y `notification_deliveries` para evitar duplicar el motor general de notificaciones.
+Las entidades listadas son propuestas físicas preliminares. Las relaciones deberán incluir `business_id` y FK compuestas tenant-safe donde corresponda. Se reutilizan `notifications` y `notification_deliveries` para evitar duplicar el motor general de notificaciones. Los grupos se materializan en `notification_groups` y `notification_group_memberships`; no se aceptan destinos `group` sin esas relaciones.
 
 ### 5.1 `audit_events` — libro común de auditoría
 
@@ -180,6 +180,16 @@ Conserva tenant, alerta origen, etapa, política/versión, fecha/hora de detecci
 
 Visibilidad restringida al propietario y administradores autorizados. La incidencia no atiende ni cierra la alerta original, no detiene reiteraciones y no crea destinatarios ficticios. Se resuelve automáticamente cuando una reevaluación válida encuentra al menos un destinatario efectivo en la etapa final; conserva la evidencia de la resolución.
 
+### 5.12 `notification_groups` y `notification_group_memberships` — grupos de destinatarios
+
+Los destinos de tipo `group` utilizados por `security_alert_recipient_assignments` se resuelven mediante estas entidades tenant-scoped. No se admite una referencia libre a un grupo inexistente ni perteneciente a otro comercio.
+
+**`notification_groups` (T):** `id`, `business_id`, código único por comercio, nombre, descripción opcional, estado activo/inactivo, timestamps y actor creador/modificador. UNIQUE `(business_id,id)` y `(business_id,code)`; baja lógica, sin DELETE físico de grupos referenciados.
+
+**`notification_group_memberships` (T/H):** `id`, `business_id`, `notification_group_id`, `membership_id`, vigencia, `created_at`, `created_by_membership_id`, `revoked_at`, `revoked_by_membership_id`. FK compuestas al grupo y a `business_memberships` del mismo tenant; índice único parcial para una asignación vigente por grupo/membresía. Solo miembros activos son elegibles al resolver destinatarios; cambios se auditan y no reescriben ejecuciones históricas.
+
+Los grupos solo agrupan destinatarios para notificaciones: no son roles, no conceden permisos y no modifican el alcance de sucursales. La resolución final vuelve a comprobar membresía, permiso, estado, canal y alcance de cada integrante. El grupo puede contener varios usuarios; la deduplicación por usuario/canal/ejecución se mantiene.
+
 ### 5.11 `security_alert_preventions` — riesgo preventivo de pérdida de cobertura
 
 Alerta preventiva por vencimiento próximo de asignaciones o cambios conocidos en usuarios, roles, grupos, permisos o alcances que puedan dejar una etapa sin destinatarios efectivos.
@@ -225,7 +235,7 @@ Consultar auditoría no permite modificar políticas ni atender alertas. Atender
 ### 7.2 RLS y alcance
 
 - `audit_events` es H/T; SELECT requiere permiso de auditoría y alcance tenant/sucursal. INSERT solo por servicio confiable. UPDATE/DELETE ordinarios prohibidos.
-- `security_alerts`, políticas y configuración llevan `business_id`; las políticas son visibles a administradores autorizados. Las alertas visibles según permisos y alcance de sucursal/tenant.
+- `security_alerts`, políticas, asignaciones y grupos llevan `business_id`; las políticas son visibles a administradores autorizados. Los grupos y sus integrantes se consultan/administran dentro del tenant y no conceden permisos. Las alertas son visibles según permisos y alcance de sucursal/tenant.
 - Historiales, asignaciones, ejecuciones y destinatarios heredan tenant y validan FK compuestas. No se permite consultar un usuario/grupo de otro comercio mediante referencia tipada.
 - La incidencia por ausencia de destinatarios se restringe a propietario y administradores autorizados.
 - Alertas preventivas visibles a administradores responsables de la política y alcance correspondiente.

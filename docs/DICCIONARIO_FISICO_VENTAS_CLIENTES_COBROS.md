@@ -566,12 +566,16 @@ Cada venta/cobro offline conserva dispositivo, usuario, membresía, sucursal, se
 - Definir tabla/proyección de saldos de obligaciones y créditos, su reconstrucción y conciliación con ledgers.
 - Definir FK y adaptadores de outbox para inventario, costo, caja y Club; evitar referencias polimórficas sin validación server-side.
 - Completar el diccionario de caja para correspondencia exacta de cobros/componentes y sesiones.
-- Completar el diccionario físico del Club para reversión proporcional de puntos por devolución.
+- Integrar y validar las FK concretas y el contrato transaccional de reversión proporcional de puntos por devolución, conforme a [DICCIONARIO_FISICO_CLUB_BENEFICIOS.md](DICCIONARIO_FISICO_CLUB_BENEFICIOS.md).
 - Completar el diccionario físico de notificaciones y aprobaciones WhatsApp.
 - Formalizar catálogo atómico de permisos y predicados RLS por tabla/operación.
 - Validar índices, aislamiento, deadlocks, concurrencia y pruebas de carga con PostgreSQL.
 - No generar DDL ni afirmar implementación hasta aprobar el diseño integral y sus dependencias.
 
 ---
+
+
+
+**Integración con el Club de Beneficios:** los puntos y sus reversiones pertenecen al ledger específico del Club; el crédito monetario de una devolución permanece en `customer_credit_ledger`. El diseño físico de membresías, lotes, FEFO, canjes, expiraciones, saldo negativo e idempotencia se desarrolla en [DICCIONARIO_FISICO_CLUB_BENEFICIOS.md](DICCIONARIO_FISICO_CLUB_BENEFICIOS.md).
 
 **Nota de alcance:** este archivo es una especificación física preliminar. No crea tablas, migraciones, API, lógica de negocio ni pantallas en NaturalGestion.

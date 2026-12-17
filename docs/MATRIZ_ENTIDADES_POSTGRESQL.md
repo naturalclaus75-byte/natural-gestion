@@ -312,7 +312,7 @@ No se debe equiparar pago registrado con liquidación/acreditación confirmada. 
 El modelo relacional deberá representar separadamente:
 - **payments:** cobros efectivamente recibidos, con comercio, sucursal, importe, moneda, fecha, medio y snapshot, usuario, origen y clave idempotente.
 - **payment_allocations** (o entidad equivalente): aplicaciones de un pago a ventas/obligaciones, con importe asignado y vínculo al documento destino.
-- **customer_credit_accounts / customer_credit_movements** (o entidades equivalentes): anticipos y saldos a favor no aplicados, con origen, saldo y movimientos de aplicación, devolución o reversión.
+- **customer_credit_accounts / customer_credit_movements** (o entidades equivalentes): anticipos y saldos a favor no aplicados, con origen, saldo y movimientos de aplicación o reversión compensatoria; los créditos por devolución se acreditan al cliente y no admiten reintegro en dinero.
 - **Receivables/document balances:** saldo pendiente derivado de documentos y aplicaciones; evitar duplicar saldos autoritativos editables.
 
 Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicarse a varias ventas; un pago puede conservar una parte sin aplicar como crédito. Las FK compuestas deben garantizar mismo comercio y titular/documento compatible. Constraints y transacciones deben impedir sobreaplicar el saldo de pago/crédito o la obligación. El excedente de un cobro solo se admite si se convierte explícitamente en crédito. Deben contemplarse aplicaciones parciales, reversión compensatoria, idempotencia y concurrencia. Los nombres son conceptuales y deberán cerrarse en el diccionario físico.
@@ -320,6 +320,9 @@ Cardinalidad: una venta puede recibir muchas aplicaciones; un pago puede aplicar
 
 
 ## Decisión confirmada: restricción de uso de créditos de clientes
+
+Los importes acreditados por devoluciones de ventas se registrarán como créditos a favor del mismo cliente, vinculados a la devolución y venta originales. Su destino exclusivo será futuras compras del mismo cliente y comercio. No se admitirán reintegros en efectivo ni por el medio de pago original, transferencias a otros clientes ni salidas de caja para cancelar estos créditos.
+
 
 - Los anticipos y saldos a favor de clientes solo se pueden aplicar a futuras compras del mismo cliente y comercio.
 - No se permite reembolsar ese crédito en efectivo, transferirlo a otro cliente ni generar una salida de caja para cancelarlo.

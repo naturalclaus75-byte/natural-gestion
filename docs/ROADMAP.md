@@ -53,13 +53,15 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
 - [~] Diccionario físico del núcleo de identidad y tenant (10 tablas base) y diccionario complementario de titularidad, invitaciones, transferencias, recuperación, sesiones, dispositivos e historial de asignaciones especificados en `docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md`; falta revisión final y DDL.
 - [~] Diccionario físico preliminar de catálogo, unidades, presentaciones, precios y costos creado en `docs/DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md`; faltan revisión, DDL y pruebas.
-- [ ] Completar diccionarios físicos de inventario, compras, ventas, pagos, caja, Club, informes y sincronización.
-- [~] Inventariar las entidades propuestas y asignarles ámbito y perfil RLS inicial (inventario actualizado con gobierno de identidad y el primer grupo comercial (catálogo/precios/costos) en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); falta cerrar columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
+- [~] Diccionario físico preliminar de inventario y movimientos creado en `docs/DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md`; incluye saldos proyectados, ledger append-only, ajustes, conteos, transferencias parciales, tránsito, diferencias y conciliación de costos; faltan cierre de dependencias, DDL y pruebas.
+- [ ] Completar diccionarios físicos de compras, ventas, pagos, caja, Club, informes y sincronización; cerrar en esos dominios las FK concretas a movimientos y sus contratos de confirmación.
+- [~] Inventariar las entidades propuestas y asignarles ámbito y perfil RLS inicial (inventario actualizado con gobierno de identidad, catálogo/precios/costos e inventario/movimientos en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); faltan predicados RLS, DDL, pruebas y cierre de permisos atómicos.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
 - [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (reglas generales, matriz RLS y perfiles por entidad documentados; faltan DDL, proveedor y pruebas).
 - [~] Definir identidad, titularidad, invitaciones, transferencias, recuperación, sesiones y dispositivos (diccionario físico complementario creado; faltan proveedor y parámetros operativos).
-- [~] Formalizar invariantes de costeo, precisión, precios por sucursal y regularización del stock negativo; falta revisar transiciones, concurrencia y conciliación con compras/inventario.
-- [ ] Formalizar invariantes financieros, de inventario, Club y concurrencia restantes.
+- [~] Formalizar invariantes de costeo, precisión, precios por sucursal, regularización del stock negativo e inventario físico/transferencias; falta revisar transiciones, concurrencia y conciliación integral con compras/ventas.
+- [~] Formalizar invariantes centrales de inventario (ledger, saldos derivados, reservas, conteos, tránsito, transferencias e idempotencia); faltan pruebas integrales y contratos físicos con compras/ventas.
+- [ ] Formalizar invariantes financieros, de Club y concurrencia restantes.
 
 ### 2.3 Plataforma y operación SaaS
 

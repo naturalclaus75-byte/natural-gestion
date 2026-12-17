@@ -49,7 +49,7 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Compras y recepciones | consultar; crear; editar según estado; confirmar; recibir; devolver; anular mediante reversión |
 | Stock e inventario | consultar; contar; ajustar; aprobar ajustes; transferir; despachar; recibir transferencias |
 | Caja y gastos | consultar; abrir/cerrar; registrar ingreso/retiro manual; arquear; revisar diferencias; aprobar ajustes; transferir efectivo/fondos; administrar cuentas/medios; administrar y pagar gastos; conciliar liquidaciones; solicitar/aprobar reapertura; exportar |
-| Club de Beneficios | consultar socios y movimientos; administrar reglas; acreditar; canjear; revertir puntos |
+| Club de Beneficios | consultar socios/saldo/movimientos; administrar reglas y recompensas; alta/activación/baja lógica de socios; acreditar manualmente con permiso especial; canjear online; revertir canjes/puntos; consultar próximos vencimientos; exportar historial autorizado |
 | Informes y exportaciones | consultar cada informe; consultar datos consolidados; exportar PDF/Excel; generar/compartir documentos |
 | Importaciones | preparar; validar; confirmar importación |
 | Catálogo público | configurar; publicar/despublicar; consultar pedidos recibidos; aceptar/rechazar; preparar/entregar |
@@ -73,6 +73,11 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Revisar diferencias de arqueo y aprobar ajustes compensatorios; el arqueo por sí solo nunca modifica saldos.
 - Despachar y recibir transferencias físicas entre cajas; la recepción requiere permiso sobre la sucursal/caja destino.
 - Administrar cuentas de fondos y transferir fondos; el alcance comercio requiere permiso consolidado.
+- Acreditar puntos manualmente requiere permiso especial independiente, motivo obligatorio, sucursal de origen y auditoría; no habilita editar el saldo.
+- Confirmar canjes requiere permiso de operación Club en la sucursal activa; los canjes son online-only en v1.
+- Revertir un canje o ajustar puntos requiere permiso específico, motivo y referencia al asiento original; no habilita alterar el ledger.
+- Administrar reglas del programa y recompensas es un permiso de comercio, separado de operar canjes en sucursal.
+- Consultar historial consolidado de socios y movimientos requiere permiso Club consolidado; el acceso a saldo no concede automáticamente acceso al historial de otras sucursales.
 - Confirmar depósitos/retiros entre caja y cuenta, y conciliar liquidaciones de operadores.
 - Administrar medios de pago del comercio y habilitaciones por sucursal.
 - Reabrir una sesión de caja cerrada mediante permiso especial independiente, motivo y auditoría.

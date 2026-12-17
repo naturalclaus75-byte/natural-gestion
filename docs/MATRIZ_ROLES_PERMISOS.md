@@ -48,7 +48,7 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Cuenta corriente | consultar detalle y saldos; consultar deuda consolidada; administrar límites/plazos/gracia; registrar promesas; modificar promesas; cancelar promesas; consultar/exportar estado de cuenta |
 | Compras y recepciones | consultar; crear; editar según estado; confirmar; recibir; devolver; anular mediante reversión |
 | Stock e inventario | consultar; contar; ajustar; aprobar ajustes; transferir; despachar; recibir transferencias |
-| Caja y gastos | consultar; abrir; registrar ingresos/egresos; arqueo; cerrar; solicitar/aprobar reapertura; registrar gastos |
+| Caja y gastos | consultar; abrir/cerrar; registrar ingreso/retiro manual; arquear; revisar diferencias; aprobar ajustes; transferir efectivo/fondos; administrar cuentas/medios; administrar y pagar gastos; conciliar liquidaciones; solicitar/aprobar reapertura; exportar |
 | Club de Beneficios | consultar socios y movimientos; administrar reglas; acreditar; canjear; revertir puntos |
 | Informes y exportaciones | consultar cada informe; consultar datos consolidados; exportar PDF/Excel; generar/compartir documentos |
 | Importaciones | preparar; validar; confirmar importación |
@@ -69,7 +69,13 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Administrar la política general de crédito y los overrides particulares de límite/plazo/gracia; no implica autorizar excepciones puntuales.
 - Registrar, modificar y cancelar promesas de pago con permisos independientes; modificación y cancelación son permisos especiales separados.
 - Aprobar ajustes de inventario que superen umbrales configurados.
-- Reabrir una sesión de caja cerrada.
+- Registrar ingresos y retiros manuales con motivo; aprobar movimientos que superen umbrales configurados.
+- Revisar diferencias de arqueo y aprobar ajustes compensatorios; el arqueo por sí solo nunca modifica saldos.
+- Despachar y recibir transferencias físicas entre cajas; la recepción requiere permiso sobre la sucursal/caja destino.
+- Administrar cuentas de fondos y transferir fondos; el alcance comercio requiere permiso consolidado.
+- Confirmar depósitos/retiros entre caja y cuenta, y conciliar liquidaciones de operadores.
+- Administrar medios de pago del comercio y habilitaciones por sucursal.
+- Reabrir una sesión de caja cerrada mediante permiso especial independiente, motivo y auditoría.
 - Autorizar cambios sensibles de costos o políticas.
 - Registrar, modificar y cancelar promesas de pago, cada acción con permiso propio.
 - Atender alertas críticas.

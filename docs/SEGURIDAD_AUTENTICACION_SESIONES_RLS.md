@@ -54,7 +54,9 @@ La estrategia propuesta es esquema compartido con business_id en toda tabla come
 
 El valor de contexto de PostgreSQL no es una credencial criptográfica. Su seguridad depende de que el cliente no tenga conexión directa y de que solo la API confiable pueda establecerlo después de validar identidad y membresía.
 
-La matriz detallada por entidad y por operación (SELECT/INSERT/UPDATE/DELETE), incluidos archivos, informes, workers, notificaciones, auditoría y backups, se mantiene en [MATRIZ_POLITICAS_RLS.md](MATRIZ_POLITICAS_RLS.md). Ese documento complementa estas reglas generales y no implica políticas implementadas.\n\n## 6. Sucursal y permisos de negocio
+La matriz detallada por entidad y por operación (SELECT/INSERT/UPDATE/DELETE), incluidos archivos, informes, workers, notificaciones, auditoría y backups, se mantiene en [MATRIZ_POLITICAS_RLS.md](MATRIZ_POLITICAS_RLS.md). Ese documento complementa estas reglas generales y no implica políticas implementadas.\n\nEl inventario entidad por entidad y sus perfiles CRUD iniciales se encuentra en [INVENTARIO_FISICO_Y_PERFILES_RLS.md](INVENTARIO_FISICO_Y_PERFILES_RLS.md). Allí se identifican 118 entidades propuestas y se detallan las excepciones para identidad, ledgers, transferencias entre sucursales, archivos, informes, sincronización y auditoría. Los nombres siguen siendo propuestas del modelo lógico hasta aprobar el diccionario físico.
+
+## 6. Sucursal y permisos de negocio
 
 RLS por business_id impide cruces entre comercios, pero no reemplaza el alcance por sucursal. La API verificará que la membresía tenga alcance all_branches o incluya la sucursal solicitada. Para operaciones consolidadas, validará todas las sucursales incluidas.
 

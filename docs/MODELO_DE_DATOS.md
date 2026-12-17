@@ -192,16 +192,15 @@ La producción se ejecuta como una operación atómica: consume componentes en l
 
 ## 9. Club de Beneficios
 
-El programa se configura una sola vez por comercio y es común a todas sus sucursales; los socios se relacionan con clientes compartidos. El socio acumula puntos, consulta su saldo y canjea recompensas en cualquiera de las sucursales. Las reglas de acumulación, categorías, promociones, recompensas y condiciones de canje son comunes al comercio, sin configuración independiente por sucursal. Tablas propuestas:
-- `loyalty_programs`: estado, reglas de puntos, vencimiento y límites.
-- `loyalty_memberships`: alta del cliente, identificador y estado.
-- `loyalty_point_ledger`: libro de puntos inmutable, con venta origen, sucursal, motivo, lote de origen y reversión.
-- `loyalty_point_lots`: lotes de acreditación con fecha de generación, cantidad original, saldo remanente, plazo aplicado y fecha de vencimiento.
+El programa se configura una sola vez por comercio y es común a todas sus sucursales; los socios se relacionan con clientes compartidos. La membresía es única por cliente/comercio y la identificación operativa usa el teléfono normalizado, sin duplicar fichas de clientes. El socio acumula puntos, consulta su saldo y canjea recompensas en cualquiera de las sucursales. Las reglas, categorías automáticas y recompensas iniciales son comunes al comercio, sin configuración independiente por sucursal. El detalle físico está en [DICCIONARIO_FISICO_CLUB_BENEFICIOS.md](DICCIONARIO_FISICO_CLUB_BENEFICIOS.md).
 
-**Decisión confirmada:** los puntos vencerán individualmente por lote, no por inactividad global del socio. El plazo predeterminado será de 12 meses y será configurable por comercio; el plazo aplicado quedará fijado en cada lote. Los consumos utilizarán primero los lotes con vencimiento más próximo (FEFO) y, a igualdad de vencimiento, los más antiguos. El socio podrá consultar saldo y puntos próximos a vencer. Cada vencimiento generará un movimiento auditable del ledger vinculado al lote. Los consumos y vencimientos serán transaccionales e idempotentes.
-- `loyalty_rewards`, `loyalty_redemptions`, `loyalty_promotions`.
+Entidades propuestas: `loyalty_programs`, `loyalty_program_events`, `loyalty_memberships`, `loyalty_membership_events`, `loyalty_point_lots`, `loyalty_point_ledger`, `loyalty_lot_consumptions`, `loyalty_rewards`, `loyalty_redemptions`, `loyalty_redemption_events` y `loyalty_point_expiration_runs`. No se mantiene un saldo editable autoritativo; el saldo se deriva del ledger y de los consumos de lotes.
 
-Los puntos se acreditan conforme a las reglas comunes del programa del comercio. Cada movimiento del ledger registra la sucursal donde se originó (venta, ajuste, vencimiento o canje) para informes y auditoría. El saldo es compartido: un canje puede realizarse en cualquier sucursal y debe validar/descontar el saldo de forma transaccional para evitar consumos concurrentes duplicados. Los movimientos generados offline se encolan con idempotencia y se concilian al sincronizar.
+**Decisión confirmada:** los puntos vencen individualmente por lote, no por inactividad global del socio. El plazo predeterminado es de 12 meses, configurable por comercio; el plazo y la fecha de vencimiento quedan fijados en cada lote. Los canjes consumen FEFO (vencimiento más próximo y, a igualdad, lote más antiguo). Cada vencimiento genera un asiento append-only, auditable e idempotente. Los lotes vencidos no se reactivan.
+
+Las ventas elegibles generan una única acreditación según la versión de reglas aplicable y los snapshots de la venta. Cuando la venta se registra offline, el efecto Club solo se confirma después de la aceptación del servidor durante la sincronización; no se concede saldo canjeable localmente. Canjes y acreditaciones manuales son online-only en v1. El canje bloquea y consume lotes transaccionalmente, con clave idempotente, evitando doble consumo concurrente.
+
+En devoluciones o anulaciones se revierten los puntos correspondientes. Se recuperan primero los puntos disponibles de los lotes originales; la parte ya gastada puede producir saldo negativo sin bloquear la devolución. Las acreditaciones futuras compensan primero ese saldo y solo el excedente crea un lote nuevo. El crédito monetario por devolución se mantiene en `customer_credit_ledger`, separado del ledger Club.
 
 ## 10. Auditoría, archivos y sincronización
 

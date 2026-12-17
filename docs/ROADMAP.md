@@ -74,7 +74,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
 - [ ] Especificar protocolo de sincronización: orden, idempotencia, respuestas, reintentos y resolución de conflictos por dominio.
 - [ ] Crear matriz de invariantes con pruebas positivas, negativas y de concurrencia.
-- [ ] Completar auditoría cruzada del modelo y aprobar el diseño antes de generar DDL.\n- [~] Definir políticas RLS por entidad y operación (matriz documental creada; falta mapear cada tabla física, implementar migraciones y ejecutar pruebas con el rol runtime).
+- [ ] Completar auditoría cruzada del modelo y aprobar el diseño antes de generar DDL.
+- [~] Definir políticas RLS por entidad y operación (inventario de 118 entidades y perfiles iniciales documentados; faltan predicados SQL, migraciones y pruebas con el rol runtime).
 - [ ] Aprobar formalmente el alcance de la primera versión.
 
 ## Etapa 3 — Plataforma backend

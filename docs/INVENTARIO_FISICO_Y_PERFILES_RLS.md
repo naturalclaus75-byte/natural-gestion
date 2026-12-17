@@ -1,0 +1,241 @@
+# Inventario físico y perfiles de políticas RLS — NaturalGestion
+
+**Estado:** especificación de cierre previa al DDL. No contiene migraciones ejecutables ni acredita políticas RLS implementadas.
+**Fuente de entidades:** `docs/MATRIZ_ENTIDADES_POSTGRESQL.md` (matriz maestra vigente consultada en la rama `main`).
+**Objetivo:** asignar a cada entidad propuesta un ámbito de seguridad y un perfil inicial de operaciones, sin inventar tablas ni confundir el diseño lógico con tablas ya creadas.
+
+## 1. Criterios de lectura
+
+- El inventario enumera las entidades propuestas en la matriz maestra; una fila no prueba que exista una tabla física.
+- `G`: plataforma/global. `T`: comercio/tenant. `B`: sucursal. `H`: histórico o ledger append-only. `X`: integración/operación técnica.
+- En entidades mixtas se debe resolver el ámbito de cada fila o dividir la entidad; no se permite una política ambigua que abra el tenant completo.
+- RLS limita filas por tenant. La API también valida identidad, membresía activa, permiso atómico, alcance de sucursal, estado de suscripción y reglas transaccionales.
+- Los perfiles de abajo son el mínimo seguro. Una política más restrictiva es válida; una más permisiva requiere justificación documentada y pruebas.
+
+## 2. Contexto y roles PostgreSQL requeridos
+
+1. La API autentica y resuelve identidad, membresía, comercio, sucursal, permisos y suscripción desde fuentes confiables.
+2. El contexto tenant y, cuando corresponda, sucursal se establece dentro de cada transacción mediante variables locales de transacción o mecanismo equivalente. El cliente no puede establecer directamente ese contexto.
+3. Contexto ausente, vacío, inválido o revocado produce cero filas y rechazo de escrituras.
+4. Las conexiones del pool se limpian al finalizar; no se conserva contexto entre transacciones.
+5. Rol runtime sin `SUPERUSER`, `BYPASSRLS` ni propiedad de tablas protegidas. RLS habilitado y forzado en todas las tablas tenant-scoped.
+6. Migraciones usan credencial separada. Workers no reciben bypass global: recuperan tenant desde el trabajo autenticado y abren contexto acotado por transacción.
+7. Funciones `SECURITY DEFINER` quedan prohibidas por defecto. Cualquier excepción exige propietario restringido, `search_path` fijo, validación explícita de tenant/actor, superficie mínima y pruebas de bypass.
+
+## 3. Perfiles de operación
+
+| Perfil | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| G — global | Solo datos globales necesarios para la función autenticada; no expone secretos internos. | Solo servicio de plataforma/migración. | Solo servicio de plataforma con auditoría/versionado. | Denegado en runtime; cambios de catálogo por desactivación/versionado. |
+| T — comercio | `business_id` coincide con tenant de la transacción y membresía activa. | API con permiso, tenant derivado del servidor y FK tenant-safe. | API con permiso; no se permite cambiar tenant ni claves de pertenencia. | Denegado físicamente en runtime; baja lógica autorizada cuando aplique. |
+| B — sucursal | Tenant coincide y sucursal pertenece al conjunto autorizado; informes consolidados filtran sucursales autorizadas. | API valida permiso, tenant, sucursal y relación con padre. | Igual que INSERT; cambio de sucursal solo mediante flujo de transferencia/corrección explícito. | Denegado por defecto; baja lógica solo para configuración mutable sin historia. |
+| H — histórico | Tenant y sucursal del evento; lectura sensible requiere permiso y puede auditarse. | Solo operación de dominio validada, idempotente y transaccional. | Denegado para eventos confirmados; corrección por evento compensatorio. | Denegado en runtime, incluidos administradores comerciales. |
+| X — técnico | Tenant, usuario/propósito y alcance de sucursal cuando corresponda. | API/worker autorizado con identificador de trabajo validado y tenant resuelto en servidor. | Solo transiciones de estado previstas; conservar historial de intentos y resultados. | Según retención documentada y proceso técnico aislado; nunca por endpoint comercial ordinario. |
+
+**Importante:** RLS no debe inferir permiso granular a partir de un UUID ni aceptar un `business_id` enviado libremente por web/Android. Los controles de sucursal y permiso se validan también en API; el predicado RLS de sucursal solo se incorpora cuando el contexto de sucursal sea confiable.
+
+## 4. Inventario entidad por entidad
+
+La columna “Perfil inicial” define el comportamiento base; las restricciones especiales de append-only, sucursal o acceso global prevalecen sobre el perfil general.
+
+| Entidad propuesta | Ámbito fuente | Ámbito de seguridad | Perfil inicial |
+|---|---|---|---|
+| `users` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
+| `businesses` | T raíz | T raíz | Acceso del tenant mediante membresía; alta inicial y cambios de titularidad por flujo privilegiado controlado. |
+| `branches` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `business_memberships` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `roles` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `permissions` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
+| `role_permissions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `membership_roles` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `membership_branch_scopes` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `membership_branches` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `business_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `categories` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `units_of_measure` | G/T | G/T | Separar filas globales y tenant; no mezclar ambas clases bajo una política permisiva. Tenant con membresía activa; global con acceso mínimo. |
+| `unit_conversions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `products` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `product_branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `product_presentations` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `costing_policies` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `costing_policy_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `product_branch_cost_state` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `price_lists` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `product_prices` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `price_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `inventory_balances` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `inventory_movements` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_reservations` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `stock_reservation_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `stock_reservation_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfers` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `stock_transfer_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `stock_transfer_dispatches` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_receipts` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_receipt_items` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_discrepancies` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_charges` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `stock_transfer_charge_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `suppliers` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `purchases` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `purchase_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `purchase_receipts` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `purchase_receipt_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `purchase_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `purchase_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `clients` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `sales` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `sale_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `receivables` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `receivable_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `payment_components` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `receivable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `customer_credit_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `payables` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `supplier_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `payable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `supplier_credit_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `expenses` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `expense_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `expense_allocations` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `acquisition_cost_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `cash_registers` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `cash_sessions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `cash_movements` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `cash_counts` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `internal_cash_transfers` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `payment_methods` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `branch_payment_methods` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `fund_accounts` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `settlements` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `settlement_items` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `settlement_adjustments` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `loyalty_programs` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `loyalty_memberships` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `loyalty_point_lots` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `loyalty_point_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `loyalty_lot_consumptions` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `loyalty_rewards` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `loyalty_redemptions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `loyalty_promotions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `catalog_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `catalog_products` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `catalog_product_media` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `web_orders` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `web_order_items` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `web_order_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `order_partial_proposals` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `order_deliveries` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `order_delivery_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `delivery_sales` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `order_shipping_charges` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `order_shipping_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `recipes` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `recipe_items` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `production_orders` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `production_consumptions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `production_outputs` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `plans` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
+| `subscriptions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `subscription_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `subscription_payments` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `subscription_notices` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `import_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `import_rows` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `stored_files` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `report_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `report_exports` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `notifications` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `notification_preferences` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `notification_deliveries` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `registered_devices` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `device_sync_cursors` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `sync_operations` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `sync_conflicts` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `audit_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `currency_definitions` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
+
+## 5. Reglas especiales por familia
+
+### Identidad, titularidad y autorización
+- `users` es identidad global: cada persona puede pertenecer a varios comercios. La lectura de perfil propio no concede lectura de otras membresías.
+- `business_memberships`, `membership_roles`, `membership_branch_scopes` y `membership_branches` requieren protección especial: un miembro puede consultar su propia pertenencia según el diseño de privacidad; administración de membresías requiere permiso administrativo; cambios de titularidad siguen el flujo separado de doble aceptación y recuperación excepcional.
+- `roles`, `role_permissions` y `business_settings` son tenant-scoped aunque el catálogo `permissions` sea global. Ninguna membresía puede concederse a sí misma permisos ni ampliar su alcance.
+- `businesses` es raíz tenant: su creación se realiza en onboarding controlado; acceso posterior exige membresía activa. El titular único no se puede reemplazar mediante UPDATE ordinario.
+
+### Catálogo, costos, precios e inventario
+- Catálogo, clientes y proveedores compartidos son T. La configuración de producto, stock, costo y caja por sucursal es B.
+- `inventory_balances` y `product_branch_cost_state` son proyecciones mutables reconciliables; solo procedimientos/API de dominio autorizados pueden actualizarlas. No reemplazan libros históricos.
+- `inventory_movements`, `product_cost_events`, `price_history`, `costing_policy_history` y eventos de reservas/transferencias son H: sin UPDATE/DELETE ordinarios.
+- Una transferencia tiene origen y destino del mismo tenant; el usuario debe tener alcance y permisos para cada lado. El despacho/recepción se registra como eventos separados y no se simula como una sucursal única accesible.
+
+### Documentos, pagos, saldos y caja
+- Cabeceras e ítems heredan tenant y sucursal del documento padre. FK compuestas impiden adjuntar ítems de otro comercio/sucursal.
+- Pagos, componentes, aplicaciones, créditos y saldos deben conservar el tenant y la procedencia; las aplicaciones no pueden superar saldos ni cruzar clientes/proveedores o comercios.
+- Los ledgers de crédito, deuda, pagos aplicados y ajustes confirmados son append-only. Un error se corrige mediante reversión/aplicación compensatoria, no editando el asiento original.
+- Las cuentas corrientes compartidas por comercio pueden tener operaciones originadas en sucursales distintas; lectura consolidada requiere permiso y el alcance de sucursales correspondiente.
+
+### Club, pedidos y producción
+- Club y clientes son comunes al comercio; cada canje, acreditación o reversión conserva sucursal de origen cuando exista. El ledger nunca se edita ni elimina.
+- Pedidos del catálogo pueden nacer sin una sucursal final confirmada; su ámbito inicial T/B debe quedar resuelto al asignarse/aceptarse y antes de crear reservas, entregas o ventas.
+- Entregas y producción son B; sus hijos heredan sucursal y tenant del padre. La relación entrega-venta es única e idempotente.
+
+### SaaS, archivos, informes y sincronización
+- `plans` y `currency_definitions` son catálogos G. `subscriptions` y su historial pertenecen al tenant.
+- `stored_files` debe tener tenant propietario, metadatos de entidad y autorización. Storage privado y URL firmada breve; validar permiso en emisión y descarga, no confiar solo en prefijo/ruta del objeto.
+- `report_runs` y `report_exports` heredan tenant, usuario solicitante y sucursales incluidas. La descarga vuelve a validar pertenencia y permisos; no basta con conocer el UUID o URL.
+- `notifications` y `notification_deliveries` limitan destinatarios y tenant. Las preferencias de usuario no permiten consultar preferencias ajenas sin permiso.
+- `registered_devices`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` validan usuario, dispositivo registrado, tenant, sucursal y clave idempotente; payloads no deben poder introducir otro tenant.
+- `audit_events` es append-only, con acceso de lectura específico y auditoría de consultas sensibles. El runtime no puede modificar ni borrar eventos.
+
+## 6. Integridad física obligatoria antes de las políticas
+
+1. Toda tabla T/B/H/X tenant-owned incorpora `business_id NOT NULL`, salvo justificación formal cuando la relación al tenant se materialice por una FK compuesta inequívoca y la política sea segura; se prefiere columna explícita.
+2. Toda tabla B incorpora `branch_id NOT NULL` y FK compuesta `(business_id, branch_id)` a `branches(business_id,id)`.
+3. Cada relación hijo-padre tenant-scoped usa FK compuesta que incluya `business_id`; si ambos son B, incluir `branch_id` cuando la relación deba permanecer en la misma sucursal.
+4. En tablas con múltiples sucursales (transferencias, entregas entre sucursales, liquidaciones consolidadas) definir explícitamente sucursal origen/destino y validar ambas dentro del mismo tenant; no forzar una sola `branch_id` si destruye la semántica del evento.
+5. Los campos tenant, actor, autor, sucursal de origen y claves de idempotencia no se aceptan como autoridad desde el cliente.
+6. Índices y restricciones únicas deben incluir `business_id` cuando la unicidad sea por comercio. No usar unicidad global accidental para SKU, código de caja, cliente o clave operativa.
+7. Tablas de eventos confirmados deben restringir UPDATE/DELETE además de RLS: permisos SQL, triggers defensivos o procedimientos controlados según diseño.
+
+## 7. Pruebas asignadas al inventario
+
+Cada tabla deberá tener pruebas positivas y negativas bajo el rol real de runtime. Como mínimo:
+
+- SELECT/INSERT/UPDATE/DELETE para los perfiles G, T, B, H y X.
+- Intento de cambiar `business_id`, `branch_id`, `user_id`, `membership_id`, `actor_id` o propietario del archivo.
+- Acceso directo a hijos, ítems, históricos, vistas, exportaciones y objetos storage usando UUID ajeno.
+- Usuario de sucursal A intentando consultar/escribir en sucursal B del mismo tenant.
+- Usuario de tenant A intentando consultar/escribir tenant B.
+- Contexto ausente, inválido, expirado o revocado; reutilización de conexión del pool.
+- Reintentos e idempotencia de workers, sincronización, notificaciones e importaciones entre tenants.
+- Operaciones concurrentes sobre saldos, pagos, reservas, lotes Club y sesiones de caja.
+- Intentos de borrar o alterar ledgers, movimientos confirmados y auditoría.
+- Restauración tenant-level sin modificar filas/archivos de otros comercios.
+
+## 8. Pendientes para declarar cerrado el inventario físico
+
+La matriz maestra contiene entidades propuestas, pero todavía no define un esquema SQL final. Antes de DDL ejecutable se deben cerrar:
+- columnas completas, tipos, nulabilidad, defaults y PK/FK/UNIQUE/índices de cada entidad;
+- ámbito definitivo de entidades mixtas T/B, G/T y T/B/H;
+- tratamiento de entidades con sucursal origen y destino;
+- partición de cabeceras, líneas y eventos, y herencia de tenant/sucursal;
+- nombres físicos definitivos y compatibilidad entre modelo de datos, matriz maestra y migraciones;
+- predicados concretos por tabla y pruebas automatizadas asociadas;
+- roles SQL reales, funciones autorizadas, proveedor de identidad, backend/pool y storage.
+
+**Criterio de cierre:** ninguna entidad pasa a DDL sin ámbito inequívoco, columnas de pertenencia, FK tenant-safe, perfil CRUD, rol de ejecución y pruebas positivas/negativas asignadas. La seguridad solo se considera implementada después de aplicar migraciones y ejecutar pruebas en PostgreSQL con el rol runtime real.
+
+## 9. Documentos relacionados
+
+- [Modelo de datos inicial](MODELO_DE_DATOS.md)
+- [Matriz maestra de entidades PostgreSQL](MATRIZ_ENTIDADES_POSTGRESQL.md)
+- [Matriz de políticas RLS](MATRIZ_POLITICAS_RLS.md)
+- [Seguridad de autenticación, sesiones y aislamiento RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
+- [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Roadmap](ROADMAP.md)

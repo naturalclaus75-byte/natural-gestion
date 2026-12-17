@@ -1004,3 +1004,10 @@ El modelo deberá permitir reconstruir la decisión de sincronización de cada o
 La operación deberá registrar un resultado explícito de validación (aceptada, rechazada o pendiente de revisión), motivo, fecha/hora de decisión, versión de reglas aplicada y referencias a los eventos de suscripción y sincronización. Una fecha de origen validada anterior a la suspensión efectiva permite continuar las validaciones ordinarias; una fecha igual o posterior impide la confirmación comercial ordinaria. Si la evidencia temporal es insuficiente o contradictoria, se requiere revisión autorizada. La hora del dispositivo no constituye autoridad única.
 
 La recepción tardía de la suspensión no modifica su fecha efectiva ni extiende el plazo contractual. El esquema deberá preservar la operación original y permitir una resolución atómica e idempotente, sin efectos parciales ni borrado destructivo. La regla no modifica el máximo de 72 horas offline ni permite crear operaciones después de que el dispositivo recibió el bloqueo.
+
+
+## Referencia física del núcleo de identidad y tenant
+
+El detalle de columnas, tipos, nulabilidad, claves primarias/foráneas, restricciones, relaciones y perfiles RLS de `users`, `businesses`, `branches`, `business_memberships`, `roles`, `permissions`, `role_permissions`, `membership_roles`, `membership_branch_scopes` y `membership_branches` se desarrolla en [DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md](DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md).
+
+Ese documento es una especificación preliminar, no DDL ejecutable. Las entidades de titularidad, invitaciones, transferencias, recuperación excepcional y sesiones requieren un cierre físico específico antes de aprobar las migraciones.

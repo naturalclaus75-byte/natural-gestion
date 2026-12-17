@@ -494,3 +494,7 @@ La auditoría cruzada deberá verificar que cada comercio pueda definir interval
 ## Decisión confirmada: auditoría de destinatarios por etapa de escalamiento
 
 La auditoría cruzada deberá comprobar que cada etapa pueda configurar destinatarios independientemente y combinar usuarios individuales, roles y grupos. Verificar que las asignaciones estén aisladas por comercio, que se validen membresía, vigencia, permisos y alcance de sucursales, y que cada ejecución conserve la instantánea de destinatarios efectivos y sus resultados por canal. Los cambios de asignación deberán versionarse y auditarse sin alterar ejecuciones históricas. Comprobar integridad referencial, idempotencia y reconstrucción de quién fue notificado en cada etapa. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: auditoría de deduplicación de destinatarios
+
+La auditoría cruzada deberá verificar que un usuario incluido en una misma etapa por varias vías (asignación individual, roles o grupos) reciba una sola notificación por canal y ejecución de etapa. Deben conservarse todas las vías de inclusión como trazabilidad, aunque exista una única entrega efectiva. Comprobar que la deduplicación no suprima notificaciones de otras etapas o alertas, y que la clave idempotente evite duplicados ante concurrencia y reintentos. Esta decisión es documental y no implica DDL ni implementación.

@@ -193,11 +193,13 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `production_orders` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `production_consumptions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `production_outputs` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `plans` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
-| `subscriptions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `subscription_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `subscription_payments` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `subscription_notices` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `subscription_plans` | G plataforma | G plataforma | Catálogo versionado; lectura solo de campos publicables; escritura plataforma/migración. Sustituye el nombre legado `plans`. |
+| `subscriptions`, `subscription_periods` | G/H plataforma asociada a tenant | G/H plataforma | Plano de control autoritativo; `business_id` es referencia contractual, no permiso tenant; consulta tenant solo por proyección/API y permiso. Sin escritura directa desde comercio. |
+| `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` | G/H plataforma | G/H plataforma | Documentos y cobros SaaS; lectura del propio comercio por servicio y permiso de facturación; escritura solo pagos/conciliación confiables. Nunca ledger/caja tenant. |
+| `subscription_events` | G/H plataforma | G/H plataforma | Append-only; transiciones por servicio; consulta del tenant filtrada por API/proyección. |
+| `subscription_notices` | G/X plataforma | G/X plataforma | Registra intención/planificación; no duplica entregas. La notificación efectiva usa `notifications` y `notification_deliveries`. |
+| `subscription_access_grants` | G/X plataforma | G/X plataforma | Emisión/revocación solo por servicio; grant firmado entregado al dispositivo, sin acceso directo a tabla. |
+| `subscription_retention_jobs`, `subscription_retention_events`, `subscription_backup_jobs` | G/X plataforma | G/X plataforma | Procesos de retención/infraestructura aislados; eventos append-only; reutilizar motor de jobs común.
 | `import_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `import_rows` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `stored_files` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -205,12 +207,14 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `report_exports` | X/T | X/T | Artefacto privado vinculado a ejecución; generación por worker autorizado; descarga revalida membresía, permiso, columnas sensibles y sucursales; URL no es autorización; expiración/revocación controladas. |
 | `notifications` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `notification_preferences` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `notification_deliveries` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `notification_groups` | T | T | Administración con permiso específico; FK tenant-safe; grupos no conceden permisos. |
+| `notification_group_memberships` | T/H | T/H | Asignaciones vigentes/revocadas con historial; validar que grupo y membresía pertenezcan al mismo tenant y que la membresía esté activa. |
+| `notification_deliveries` | X/T + G/X plataforma | X/T y G/X separados | Entregas tenant y avisos SaaS materializados por servicio confiable; scope explícito, destinatario validado, payload mínimo e idempotencia. |
 | `business_device_registrations` | X/T | X/T | Vinculación tenant del dispositivo global; usuario y membresía autorizados; revocación y workers con contexto transaccional de tenant. |
 | `device_sync_cursors` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `sync_operations` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `sync_conflicts` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
-| `audit_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `audit_events` | H/T + G/H plataforma | H/T y G/H separados | Eventos tenant: SELECT por permiso/alcance e INSERT por servicio; eventos plataforma: acceso solo roles de plataforma/auditoría. Append-only; UPDATE/DELETE ordinarios denegados. |
 | `security_alerts` | X/T | X/T | Tenant obligatorio; consulta por permiso y alcance; atención solo por permiso específico; estado no se deriva de entregas. |
 | `security_alert_events` | H/T | H + ámbito indicado | Historial append-only; INSERT por servicio confiable; SELECT por permiso/alcance; UPDATE/DELETE ordinarios denegados. |
 | `security_alert_policies` | T | T | Administración solo por propietario/administradores con permiso; cambios generan nueva versión; tenant estricto. |
@@ -253,10 +257,10 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 - Entregas y producción son B; sus hijos heredan sucursal y tenant del padre. La relación entrega-venta es única e idempotente.
 
 ### SaaS, archivos, informes y sincronización
-- `plans` y `currency_definitions` son catálogos G. `subscriptions` y su historial pertenecen al tenant.
+- `subscription_plans` y `currency_definitions` son catálogos G. Suscripciones, períodos, pagos y eventos SaaS pertenecen al plano de control de plataforma (G/H) y se consultan desde el tenant mediante proyección/API; no son ledgers del comercio.
 - `stored_files` debe tener tenant propietario, metadatos de entidad y autorización. Storage privado y URL firmada breve; validar permiso en emisión y descarga, no confiar solo en prefijo/ruta del objeto.
 - `report_runs` y `report_exports` heredan tenant, usuario solicitante y sucursales incluidas. La descarga vuelve a validar pertenencia y permisos; no basta con conocer el UUID o URL.
-- `notifications` y `notification_deliveries` limitan destinatarios y tenant. Las preferencias de usuario no permiten consultar preferencias ajenas sin permiso.
+- `notifications` y `notification_deliveries` mantienen scope explícito tenant o plataforma. Los avisos SaaS originados en plataforma se materializan para destinatarios del tenant mediante servicio confiable; las preferencias y grupos no amplían permisos.
 - `registered_devices`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` validan usuario, dispositivo registrado, tenant, sucursal y clave idempotente; payloads no deben poder introducir otro tenant.
 - `audit_events` es append-only, con acceso de lectura específico y auditoría de consultas sensibles. El runtime no puede modificar ni borrar eventos.
 

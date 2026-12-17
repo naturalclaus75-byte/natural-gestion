@@ -501,3 +501,9 @@ La selección deberá ejecutarse de forma determinista, aislada por comercio y c
 El motor de escalamiento comprobará la existencia de destinatarios efectivos luego de aplicar la resolución de principales y respaldos. Si el conjunto queda vacío, marcará la etapa como sin destinatarios y avanzará inmediatamente a la siguiente, sin esperar su temporizador ordinario. La transición se ejecutará con tiempo de servidor, control de concurrencia e idempotencia.
 
 El evento conservará etapa, versión de política, resultado y motivos de la ausencia, timestamp y etapa siguiente. La alerta no se considera atendida ni cerrada. Si la última etapa carece de destinatarios efectivos, se mantiene la alerta abierta y se continúa con la política de reiteración de máximo nivel, dejando trazabilidad de la imposibilidad de notificar.
+
+## Decisión confirmada: tratamiento arquitectónico de última etapa sin destinatarios
+
+Cuando la resolución de la última etapa de escalamiento no encuentre destinatarios efectivos, ni principales ni de respaldo, el sistema generará una incidencia de configuración crítica visible para el propietario y los administradores autorizados del comercio. La incidencia se vinculará con la alerta crítica original, la etapa final y la versión de política que se evaluó.
+
+La generación deberá ser idempotente, transaccional y segura ante concurrencia. Se registrarán causas, resultado de elegibilidad y tiempo de servidor. Esta incidencia no reemplaza ni cierra la alerta original: la alerta permanece abierta/no atendida y continúa la reiteración configurada para el máximo nivel, sin inventar destinatarios. La corrección posterior de la configuración deberá quedar auditada. La arquitectura deberá separar claramente la entrega de notificaciones, la atención de la alerta original y la salud/configuración de los destinatarios. Es una definición documental, no una implementación.

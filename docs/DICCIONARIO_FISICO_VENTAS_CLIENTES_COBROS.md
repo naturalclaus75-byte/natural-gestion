@@ -135,7 +135,7 @@ Restricciones y reglas:
 - El vencimiento y los días de plazo/gracia quedan fijados en la obligación; cambios posteriores de configuración no reescriben obligaciones existentes.
 - El saldo vencido se determina con `overdue_from_date` y zona horaria snapshot. La deuda pasa a vencida al finalizar el último día de gracia; el bloqueo de nuevas ventas a crédito comienza desde el día calendario siguiente.
 - La cuenta corriente es consolidada por `(business_id,client_id)`; el detalle conserva `branch_id` de origen.
-- No crear obligación para venta sin cliente si la política de venta mostrador así lo define; la decisión de conservar una obligación de saldo cero para ventas nominativas queda documentada como contrato uniforme.
+- No se crea obligación nominativa para ventas sin cliente. Toda venta nominativa confirmada conserva una obligación por el total original, incluso si los cobros iniciales dejan saldo cero.
 
 ## 8. Cobros — `receivable_payments`
 

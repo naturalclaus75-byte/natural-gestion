@@ -615,3 +615,9 @@ La matriz conceptual deberá distinguir asignaciones principales y de respaldo p
 La matriz deberá contemplar, por cada etapa, asignaciones de destinatarios principales y de respaldo (usuario individual, rol o grupo), con vigencia y alcance sujetos al comercio y a las sucursales autorizadas. La resolución de una ejecución mantiene los principales elegibles e incorpora respaldos para cubrir destinatarios principales indisponibles o sin asignación vigente; no realiza un reemplazo total cuando todavía hay principales válidos.
 
 La ejecución debe persistir la versión de política, el motivo de uso del respaldo, las referencias a asignaciones de origen, destinatarios efectivos deduplicados y resultados de entrega por canal. Debe distinguirse la indisponibilidad/asignación del destinatario de un fallo de entrega del proveedor, que tiene tratamiento independiente. Las entidades concretas y restricciones se definirán en el DDL posterior; esta matriz sigue siendo especificación, no esquema implementado.
+
+## Decisión confirmada: transición de etapa vacía
+
+La matriz de entidades deberá soportar ejecuciones de etapa sin destinatarios efectivos y registrar su transición inmediata a la etapa siguiente, sin esperar el plazo configurado. Se conservarán la etapa, política/versionado, evaluación de principales y respaldos, causas de ausencia/inelegibilidad, timestamp de servidor y etapa destino. La operación debe ser idempotente y segura ante concurrencia.
+
+Para la última etapa no existe transición posterior: se registra la ausencia de destinatarios y se mantiene la alerta no atendida, bajo la política de reiteración del máximo nivel. No se generarán asignaciones ficticias ni se confundirá ausencia de destinatarios con entrega exitosa, atención o cierre.

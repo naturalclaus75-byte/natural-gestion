@@ -32,7 +32,9 @@
 | H — histórico | Tenant y sucursal del evento; lectura sensible requiere permiso y puede auditarse. | Solo operación de dominio validada, idempotente y transaccional. | Denegado para eventos confirmados; corrección por evento compensatorio. | Denegado en runtime, incluidos administradores comerciales. |
 | X — técnico | Tenant, usuario/propósito y alcance de sucursal cuando corresponda. | API/worker autorizado con identificador de trabajo validado y tenant resuelto en servidor. | Solo transiciones de estado previstas; conservar historial de intentos y resultados. | Según retención documentada y proceso técnico aislado; nunca por endpoint comercial ordinario. |
 
-**Diccionario físico comercial:** las estructuras de catálogo, unidades, presentaciones, precios y costos se detallan en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).\n\n**Importante:** RLS no debe inferir permiso granular a partir de un UUID ni aceptar un `business_id` enviado libremente por web/Android. Los controles de sucursal y permiso se validan también en API; el predicado RLS de sucursal solo se incorpora cuando el contexto de sucursal sea confiable.
+**Diccionario físico comercial:** las estructuras de catálogo, unidades, presentaciones, precios y costos se detallan en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).
+
+**Importante:** RLS no debe inferir permiso granular a partir de un UUID ni aceptar un `business_id` enviado libremente por web/Android. Los controles de sucursal y permiso se validan también en API; el predicado RLS de sucursal solo se incorpora cuando el contexto de sucursal sea confiable.
 
 ## 4. Inventario entidad por entidad
 

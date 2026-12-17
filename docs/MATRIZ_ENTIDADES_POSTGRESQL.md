@@ -60,21 +60,28 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `categories` | T | `id`; UNIQUE(`business_id,name,parent_id`) según política de nulos | Jerarquía dentro del mismo tenant |
-| `units_of_measure` | G/T | `id` o código tenant | Unidad y precisión controladas |
-| `unit_conversions` | T | `id`; UNIQUE(`business_id,from_unit,to_unit`) | Factor positivo; conversiones coherentes y versionadas |
-| `products` | T | `id`; SKU y barcode únicos cuando estén informados | FK categoría/unidad compuestas; baja lógica |
-| `product_branch_settings` | B | UNIQUE(`business_id,branch_id,product_id`) | Habilitación, mínimo, reposición y ubicación |
-| `product_presentations` | T | `id`; UNIQUE(`business_id,product_id,code`) | Factor positivo a unidad base; presentación y redondeo |
-| `costing_policies` | T | `id`; una política vigente | Método último costo o promedio ponderado; uniforme en sucursales |
-| `costing_policy_history` | H/T | `id` | Vigencia no solapada, autorización y transición no retroactiva |
-| `product_branch_cost_state` | B | UNIQUE(`business_id,branch_id,product_id`) | Proyección de cantidad/valor/costo vigente, reconciliable |
-| `product_cost_events` | H/B | `id`; idempotencia única | Recepciones, ajustes, transferencias y cambios de valuación |
-| `price_lists` | T | `id` | Versiones y vigencias por comercio |
-| `product_prices` | T/B | `id` | Precio general o excepción por sucursal; vigencias no solapadas por producto/alcance |
-| `price_history` | H/T | `id` | Registro inmutable de cambios y autoría |
+| `categories` | T | `id`; unicidad tenant/nombre normalizado/padre | Jerarquía tenant; sin ciclos; baja lógica |
+| `unit_definitions` | G | `id`; UNIQUE(`code`) | Catálogo canónico global, administrado por plataforma |
+| `units_of_measure` | T | `id`; UNIQUE(`business_id,code`) | Unidades del comercio, estándar o personalizadas; referencia global opcional |
+| `unit_conversions` | T | `id` | Factor positivo, dimensión compatible y vigencias no contradictorias |
+| `products` | T | `id`; SKU/barcode únicos parciales por comercio | Maestro compartido; FK tenant-safe a categoría y unidad base |
+| `product_branch_settings` | B | UNIQUE(`business_id,branch_id,product_id`) | Habilitación, mínimos de advertencia, reposición y ubicación |
+| `product_presentations` | T | `id`; UNIQUE(`business_id,product_id,code`) | Factor positivo a unidad base; vendible/comprable; sin precio autoritativo |
+| `price_lists` | T | `id`; código único por comercio | Identidad lógica de lista comercial |
+| `price_list_versions` | H/T | `id`; UNIQUE(lista,versión) | Versiones publicadas inmutables y vigencia temporal |
+| `product_prices` | T | `id` | Precios generales por versión/producto/presentación |
+| `branch_product_prices` | B | `id` | Excepciones por sucursal; nunca modifican precio general |
+| `price_history` | H/T | `id` | Eventos append-only de cambios de precio general |
+| `branch_price_history` | H/B | `id` | Eventos append-only de excepciones por sucursal |
+| `costing_policies` | T | `id`; una política vigente | Método último costo o promedio ponderado, uniforme en sucursales |
+| `costing_policy_history` | H/T | `id` | Transiciones autorizadas y no retroactivas |
+| `product_branch_cost_state` | B | PK(`business_id,branch_id,product_id`) | Proyección reconciliable del valor/costo por producto/sucursal |
+| `product_cost_events` | H/B | `id`; idempotencia y secuencia únicas | Libro append-only de impactos de valuación |
+| `negative_stock_cost_layers` | H/B | `id` | Capas FIFO de costo provisional de salidas en stock negativo |
+| `negative_stock_cost_regularizations` | H/B | `id`; idempotencia única | Regularización de recepción contra stock negativo |
+| `negative_stock_cost_regularization_items` | H/B | `id` | Distribución de regularización contra capas provisionales |
 
-Precios y costos son conceptos distintos. Precio efectivo: excepción vigente por producto/sucursal, si existe; de lo contrario, precio general. El costo se lleva por sucursal aunque el método se elija por comercio.
+Precios y costos son conceptos distintos. Precio efectivo: excepción vigente por producto/presentación/sucursal, si existe; de lo contrario, precio general de la misma versión. Las listas tienen versiones publicadas inmutables. El costo se lleva por sucursal aunque el método se elija por comercio. El catálogo de unidades globales se separa de las unidades instanciadas por comercio para evitar una política RLS mixta.
 
 ## 4. Inventario, reservas y transferencias
 

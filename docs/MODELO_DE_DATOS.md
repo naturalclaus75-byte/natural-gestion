@@ -363,34 +363,38 @@ El diseño físico de obligaciones, pagos mixtos, aplicaciones, anticipos y cré
 
 ## Medios de pago y conciliación
 
-**Decisión funcional confirmada:** el modelo deberá permitir definir medios de pago a nivel comercio y habilitarlos por sucursal. El catálogo inicial incluirá efectivo, transferencias bancarias, tarjetas de débito/crédito, billeteras virtuales, cheques y medios personalizados.
+**Decisión funcional confirmada:** el catálogo de medios se define a nivel comercio y su habilitación a nivel sucursal. Incluye efectivo, transferencia bancaria, débito, crédito, billeteras virtuales, cheques y medios personalizados.
 
-- Cada medio de pago tendrá configuración y clasificación que permita distinguir fondos disponibles de importes pendientes de acreditación.
-- Los componentes de cobros y pagos conservarán el medio utilizado, importe, moneda, referencia externa y estado financiero, sin asumir que el registro del cobro equivale a acreditación efectiva.
-- Para tarjetas, billeteras y otros operadores con liquidación diferida se modelarán liquidaciones agrupadas, con detalle de los cobros incluidos y sus referencias.
-- Cada liquidación registrará operador, referencia externa, fecha de presentación/proceso, fecha prevista y efectiva de acreditación, importe bruto, comisiones, retenciones, ajustes e importe neto acreditado.
-- Se deberán representar diferencias de conciliación y partidas pendientes sin reescribir los cobros originales. Los ajustes serán movimientos separados, auditados y vinculados a la liquidación.
-- Los informes distinguirán cobros registrados, fondos pendientes, acreditaciones efectivas, comisiones y diferencias.
-- La habilitación de medios por sucursal deberá conservar vigencia e historial. Los movimientos que afecten caja o fondos identificarán sucursal y cuenta/caja correspondiente.
-- Los medios personalizados tendrán nombre, estado y clasificación operativa configurables dentro de los límites definidos por el comercio.
-- Las entidades, relaciones, restricciones e índices físicos se definirán durante la validación del modelo PostgreSQL; esta política no implica que estén implementados.
+Cada medio conserva clasificación operativa: efectivo físico, banco, operador/billetera, clearing o liquidación diferida. Los snapshots históricos no cambian al modificar o deshabilitar el medio. Un mismo componente financiero no puede generar dos veces el mismo efecto.
+
+El registro de un cobro/pago no equivale a acreditación bancaria. Tarjetas, billeteras y operadores pueden generar fondos pendientes y luego liquidaciones con bruto, comisiones, retenciones, contracargos, ajustes y neto acreditado. Liquidación y acreditación son eventos separados. Conciliación bancaria automática queda fuera de v1; se admite registro y conciliación manual con referencias y evidencia.
+
+El efectivo físico se registra en cash_movements; fondos bancarios/electrónicos en fund_movements. Las transferencias entre cuentas propias no son ingresos ni gastos. Depósitos/retiros entre caja y cuenta requieren un flujo explícito con importe en tránsito y confirmación.
+
+El diseño físico se desarrolla en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md); esta sección no implica implementación.
+
 
 ## Movimientos internos de caja, arqueos y cierres
 
-**Decisión funcional confirmada:** el modelo deberá representar los movimientos internos de caja separadamente de ventas y cobros.
+**Decisión funcional confirmada:** caja física, cuentas de fondos y liquidaciones son dominios relacionados pero separados.
 
-Entidades/conceptos a contemplar en el diseño:
-- Movimiento de ingreso o retiro, con comercio, sucursal, caja, sesión, tipo, motivo, importe, medio de pago, usuario, fecha/hora y referencias/destino cuando corresponda.
-- Transferencia entre cajas con caja y sucursal de origen/destino, importe, medio, estados de despacho y recepción, usuarios, marcas temporales y diferencias justificadas. La recepción deberá confirmarse; no se tratará como transferencia instantánea.
-- Arqueo asociado a una sesión/caja, con detalle por medio de pago, saldo teórico, importe contado/declarado y diferencia.
-- Diferencias de caja (sobrante/faltante) con motivo, responsable y autorización cuando corresponda.
-- Cierre de sesión con snapshot de saldos teóricos, valores arqueados, diferencias y resumen de movimientos. El cierre confirmado debe conservarse como registro histórico inmutable; reaperturas excepcionales serán eventos auditados, no una edición destructiva del cierre.
+- cash_registers: cajas físicas, cada una perteneciente a una sucursal.
+- cash_sessions: sesiones de caja; una sola sesión no finalizada por caja. Apertura online, exclusiva server-side.
+- cash_session_events y cash_session_closures: historial de transiciones y snapshot inmutable del cierre, incluyendo secuencia offline.
+- cash_movements: ledger append-only del efectivo físico; los cobros/pagos en efectivo generan un asiento por componente, no por cabecera.
+- cash_counts y cash_count_items: arqueos por sesión, con detalle por medio/denominación y comparación contado vs teórico.
+- internal_cash_transfers: transferencias físicas entre cajas, con despacho y recepción separados; los importes no recibidos permanecen en tránsito.
+- fund_accounts y fund_movements: cuentas bancarias, operadores, billeteras y clearing; los saldos se derivan de un ledger separado del efectivo físico.
+- fund_transfers y cash_fund_transfers: transferencias entre cuentas propias y depósitos/retiros entre efectivo y cuenta, con etapas y confirmaciones.
+- payment_methods y branch_payment_methods: catálogo a nivel comercio y habilitación por sucursal; cada medio define si afecta efectivo, fondos o liquidación diferida.
+- settlements, settlement_items y settlement_adjustments: liquidaciones de operadores, componentes incluidos, comisiones, retenciones, contracargos y diferencias.
+- expense_payment_components: detalle de medios de pago de gastos; la suma de componentes coincide con cada pago.
 
-Los movimientos deben conservar relaciones y claves idempotentes para impedir duplicaciones por reintentos. Una transferencia debe vincular sus etapas de salida y recepción y permitir identificar importes en tránsito. Ninguno de estos registros debe alterar ni reemplazar ventas o cobros originales.
+Las operaciones manuales de ingreso/retiro se registran como cash_movements, nunca como ventas o gastos implícitos. La asignación de gastos a costos de adquisición no genera un segundo egreso. Los cobros y pagos generan sus movimientos por componente; la aplicación a una obligación no genera otra entrada/salida de fondos.
 
-El diseño debe respetar la pertenencia de cada caja a una sucursal y la regla ya confirmada de una sola sesión abierta por caja, independientemente del dispositivo. Los informes consolidados no deben perder la atribución de sucursal/caja.
+Una transferencia física no es instantánea: despacho genera salida en origen y tránsito; recepción genera entrada en destino. Los arqueos no modifican saldos. Diferencias requieren aprobación y asiento compensatorio explícito. Los cierres confirmados son inmutables; reaperturas excepcionales son eventos auditados.
 
-Estos movimientos internos quedan fuera del alcance offline de la primera versión Android. El esquema físico, restricciones, estados y transacciones se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+El diseño físico, las restricciones, índices, estados, referencias a componentes y transacciones se desarrollan en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md). Esta sección no constituye DDL ni implementación.
 
 ## Inventarios físicos y ajustes de stock
 
@@ -431,20 +435,19 @@ El diseño físico de documentos, renglones, recepciones parciales, diferencias 
 
 ## Gastos del comercio
 
-El modelo deberá distinguir el documento de gasto, sus imputaciones y sus pagos, sin duplicar efectos financieros ni de costo.
+El modelo distingue el documento de gasto, sus imputaciones y sus pagos, sin duplicar efectos financieros ni de costo.
 
-Entidades y relaciones conceptuales:
+- expenses: documento de gasto, de alcance comercio o sucursal, con fecha, categoría configurable, descripción, importe, usuario y referencias opcionales a proveedor/compra.
+- Categorías de gasto: catálogo configurable por comercio, con estado e historial.
+- expense_payments: pagos parciales asociados al gasto, con sucursal pagadora, usuario y fecha.
+- expense_payment_components: componentes por medio de pago; suma exacta igual al importe del pago.
+- expense_allocations: distribución del gasto entre sucursales o costos de adquisición, sin duplicar gasto ni egreso.
+- Comprobantes/archivos: referencias a archivos almacenados con permisos y ciclo de vida propios.
 
-- **Gasto:** pertenece a un comercio y se atribuye a una sucursal; contiene fecha, categoría configurable, descripción, importe, estado de pago, usuario creador y referencias opcionales a proveedor, compra y comprobante.
-- **Categoría de gasto:** catálogo configurable por comercio, con estado activo/inactivo y trazabilidad de cambios.
-- **Pago de gasto:** uno o varios pagos asociados al gasto, cada uno con fecha/hora, importe, sucursal pagadora, usuario y uno o más componentes de medios de pago. La suma de los componentes debe coincidir con el importe del pago.
-- **Componente de pago:** identifica el medio de pago y el importe aplicado; respeta la configuración de medios del comercio y su habilitación por sucursal.
-- **Imputación de costo de adquisición:** asignación explícita de una parte del gasto atribuible a una compra y, cuando corresponda, a sus renglones/productos recibidos. Conserva criterio, base de distribución, importe asignado y referencias a la recepción afectada.
-- **Comprobante/archivo:** referencia al archivo almacenado y sus metadatos, con permisos y ciclo de vida propios.
+El componente en efectivo genera salida en cash_movements; el bancario/electrónico genera fund_movements. La asignación de gasto a costo de adquisición no constituye un nuevo pago ni movimiento de fondos. El saldo pendiente se deriva del gasto confirmado menos pagos y compensaciones válidas.
 
-El saldo pendiente del gasto será derivado del importe confirmado menos pagos y compensaciones válidas. La imputación al costo de adquisición no constituye un nuevo gasto ni un nuevo pago: debe existir una única fuente para el pasivo/egreso y otra relación de asignación para el costo inventariable. El costo adicional se distribuirá entre productos según el criterio aprobado y se incorporará al cálculo de costo de la sucursal receptora sin duplicar importes.
+Gastos, pagos e imputaciones confirmados son inmutables; correcciones mediante eventos o movimientos compensatorios auditables e idempotentes. La gestión de gastos no forma parte de la cola offline de Android v1. El diseño físico de caja y componentes de pago está en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
 
-Los gastos, pagos e imputaciones confirmados serán inmutables. Las correcciones se representarán mediante eventos o movimientos compensatorios auditables e idempotentes. La gestión de gastos no formará parte de la cola offline de la primera versión Android.
 
 ## Suscripciones y estado de servicio
 
@@ -635,11 +638,13 @@ La operación conservará el snapshot de precio y el stock observado en el dispo
 
 ## Requisitos del modelo: sesiones de caja offline
 
-El modelo deberá distinguir la apertura confirmada por servidor, los movimientos locales pendientes de sincronización, el cierre local pendiente, el cierre procesado y los estados de conflicto/conciliación. Cada movimiento de caja y cada cierre conservarán identificador idempotente, sesión, caja, sucursal, comercio, usuario, dispositivo, secuencia local y marcas temporales del dispositivo y del servidor cuando estén disponibles.
+La apertura requiere conexión y confirmación del servidor. La exclusividad se aplica por caja, no por dispositivo. Una sesión abierta y confirmada puede recibir ventas/cobros offline conforme a los permisos y reglas del dominio de ventas.
 
-La apertura deberá registrarse online en una transacción que garantice una única sesión abierta por caja. Una sesión abierta puede recibir operaciones offline; estas deberán quedar vinculadas a su identificador de sesión ya confirmado. El cierre offline conservará el arqueo y el conjunto/posición de secuencia local al cerrar. La siguiente apertura quedará bloqueada hasta que el servidor procese el cierre anterior.
+El cierre offline conserva arqueo declarado, dispositivo, usuario, sesión, secuencia local final y marcas temporales del dispositivo/servidor. El servidor procesa primero los movimientos pendientes de esa sesión en orden lógico e idempotente, determina un corte consistente y registra el cierre. Hasta que el cierre quede procesado, no puede abrirse otra sesión para esa caja.
 
-El esquema deberá permitir identificar movimientos pendientes, cierres pendientes y diferencias de conciliación sin reescribir los asientos originales. El procesamiento del cierre y de sus movimientos deberá ser idempotente y transaccional. Se deberá definir una restricción única o mecanismo equivalente para impedir sesiones abiertas concurrentes por caja, incluso ante solicitudes simultáneas. Los conflictos deberán tener responsable, estado, resolución y auditoría. Estos requisitos no constituyen DDL ni implementación.
+Los movimientos locales pendientes, cierres pendientes y conflictos se conservan; no se descartan ni aplican parcialmente. Si faltan movimientos, hay secuencias incompatibles o el arqueo requiere revisión, el cierre queda en estado de conciliación y bloquea la nueva apertura. Cada transición conserva evento auditable. Los movimientos manuales, gastos, pagos a proveedores, transferencias, arqueos extraordinarios, liquidaciones y reaperturas no se encolan offline en v1.
+
+El contrato físico completo está en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
 
 
 ## Requisitos del modelo: vigencia de suscripción y operaciones offline

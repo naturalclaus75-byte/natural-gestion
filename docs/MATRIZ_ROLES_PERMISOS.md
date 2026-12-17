@@ -43,9 +43,9 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Productos y catálogo | consultar; crear; editar; activar/desactivar; administrar categorías, unidades y presentaciones |
 | Precios y costos | consultar; modificar precios; consultar costos; modificar política de costos; autorizar cambios sensibles |
 | Clientes y proveedores | consultar; crear; editar; desactivar; consultar datos de contacto |
-| Ventas y pedidos | consultar; crear; editar según estado; confirmar; cancelar/anular; aprobar excepciones de crédito |
-| Cobros y créditos | consultar; registrar cobros; aplicar pagos/créditos; revertir aplicaciones mediante procedimiento autorizado |
-| Cuenta corriente | consultar detalle y saldos; consultar deuda consolidada; registrar promesas; modificar promesas; cancelar promesas |
+| Ventas y pedidos | consultar; crear; editar según estado; confirmar; cancelar/anular; autorizar puntualmente excepción por límite; autorizar puntualmente venta con deuda vencida |
+| Cobros y créditos | consultar; registrar cobros; aplicar cobros; administrar créditos/anticipos; aplicar créditos; revertir cobros/aplicaciones mediante procedimiento autorizado |
+| Cuenta corriente | consultar detalle y saldos; consultar deuda consolidada; administrar límites/plazos/gracia; registrar promesas; modificar promesas; cancelar promesas; consultar/exportar estado de cuenta |
 | Compras y recepciones | consultar; crear; editar según estado; confirmar; recibir; devolver; anular mediante reversión |
 | Stock e inventario | consultar; contar; ajustar; aprobar ajustes; transferir; despachar; recibir transferencias |
 | Caja y gastos | consultar; abrir; registrar ingresos/egresos; arqueo; cerrar; solicitar/aprobar reapertura; registrar gastos |
@@ -64,8 +64,10 @@ Los permisos de lectura de información sensible (clientes, contactos, cuenta co
 
 Estos permisos deben ser independientes y explícitos, no derivados automáticamente de permisos generales:
 
-- Autorizar una venta a crédito que alcance o supere el límite del cliente.
-- Autorizar una venta a crédito cuando exista deuda vencida.
+- Autorizar una venta a crédito que alcance o supere el límite efectivo del cliente (permiso especial específico).
+- Autorizar una venta a crédito cuando exista deuda vencida en cualquier sucursal del comercio (permiso especial específico, independiente del anterior).
+- Administrar la política general de crédito y los overrides particulares de límite/plazo/gracia; no implica autorizar excepciones puntuales.
+- Registrar, modificar y cancelar promesas de pago con permisos independientes; modificación y cancelación son permisos especiales separados.
 - Aprobar ajustes de inventario que superen umbrales configurados.
 - Reabrir una sesión de caja cerrada.
 - Autorizar cambios sensibles de costos o políticas.

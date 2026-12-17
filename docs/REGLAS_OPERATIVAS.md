@@ -1006,3 +1006,11 @@ Si una misma persona resulta destinataria de una etapa por más de una vía (asi
 ## Decisión confirmada: destinatarios de respaldo por etapa
 
 Cada etapa de escalamiento podrá definir destinatarios principales y destinatarios de respaldo. Los respaldos serán configurables por etapa y podrán incluir usuarios individuales, roles y grupos, combinados entre sí. Su activación y el tratamiento de los casos que la disparan deberán quedar definidos en la política de escalamiento. Se aplicarán las mismas validaciones de pertenencia al comercio, vigencia, permisos, alcance de sucursales, deduplicación por usuario y canal, trazabilidad y auditoría que para los destinatarios principales. Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: suplencia parcial con destinatarios de respaldo por etapa
+
+Cada etapa de escalamiento tendrá destinatarios principales y destinatarios de respaldo. La suplencia será parcial: se notificará a todos los destinatarios principales que estén vigentes, disponibles y habilitados para esa etapa; los respaldos cubrirán únicamente los lugares o destinatarios principales que no puedan participar por falta de disponibilidad o de asignación vigente. Por lo tanto, la existencia de principales válidos no impide utilizar respaldos para cubrir las ausencias restantes.
+
+Los respaldos podrán definirse mediante usuarios individuales, roles y grupos, con las mismas validaciones de comercio, membresía, vigencia, permisos y alcance de sucursales que los principales. La ejecución conservará la política/versionado aplicado, el motivo de activación de cada respaldo, las asignaciones de origen, los destinatarios efectivos y los resultados independientes por canal. Se aplicará deduplicación por usuario y canal dentro de cada ejecución de etapa, conservando todas las vías de inclusión.
+
+La falta de entrega de un mensaje a través de un proveedor o canal no debe confundirse automáticamente con la indisponibilidad o falta de asignación de un destinatario; los fallos de entrega siguen el mecanismo propio de reintentos y trazabilidad por canal. Esta regla define la selección de destinatarios, no garantiza la entrega por proveedores externos. Decisión documental; no implica implementación.

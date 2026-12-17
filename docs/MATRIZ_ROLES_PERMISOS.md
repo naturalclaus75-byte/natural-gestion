@@ -54,6 +54,7 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Importaciones | preparar; validar; confirmar importación |
 | Catálogo público | configurar; publicar/despublicar; consultar pedidos recibidos; aceptar/rechazar; preparar/entregar |
 | Notificaciones | consultar; configurar preferencias/canales; aprobar envíos; administrar destinatarios |
+| Grupos de notificación | consultar; crear/editar/desactivar grupos; agregar/quitar integrantes; consultar historial de asignaciones. No concede permisos ni amplía sucursales |
 | Auditoría y seguridad | consultar auditoría; consultar accesos sensibles; exportar auditoría; consultar/revisar alertas; atender alertas críticas; administrar políticas/versiones/etapas; administrar destinatarios principales y de respaldo; consultar/resolver incidencias críticas de configuración; consultar alertas preventivas |
 | Suscripción | consultar estado; administrar plan/pago; cancelar suscripción; exportar datos del comercio |
 | Archivos y backups | consultar/descargar archivos autorizados; solicitar backup/restauración; autorizar restauración; ejecutar restauración |

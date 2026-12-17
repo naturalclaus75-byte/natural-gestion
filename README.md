@@ -62,6 +62,7 @@ Consultar:
 - [Matriz maestra de entidades, relaciones e invariantes PostgreSQL](docs/MATRIZ_ENTIDADES_POSTGRESQL.md)
 - [Diccionario físico de catálogo, precios y costos](docs/DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md)
 - [Diccionario físico de inventario y movimientos de stock](docs/DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md)
+- [Diccionario físico de compras, proveedores y recepciones](docs/DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md)
 - [Segunda auditoría cruzada del modelo PostgreSQL](docs/SEGUNDA_AUDITORIA_MODELO_POSTGRESQL.md)
 - [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)
 - [Matriz de base de datos SQLite de referencia](docs/MATRIZ_BASE_DATOS_NATURAL_CLAUS.md)

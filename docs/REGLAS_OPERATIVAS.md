@@ -990,3 +990,7 @@ El escalamiento de una alerta crítica podrá recorrer varias etapas sucesivas (
 ## Decisión confirmada: reiteración en la última etapa hasta la atención
 
 En el escalamiento de alertas críticas, al alcanzar la última etapa configurada sin que exista atención registrada, el sistema continuará reiterando el aviso al responsable o grupo de máximo nivel según un intervalo configurable. La reiteración continuará hasta que un usuario autorizado registre la atención. No se cerrará ni se dará por atendida la alerta por alcanzar la última etapa, por enviar reiteraciones ni por fallos de entrega. Cada reiteración tendrá trazabilidad propia e idempotencia; los canales mantendrán resultados independientes. La política y sus cambios serán auditables. Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
+
+El intervalo de reiteración de avisos en la última etapa del escalamiento será configurable por comercio y podrá definirse de manera independiente para cada nivel de severidad. La política aplicable quedará versionada y sus cambios serán auditables. Las alertas ya generadas conservarán la política y el intervalo que les correspondan según la regla de vigencia que se defina en el diseño técnico; no se alterará el historial de intentos ya ejecutados. La reiteración continuará hasta la atención explícita por un usuario autorizado. Esta decisión es documental y no implica implementación.

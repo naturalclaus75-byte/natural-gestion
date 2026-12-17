@@ -33,13 +33,26 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 | `roles` | T | `id`; UNIQUE(`business_id,code`) | Roles plantilla o personalizados dentro del comercio |
 | `permissions` | G | `id`; UNIQUE(`code`) | Catálogo de permisos de plataforma |
 | `role_permissions` | T | PK compuesta(`business_id,role_id,permission_id`) | FK compuesta a roles; permiso global |
-| `membership_roles` | T | PK compuesta(`business_id,membership_id,role_id`) | Asigna uno o varios roles a membresía |
+| `membership_roles` | T/H | `id`; índice único parcial para vínculo vigente | Asignaciones con UUID propio, revocación lógica e historial; no admite Propietario |
 | `membership_branch_scopes` | T | PK(`membership_id`) | `all_branches` o `selected_branches`; un único modo vigente |
 | `membership_branches` | B | PK(`membership_id,branch_id`) | FK compuesta a membresía y sucursal del mismo tenant; solo para alcance seleccionado |
+| `business_ownership_periods` | T/H | `id`; índice único parcial por `business_id` con `valid_to IS NULL` | Historial de titularidad; máximo un titular vigente; período vinculado a membresía y usuario |
+| `business_invitations` | T/X | `id`; token_hash UNIQUE; idempotencia por comercio | Invitación de un uso, email normalizado, alcance propuesto, expiración y revocación |
+| `business_invitation_roles` | T | PK(`business_id,invitation_id,role_id`) | Roles propuestos; FK tenant-safe; no admite Propietario |
+| `business_invitation_branches` | B | PK(`business_id,invitation_id,branch_id`) | Sucursales propuestas para alcance seleccionado |
+| `ownership_transfer_requests` | T/H | `id`; una solicitud abierta por comercio | Titular saliente/entrante, doble autenticación reciente, aceptación, expiración y ejecución atómica |
+| `business_recovery_cases` | G/X | `id` | Expediente de plataforma; soporte/revisión independiente; no concede acceso al tenant |
+| `business_recovery_case_evidence` | G/X | `id` | Referencias privadas e integridad de evidencias; acceso restringido y auditado |
+| `business_recovery_case_events` | G/H | `id` | Historial append-only de decisiones y transiciones |
+| `business_recovery_case_notifications` | G/X | `id` | Estado/reintentos de notificaciones del expediente, sin contenido sensible innecesario |
+| `auth_sessions` | G/X | `id` | Sesiones revocables por identidad; no almacena tokens en claro |
+| `registered_devices` | G/X | `id`; UNIQUE(`user_id,device_public_id`) | Dispositivo aleatorio por instalación, revocable; no usa ID de hardware |
+| `role_permission_events` | H/T | `id` | Eventos append-only de concesión/revocación de permisos de rol |
+| `membership_scope_events` | H/T | `id` | Historial append-only de cambios de modo y sucursales asignadas |
 | `business_settings` | T | PK(`business_id,key`) | Configuración exclusiva del comercio |
 | `branch_settings` | B | PK(`business_id,branch_id,key`) | Solo parámetros expresamente sobrescribibles por sucursal |
 
-**Autorización:** no basta con FK/RLS. Cada solicitud valida identidad, membresía activa, rol/permisos, alcance de sucursal y estado de suscripción. Contexto tenant se establece por transacción; rol DB no puede omitir RLS.
+**Titularidad, invitaciones y seguridad:** los períodos de titularidad, transferencias, invitaciones, recuperación excepcional, sesiones y dispositivos se detallan físicamente en [DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md). El expediente de recuperación es de plataforma y no se abre a roles comerciales.\n\n**Autorización:** no basta con FK/RLS. Cada solicitud valida identidad, membresía activa, rol/permisos, alcance de sucursal y estado de suscripción. Contexto tenant se establece por transacción; rol DB no puede omitir RLS.
 
 ## 3. Catálogo, precios y costos
 

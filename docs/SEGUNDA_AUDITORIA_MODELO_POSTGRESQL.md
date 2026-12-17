@@ -514,3 +514,9 @@ Comprobar que cada respaldo utilizado tenga motivo trazable y que se conserve la
 La auditoría cruzada deberá verificar que, si una etapa queda sin destinatarios efectivos después de evaluar principales y respaldos, el sistema avance inmediatamente a la etapa siguiente, sin esperar el plazo ordinario. Deben quedar registrados la etapa evaluada, versión de política, resultado de elegibilidad, causas de ausencia, timestamp de servidor y etapa de destino.
 
 Comprobar que la transición sea atómica, idempotente y segura ante concurrencia, y que no marque la alerta como atendida ni cerrada. En la última etapa, verificar que se registre la ausencia de destinatarios, se mantenga la alerta abierta y se aplique la reiteración de máximo nivel sin inventar destinatarios.
+
+## Decisión confirmada: auditoría de alerta de configuración crítica por ausencia de destinatarios finales
+
+La auditoría cruzada deberá verificar que la ausencia de destinatarios efectivos en la última etapa (principales y respaldos) genere una incidencia de configuración crítica visible únicamente para el propietario y administradores autorizados del comercio. Comprobar vínculo con la alerta crítica de origen, etapa, versión de política, timestamp de servidor, causas de ausencia, estado y resolución/corrección auditada.
+
+Verificar idempotencia y seguridad ante concurrencia para evitar incidencias duplicadas. La incidencia de configuración no debe marcar atendida ni cerrar la alerta crítica original, ni detener la reiteración del máximo nivel; tampoco debe crear destinatarios ficticios. Comprobar aislamiento por tenant, autorización de consulta, trazabilidad de cambios de asignación y consistencia entre la incidencia y la configuración corregida. Esta decisión es documental y no implica DDL ni implementación.

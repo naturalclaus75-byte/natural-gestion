@@ -495,3 +495,9 @@ La arquitectura permitirá configurar destinatarios principales y destinatarios 
 La arquitectura de notificaciones resolverá destinatarios por etapa sin reemplazar indiscriminadamente a todos los principales. Se notificará a los principales vigentes y habilitados; los respaldos se incorporarán para cubrir los casos en que falte un destinatario principal disponible o una asignación vigente. Esta suplencia parcial permite que principales válidos y respaldos actúen en una misma etapa.
 
 La selección deberá ejecutarse de forma determinista, aislada por comercio y con validación de membresía, permisos y alcance de sucursales. Se conservarán versión de política, causa de activación, asignaciones y destinatarios efectivos. Los fallos de transporte/entrega se gestionan por canal mediante estados y reintentos independientes, sin convertirlos automáticamente en una sustitución de destinatario. Definición arquitectónica; no hay servicios implementados.
+
+## Decisión confirmada: salto inmediato de etapas sin destinatarios
+
+El motor de escalamiento comprobará la existencia de destinatarios efectivos luego de aplicar la resolución de principales y respaldos. Si el conjunto queda vacío, marcará la etapa como sin destinatarios y avanzará inmediatamente a la siguiente, sin esperar su temporizador ordinario. La transición se ejecutará con tiempo de servidor, control de concurrencia e idempotencia.
+
+El evento conservará etapa, versión de política, resultado y motivos de la ausencia, timestamp y etapa siguiente. La alerta no se considera atendida ni cerrada. Si la última etapa carece de destinatarios efectivos, se mantiene la alerta abierta y se continúa con la política de reiteración de máximo nivel, dejando trazabilidad de la imposibilidad de notificar.

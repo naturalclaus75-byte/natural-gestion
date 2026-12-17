@@ -116,7 +116,7 @@ Restricciones:
 
 Restricciones:
 - `PRIMARY KEY (id)`.
-- `UNIQUE (business_id, id)` y `UNIQUE (business_id, user_id)`.
+- `UNIQUE (business_id, id)`, `UNIQUE (business_id, user_id)` y `UNIQUE (business_id, id, user_id)` para permitir FK compuestas que garanticen la identidad asociada a una membresía.
 - `FOREIGN KEY (business_id) REFERENCES businesses(id)`.
 - `FOREIGN KEY (user_id) REFERENCES users(id)`.
 - `CHECK` de estado y coherencia de marcas temporales.

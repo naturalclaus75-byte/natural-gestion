@@ -189,17 +189,24 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `order_shipping_charges` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
 | `order_shipping_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `recipes` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `combos` | T | T | Composición lógica del catálogo; cambios versionados/snapshot al vender; no borrar si tiene historial. |
+| `combo_items` | T | T | Componentes del combo con FK tenant-safe a combo/producto; validar cantidades y vigencia. |
 | `recipe_items` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `production_orders` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `production_consumptions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `production_outputs` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `subscription_plans` | G plataforma | G plataforma | Catálogo versionado; lectura solo de campos publicables; escritura plataforma/migración. Sustituye el nombre legado `plans`. |
-| `subscriptions`, `subscription_periods` | G/H plataforma asociada a tenant | G/H plataforma | Plano de control autoritativo; `business_id` es referencia contractual, no permiso tenant; consulta tenant solo por proyección/API y permiso. Sin escritura directa desde comercio. |
-| `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` | G/H plataforma | G/H plataforma | Documentos y cobros SaaS; lectura del propio comercio por servicio y permiso de facturación; escritura solo pagos/conciliación confiables. Nunca ledger/caja tenant. |
+| `subscriptions` | G/H plataforma asociada a tenant | G/H plataforma | Plano de control autoritativo; `business_id` es referencia contractual. Tenant consulta por API/proyección y permiso; ninguna escritura directa ni RLS tenant sobre tablas de control. |
+| `subscription_periods` | G/H plataforma | G/H plataforma | Períodos mensuales inmutables/snapshot; sin solapamiento; consulta tenant por API/proyección. |
+| `subscription_invoices` | G/H plataforma | G/H plataforma | Cargos SaaS emitidos por la plataforma; lectura propia por API y permiso de facturación; no documento comercial del tenant. |
+| `subscription_payments` | G/H plataforma | G/H plataforma | Pagos recibidos por la plataforma; confirmación/conciliación confiable e idempotente. |
+| `subscription_payment_applications` | G/H plataforma | G/H plataforma | Aplicaciones parciales/total a facturas SaaS; no usar ledger/caja tenant. |
+| `subscription_adjustments` | G/H plataforma opcional | G/H plataforma | Créditos/descuentos/notas de plataforma solo si se aprueban; trazabilidad compensatoria. |
 | `subscription_events` | G/H plataforma | G/H plataforma | Append-only; transiciones por servicio; consulta del tenant filtrada por API/proyección. |
 | `subscription_notices` | G/X plataforma | G/X plataforma | Registra intención/planificación; no duplica entregas. La notificación efectiva usa `notifications` y `notification_deliveries`. |
 | `subscription_access_grants` | G/X plataforma | G/X plataforma | Emisión/revocación solo por servicio; grant firmado entregado al dispositivo, sin acceso directo a tabla. |
-| `subscription_retention_jobs`, `subscription_retention_events`, `subscription_backup_jobs` | G/X plataforma | G/X plataforma | Procesos de retención/infraestructura aislados; eventos append-only; reutilizar motor de jobs común.
+| `subscription_retention_jobs` | G/X plataforma | G/X plataforma | Evaluación/ejecución de retención postcancelación; worker aislado e idempotente. |
+| `subscription_retention_events` | G/H plataforma | G/H plataforma | Historial append-only de exportación, bloqueo, conservación y baja. |
 | `import_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `import_rows` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `stored_files` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -336,6 +343,6 @@ El detalle funcional y físico está en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTUR
 | `subscription_notices` | G/X plataforma | Registra intención/planificación de aviso; no duplica entrega. Servicio crea notificación tenant-scoped en `notifications`; `notification_deliveries` registra los canales e intentos. |
 | `subscription_access_grants` | G/X plataforma | Solo servicio confiable emite/revoca; grant firmado se entrega por API al dispositivo, sin lectura directa de tabla. |
 | `subscription_retention_jobs`, `subscription_retention_events`, `subscription_backup_jobs` | G/X y G/H plataforma | Fuera del runtime comercial; workers privilegiados aislados. Eventos append-only; reutilizar jobs comunes si existen. |
-| `subscription_backup_jobs` | X/G infraestructura | Fuera de RLS comercial y del runtime tenant; servicio de infraestructura separado, autorización privilegiada y auditoría. |
+| `subscription_backup_jobs` | G/X plataforma opcional | G/X plataforma | Solo si no existe un motor de jobs de infraestructura reutilizable; autorización privilegiada y auditoría. |
 
 **Reglas transversales:** la suscripción se valida server-side en cada escritura, worker y exportación. Suspensión/cancelación bloquea escrituras sin borrar datos ni colas offline. Restaurar un tenant no puede alterar otros tenants ni reactivar estado contractual revocado; el estado autoritativo se reconcilia desde el plano de control. Soporte comercial excepcional es just-in-time y auditado. No implica políticas RLS ejecutables.

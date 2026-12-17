@@ -9,7 +9,7 @@
 
 1. La venta, la obligación financiera, el cobro, la aplicación del cobro, el movimiento de inventario, el movimiento de caja y el movimiento de puntos son hechos relacionados, pero independientes.
 2. La venta confirmada conserva el documento comercial y sus snapshots. Su confirmación genera los efectos de inventario y costo que correspondan en la misma transacción lógica; no implica que esté cobrada.
-3. Toda venta confirmada con importe exigible origina una obligación/documento de cuenta corriente, incluso si se cancela íntegramente en el acto. Los cobros y créditos la reducen mediante aplicaciones explícitas.
+3. Toda venta nominativa confirmada origina una obligación/documento de cuenta corriente, incluso si se cancela íntegramente en el acto. Una venta mostrador sin cliente no crea una cuenta corriente nominativa. Los cobros y créditos reducen obligaciones mediante aplicaciones explícitas.
 4. Un cobro es un hecho financiero independiente. Puede aplicarse a una o varias obligaciones del mismo cliente y comercio; una obligación puede recibir varios cobros parciales, incluso desde sucursales distintas.
 5. Los importes no aplicados de un cobro solo se convierten en crédito a favor mediante un evento explícito. El crédito no es dinero en caja pendiente de contabilizar ni un saldo editable.
 6. La cuenta corriente del cliente es única por comercio y cliente, compartida entre sucursales. Cada documento conserva la sucursal de origen; cada cobro, devolución y aplicación conserva sus sucursales de origen/ejecución.
@@ -56,7 +56,7 @@ Reglas:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
-- `sale_number BIGINT/TEXT NOT NULL`: identificador visible, secuenciado por servidor dentro del ámbito definido para la sucursal.
+- `sale_number BIGINT NOT NULL`: identificador visible, secuenciado por servidor dentro del ámbito definido para la sucursal.
 - `document_type TEXT NOT NULL`: tipo interno controlado; nunca se presenta como comprobante fiscal.
 - `client_id UUID NULL`: cliente opcional; venta mostrador sin cliente permitido.
 - `cash_register_id UUID NULL`, `cash_session_id UUID NULL`: caja/sesión si corresponde al flujo.
@@ -89,7 +89,7 @@ Restricciones y reglas:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `sale_id UUID NOT NULL`.
-- `line_number INTEGER NOT NULL`, `product_id UUID NULL`, `presentation_id UUID NULL`.
+- `line_number INTEGER NOT NULL`, `product_id UUID NOT NULL`, `presentation_id UUID NULL`.
 - `item_name_snapshot TEXT NOT NULL`, `sku_snapshot TEXT NULL`, `barcode_snapshot TEXT NULL`.
 - `base_unit_id UUID NULL`, `unit_name_snapshot TEXT NULL`, `unit_symbol_snapshot TEXT NULL`.
 - `quantity NUMERIC(24,9) NOT NULL`, `quantity_base NUMERIC(24,9) NOT NULL`, `conversion_factor_snapshot NUMERIC(24,12) NULL`.
@@ -101,7 +101,7 @@ Restricciones y reglas:
 - UNIQUE `(business_id,sale_id,line_number)`; FK compuestas a venta, producto, presentación y unidad.
 - La presentación debe corresponder al producto y al comercio; el factor de conversión queda snapshotteado.
 - `quantity > 0`, `quantity_base > 0`; importes y precios no negativos salvo documentos de ajuste expresamente tipificados.
-- Producto/servicio no inventariable puede tener `product_id` nulo solo si el catálogo de conceptos lo permite; no genera movimiento de stock.
+- Un producto con `tracks_stock=false` no genera movimiento de stock. No se incorpora un catálogo de servicios/conceptos en este diccionario.
 - No recalcular snapshots por cambios posteriores de precio, costo, presentación, impuestos o catálogo.
 - Descuento general distribuido por mayores restos en unidades de redondeo de la moneda, con orden original de renglones para desempates. La suma de asignaciones debe coincidir exactamente con el descuento general de cabecera.
 - Impuestos y bases son informativos/administrativos en v1; conservar categoría, tasa y condición aplicadas como snapshots cuando se utilicen.
@@ -143,7 +143,7 @@ Restricciones y reglas:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `client_id UUID NOT NULL`.
-- `payment_number BIGINT/TEXT NOT NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code TEXT NOT NULL`.
+- `payment_number BIGINT NOT NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code TEXT NOT NULL`.
 - `received_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
 - `status TEXT NOT NULL`: `confirmed`, `reversed` como estado derivado/eventual; asiento original inmutable.
 - `cash_register_id UUID NULL`, `cash_session_id UUID NULL`.
@@ -169,13 +169,16 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `payment_id UUID NOT NULL`.
 - `payment_method_id UUID NOT NULL`, `method_name_snapshot TEXT NOT NULL`, `method_type_snapshot TEXT NOT NULL`.
-- `amount NUMERIC(24,6) NOT NULL`, `external_reference TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- `amount NUMERIC(24,6) NOT NULL`, `external_reference TEXT NULL`.
+- `cash_movement_id UUID NULL`, `fund_account_id UUID NULL`: referencia al efecto de caja/fondos cuando corresponda.
+- `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
 - FK compuestas a cobro, medio de pago y sucursal habilitada.
 - CHECK `amount > 0`.
 - La suma de componentes debe ser exactamente igual al total del cobro, validada dentro de la misma transacción.
 - Cada componente conserva snapshot del medio y condiciones aplicadas aunque luego se deshabilite o modifique el catálogo.
+- Si el medio genera un movimiento de caja o fondo, el componente debe vincularse a ese asiento; no se crean movimientos duplicados a nivel de cabecera y componente.
 - Los medios deben estar habilitados para la sucursal receptora al confirmar, salvo excepción autorizada explícita.
 - La tabla se reserva a cobros de clientes. Pagos a proveedores utilizan `supplier_payment_components`; no se reutiliza una tabla polimórfica.
 
@@ -234,7 +237,7 @@ Restricciones y reglas:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
-- `return_number BIGINT/TEXT NOT NULL`, `original_sale_id UUID NOT NULL`, `client_id UUID NULL`.
+- `return_number BIGINT NOT NULL`, `original_sale_id UUID NOT NULL`, `client_id UUID NULL`.
 - `status TEXT NOT NULL`: borrador, confirmada, anulada/revertida según transición controlada.
 - `reason_code TEXT NOT NULL`, `reason_description TEXT NULL`.
 - `recognized_credit_amount NUMERIC(24,6) NOT NULL`, `currency_code TEXT NOT NULL`.
@@ -483,8 +486,8 @@ Las reglas funcionales están aprobadas, pero las entidades técnicas de mensaje
 - Registrar ventas y cobros asociados a ventas, con snapshots económicos aceptados en el dispositivo.
 - Operar sobre una sesión de caja previamente abierta y confirmada por servidor.
 
-**Online obligatorio en v1:**
-- Ventas financiadas que requieren evaluación/excepción de crédito.
+**Validación online obligatoria en v1:**
+- Toda confirmación de venta financiada requiere evaluación de crédito autoritativa del servidor. El dispositivo puede conservar una intención offline, pero solo se acepta al sincronizar si no requiere excepción y todas las políticas siguen cumpliéndose; si requiere excepción de límite o mora, queda en conflicto/revisión y no se confirma automáticamente.
 - Anticipos, excedentes de pago convertidos a crédito y aplicaciones de créditos.
 - Devoluciones y recepción física de devoluciones.
 - Promesas de pago, modificaciones y cancelaciones.

@@ -485,3 +485,7 @@ La arquitectura de alertas deberá resolver destinatarios de forma independiente
 ## Decisión confirmada: deduplicación en la resolución de destinatarios
 
 El componente de resolución de destinatarios consolidará las coincidencias por identidad de usuario dentro de cada ejecución de etapa. Si el mismo usuario pertenece a varios roles/grupos o además está asignado individualmente, se generará una sola entrega por canal, conservando las fuentes de inclusión para auditoría. La deduplicación será por ejecución de etapa y canal; no impedirá que el usuario reciba notificaciones correspondientes a otras etapas o alertas distintas. Los reintentos deberán reutilizar la misma identidad idempotente de entrega.
+
+## Decisión confirmada: resolución de destinatarios de respaldo
+
+La arquitectura permitirá configurar destinatarios principales y destinatarios de respaldo independientemente en cada etapa. Ambos conjuntos admitirán usuarios individuales, roles y grupos, y pasarán por las mismas verificaciones de tenant, vigencia, permisos y alcance. El motor deberá resolver y registrar la procedencia de los destinatarios efectivos, deduplicar por usuario y canal y preservar el resultado de cada ejecución. La condición operativa exacta que activa los respaldos se definirá por separado; no se asumirá que un fallo de entrega equivale a que no existan destinatarios principales válidos. Esta definición no implica implementación.

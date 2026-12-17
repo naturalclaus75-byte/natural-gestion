@@ -222,7 +222,7 @@ Campos:
 - `discrepancy_type TEXT NOT NULL`: código controlado (shortage, excess, damaged, rejected, quality_issue u otro aprobado).
 - `quantity_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `description TEXT NULL`.
 - `detected_by_membership_id UUID NOT NULL`, `detected_at TIMESTAMPTZ NOT NULL`.
-- `resolution_status TEXT NOT NULL`: `open`, `accepted`, `supplier_credit_expected`, `replacement_expected`, `returned`, `closed_without_credit`, `cancelled`.
+- `initial_status TEXT NOT NULL`: estado inicial `open`; el estado actual se deriva de los eventos de resolución.
 - `resolution_code TEXT NULL`, `resolved_by_membership_id UUID NULL`, `resolved_at TIMESTAMPTZ NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
@@ -230,11 +230,32 @@ Restricciones y reglas:
 - FK compuestas a sucursal, recepción, detalle, renglón y membresías.
 - CHECK cantidad positiva y estados/códigos controlados.
 - Una diferencia abierta no modifica stock ni deuda por sí sola.
+- La fila base queda inmutable al confirmar la recepción; las transiciones posteriores se registran en `purchase_receipt_discrepancy_events`. El estado actual es una proyección derivada, no un campo editable.
 - Un faltante reduce la cantidad esperada pendiente solo mediante cierre explícito del saldo no entregado o modificación autorizada de la compra.
 - Un sobrante exige ampliación autorizada del renglón antes de aceptarse; de lo contrario queda rechazado y no entra al inventario.
 - Mercadería dañada/rechazada no incrementa stock disponible. Si se acepta posteriormente, se registra un evento de aceptación separado y auditado.
 - Una diferencia puede dar lugar a reposición, devolución física, nota de crédito o cierre sin compensación; el evento físico y el financiero se registran por separado.
 - El cierre de una diferencia exige resolución, actor, fecha y evidencia/referencia suficiente.
+
+
+### 8.1 Eventos de resolución — `purchase_receipt_discrepancy_events`
+
+**Ámbito:** H/B. Historial append-only de cambios de estado y resolución de una diferencia.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `discrepancy_id UUID NOT NULL`.
+- `event_type TEXT NOT NULL`: `accepted`, `supplier_credit_expected`, `replacement_expected`, `returned`, `closed_without_credit`, `cancelled`, `reopened_by_reversal`.
+- `resolution_code TEXT NULL`, `notes TEXT NULL`, `evidence_reference TEXT NULL`.
+- `actor_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`.
+- `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `reversal_of_event_id UUID NULL`, `correlation_id UUID NOT NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a sucursal, diferencia y membresías; FK autorreferente tenant-safe para reversión.
+- UNIQUE `(business_id,idempotency_key)`.
+- Transiciones permitidas validadas por backend; una diferencia cerrada no vuelve a abierta salvo evento compensatorio autorizado.
+- La resolución no produce por sí misma movimiento de inventario ni crédito financiero: esos efectos requieren recepción/aceptación, devolución física o reconocimiento financiero específico.
+- UPDATE/DELETE denegados después de insertar; una corrección genera un evento compensatorio.
 
 ## 9. Cierre de cantidades pendientes de compra
 
@@ -429,7 +450,7 @@ Campos:
 Restricciones y reglas:
 - FK tenant-safe a proveedor, sucursales y membresía; FK autorreferente tenant-safe para reversión.
 - UNIQUE `(business_id,idempotency_key)`; FK polimórfica de origen validada por el servicio de dominio.
-- CHECK importe distinto de cero; signo permitido según tipo de evento.
+- CHECK importe distinto de cero; signo permitido según tipo de evento. Creación de crédito usa signo positivo; aplicación, reintegro y reversión usan el signo correspondiente a la reducción/compensación del saldo.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
 - Anticipos y excedentes de pago crean crédito a favor del comercio. El crédito puede aplicarse a compras futuras del mismo proveedor/comercio, incluso en otra sucursal.
 - Notas de crédito y reconocimientos de devolución crean crédito solo cuando el proveedor los confirma/documenta; la devolución física sola no lo crea.

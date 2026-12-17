@@ -998,3 +998,7 @@ El intervalo de reiteración de avisos en la última etapa del escalamiento ser�
 ## Decisión confirmada: destinatarios configurables por etapa del escalamiento
 
 Cada etapa de la política de escalamiento podrá definir sus destinatarios de manera independiente. En cada etapa se podrán combinar usuarios individuales, roles y grupos de usuarios, sin heredar obligatoriamente los destinatarios de otra etapa. La configuración deberá validar que los destinatarios pertenezcan al comercio y tengan alcance y permisos compatibles con la atención de alertas; los cambios quedarán versionados y auditados. La resolución efectiva de destinatarios respetará el aislamiento por comercio y los permisos vigentes. Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: deduplicación de destinatarios por etapa y canal
+
+Si una misma persona resulta destinataria de una etapa por más de una vía (asignación individual, rol o grupo), recibirá una sola notificación por canal para esa ejecución de etapa. La deduplicación se realizará sobre la identidad efectiva del usuario, no sobre el tipo de asignación. Se conservarán las distintas vías por las que fue incluido para permitir auditoría y explicación de la resolución, sin generar mensajes duplicados. Los resultados y reintentos serán independientes por canal y usarán claves idempotentes. Esta decisión es documental y no implica implementación.

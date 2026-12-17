@@ -394,7 +394,7 @@ Restricciones:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_id UUID NOT NULL`.
-- `payment_method_id UUID NOT NULL`, `fund_account_id UUID NULL`, `cash_session_id UUID NULL`.
+- `payment_method_id UUID NOT NULL`, `fund_account_id UUID NULL`, `cash_session_id UUID NULL`, `cash_movement_id UUID NULL`, `fund_movement_id UUID NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
 - `external_reference TEXT NULL`, `component_sequence INTEGER NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
@@ -403,7 +403,8 @@ Restricciones y reglas:
 - UNIQUE `(business_id,supplier_payment_id,component_sequence)`.
 - CHECK `amount > 0`; moneda igual a la del pago.
 - El medio debe estar habilitado para la sucursal pagadora en `branch_payment_methods`.
-- El componente en efectivo exige la sesión de caja correspondiente según las reglas del módulo de caja. Medios bancarios/externos registran referencia cuando exista.
+- Exactamente uno de `cash_movement_id` o `fund_movement_id` se completa cuando el medio genera un movimiento financiero; el efectivo exige sesión/caja pagadora y referencia cash_movement; los medios bancarios/electrónicos vinculan fund_movement y fund_account.
+- Los medios con liquidación diferida conservan el estado pendiente y se concilian según el módulo de caja/fondos; no se consideran acreditados por el mero pago.
 - La suma de componentes es igual al total del pago, validada bajo transacción al confirmar.
 - Los componentes confirmados son inmutables y se corrigen con reversión del pago completo o evento compensatorio aprobado.
 - Se mantiene separado de `payment_components` del flujo de cobros de clientes para evitar una relación polimórfica sin FK concreta.
@@ -638,7 +639,7 @@ Conciliaciones obligatorias:
 - Cerrar tratamiento de productos dañados/rechazados que permanecen físicamente en la sucursal; si se requiere cuarentena/stock no vendible, será un subdominio de inventario explícito.
 - Aprobar fórmula contable de valuación de devoluciones a proveedor para último costo y promedio ponderado, conservando costo de origen y sin reescribir historia.
 - Definir políticas de gastos capitalizables, momento de capitalización y prorrateo.
-- Alinear `supplier_payment_components` con el diccionario físico definitivo de caja, medios y cuentas de fondos.
+- Revisar la correspondencia final de `supplier_payment_components` con los ledgers de caja/fondos y las FK concretas de cada medio.
 - Completar DDL, FK concretas, predicados RLS, servicios transaccionales y pruebas automatizadas.
 - Cerrar las relaciones entre devoluciones a proveedores, notas de crédito, gastos y conciliación de fondos.
 

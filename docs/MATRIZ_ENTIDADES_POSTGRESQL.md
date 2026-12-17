@@ -56,7 +56,7 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 
 **Autorización:** no basta con FK/RLS. Cada solicitud valida identidad, membresía activa, rol/permisos, alcance de sucursal y estado de suscripción. Contexto tenant se establece por transacción; rol DB no puede omitir RLS.
 
-## 3. Catálogo, precios y costos
+El diccionario físico de catálogo, unidades, presentaciones, precios y costos se desarrolla en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).\n\n## 3. Catálogo, precios y costos
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
@@ -218,7 +218,7 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
 | `notification_deliveries` | X/T | `id` | Intentos, proveedor y estado |
-| `registered_devices` | X/T | `id`; identificador dispositivo único por tenant | Usuario, sucursal autorizada, revocación y última sincronización |
+| `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
 | `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |
 | `sync_conflicts` | X/T | `id` | Entidad, operación, motivo, revisión y resolución |

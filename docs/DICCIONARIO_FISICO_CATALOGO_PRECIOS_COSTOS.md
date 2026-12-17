@@ -203,7 +203,7 @@ Restricciones:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,product_id,code)`.
-- FK compuestas a producto y unidad.
+- FK compuestas a producto y unidad. UNIQUE `(business_id,product_id,id)` permite validar que cada precio referencia una presentación del producto correcto.
 - CHECK `quantity_in_base_unit > 0`; `rounding_increment IS NULL OR rounding_increment > 0`.
 - Índice único parcial para una sola presentación predeterminada activa por producto.
 - La unidad de presentación debe tener dimensión compatible con la unidad base y su factor debe estar validado.
@@ -276,7 +276,7 @@ Restricciones:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
-- FK compuestas a versión, producto y presentación.
+- FK compuestas a versión y producto. La presentación usa FK `(business_id,product_id,presentation_id)` a `product_presentations(business_id,product_id,id)` para garantizar correspondencia producto/presentación.
 - Unicidad por `(business_id,price_list_version_id,product_id,presentation_id)`; como PostgreSQL trata NULL como distinto, se requieren índices únicos parciales separados para precio base y precio por presentación.
 - CHECK `unit_price >= 0`.
 - La moneda debe coincidir con la moneda funcional del comercio al publicar la versión.
@@ -301,7 +301,7 @@ Restricciones:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
-- FK compuestas a sucursal, versión, producto y presentación.
+- FK compuestas a sucursal, versión y producto. La presentación usa FK `(business_id,product_id,presentation_id)` a `product_presentations(business_id,product_id,id)`.
 - Índices únicos parciales equivalentes para NULL/no NULL de presentación.
 - CHECK `unit_price >= 0`.
 - Solo existe una excepción efectiva por sucursal/producto/presentación y período de versión.

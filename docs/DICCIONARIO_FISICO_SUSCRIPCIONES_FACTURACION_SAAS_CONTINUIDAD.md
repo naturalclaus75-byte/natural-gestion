@@ -103,7 +103,7 @@ La especificación v1 de documentos internos no fiscales del tenant no determina
 - `subscription_payments`: hecho de pago recibido por la plataforma, con importe/moneda, fecha, canal/proveedor, referencia externa, estado de confirmación, idempotencia y datos mínimos de conciliación. No guardar datos completos de tarjetas ni secretos del proveedor.
 - `subscription_payment_applications`: distribución de un pago a una o varias facturas/cargos SaaS, con importe aplicado, moneda, fecha, actor/proceso y clave idempotente. Un pago puede quedar parcialmente no aplicado; el remanente no se convierte automáticamente en crédito comercial del tenant.
 - `subscription_events`: historial append-only de altas, cambios de plan, períodos, pagos, gracia, suspensión, reactivación, cancelación, retención y cierre.
-- `subscription_notices`: avisos de vencimiento, pago, gracia, suspensión, cancelación y retención, con destinatario, plantilla/versión, canal, fecha prevista, estado e idempotencia. La entrega no modifica el estado contractual.
+- `subscription_notices`: intención/planificación de avisos de vencimiento, pago, gracia, suspensión, cancelación y retención, con tenant, evento/periodo/factura de origen, tipo, plantilla/versión, fecha prevista, destinatario lógico, estado de preparación e idempotencia. No almacena intentos por canal ni estado del proveedor. Para cada destinatario autorizado, el servicio crea la notificación tenant-scoped en `notifications`; los intentos y resultados por canal se guardan exclusivamente en `notification_deliveries`.
 - `subscription_adjustments` (si se habilitan créditos, descuentos o notas): ajustes de plataforma ligados a factura/contrato, con motivo, autorización, moneda y trazabilidad; nunca reutilizar `customer_credit_ledger` del tenant.
 
 ### 4.3 Conciliación e idempotencia
@@ -244,20 +244,20 @@ Las tablas tenant-scoped incluyen `business_id` y FK compuestas tenant-safe. Las
 | Entidad | Ámbito | Responsabilidad / invariantes |
 |---|---|---|
 | `subscription_plans` | G | Catálogo/versiones globales; formaliza el actual `plans`, sin duplicarlo |
-| `subscriptions` | T | Suscripción por comercio; historial y referencia a plan/versión |
-| `subscription_periods` | T/H | Períodos mensuales, fechas, zona horaria, precio/moneda y snapshot de prestaciones |
+| `subscriptions` | G/H plataforma asociada a tenant | Suscripción contractual autoritativa; `business_id` es referencia, no acceso tenant directo; el comercio consulta proyección por API |
+| `subscription_periods` | G/H plataforma | Períodos mensuales, fechas, zona horaria, precio/moneda y snapshot de prestaciones; consulta por API/proyección |
 | `subscription_invoices` | G/H de plataforma con tenant contractual | Cargos SaaS, emisor/destinatario, importes, documentos y estados |
 | `subscription_payments` | G/H de plataforma con tenant contractual | Pago recibido por la plataforma y conciliación externa |
 | `subscription_payment_applications` | G/H de plataforma | Aplicación parcial/total de pagos a facturas SaaS |
-| `subscription_events` | H/T o G/H según repositorio de control | Historial append-only de transiciones contractuales |
-| `subscription_notices` | X/G o X/T según servicio de mensajería | Avisos y resultados; entrega separada del estado contractual |
-| `subscription_access_grants` | X/T | Confirmación server-side firmada/identificable para sesión y tolerancia offline |
-| `subscription_retention_jobs` | X/G | Evaluación y ejecución de ventana de retención/cierre |
+| `subscription_events` | G/H plataforma | Historial append-only de transiciones contractuales; lectura limitada por servicio al comercio correspondiente |
+| `subscription_notices` | G/X plataforma | Intención y planificación de avisos; la entrega efectiva reutiliza `notifications` y `notification_deliveries` tenant-scoped, sin duplicar canales/proveedor |
+| `subscription_access_grants` | G/X plataforma | Grant emitido/revocado por plano de control y entregado por API al dispositivo; no accesible como tabla por el tenant |
+| `subscription_retention_jobs` | G/X plataforma | Evaluación y ejecución de ventana de retención/cierre |
 | `subscription_retention_events` | H/G | Evidencia append-only de exportación, bloqueo, retención, anonimización o baja |
 | `subscription_adjustments` | G/H opcional | Créditos, descuentos, notas y compensaciones de plataforma, si se aprueban |
 | `subscription_backup_jobs` | X/G opcional | Inventario/estado de backup y restauración si no existe ya un catálogo común de jobs |
 
-La clasificación definitiva G/T/H/X y el almacenamiento de control contractual deberán resolverse en DDL. Se recomienda mantener el estado autoritativo de suscripción en un plano de control de plataforma, con una proyección tenant-safe mínima para autorización. No permitir que el tenant edite su estado contractual.
+**Clasificación definida para el diseño:** suscripción, períodos, facturas, pagos, aplicaciones, ajustes y eventos son G/H del plano de control de plataforma, asociados a un `business_id` contractual. Avisos, grants y jobs de retención/backup son G/X. El tenant no consulta ni modifica directamente esas tablas: usa una API/proyección que filtra el comercio y permisos. Los grants se entregan al dispositivo por API. La clasificación no sustituye el DDL, pero ya no queda abierta como decisión conceptual.
 
 ### 9.1 Reglas de relaciones
 
@@ -267,7 +267,7 @@ La clasificación definitiva G/T/H/X y el almacenamiento de control contractual 
 - Un pago puede aplicarse a varias facturas; una factura puede recibir varias aplicaciones.
 - La suma aplicada no supera el pago confirmado ni el saldo exigible.
 - Los eventos no se actualizan ni eliminan; una corrección añade un nuevo evento.
-- Los avisos se vinculan a período, factura o transición; su entrega no confirma pagos.
+- Los avisos se vinculan a período, factura o transición; su preparación no confirma pagos. La entrega se materializa en `notifications` y `notification_deliveries` tenant-scoped, con una fila por destinatario/canal y sin duplicar estado de entrega en `subscription_notices`.
 - Los grants offline tienen tenant/dispositivo, fecha de emisión, expiración máxima, estado y firma/validación verificable; no contienen secretos reutilizables.
 - Jobs de retención/restauración tienen claim/idempotencia, estado, alcance y resultado; las ejecuciones concurrentes no duplican acciones.
 - No crear una tabla nueva de backup si el inventario técnico ya define un job genérico reutilizable.

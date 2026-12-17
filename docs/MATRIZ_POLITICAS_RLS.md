@@ -147,8 +147,12 @@ La siguiente matriz establece el comportamiento esperado. La política concreta 
 - Las vistas normales deben preservar el contexto del usuario invocante y no ejecutar con privilegios que evadan RLS.
 - La API aplica permisos y sucursales permitidas antes de agregar datos; un informe consolidado no significa acceso irrestricto a todas las sucursales.
 - Las vistas materializadas no deben contener datos mezclados de tenants accesibles sin segmentación segura. Preferir materialización por tenant o agregados segregados; el refresco corre con rol técnico controlado.
-- Cada ejecución/exportación conserva tenant, actor, período, filtros, sucursales incluidas, formato y correlación. La descarga vuelve a validar autorización.
-- La auditoría de la consulta/exportación registra parámetros y alcance sin duplicar innecesariamente datos sensibles ni secretos.
+- Cada ejecución/exportación conserva tenant, actor/membresía, versión de informe, período, filtros normalizados, corte server-side, sucursales incluidas, formato y correlación.
+- `report_runs`, `report_exports` y `account_statement_exports` deben tener FK tenant-safe. La API aplica permiso por informe, permiso consolidado, columnas sensibles y alcance exacto antes de agregar datos.
+- Los workers recuperan tenant y actor desde un trabajo confiable; no aceptan identificadores o sucursales del payload como autoridad y no omiten RLS.
+- La descarga vuelve a validar membresía, permisos y alcance vigentes; el UUID o URL no es autorización. Los objetos son privados y los enlaces temporales, si existen, son breves y revocables.
+- La auditoría de consulta, generación y descarga registra parámetros y alcance sin duplicar innecesariamente datos sensibles ni secretos.
+- No se permiten SQL arbitrario, vistas materializadas cross-tenant ni resultados paginados con cortes incompatibles.
 
 ### Notificaciones y procesos automáticos
 

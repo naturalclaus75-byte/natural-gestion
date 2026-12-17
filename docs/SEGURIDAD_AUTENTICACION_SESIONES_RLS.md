@@ -1,0 +1,109 @@
+# Seguridad de autenticación, sesiones y aislamiento RLS — NaturalGestion
+
+**Estado:** especificación técnica preliminar. No es código ejecutable ni DDL.
+
+## 1. Modelo de confianza
+
+- El proveedor de identidad autentica a la persona. La API valida sesión/token, emisor, audiencia, firma, expiración y estado.
+- La identidad global se vincula a membresías independientes por comercio.
+- La API resuelve el comercio y sucursal desde una membresía activa; nunca confía en identificadores enviados por el cliente sin validarlos.
+- La autorización combina identidad autenticada, membresía activa, permiso atómico, alcance de sucursal, estado de suscripción y reglas del dominio.
+- PostgreSQL RLS es una segunda barrera de aislamiento. No sustituye autorización de negocio ni validaciones transaccionales.
+- Web y Android no reciben credenciales privilegiadas de base de datos. Toda operación pasa por la API.
+
+## 2. Autenticación y ciclo de sesión
+
+El proveedor definitivo queda pendiente. La integración deberá admitir autenticación moderna con tokens de acceso de vida breve, renovación controlada y MFA para acciones sensibles cuando esté disponible.
+
+La aplicación deberá validar tokens en servidor; rechazar tokens vencidos, mal firmados o con emisor/audiencia incorrectos; limitar duración e inactividad de sesiones; rotar credenciales de renovación y detectar reutilización; proteger secretos locales mediante almacenamiento seguro del sistema operativo; y no incluir tokens, contraseñas ni secretos en logs, telemetría, URL o errores.
+
+Se exigirá autenticación reciente y segundo factor cuando esté disponible para cambios de correo/factores, transferencia de titularidad, recuperación excepcional y otras operaciones críticas.
+
+La expiración del token no equivale a la revocación de una membresía. La API comprobará el estado vigente de membresía y permisos en cada operación sensible aunque el token siga válido.
+
+## 3. Sesiones y dispositivos
+
+Se mantendrá un registro de sesiones y dispositivos con identificadores opacos, identidad, plataforma, fecha de inicio, última actividad, estado y fechas de revocación. Se evitará recolectar huellas de dispositivo innecesarias.
+
+El usuario podrá consultar sus sesiones activas, cerrar una sesión y cerrar las demás. Una medida de seguridad podrá revocar sesiones y credenciales de sincronización. La revocación se aplicará en servidor y se propagará a los dispositivos al recuperar conexión.
+
+Los inicios desde dispositivo nuevo, cambios de credenciales/factores, revocación global y actividad anómala generarán notificaciones a canales verificados. Un fallo de notificación no revierte una medida confirmada; se registra y reintenta por canal.
+
+## 4. Contexto de tenant
+
+Para cada solicitud comercial, la API construye un contexto autenticado que contiene identidad, membresía activa, comercio, sucursal cuando corresponda, permisos efectivos, versión/estado de autorización, identificador de solicitud y dispositivo e instante de servidor.
+
+El cliente no puede elegir libremente business_id, membresía, rol, permiso ni alcance. La API resuelve esos datos desde la identidad autenticada y valida cada referencia de entidad contra el mismo comercio y sucursal.
+
+Los trabajos en segundo plano reciben contexto explícito y acotado, con identidad de servicio, comercio objetivo, propósito, correlación y permisos mínimos. No se permite contexto global implícito ni reutilizar contexto de una solicitud anterior.
+
+## 5. Contexto seguro de PostgreSQL RLS
+
+La estrategia propuesta es esquema compartido con business_id en toda tabla comercial y claves foráneas compuestas para impedir relaciones cruzadas.
+
+- Habilitar y forzar RLS en todas las tablas con datos de tenant, incluidas auxiliares y auditoría; evaluar vistas y vistas materializadas.
+- Crear políticas explícitas de lectura, inserción, actualización y borrado. El borrado físico estará prohibido para libros y registros históricos inmutables.
+- Usar USING para limitar filas visibles/modificables y WITH CHECK para validar filas nuevas o resultantes de actualizaciones.
+- Derivar el tenant autorizado de un contexto de transacción establecido por backend confiable. No tomar un valor de sesión persistente que el cliente pueda fijar directamente.
+- Establecer el contexto con alcance local a la transacción (SET LOCAL o equivalente), después de autenticar y autorizar.
+- Cada solicitud corre en una transacción con contexto limpio. Al finalizar, la conexión vuelve al pool sin conservar variables de tenant, rol o usuario.
+- La cuenta de conexión de la API no será superusuario, no tendrá BYPASSRLS y no será propietaria de las tablas protegidas. Las migraciones usarán identidad separada, no disponible en runtime.
+- Las funciones SECURITY DEFINER, si fueran imprescindibles, tendrán propietario controlado, search_path fijo, validación de tenant y pruebas específicas. Preferir funciones invoker.
+- No construir políticas mediante concatenación SQL con valores del cliente. Usar parámetros y funciones seguras.
+- Informes, exportaciones, procesos batch y archivos deben conservar el contexto de tenant.
+
+El valor de contexto de PostgreSQL no es una credencial criptográfica. Su seguridad depende de que el cliente no tenga conexión directa y de que solo la API confiable pueda establecerlo después de validar identidad y membresía.
+
+## 6. Sucursal y permisos de negocio
+
+RLS por business_id impide cruces entre comercios, pero no reemplaza el alcance por sucursal. La API verificará que la membresía tenga alcance all_branches o incluya la sucursal solicitada. Para operaciones consolidadas, validará todas las sucursales incluidas.
+
+Las tablas con branch_id garantizarán mediante FK compuestas que la sucursal pertenece al mismo business_id. Tablas comunes sin sucursal también permanecen aisladas por comercio.
+
+El permiso atómico se evalúa en backend. La caché de permisos, si se adopta, deberá invalidarse de forma segura ante cambios y revocaciones; para acciones críticas se consultará estado autoritativo.
+
+## 7. Acceso global y soporte
+
+Las identidades globales y el catálogo técnico de permisos requieren políticas específicas que no abran acceso a datos comerciales. El soporte tendrá roles internos separados de los roles de comercio, con acceso mínimo, temporal, justificado y auditable.
+
+Soporte no podrá asumir la identidad de un usuario, leer información comercial por defecto, conceder permisos de comercio ni transferir titularidad. Cualquier acceso excepcional a datos requerirá expediente, aprobación independiente, alcance acotado, duración limitada y registro de cada lectura.
+
+## 8. Android offline y revocaciones
+
+Android conservará solo los datos necesarios para el trabajo offline aprobado. Los datos locales se protegen con almacenamiento cifrado respaldado por mecanismos seguros del dispositivo.
+
+El dispositivo puede operar dentro de las 72 horas desde la última confirmación válida de suscripción ya definida. Ese plazo no extiende la autorización ni permite acciones administrativas offline. Al sincronizar, el servidor valida identidad/dispositivo, membresía, permisos, sucursal, suscripción y reglas temporales de cada operación.
+
+Una revocación se aplica en servidor desde su confirmación. Al reconectar, se bloquean nuevas operaciones y las pendientes se preservan para validación individual, sin aceptarlas automáticamente ni borrar la cola.
+
+## 9. Pruebas obligatorias
+
+Antes de producción deberán automatizarse estas pruebas:
+1. Usuario de comercio A no puede leer, insertar, modificar ni borrar datos de B.
+2. Manipular business_id o branch_id no permite cruzar tenant o sucursal.
+3. Conexiones reutilizadas del pool no conservan el contexto de otra solicitud.
+4. RLS sigue activo para runtime y no puede ser omitido por esa cuenta.
+5. FK compuestas impiden asociar entidades de otro comercio.
+6. Membresía revocada o permiso retirado bloquea operaciones aunque el token no haya vencido.
+7. Un usuario con sucursal limitada no accede a otras sucursales mediante informes/exportaciones.
+8. Consultas, funciones, jobs, archivos y notificaciones mantienen aislamiento.
+9. Revocación de sesión/dispositivo y rotación/reutilización de tokens se comportan correctamente.
+10. Reintentos y operaciones offline no duplican efectos ni eluden autorización.
+11. Soporte no puede autoelevarse ni acceder fuera del expediente autorizado.
+12. Intentos denegados y accesos sensibles generan auditoría sin exponer secretos.
+
+Las pruebas incluirán casos negativos, concurrencia, expiración, revocación, fallos de red y regresión por migración.
+
+## 10. Pendientes antes de DDL e implementación
+
+- Elegir proveedor de identidad, protocolo, MFA y estrategia de revocación.
+- Definir duración de tokens, sesiones, inactividad, rotación y retención.
+- Seleccionar backend/API y estrategia de pool/conexiones.
+- Diseñar funciones seguras para obtener contexto y permisos en PostgreSQL.
+- Completar permisos atómicos y roles internos de soporte.
+- Resolver políticas RLS tabla por tabla, incluyendo identidad, auditoría, archivos y tareas.
+- Definir cifrado en tránsito/en reposo, gestión y rotación de claves, secretos y monitoreo.
+- Definir protección de base local Android y borrado remoto cuando sea posible.
+- Crear matriz de pruebas automatizadas y revisión independiente.
+
+**Estado real:** controles especificados para el diseño. No hay proveedor elegido, autenticación, sesiones, API, RLS ni controles de seguridad implementados.

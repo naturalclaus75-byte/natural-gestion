@@ -51,6 +51,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Definir el enfoque multiempresa, multiusuario y multisucursal.
 - [x] Definir separación de datos compartidos del comercio y datos propios de cada sucursal.
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
+- [~] Diccionario físico del núcleo de identidad y tenant (10 tablas especificadas en `docs/DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md`; faltan titularidad, invitaciones, sesiones e historial de asignaciones).
+- [ ] Completar diccionario físico de los dominios comerciales restantes: catálogo, precios, costos, inventario, compras, ventas, pagos, caja, Club, informes y sincronización.
 - [~] Inventariar las 118 entidades propuestas y asignarles ámbito y perfil RLS inicial (documentado en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); falta cerrar columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
 - [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (reglas generales, matriz RLS y perfiles por entidad documentados; faltan DDL, proveedor y pruebas).

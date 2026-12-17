@@ -202,6 +202,11 @@ La decisión es documental; no implica tablas, DDL ni lógica implementada.
 
 
 ## 13. Decisión confirmada: anticipos y saldos a favor aplicables únicamente a futuras compras
+## Regla confirmada: reversión de puntos por devoluciones de ventas
+
+Las devoluciones parciales o totales deben revertir proporcionalmente los puntos vinculados a los renglones/importes devueltos. Se recuperan primero los puntos disponibles de los lotes originales; si parte ya fue consumida, el faltante se registra como saldo negativo/deuda de puntos del socio y no bloquea la devolución. Las acreditaciones futuras cancelan primero esa deuda y solo el excedente se acredita en un nuevo lote. Los lotes vencidos no se reactivan. Antes del DDL deberán definirse y probarse la asignación de puntos a renglones/devoluciones parciales, la concurrencia entre canjes y devoluciones, la idempotencia y la trazabilidad de cada reversión.
+
+
 
 Se confirma que los anticipos y saldos a favor de clientes no serán reembolsables ni transferibles. Solo podrán utilizarse para futuras compras del mismo cliente dentro del mismo comercio. No se generará una salida de caja ni un movimiento financiero de devolución para cancelar ese crédito. El saldo no aplicado permanecerá en la cuenta corriente y se reducirá mediante aplicaciones válidas a documentos de compra/venta posteriores.
 

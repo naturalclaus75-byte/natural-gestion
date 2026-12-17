@@ -134,13 +134,15 @@ Transferencias entre sucursales del mismo comercio:
 
 ## 6. Compras, proveedores y gastos
 
-- `suppliers`: agenda común del comercio; podrá marcarse si opera en sucursales específicas.
-- `purchases`: cabecera asociada a una sucursal receptora, proveedor, comprobante, fecha, estado y moneda.
-- `purchase_items`: producto, cantidad, unidad, costo unitario, descuentos e impuestos informativos.
-- `purchase_payments`: pagos y medios de pago, si se incorpora cuenta corriente de proveedores.
+- `suppliers`: agenda común del comercio, compartida entre sucursales.
+- `purchases`: documento asociado a proveedor y sucursal de origen/asignación; declara explícitamente si genera obligación financiera.
+- `purchase_items`: producto, cantidad ordenada, unidad/factor snapshot, costo unitario, descuentos e impuestos informativos.
+- `purchase_receipts` y `purchase_receipt_items`: recepciones físicas parciales; solo cantidades aceptadas incrementan stock y costo.
+- `supplier_payments` y `supplier_payment_components`: pagos independientes, parciales o con varios medios; no se utiliza una tabla polimórfica de componentes.
+- `payables`, `payable_applications` y `supplier_credit_ledger`: obligaciones y créditos derivados; cuenta corriente única por proveedor/comercio.
 - `expenses`: gasto del comercio o imputado a una sucursal; debe tener regla explícita de distribución si se reparte entre sucursales.
 
-Una compra que ingresa mercadería afecta el inventario de la sucursal receptora. No se actualizará el stock de todas las sucursales por una compra única.
+Confirmar una compra no incrementa stock: solo la recepción física confirmada afecta la sucursal receptora y su costo. Una obligación financiera puede existir antes de recibir toda la mercadería, y un pago puede aplicarse a obligaciones de distintas sucursales dentro de la cuenta corriente consolidada del proveedor.
 
 ## 7. Clientes, ventas, caja y cobros
 
@@ -1080,3 +1082,12 @@ El diseño físico de `inventory_balances`, `inventory_movements`, ajustes, inve
 Ese diccionario complementa esta sección y prevalece para el detalle físico preliminar: el libro append-only de movimientos es la fuente histórica; los saldos por producto/sucursal son proyecciones reconciliables; la disponibilidad se deriva de stock físico menos reservas activas; la mercadería en tránsito no es stock disponible; y los movimientos de inventario y eventos de costo se confirman atómicamente. Los conteos no modifican stock hasta la conciliación autorizada. Las transferencias requieren despacho y recepción, admiten parciales y mantienen las diferencias abiertas auditadas.
 
 **Estado:** especificación física preliminar, no DDL ejecutable ni implementación. Las compras, ventas, devoluciones, producción y reservas conservarán sus propios documentos fuente y deberán usar los contratos de movimiento definidos allí.
+
+
+## Referencia física de compras, proveedores y recepciones
+
+El diseño físico de proveedores, documentos de compra, renglones, recepciones parciales, diferencias, cierre de cantidades pendientes, devoluciones físicas, obligaciones, pagos mixtos, aplicaciones, créditos de proveedor y costos de adquisición se desarrolla en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).
+
+Este diccionario complementa las reglas funcionales de compras y cuenta corriente: separa la obligación financiera de la recepción física; la compra confirmada no mueve stock; la recepción aceptada genera movimiento y evento de costo atómicos; el pago es independiente y su excedente queda como crédito a favor del comercio; la devolución física no crea crédito hasta que el proveedor lo reconoce. La cuenta corriente es única por proveedor/comercio y conserva la sucursal de origen de cada obligación y la sucursal pagadora de cada pago.
+
+**Estado:** especificación física preliminar, no DDL ejecutable ni implementación. La tabla `payment_components` se reserva al flujo de cobros de clientes; los pagos a proveedores tienen `supplier_payment_components` con relaciones concretas.

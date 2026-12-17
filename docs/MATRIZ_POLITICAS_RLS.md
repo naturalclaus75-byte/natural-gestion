@@ -232,14 +232,15 @@ La especificación se considerará lista para pasar a DDL cuando todas las entid
 - [Roadmap](ROADMAP.md)
 
 
-## 10. Suscripciones SaaS, facturación y continuidad
+## 13. Suscripciones SaaS, facturación y continuidad
 
 - El catálogo global de planes se administra exclusivamente por servicio/rol de plataforma; el tenant solo recibe los campos publicables necesarios.
 - El estado contractual autoritativo reside en plano de control de plataforma. La proyección visible al tenant se filtra por su `business_id` y permiso de consulta; nunca admite UPDATE directo desde el tenant.
 - Facturas, pagos y aplicaciones SaaS pertenecen a plataforma, con referencia contractual al tenant. SELECT se limita al propio comercio y permiso específico de facturación; escrituras solo por servicios de pago/conciliación. No se mezclan con tablas financieras tenant.
 - Eventos de suscripción son append-only. Los cambios se producen por servicios autorizados y se conservan estado anterior/nuevo, actor/servicio, hora server-side e idempotencia.
 - Avisos y entregas son entidades técnicas; envío/entrega no constituye pago, cancelación ni reactivación.
-- Grants offline se emiten y revocan por servicio confiable, vinculados a tenant/dispositivo, con vigencia máxima de 72 horas desde la última confirmación server-side. El cliente no puede extenderlos ni cambiar el estado contractual.
+- La entidad `subscription_access_grants` registra grants offline y se emite/revoca solo por servicio confiable, vinculada a tenant/dispositivo, con vigencia máxima de 72 horas desde la última confirmación server-side. El cliente no puede extenderlos ni cambiar el estado contractual.
+- `subscription_retention_jobs` y `subscription_retention_events` quedan fuera del runtime comercial ordinario; los eventos son append-only y toda exportación, bloqueo, anonimización o baja se audita.
 - Cada escritura, worker, sincronización y exportación valida server-side el estado de suscripción. Tras siete días corridos de gracia por impago, se bloquean nuevas escrituras; lectura/exportación permanecen según permisos. La cancelación mantiene operación hasta el fin del período abonado y luego solo lectura/exportación durante 90 días.
 - Retención, eliminación, backups y restauraciones quedan fuera del runtime comercial ordinario. Los procesos privilegiados se aíslan, autorizan y auditan; restaurar un tenant no puede modificar otros ni reactivar una suscripción o permisos revocados.
 - El soporte a datos comerciales requiere concesión just-in-time temporal y auditada; la administración de facturación SaaS no concede acceso a datos de negocio.

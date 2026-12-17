@@ -138,6 +138,20 @@ Reglas:
 
 ## 9. Diferencias y ajustes de arqueo
 
+### Registro de aprobación — cash_count_adjustments
+
+**Ámbito:** B/H, registro inmutable de una decisión de regularización.
+
+Campos: id, business_id, branch_id, cash_count_id, adjustment_amount_signed, currency_code, status (requested/approved/rejected/posted/cancelled_by_reversal), reason, requested_by_membership_id, approved_by_membership_id nullable, requested_at, approved_at nullable, posted_cash_movement_id nullable, idempotency_key, created_at.
+
+Reglas:
+- El ajuste referencia un arqueo cerrado/revisado y no modifica sus valores.
+- El signo y el importe deben corresponder a la diferencia que se autoriza; no puede exceder el saldo de diferencia aún no regularizado.
+- La aprobación requiere permiso específico y, cuando aplique, actor distinto del solicitante.
+- La publicación genera un único cash_movement tipo cash_count_adjustment vinculado al registro; la FK posted_cash_movement_id es única.
+- Rechazo/cancelación no genera movimiento. Corrección posterior requiere reversión compensatoria y nuevo ajuste.
+- El registro de ajuste no puede modificarse ni eliminarse después de solicitado; los cambios de estado se registran como eventos o transiciones auditadas.
+
 - Diferencia = contado menos teórico; positiva es sobrante, negativa es faltante.
 - Toda diferencia se registra aunque sea informativa.
 - Umbrales de revisión/aprobación son configurables; ninguna tolerancia elimina la diferencia del historial.
@@ -383,6 +397,7 @@ El cierre offline conserva efectivo contado y secuencia final. El servidor proce
 - Unicidad idempotente de cash_movements y fund_movements por comercio/operación.
 - Unicidad de referencia fuente de componente financiero en ledger correspondiente.
 - cash_counts(business_id, cash_session_id, count_number) UNIQUE.
+- cash_count_adjustments(business_id, cash_count_id, idempotency_key) UNIQUE; posted_cash_movement_id UNIQUE.
 - internal_cash_transfers(business_id, transfer_number) UNIQUE.
 - internal_cash_transfer_events(internal_cash_transfer_id, idempotency_key) UNIQUE.
 - fund_accounts(business_id, account_scope, code) UNIQUE.

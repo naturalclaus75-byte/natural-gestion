@@ -53,8 +53,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
 - [ ] Cerrar el diccionario físico: columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
-- [ ] Diseñar políticas RLS y contexto seguro de tenant por transacción.
-- [ ] Definir autenticación, recuperación de cuenta, sesiones y administración de dispositivos.
+- [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (documento preliminar creado; faltan proveedor, políticas tabla por tabla y pruebas).
+- [~] Definir identidad, titularidad, recuperación, sesiones y dispositivos (especificación inicial creada; faltan proveedor y parámetros operativos).
 - [ ] Formalizar invariantes financieros, de costos, inventario, Club y concurrencia.
 
 ### 2.3 Plataforma y operación SaaS
@@ -80,8 +80,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 ## Etapa 3 — Plataforma backend
 
 - [ ] Crear esquema PostgreSQL y migraciones versionadas en entorno de desarrollo.
-- [ ] Implementar autenticación, membresías, roles y autorización.
-- [ ] Implementar aislamiento multiempresa y políticas RLS.
+- [ ] Implementar autenticación, recuperación, sesiones, invitaciones, titularidad, membresías, roles y autorización.
+- [ ] Implementar aislamiento multiempresa, contexto transaccional seguro y políticas RLS.
 - [ ] Implementar API y validaciones transaccionales del lado servidor.
 - [ ] Implementar auditoría, idempotencia y controles de concurrencia.
 - [ ] Configurar almacenamiento privado de archivos y backups.
@@ -128,4 +128,4 @@ Una etapa no se considera terminada por tener documentación o pantallas visible
 
 ## Situación actual
 
-NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos ya está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`. La prioridad inmediata es cerrar sus decisiones de gobierno y asignación, junto con los pendientes de especificación, diccionario físico, seguridad y criterios de prueba antes de comenzar la implementación.
+NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`; identidad y titularidad en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`; autenticación, sesiones y RLS en `docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md`. La prioridad inmediata es cerrar sus decisiones de gobierno y asignación, junto con los pendientes de especificación, diccionario físico, seguridad y criterios de prueba antes de comenzar la implementación.

@@ -57,7 +57,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Diccionario físico preliminar de compras, proveedores y recepciones creado en `docs/DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`; incluye obligaciones, pagos mixtos, aplicaciones, créditos, devoluciones y costos de adquisición; faltan cierre de políticas contables/RLS, DDL y pruebas.
 - [~] Diccionario físico preliminar de ventas, clientes, cobros y cuentas corrientes creado en `docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md`; incluye ventas, obligaciones, cobros mixtos, aplicaciones, créditos, devoluciones, límites, mora, excepciones, promesas y estados de cuenta; faltan cierre de integración con caja/Club, RLS, DDL y pruebas.
 - [~] Diccionario físico preliminar de cajas, fondos, arqueos y liquidaciones creado en `docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md`; incluye sesiones, ledgers de efectivo/fondos, arqueos, diferencias, transferencias, gastos, pagos y liquidaciones; faltan cierre de integración, RLS detallado, DDL y pruebas.
-- [ ] Completar diccionarios físicos de Club, informes y sincronización; cerrar FK concretas a movimientos y contratos de confirmación. Compras/proveedores/recepciones, ventas/clientes/cobros y cajas/fondos cuentan con primeras especificaciones físicas, pendientes de revisión y cierre.
+- [~] Diccionario físico preliminar del Club de Beneficios creado en `docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md`; incluye membresías, reglas versionadas, ledger append-only, lotes FEFO, canjes, expiraciones, reversión por devoluciones, saldo negativo, concurrencia e idempotencia. Pendientes fórmula exacta de acumulación, reglas de elegibilidad, RLS final, DDL y pruebas.
 - [~] Inventariar las entidades propuestas y asignarles ámbito y perfil RLS inicial (inventario actualizado con gobierno de identidad, catálogo/precios/costos e inventario/movimientos en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); faltan predicados RLS, DDL, pruebas y cierre de permisos atómicos.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
 - [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (reglas generales, matriz RLS y perfiles por entidad documentados; faltan DDL, proveedor y pruebas).
@@ -65,7 +65,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Formalizar invariantes de costeo, precisión, precios por sucursal, regularización del stock negativo, inventario físico/transferencias, recepciones de compra, ventas y devoluciones; falta cerrar integración contable, caja/Club, transiciones y pruebas de concurrencia.
 - [~] Formalizar invariantes centrales de inventario (ledger, saldos derivados, reservas, conteos, tránsito, transferencias e idempotencia); faltan pruebas integrales y contratos físicos con compras/ventas.
 - [~] Formalizar invariantes de obligaciones y cuenta corriente de proveedores, pagos mixtos, aplicaciones, créditos y devoluciones físicas; falta cerrar integración contable, caja/fondos y pruebas de concurrencia.
-- [ ] Formalizar invariantes financieros de ventas/clientes, Club y concurrencia restantes.
+- [~] Formalizar invariantes del Club de Beneficios: reglas versionadas, acreditación tras aceptación server-side, canjes online, vencimientos por lote, FEFO y reversión compensatoria; faltan cerrar cálculo comercial, contratos transaccionales, RLS y pruebas.
 
 ### 2.3 Plataforma y operación SaaS
 

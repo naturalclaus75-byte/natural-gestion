@@ -601,3 +601,7 @@ Incluir en el modelo entidades/relaciones para políticas de reiteración por co
 ## Decisión confirmada: asignaciones de destinatarios por etapa
 
 Incluir en la matriz conceptual la relación entre versión de política de escalamiento, etapa y asignaciones de destinatarios. Cada etapa admite múltiples destinatarios y puede combinar referencias tipadas a usuarios individuales, roles y grupos de usuarios. La relación debe conservar tenant/comercio, tipo y referencia del destinatario, y permitir vincular la resolución efectiva a cada ejecución para auditoría histórica. Verificar integridad referencial, aislamiento entre comercios, alcance de sucursales y cambios de membresía o roles. Esta matriz es conceptual y no constituye DDL ni implementación.
+
+## Decisión confirmada: consolidación de asignaciones que resuelven al mismo usuario
+
+La matriz conceptual deberá contemplar la resolución de múltiples asignaciones (usuario individual, rol y/o grupo) hacia un único destinatario efectivo por ejecución de etapa y canal. Debe conservarse la trazabilidad de todas las asignaciones de origen sin crear entregas duplicadas. La identidad de deduplicación incluirá comercio, ejecución de etapa, usuario efectivo y canal; validar que los reintentos no creen entregas adicionales. Esta matriz es conceptual y no constituye DDL ni implementación.

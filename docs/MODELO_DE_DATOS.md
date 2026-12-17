@@ -303,7 +303,7 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - La reserva/consumo del crédito y la aplicación financiera deberán ejecutarse transaccionalmente, bloqueando o versionando el saldo para impedir sobregiros y doble aplicación concurrente.
 - Los créditos originados por devoluciones permanecerán a favor del cliente para futuras compras; no se crearán movimientos de débito por reintegro de dinero.
 - Las reversiones serán nuevos movimientos compensatorios, auditados e idempotentes; no se borrarán asientos confirmados.
-- La operatoria offline de anticipos, aplicaciones y reintegros no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.
+- La operatoria offline de anticipos y aplicaciones de créditos no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.
 
 ## Pagos a proveedores y cuenta corriente
 

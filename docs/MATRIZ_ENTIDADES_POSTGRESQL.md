@@ -90,20 +90,25 @@ Precios y costos son conceptos distintos. Precio efectivo: excepción vigente po
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
 | `inventory_balances` | B | UNIQUE(`business_id,branch_id,product_id`) | Proyección reconciliable; no es fuente histórica |
-| `inventory_movements` | H/B | `id`; UNIQUE(`business_id,idempotency_key`) | Libro append-only; producto/sucursal tenant-consistentes |
+| `inventory_movements` | H/B | `id`; UNIQUE(`business_id,idempotency_key`) | Libro append-only; secuencia por producto/sucursal; producto/sucursal tenant-consistentes |
+| `inventory_adjustments` | B/H | `id`; idempotencia única | Borrador y confirmación autorizada; la confirmación genera movimientos compensables |
+| `inventory_adjustment_items` | B/H | `id`; UNIQUE(`adjustment_id,product_id`) | Diferencia calculada por servidor; vínculo al movimiento generado |
+| `stock_counts` | B | `id`; UNIQUE(`business_id,branch_id,count_number`) | Sesiones de conteo completo/parcial/cíclico; corte y conciliación |
+| `stock_count_items` | B | `id`; UNIQUE(`stock_count_id,product_id`) | Conteo/recuento; no contado no equivale a cero; movimiento solo al conciliar |
 | `stock_reservations` | B | `id` | Pedido, sucursal, estado, expiración; reserva no mayor al disponible bajo bloqueo transaccional |
 | `stock_reservation_items` | B | `id`; UNIQUE(`reservation_id,product_id`) | Cantidad reservada/consumida/liberada; no exceder saldo |
 | `stock_reservation_events` | H/B | `id`; idempotencia única | Alta, renovación, consumo, liberación, expiración |
 | `stock_transfers` | B | `id` | Origen y destino distintos, ambos del mismo tenant; estados y fechas |
 | `stock_transfer_items` | B | `id`; UNIQUE(`transfer_id,product_id`) | Cantidad/costo origen; restricciones de cantidad positiva |
-| `stock_transfer_dispatches` | H/B | `id` | Despacho reduce stock origen y crea tránsito atómicamente |
+| `stock_transfer_dispatches` | H/B | `id`; idempotencia única | Despacho reduce stock origen y crea tránsito atómicamente |
+| `stock_transfer_dispatch_items` | H/B | `id` | Cantidad despachada por renglón; enlaza movimiento y evento de costo de origen |
 | `stock_transfer_receipts` | H/B | `id` | Una o varias recepciones parciales; solo recibido ingresa a destino |
 | `stock_transfer_receipt_items` | H/B | `id` | Cantidad recibida por renglón; acumulado no supera despachado |
 | `stock_transfer_discrepancies` | H/B | `id` | Faltante/daño/pérdida, motivo y responsable; resolución auditada |
 | `stock_transfer_charges` | B | `id` | Flete/gasto relacionado, separado de mercadería |
 | `stock_transfer_charge_allocations` | H/B | `id` | Prorrateo por importe, cantidad o peso; no duplicar capitalización |
 
-Transferencias: destino recibe costo contable de origen al despacho. Flete solo se incorpora al costo si se decide explícitamente, guardando base y prorrateo. Cantidad en tránsito no es stock disponible.
+Transferencias: destino recibe costo contable de origen al despacho. Flete solo se incorpora al costo si se decide explícitamente, guardando base y prorrateo. Cantidad en tránsito no es stock disponible. El detalle físico de saldos, movimientos, ajustes, conteos, despachos, recepciones parciales, diferencias, reservas y conciliación con costos se especifica en [DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md).
 
 ## 5. Compras, proveedores, ventas y cuentas corrientes
 

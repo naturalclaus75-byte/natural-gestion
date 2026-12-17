@@ -216,7 +216,7 @@ Restricciones e invariantes:
 | `revoked_by_user_id` | UUID | Sí | Usuario o proceso de seguridad |
 
 Restricciones:
-- PK `id`; UNIQUE `(user_id,device_public_id)`; FK a `users`.
+- PK `id`; UNIQUE `(user_id,device_public_id)` y UNIQUE `(user_id,id)`; FK a `users`.
 - No confiar en IMEI, serial, MAC ni identificadores persistentes de hardware. El ID es aleatorio por instalación y puede cambiar al reinstalar.
 - Una reinstalación crea un nuevo registro; revocar un dispositivo invalida sus sesiones y credenciales de sincronización asociadas.
 - Una clave pública, si se adopta, permite probar posesión de clave privada almacenada en Keystore; no se guarda clave privada en servidor.
@@ -241,7 +241,7 @@ Restricciones:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,device_id)`.
-- FK compuestas a `registered_devices(id)` mediante UNIQUE global del identificador y a `business_memberships(business_id,id)`; FK a `users(id)`.
+- FK compuesta `(user_id,device_id)` a `registered_devices(user_id,id)`. FK compuesta `(business_id,membership_id,user_id)` a `business_memberships(business_id,id,user_id)`. La combinación impide vincular dispositivo o membresía de otra identidad.
 - El usuario debe ser propietario del dispositivo global y coincidir con el usuario de la membresía. La membresía debe estar activa al registrar y usar el dispositivo.
 - Revocar el vínculo tenant no revoca automáticamente el dispositivo global en otros comercios. Revocar el dispositivo global invalida todos sus vínculos y sesiones asociadas.
 - La API valida el vínculo en cada sincronización y operación sensible. Los cursores y operaciones pendientes se relacionan con este registro tenant-scoped.

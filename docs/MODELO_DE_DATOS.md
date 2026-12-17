@@ -1111,6 +1111,10 @@ El detalle de columnas, tipos, nulabilidad, claves primarias/foráneas, restricc
 Ese documento es una especificación preliminar, no DDL ejecutable. Las entidades de titularidad, invitaciones, transferencias, recuperación excepcional y sesiones requieren un cierre físico específico antes de aprobar las migraciones.
 
 
+## Referencia física de auditoría, accesos sensibles y alertas de seguridad
+
+El diseño físico preliminar de `audit_events`, accesos sensibles, alertas por severidad, atención, políticas versionadas, escalamiento reiterado, destinatarios principales y de respaldo, canales de notificación, incidencias por falta de destinatarios y alertas preventivas se desarrolla en [DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md](DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md). El documento conserva las decisiones funcionales ya aprobadas y las traduce a entidades, relaciones, permisos, RLS y pruebas; no constituye DDL ni implementación.
+
 ## Referencia física del inventario y movimientos de stock
 
 El diseño físico de `inventory_balances`, `inventory_movements`, ajustes, inventarios físicos, transferencias entre sucursales, recepciones parciales, diferencias, tránsito y contratos de reservas/costos se desarrolla en [DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md).

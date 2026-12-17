@@ -49,6 +49,7 @@ La selección definitiva de servicios, librerías y versiones se registrará en 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)
 - [Matriz inicial de roles y permisos](docs/MATRIZ_ROLES_PERMISOS.md)
+- [Diccionario físico del núcleo de identidad y tenant](docs/DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md)
 - [Identidad, titularidad y recuperación](docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
 - [Seguridad, autenticación, sesiones y RLS](docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Matriz de políticas RLS](docs/MATRIZ_POLITICAS_RLS.md)

@@ -952,3 +952,7 @@ El modelo deberá representar destinatarios asociados a cada etapa de una polít
 ## Decisión confirmada: identidad efectiva y deduplicación de destinatarios
 
 El modelo deberá permitir que varias asignaciones tipadas (usuario, rol o grupo) resuelvan al mismo usuario y consolidar ese usuario en un único destinatario efectivo por ejecución de etapa y canal. Se conservará la relación de procedencia entre el destinatario efectivo y todas las asignaciones que lo incluyeron, para trazabilidad, sin duplicar entregas. La clave de deduplicación deberá considerar comercio, ejecución/etapa, usuario efectivo y canal; los reintentos deberán ser idempotentes. Definición documental; no constituye DDL ni implementación.
+
+## Decisión confirmada: modelado de destinatarios principales y de respaldo
+
+El modelo conceptual deberá distinguir, dentro de cada etapa y versión de política, las asignaciones de destinatarios principales y las asignaciones de respaldo. Ambos conjuntos admitirán referencias tipadas a usuarios, roles y grupos, múltiples asignaciones y deduplicación al resolver usuarios efectivos. Deberá conservarse qué conjunto y qué asignaciones originaron cada destinatario efectivo y cada entrega. La condición exacta de activación del conjunto de respaldo queda pendiente de definición. Definición documental; no constituye DDL ni implementación.

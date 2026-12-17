@@ -168,6 +168,7 @@ Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se alm
 | `cash_movements` | B/H | `id`; idempotencia y FK fuente únicas | Ledger de efectivo; componentes fuente concretos; saldo derivado |
 | `cash_counts` | B/H | `id`; UNIQUE sesión/número | Cabecera de arqueo intermedio, sorpresa o cierre |
 | `cash_count_items` | B/H | `id` | Detalle por medio/denominación; contado vs teórico al corte |
+| `cash_count_adjustments` | B/H | `id`; idempotencia única; movimiento publicado único | Aprobación/rechazo de regularización de diferencia; publicación genera un cash_movement |
 | `internal_cash_transfers` | B/H | `id`; número único por comercio | Transferencia física entre cajas con despacho y recepción separados |
 | `internal_cash_transfer_events` | H/T | `id`; idempotencia por evento | Eventos append-only de despacho, recepción parcial y resolución |
 | `payment_methods` | T | `id` | Catálogo de medios con clasificación de efecto efectivo/fondos/liquidación |

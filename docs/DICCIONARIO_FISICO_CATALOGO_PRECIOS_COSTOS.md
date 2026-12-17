@@ -148,7 +148,7 @@ Restricciones:
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - FK compuestas a categoría y unidad de medida.
-- Índices únicos parciales por comercio para SKU normalizado y código de barras normalizado cuando no sean NULL y el producto no esté eliminado.
+- Índices únicos parciales por comercio para `sku_normalized` y `barcode_normalized` cuando no sean NULL y el producto no esté eliminado; CHECK para mantener original y normalizado coherentes.
 - CHECK nombre no vacío.
 - El código de barras puede repetirse en comercios distintos; no se fuerza unicidad global.
 - La baja lógica impide nuevas operaciones, pero no borra snapshots ni historial.
@@ -256,7 +256,7 @@ Restricciones:
 - CHECK de estados y vigencia.
 - El contenido de una versión publicada (renglones y metadatos comerciales) es inmutable; al publicar una sucesora solo puede fijarse una vez el `effective_to` de la versión anterior.
 - No pueden existir dos versiones publicadas solapadas; `effective_from` debe ser estrictamente creciente por lista.
-- La publicación es transaccional: validar renglones, fijar el fin temporal previo, publicar la nueva y emitir historial; todo o nada.
+- La publicación es transaccional: bloquear la lista, validar secuencia y renglones, fijar el fin temporal previo, publicar la nueva y emitir historial; todo o nada. Dos publicaciones concurrentes deben serializarse por lista.
 - Una versión usada por ventas offline permanece disponible para auditar el snapshot sincronizado.
 
 ## 11. Precios generales — `product_prices`

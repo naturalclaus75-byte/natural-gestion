@@ -170,7 +170,7 @@ Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `payment_id UUID NOT NULL`.
 - `payment_method_id UUID NOT NULL`, `method_name_snapshot TEXT NOT NULL`, `method_type_snapshot TEXT NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `external_reference TEXT NULL`.
-- `cash_movement_id UUID NULL`, `fund_account_id UUID NULL`: referencia al efecto de caja/fondos cuando corresponda.
+- `cash_movement_id UUID NULL`, `fund_movement_id UUID NULL`, `fund_account_id UUID NULL`: referencia al asiento físico o de fondos y a la cuenta elegida, según el medio.
 - `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
@@ -178,7 +178,9 @@ Restricciones y reglas:
 - CHECK `amount > 0`.
 - La suma de componentes debe ser exactamente igual al total del cobro, validada dentro de la misma transacción.
 - Cada componente conserva snapshot del medio y condiciones aplicadas aunque luego se deshabilite o modifique el catálogo.
-- Si el medio genera un movimiento de caja o fondo, el componente debe vincularse a ese asiento; no se crean movimientos duplicados a nivel de cabecera y componente.
+- Exactamente uno de `cash_movement_id` o `fund_movement_id` se completa cuando el medio afecta fondos; el efectivo referencia cash_movement y los medios bancarios/electrónicos fund_movement. `fund_account_id` debe coincidir con la cuenta del movimiento cuando aplique.
+- Si el medio no produce movimiento inmediato (p. ej. partida pendiente de liquidación), se conserva estado/partida pendiente según el contrato de caja; no se inventa acreditación bancaria.
+- No se crean movimientos duplicados a nivel de cabecera y componente.
 - Los medios deben estar habilitados para la sucursal receptora al confirmar, salvo excepción autorizada explícita.
 - La tabla se reserva a cobros de clientes. Pagos a proveedores utilizan `supplier_payment_components`; no se reutiliza una tabla polimórfica.
 

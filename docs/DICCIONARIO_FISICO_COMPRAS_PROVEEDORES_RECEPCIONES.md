@@ -1,0 +1,623 @@
+# Diccionario físico — compras, proveedores y recepciones
+
+**Estado:** especificación física preliminar; no es DDL ejecutable ni implementación.
+**Dependencias:** `MODELO_DE_DATOS.md`, `MATRIZ_ENTIDADES_POSTGRESQL.md`, `INVENTARIO_FISICO_Y_PERFILES_RLS.md`, `DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md`, `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md`, diccionarios de identidad/tenant y seguridad.
+**Alcance:** proveedores, documentos de compra, renglones, recepciones parciales, diferencias, devoluciones físicas a proveedor, obligaciones, pagos mixtos, aplicaciones, anticipos/créditos de proveedor y costos de adquisición.
+**Fuera de alcance:** implementación fiscal/ARCA, emisión de comprobantes fiscales, conciliación bancaria automática, compras offline, pagos offline y definición completa del dominio de gastos/caja.
+
+## 1. Principios y separación de procesos
+
+1. La compra, la recepción física y el pago son procesos relacionados, pero independientes.
+2. Confirmar un documento de compra no incrementa stock. El stock aumenta exclusivamente por recepciones físicas confirmadas y cantidades aceptadas.
+3. La obligación con el proveedor nace de un documento de compra confirmado que tenga efecto financiero. Un pedido u otro documento sin efecto financiero no crea deuda por sí solo.
+4. Una compra puede recibirse en varias entregas parciales, pagarse en varios pagos y cancelarse en distintos momentos. Los saldos de recepción y financieros se calculan de forma independiente.
+5. La cuenta corriente del proveedor es única por comercio y proveedor, compartida por todas las sucursales. Cada obligación conserva la sucursal de origen; cada pago conserva la sucursal pagadora.
+6. Los pagos admiten varios medios en una misma operación. La suma de sus componentes debe coincidir con el total del pago.
+7. Un pago puede aplicarse a una o más obligaciones del mismo proveedor. Si el pago supera lo aplicado a deuda, el remanente se registra como crédito del comercio frente al proveedor, utilizable en futuras compras o liquidaciones conforme al acuerdo registrado.
+8. Las recepciones, movimientos de inventario, eventos de costo y regularizaciones que correspondan se confirman en una única transacción lógica.
+9. La devolución física al proveedor y su efecto financiero son independientes: despachar mercadería no equivale automáticamente a recibir una nota de crédito ni un reintegro.
+10. Los documentos y eventos confirmados son inmutables. Los errores se corrigen mediante reversiones y movimientos compensatorios vinculados.
+11. No se inventan impuestos, tipos de comprobantes fiscales ni reglas tributarias. Los documentos de compra son registros internos del comercio; la aplicación no emite comprobantes fiscales en v1.
+12. El servidor es autoridad para autorizaciones, secuencias, importes derivados, idempotencia, concurrencia y fecha/hora de confirmación.
+
+## 2. Convenciones
+
+- UUID como identificador; `TIMESTAMPTZ` UTC para instantes; claves y secuencias controladas por servidor.
+- Cantidades en unidad base del producto: `NUMERIC(24,9)`. El documento conserva además unidad/presentación de origen y factor de conversión snapshot.
+- Costos y precios unitarios: `NUMERIC(20,6)`; importes: `NUMERIC(24,6)` o precisión equivalente acordada con el diccionario monetario.
+- Todos los importes llevan moneda funcional del comercio; v1 opera con una moneda funcional por comercio.
+- Entidades T llevan `business_id`; entidades B llevan `business_id,branch_id`; entidades H conservan origen y referencias. Las FK entre entidades tenant-scoped son compuestas.
+- El catálogo de estados, tipos de documento, motivos y resoluciones es controlado por backend y versionado; no se aceptan códigos arbitrarios del cliente.
+- Las cantidades recibidas, pendientes, devueltas, deuda, crédito disponible y saldos financieros son derivables de documentos/eventos confirmados o proyecciones reconciliables; no son campos editables directamente.
+- Las tablas H confirmadas son append-only. Las tablas B operativas permiten edición solo antes de confirmar.
+- Las fechas de negocio declaradas se conservan separadas de las fechas de confirmación del servidor.
+
+## 3. Proveedor — `suppliers`
+
+**Ámbito:** T. Agenda única por comercio, compartida por sucursales.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `name` | TEXT | No | Razón social/nombre visible |
+| `name_normalized` | TEXT | No | Normalizado por servidor para búsqueda |
+| `tax_identifier` | TEXT | Sí | Identificación tributaria informada; no implica validación fiscal |
+| `tax_identifier_normalized` | TEXT | Sí | Normalización segura para unicidad |
+| `contact_name` | TEXT | Sí | Contacto |
+| `phone` | TEXT | Sí | Teléfono |
+| `email` | TEXT | Sí | Correo |
+| `address` | TEXT | Sí | Domicilio |
+| `notes` | TEXT | Sí | Observaciones |
+| `default_payment_terms_days` | INTEGER | Sí | Plazo sugerido, no vencimiento calculado por cliente |
+| `active` | BOOLEAN | No | Default true |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+| `deleted_at` | TIMESTAMPTZ | Sí | Baja lógica |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- Índice de búsqueda por `(business_id,name_normalized)`.
+- Índice único parcial por `(business_id,tax_identifier_normalized)` cuando el identificador esté informado y la política del comercio exija unicidad.
+- FK y relaciones siempre tenant-safe.
+- La agenda es compartida entre sucursales; una sucursal no mantiene una copia independiente del mismo proveedor.
+- La baja lógica no elimina compras, pagos, devoluciones ni estados de cuenta históricos.
+- No se presupone que un proveedor esté habilitado solo para una sucursal. Si se agrega restricción operativa por sucursal, se modelará como relación explícita en un alcance posterior, no como texto libre.
+
+## 4. Documento de compra — `purchases`
+
+**Ámbito:** B. Documento de adquisición asociado a proveedor y sucursal de referencia.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal a la que se asigna la compra |
+| `supplier_id` | UUID | No | Proveedor |
+| `purchase_number` | BIGINT | No | Número interno por sucursal |
+| `document_kind` | TEXT | No | Código controlado de documento/origen |
+| `supplier_document_type` | TEXT | Sí | Tipo informado del documento del proveedor |
+| `supplier_document_number` | TEXT | Sí | Número informado; no se presume formato fiscal |
+| `document_date` | DATE | No | Fecha del documento |
+| `recorded_at` | TIMESTAMPTZ | No | Alta en sistema |
+| `currency_code` | CHAR(3) | No | Moneda funcional del comercio |
+| `exchange_rate_snapshot` | NUMERIC(20,8) | Sí | Solo si el registro externo se expresa en otra moneda; v1 no habilita multimoneda funcional |
+| `financial_effect` | BOOLEAN | No | Si el documento confirmado genera obligación |
+| `status` | TEXT | No | `draft`, `confirmed`, `cancelled` |
+| `subtotal_amount` | NUMERIC(24,6) | No | Calculado por servidor |
+| `discount_amount` | NUMERIC(24,6) | No | Descuentos documentados |
+| `tax_amount` | NUMERIC(24,6) | No | Impuestos informativos/configurables, sin cálculo fiscal no definido |
+| `other_charges_amount` | NUMERIC(24,6) | No | Otros cargos documentados |
+| `total_amount` | NUMERIC(24,6) | No | Total calculado por servidor |
+| `due_date` | DATE | Sí | Vencimiento de la obligación si corresponde |
+| `notes` | TEXT | Sí | Observaciones |
+| `created_by_membership_id` | UUID | No | Autor |
+| `confirmed_by_membership_id` | UUID | Sí | Confirmador |
+| `confirmed_at` | TIMESTAMPTZ | Sí | Hora de servidor |
+| `cancelled_by_membership_id` | UUID | Sí | Actor de cancelación |
+| `cancelled_at` | TIMESTAMPTZ | Sí | Hora de servidor |
+| `cancellation_reason` | TEXT | Sí | Motivo |
+| `idempotency_key` | TEXT | No | Idempotencia de confirmación |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,purchase_number)`; UNIQUE `(business_id,idempotency_key)`.
+- FK compuestas a sucursal, proveedor y membresías.
+- Unicidad del documento externo por proveedor cuando tipo y número estén informados, mediante índice único parcial y normalización definida por backend; no se fuerza si el documento no trae numeración.
+- CHECK de estados, importes no negativos y coherencia de timestamps.
+- `financial_effect=false` significa que el documento no genera una obligación. No se puede convertir en documento financiero después de confirmar sin una operación autorizada y auditada.
+- Al confirmar un documento con efecto financiero, se crea una obligación `payables` por su total y moneda, en la misma transacción. Un documento de pedido/remito sin efecto financiero no crea deuda.
+- Confirmar la compra no genera movimiento de stock ni evento de costo. Solo una recepción confirmada puede hacerlo.
+- Solo borradores pueden editarse. Confirmar y cancelar requieren permisos; una compra confirmada no se borra.
+- La cancelación de una compra con recepciones o pagos/aplicaciones confirmados no es una baja simple: exige resolver primero los efectos físicos y financieros mediante operaciones compensatorias. No se permite cancelar si quedan efectos sin resolver.
+- Los totales se calculan en servidor con las reglas comunes de precisión, descuentos e impuestos configurables; no se aceptan importes totales enviados como autoridad por el cliente.
+- El documento conserva snapshots de moneda, términos y datos del proveedor necesarios para explicar la operación histórica.
+
+## 5. Renglones de compra — `purchase_items`
+
+**Ámbito:** B. Detalle editable hasta confirmar la compra.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `purchase_id` | UUID | No | Cabecera |
+| `product_id` | UUID | No | Producto del catálogo |
+| `presentation_id` | UUID | Sí | Presentación comercial comprada |
+| `base_unit_id` | UUID | No | Unidad base del producto |
+| `document_unit_label` | TEXT | No | Snapshot de unidad declarada |
+| `quantity_ordered` | NUMERIC(24,9) | No | Cantidad en unidad de documento |
+| `conversion_factor_snapshot` | NUMERIC(24,9) | No | Unidades base por unidad de documento |
+| `quantity_ordered_base` | NUMERIC(24,9) | No | Cantidad base calculada por servidor |
+| `unit_cost_document` | NUMERIC(20,6) | No | Costo unitario en unidad de documento |
+| `unit_cost_base_snapshot` | NUMERIC(20,6) | No | Costo convertido a unidad base |
+| `discount_amount` | NUMERIC(24,6) | No | Descuento asignado a renglón |
+| `tax_code` | TEXT | Sí | Código tributario/configurable informado |
+| `tax_amount` | NUMERIC(24,6) | No | Importe informado/calculado por regla configurada |
+| `line_total` | NUMERIC(24,6) | No | Total calculado por servidor |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- FK compuestas a compra, producto, presentación y unidad.
+- FK compuesta que garantiza que `presentation_id` pertenece al `product_id` de la misma línea. Si no hay presentación, se registra unidad base.
+- CHECK cantidades y factor mayores que cero; importes no negativos.
+- `quantity_ordered_base = quantity_ordered * conversion_factor_snapshot`, calculado y validado por servidor.
+- El factor y costo base son snapshots. Cambios posteriores de presentación o unidad no alteran la compra.
+- Las cantidades recibidas, aceptadas, rechazadas, devueltas y pendientes se derivan de recepciones, resoluciones y devoluciones confirmadas; no se duplican como campos editables en la línea.
+- La cantidad pendiente de recepción es `quantity_ordered_base - quantity_received_base - quantity_closed_unreceived_base`. El cierre de saldo no recibido se registra mediante evento explícito de cierre de línea/compra; no se infiere por el paso del tiempo.
+- Una recepción acumulada no puede superar la cantidad ordenada, salvo ampliación previa autorizada del renglón antes de recibir el excedente. No se aceptan sobrantes silenciosos.
+- Una línea confirmada no se modifica; cambios de cantidad/costo requieren documento correctivo o nueva compra según estado y política.
+
+## 6. Recepciones físicas — `purchase_receipts`
+
+**Ámbito:** B/H. Cada compra admite múltiples recepciones parciales.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal donde se recibe físicamente |
+| `purchase_id` | UUID | No | Compra origen |
+| `receipt_number` | BIGINT | No | Número por sucursal |
+| `status` | TEXT | No | `draft`, `confirmed`, `cancelled` |
+| `received_at` | TIMESTAMPTZ | No | Hora de recepción declarada/validada |
+| `recorded_at` | TIMESTAMPTZ | No | Hora de servidor |
+| `supplier_delivery_reference` | TEXT | Sí | Remito/referencia de entrega |
+| `received_by_membership_id` | UUID | No | Responsable |
+| `confirmed_by_membership_id` | UUID | Sí | Confirmador |
+| `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `notes` | TEXT | Sí | Observaciones |
+| `idempotency_key` | TEXT | No | Idempotencia de confirmación |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,receipt_number)`; UNIQUE `(business_id,idempotency_key)`.
+- FK tenant-safe a sucursal, compra y membresías.
+- La sucursal receptora debe ser la asignada a la compra o una sucursal alternativa autorizada. Si cambia, se registra explícitamente y el backend valida el permiso de recepción en esa sucursal.
+- La recepción puede contener uno o varios renglones de la compra; admite entregas parciales en documentos separados.
+- Solo una recepción borrador puede editarse o cancelarse. Confirmada es inmutable.
+- Confirmar requiere permiso de recepción y autorización de sucursal. La confirmación inserta movimientos de inventario y eventos de costo para cantidades aceptadas, actualiza proyecciones y confirma detalles en una única transacción.
+- Recepción confirmada no crea ni modifica la obligación financiera de la compra. La obligación proviene del documento de compra con efecto financiero.
+- Una recepción no puede confirmarse si contiene renglones ajenos a la compra, productos no coincidentes, cantidades inválidas o excedentes no autorizados.
+
+## 7. Detalle de recepción — `purchase_receipt_items`
+
+**Ámbito:** B/H. Snapshot de lo efectivamente presentado y aceptado.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `receipt_id` | UUID | No | Recepción |
+| `purchase_item_id` | UUID | No | Renglón de compra |
+| `product_id` | UUID | No | Producto snapshot |
+| `base_unit_id` | UUID | No | Unidad base |
+| `document_unit_label` | TEXT | No | Unidad de recepción |
+| `conversion_factor_snapshot` | NUMERIC(24,9) | No | Factor a unidad base |
+| `quantity_presented` | NUMERIC(24,9) | No | Cantidad físicamente presentada |
+| `quantity_accepted_base` | NUMERIC(24,9) | No | Cantidad aceptada para inventario |
+| `quantity_rejected_base` | NUMERIC(24,9) | No | Cantidad rechazada/no aceptada |
+| `unit_cost_base_snapshot` | NUMERIC(20,6) | No | Costo de adquisición por unidad base |
+| `accepted_movement_id` | UUID | Sí | Movimiento positivo generado |
+| `cost_event_id` | UUID | Sí | Evento de costo generado |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- FK tenant-safe a recepción, renglón de compra, producto, unidad, movimiento y evento de costo.
+- FK compuesta que garantiza que producto y renglón coinciden con la compra de la recepción.
+- CHECK cantidades no negativas, factor mayor que cero y `quantity_accepted_base + quantity_rejected_base = quantity_presented * conversion_factor_snapshot` luego de conversión/precisión del servidor.
+- La cantidad aceptada es la única que genera movimiento positivo y evento de costo. Lo rechazado no ingresa al stock disponible.
+- La recepción puede aceptar parcialmente una entrega. Si la cantidad rechazada se acepta posteriormente, se registra un evento/recepción correctiva separado; no se modifica el detalle confirmado.
+- El costo snapshot deriva del renglón/documento y de los cargos capitalizables aprobados. No se permite alterar el costo en el cliente.
+- UNIQUE de origen para impedir que un renglón de recepción genere más de un movimiento aceptado por efecto. Una recepción con líneas múltiples puede tener un movimiento por línea.
+
+## 8. Diferencias de recepción — `purchase_receipt_discrepancies`
+
+**Ámbito:** H/B. Registro de faltantes, sobrantes, daños, rechazo y otras diferencias verificadas.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
+- `receipt_id UUID NOT NULL`, `receipt_item_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`.
+- `discrepancy_type TEXT NOT NULL`: código controlado (shortage, excess, damaged, rejected, quality_issue u otro aprobado).
+- `quantity_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `description TEXT NULL`.
+- `detected_by_membership_id UUID NOT NULL`, `detected_at TIMESTAMPTZ NOT NULL`.
+- `resolution_status TEXT NOT NULL`: `open`, `accepted`, `supplier_credit_expected`, `replacement_expected`, `returned`, `closed_without_credit`, `cancelled`.
+- `resolution_code TEXT NULL`, `resolved_by_membership_id UUID NULL`, `resolved_at TIMESTAMPTZ NULL`.
+- `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones y reglas:
+- FK compuestas a sucursal, recepción, detalle, renglón y membresías.
+- CHECK cantidad positiva y estados/códigos controlados.
+- Una diferencia abierta no modifica stock ni deuda por sí sola.
+- Un faltante reduce la cantidad esperada pendiente solo mediante cierre explícito del saldo no entregado o modificación autorizada de la compra.
+- Un sobrante exige ampliación autorizada del renglón antes de aceptarse; de lo contrario queda rechazado y no entra al inventario.
+- Mercadería dañada/rechazada no incrementa stock disponible. Si se acepta posteriormente, se registra un evento de aceptación separado y auditado.
+- Una diferencia puede dar lugar a reposición, devolución física, nota de crédito o cierre sin compensación; el evento físico y el financiero se registran por separado.
+- El cierre de una diferencia exige resolución, actor, fecha y evidencia/referencia suficiente.
+
+## 9. Cierre de cantidades pendientes de compra
+
+No se permite que la cantidad pendiente desaparezca por una actualización manual de `purchase_items`.
+
+Se incorpora `purchase_item_closures` como registro append-only de cierre de saldo no recibido:
+
+- `id UUID PK`, `business_id UUID NOT NULL`, `purchase_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`.
+- `quantity_closed_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `reason TEXT NULL`.
+- `closed_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `closed_at TIMESTAMPTZ NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- FK tenant-safe a compra, renglón y membresías; CHECK cantidad positiva.
+- La suma recibida más la suma cerrada no puede superar cantidad ordenada. La validación se hace bajo bloqueo del renglón.
+- Cerrar saldo pendiente no genera stock, costo ni obligación adicional. Solo deja de esperarse esa cantidad.
+- Requiere permiso específico y motivo. Aprobación independiente según matriz/umbral de autorización.
+- Un cierre confirmado no se borra; se revierte con evento compensatorio si se autoriza reabrir el saldo.
+
+## 10. Devoluciones físicas a proveedor — `purchase_returns`
+
+**Ámbito:** B/H. Documento de salida física relacionado con compra y recepción original.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal que entrega |
+| `supplier_id` | UUID | No | Proveedor |
+| `purchase_id` | UUID | No | Compra origen |
+| `return_number` | BIGINT | No | Número por sucursal |
+| `status` | TEXT | No | `draft`, `dispatched`, `cancelled` |
+| `reason_code` | TEXT | No | Motivo controlado |
+| `reason` | TEXT | Sí | Descripción |
+| `supplier_reference` | TEXT | Sí | Autorización/referencia del proveedor |
+| `created_by_membership_id` | UUID | No | Creador |
+| `dispatched_by_membership_id` | UUID | Sí | Responsable de despacho |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
+| `idempotency_key` | TEXT | No | Idempotencia de despacho |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,return_number)`; UNIQUE `(business_id,idempotency_key)`.
+- FK tenant-safe a sucursal, proveedor, compra y membresías.
+- Proveedor y compra deben coincidir.
+- Solo borradores pueden editarse/cancelarse. Despachada es inmutable.
+- La devolución puede ser parcial o total y puede requerir varios documentos de devolución para una compra.
+- El despacho físico genera decremento de inventario y evento de costo en la misma transacción. La salida requiere existencia física disponible y respeta reservas activas; no se permite despachar mercadería que ya no está en la sucursal.
+- La devolución no crea automáticamente un crédito financiero. La nota de crédito, reintegro o reconocimiento del proveedor se registra como movimiento financiero separado.
+- Si la mercadería aún no fue aceptada físicamente en inventario, no se genera salida de stock; se resuelve como rechazo de recepción o diferencia, no como devolución de existencias.
+
+## 11. Detalle de devolución — `purchase_return_items`
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `return_id UUID NOT NULL`.
+- `purchase_receipt_item_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`, `product_id UUID NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `quantity_returned_base NUMERIC(24,9) NOT NULL`, `unit_cost_origin_snapshot NUMERIC(20,6) NOT NULL`.
+- `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones y reglas:
+- FK compuestas a devolución, detalle de recepción, renglón, producto, unidad, movimiento y evento de costo.
+- La compra, proveedor, sucursal, producto y recepción deben coincidir en toda la cadena de referencias.
+- CHECK `quantity_returned_base > 0`.
+- La cantidad acumulada devuelta desde un detalle de recepción no puede superar su cantidad aceptada menos devoluciones anteriores confirmadas.
+- La cantidad también debe estar disponible físicamente en la sucursal, descontando reservas. Se bloquea la fila de saldo antes de confirmar.
+- El costo de origen se conserva para trazabilidad. El evento de costo aplica el método vigente y la regla de valuación de devoluciones aprobada; no reescribe el evento de recepción ni ventas históricas.
+- Cada detalle despachado genera exactamente un movimiento negativo y el evento de costo que corresponda. Un reintento no duplica la salida.
+
+## 12. Obligaciones a proveedores — `payables`
+
+**Ámbito:** B/T. Cada obligación conserva la sucursal de origen, pero se consulta dentro de una cuenta corriente consolidada por proveedor/comercio.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `origin_branch_id` | UUID | No | Sucursal de la compra/documento |
+| `supplier_id` | UUID | No | Proveedor |
+| `purchase_id` | UUID | No | Documento origen |
+| `currency_code` | CHAR(3) | No | Moneda |
+| `original_amount` | NUMERIC(24,6) | No | Importe original de obligación |
+| `due_date` | DATE | Sí | Vencimiento |
+| `status` | TEXT | No | `open`, `settled`, `cancelled`, `reversed` |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `created_by_membership_id` | UUID | No | Actor |
+| `source_document_snapshot` | JSONB | No | Snapshot mínimo del documento origen, sin secretos |
+| `idempotency_key` | TEXT | No | Idempotencia de generación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,purchase_id)` para una obligación primaria por compra; UNIQUE `(business_id,idempotency_key)`.
+- FK compuestas a sucursal, proveedor, compra y membresía.
+- La obligación se crea solo al confirmar compra con `financial_effect=true`; no se crea por pedido/remito sin efecto financiero.
+- El importe original es inmutable. Saldo pendiente = importe original menos aplicaciones confirmadas más reversiones/ajustes compensatorios aplicables.
+- `status` es proyección derivada y reconciliable, no fuente del saldo. Un estado `settled` exige saldo cero; `cancelled/reversed` exige compensación completa y trazable.
+- La cuenta corriente no se separa por sucursal: todas las obligaciones del mismo proveedor y comercio se agregan, conservando `origin_branch_id` para informes y permisos.
+- La aplicación de pagos de otra sucursal es permitida cuando el usuario tiene permisos sobre la sucursal pagadora y acceso autorizado a la cuenta corriente consolidada.
+- No se modifica ni elimina una obligación confirmada. Correcciones por notas de crédito, anulaciones o reversos con eventos financieros explícitos.
+
+## 13. Pagos a proveedores — `supplier_payments`
+
+**Ámbito:** B/H. Pago independiente de la compra y de la obligación.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal pagadora |
+| `supplier_id` | UUID | No | Proveedor |
+| `payment_number` | BIGINT | No | Numeración por sucursal |
+| `payment_date` | TIMESTAMPTZ | No | Fecha/hora declarada |
+| `recorded_at` | TIMESTAMPTZ | No | Servidor |
+| `currency_code` | CHAR(3) | No | Moneda funcional |
+| `total_amount` | NUMERIC(24,6) | No | Total calculado por servidor |
+| `status` | TEXT | No | `draft`, `confirmed`, `cancelled`, `reversed` |
+| `reference` | TEXT | Sí | Referencia externa |
+| `notes` | TEXT | Sí | Observaciones |
+| `created_by_membership_id` | UUID | No | Creador |
+| `confirmed_by_membership_id` | UUID | Sí | Confirmador |
+| `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `idempotency_key` | TEXT | No | Idempotencia |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,payment_number)`; UNIQUE `(business_id,idempotency_key)`.
+- FK compuestas a sucursal, proveedor y membresías.
+- Solo pagos confirmados producen salida de fondos y pueden aplicarse a obligaciones.
+- Un pago puede aplicarse a una o más obligaciones del mismo proveedor y comercio, incluso originadas en sucursales distintas.
+- La suma de componentes de pago debe coincidir exactamente con `total_amount`.
+- El pago puede quedar parcialmente aplicado; el remanente se registra como crédito del comercio en `supplier_credit_ledger` dentro de la misma transacción de confirmación.
+- El pago puede existir sin obligación previa como anticipo, generando crédito disponible a favor del comercio.
+- Un pago confirmado no se edita ni elimina. La anulación requiere reversión autorizada, con movimientos compensatorios de caja/fondos y reversión de aplicaciones/créditos.
+- El pago se registra en la sucursal y caja/cuenta de fondos desde donde se efectúa. No modifica la caja de la sucursal de origen de la deuda.
+- Pagos a proveedores, anticipos y aplicaciones de créditos son exclusivamente online en v1.
+
+## 14. Componentes de pago — `supplier_payment_components`
+
+**Ámbito:** B/H. Detalle de medios utilizados en cada pago a proveedor.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_id UUID NOT NULL`.
+- `payment_method_id UUID NOT NULL`, `fund_account_id UUID NULL`, `cash_session_id UUID NULL`.
+- `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
+- `external_reference TEXT NULL`, `component_sequence INTEGER NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a pago, medio de pago, cuenta de fondos y sesión de caja.
+- UNIQUE `(business_id,supplier_payment_id,component_sequence)`.
+- CHECK `amount > 0`; moneda igual a la del pago.
+- El medio debe estar habilitado para la sucursal pagadora en `branch_payment_methods`.
+- El componente en efectivo exige la sesión de caja correspondiente según las reglas del módulo de caja. Medios bancarios/externos registran referencia cuando exista.
+- La suma de componentes es igual al total del pago, validada bajo transacción al confirmar.
+- Los componentes confirmados son inmutables y se corrigen con reversión del pago completo o evento compensatorio aprobado.
+- Se mantiene separado de `payment_components` del flujo de cobros de clientes para evitar una relación polimórfica sin FK concreta.
+
+## 15. Aplicaciones a obligaciones — `payable_applications`
+
+**Ámbito:** H/T. Libro append-only de aplicaciones financieras a la cuenta corriente consolidada.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `supplier_id UUID NOT NULL`.
+- `payable_id UUID NOT NULL`, `application_source_type TEXT NOT NULL`, `application_source_id UUID NOT NULL`.
+- `source_branch_id UUID NULL`, `payable_origin_branch_id UUID NOT NULL`.
+- `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
+- `applied_at TIMESTAMPTZ NOT NULL`, `applied_by_membership_id UUID NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `reversal_of_application_id UUID NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a proveedor, obligación, sucursales y membresía; FK autorreferente tenant-safe para reversión.
+- `application_source_type` controlado: pago confirmado o movimiento de crédito de proveedor confirmado. La referencia polimórfica se valida en backend con el adaptador de dominio.
+- UNIQUE `(business_id,idempotency_key)`; la granularidad de aplicación fuente/obligación se protege además con índice único que impida repetir el mismo efecto.
+- CHECK `amount > 0`.
+- El proveedor y la moneda deben coincidir entre obligación y fuente. No se permite aplicar crédito de otro proveedor ni otra moneda.
+- La suma de aplicaciones confirmadas no puede superar el saldo pendiente de la obligación.
+- La suma de aplicaciones originadas en un pago no puede superar el total de ese pago.
+- La aplicación de crédito no puede superar el saldo disponible del crédito.
+- La operación bloquea obligación y fuente en orden determinista; actualiza proyecciones dentro de la misma transacción.
+- El origen puede estar en sucursal A y la obligación en sucursal B. El permiso debe autorizar la operación consolidada y conservar ambas sucursales para auditoría.
+- Una aplicación confirmada no se edita ni elimina. Se revierte con una nueva aplicación compensatoria vinculada.
+
+## 16. Ledger de créditos de proveedor — `supplier_credit_ledger`
+
+**Ámbito:** H/T. Ledger inmutable del crédito que el comercio tiene frente al proveedor.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `supplier_id UUID NOT NULL`.
+- `origin_branch_id UUID NULL`, `related_branch_id UUID NULL`.
+- `entry_type TEXT NOT NULL`: `advance_created`, `payment_excess_created`, `credit_note_received`, `return_credit_confirmed`, `credit_applied`, `refund_received`, `reversal`, `adjustment`.
+- `amount_delta NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
+- `source_type TEXT NOT NULL`, `source_id UUID NOT NULL`, `source_line_id UUID NULL`.
+- `idempotency_key TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a proveedor, sucursales y membresía; FK autorreferente tenant-safe para reversión.
+- UNIQUE `(business_id,idempotency_key)`; FK polimórfica de origen validada por el servicio de dominio.
+- CHECK importe distinto de cero; signo permitido según tipo de evento.
+- Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
+- Anticipos y excedentes de pago crean crédito a favor del comercio. El crédito puede aplicarse a compras futuras del mismo proveedor/comercio, incluso en otra sucursal.
+- Notas de crédito y reconocimientos de devolución crean crédito solo cuando el proveedor los confirma/documenta; la devolución física sola no lo crea.
+- Un reintegro recibido reduce el crédito disponible y se vincula a su movimiento de fondos. No se permite que el saldo de crédito quede negativo por una aplicación o reintegro.
+- El uso de crédito se registra también en `payable_applications`; el ledger y la aplicación se insertan atómicamente para evitar doble contabilización.
+- Cada movimiento es append-only. Correcciones mediante evento compensatorio.
+
+## 17. Costos de adquisición — `acquisition_cost_allocations`
+
+**Ámbito:** H/B. Asignación de flete y otros costos directamente atribuibles a una recepción, sin duplicar gastos.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
+- `purchase_receipt_id UUID NOT NULL`, `purchase_receipt_item_id UUID NULL`.
+- `expense_id UUID NULL`, `supplier_id UUID NULL`.
+- `cost_type TEXT NOT NULL`, `allocation_method TEXT NOT NULL`.
+- `source_amount NUMERIC(24,6) NOT NULL`, `allocated_amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
+- `allocation_basis_snapshot JSONB NOT NULL`, `idempotency_key TEXT NOT NULL`.
+- `created_by_membership_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `reversal_of_allocation_id UUID NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a recepción, renglón, gasto, proveedor y membresía.
+- `expense_id` identifica el gasto fuente si fue registrado; el mismo gasto no puede capitalizarse dos veces.
+- `allocation_method` limitado a criterios aprobados, por ejemplo importe, cantidad o peso; la base usada se conserva en snapshot.
+- CHECK importes no negativos; la suma asignada no supera el importe capitalizable fuente.
+- Solo se capitaliza cuando una política explícita del comercio lo autoriza. Por defecto, flete y otros gastos permanecen como gasto y no modifican costo de inventario.
+- La asignación confirmada se distribuye a renglones/recepciones y se refleja en los eventos de costo relacionados, sin cambiar el documento de compra original.
+- Las asignaciones son append-only; correcciones mediante reversión.
+- La política contable exacta de qué gastos pueden capitalizarse, y en qué momento, queda pendiente de aprobación; no se asume por el nombre del gasto.
+
+## 18. Integración física con inventario y costos
+
+### 18.1 Recepción confirmada
+
+En una sola transacción:
+1. Bloquear compra y renglones afectados.
+2. Bloquear saldos de inventario y estado de costo por producto/sucursal en orden determinista.
+3. Revalidar estado de compra, sucursal, producto, factor de unidad, cantidad pendiente, autorizaciones y clave idempotente.
+4. Insertar recepción y detalles confirmados.
+5. Por cada cantidad aceptada, insertar movimiento positivo en `inventory_movements` con origen `purchase_receipt` y renglón de recepción.
+6. Insertar evento `product_cost_events.event_type='purchase_receipt'` con mismo origen, producto, sucursal, cantidad, costo snapshot e idempotencia correlacionada.
+7. Aplicar la política de costo única del comercio (`last_cost` o `weighted_average`) a la proyección de esa sucursal.
+8. Procesar regularizaciones de capas de stock negativo en el orden FIFO definido por el diccionario de costos.
+9. Actualizar proyecciones de inventario/costo y confirmar la recepción.
+10. Confirmar todo junto. Si falla cualquier paso, no se confirma ningún efecto.
+
+### 18.2 Pago y aplicación
+
+En una sola transacción:
+1. Bloquear proveedor, pago, obligaciones y créditos afectados en orden determinista.
+2. Validar sucursal pagadora, medios habilitados, sesión/cuenta de fondos, moneda, permisos e idempotencia.
+3. Insertar pago y componentes.
+4. Insertar aplicaciones a obligaciones dentro de los saldos pendientes.
+5. Si el pago supera lo aplicado, insertar crédito por excedente en `supplier_credit_ledger`.
+6. Generar movimientos de caja/fondos por cada componente, con referencia única al pago.
+7. Actualizar proyecciones reconciliables de deuda/crédito y confirmar todo junto.
+
+### 18.3 Devolución física y reconocimiento financiero
+
+- Despacho físico: movimiento negativo de inventario y evento de costo correspondiente, sin crear crédito financiero automáticamente.
+- Nota de crédito/reconocimiento del proveedor: entrada positiva en ledger de crédito, vinculada a la devolución y al documento del proveedor.
+- Reintegro de dinero: movimiento financiero/fondos y reducción del crédito disponible; no se confunde con una nueva compra ni con un pago saliente.
+- Si se compensa con una obligación existente, se aplica el crédito mediante `payable_applications`; la deuda se reduce solo una vez.
+
+## 19. Estados derivados y conciliación
+
+Los siguientes saldos no deben almacenarse como campos editables:
+
+- **Pendiente de recepción por renglón:** cantidad ordenada menos cantidades aceptadas/recibidas y cierres autorizados del saldo no recibido.
+- **Cantidad devuelta:** suma de detalles de devoluciones físicas despachadas.
+- **Pendiente de proveedor:** obligaciones originales menos aplicaciones confirmadas y ajustes/reversiones aplicables.
+- **Crédito disponible del proveedor:** anticipos, excedentes y notas de crédito reconocidas menos aplicaciones, reintegros y reversiones.
+- **Pendiente de pago por compra:** saldo de la obligación asociada, no cantidad pendiente de recibir.
+- **Pendiente de recepción por compra:** cantidades físicas pendientes, no saldo financiero.
+- **Costo vigente:** proyección de `product_branch_cost_state`, reconstruible desde eventos de costo; no se calcula leyendo el último precio de factura directamente.
+
+Conciliaciones obligatorias:
+- Total de componentes de pago = total del pago.
+- Aplicaciones de pago + crédito creado por excedente = total del pago, descontadas reversiones.
+- Aplicaciones a obligación no superan su saldo.
+- Aplicaciones de crédito no superan crédito disponible.
+- Cantidad aceptada acumulada no supera cantidad ordenada autorizada.
+- Cantidad devuelta no supera cantidad recibida aceptada y físicamente disponible.
+- Cada cantidad aceptada tiene un movimiento de stock y evento de costo cuando corresponde.
+- Ninguna compra confirmada genera stock sin recepción.
+- Una nota de crédito no incrementa stock; una devolución física no crea crédito sin reconocimiento del proveedor.
+- Las proyecciones de cuentas corrientes se concilian contra obligaciones, aplicaciones y ledger.
+
+## 20. Concurrencia, idempotencia y secuencias
+
+- Confirmaciones se ejecutan exclusivamente en servidor con transacciones.
+- Bloquear compra/renglones y saldos afectados en orden determinista.
+- Usar claves idempotentes distintas por comando de negocio (confirmar compra, confirmar recepción, despachar devolución, confirmar pago, aplicar crédito, registrar nota de crédito).
+- Un reintento devuelve el resultado original y no duplica obligación, stock, costo, pago, aplicación, crédito ni movimiento de caja.
+- Numeración interna por sucursal se asigna bajo bloqueo/sequence segura; no usar número de fila ni timestamp como secuencia.
+- Las recepciones parciales bloquean el renglón de compra al verificar el acumulado recibido para impedir que dos sucursales/dispositivos reciban simultáneamente más de lo autorizado.
+- Pagos y aplicaciones bloquean fuentes y obligaciones para impedir doble aplicación o sobregiro concurrente.
+- En operaciones multi-producto, el bloqueo de inventario/costo sigue orden determinista por producto/sucursal.
+- Las restricciones UNIQUE, CHECK y FK complementan las validaciones transaccionales; no las sustituyen.
+- Los errores de concurrencia generan reintento seguro o revisión explícita; nunca se descartan silenciosamente.
+
+## 21. Offline, caja y sincronización
+
+- Compras, recepciones, devoluciones a proveedores, pagos a proveedores, anticipos y aplicaciones de créditos son online-only en v1.
+- La aplicación puede consultar datos sincronizados de proveedores, compras y saldos, pero debe indicar antigüedad y no presentar una proyección offline como saldo confirmado.
+- No se permite encolar localmente una recepción o pago para confirmación posterior: ambos requieren validación de stock, cuenta corriente, permisos, caja/fondos y vigencia de datos en servidor.
+- Los movimientos de fondos de un pago se registran en la sucursal pagadora y la caja/sesión correspondiente cuando el medio lo requiere.
+- La confirmación de un pago en efectivo requiere sesión de caja válida y abierta conforme al módulo de caja. Medios externos se vinculan a la cuenta de fondos correspondiente.
+- La revocación de membresía/dispositivo y la suspensión de suscripción se validan en servidor antes de aceptar cualquier operación.
+- La cola offline de ventas/cobros no debe generar pagos a proveedores ni afectar la cuenta corriente del proveedor.
+
+## 22. Seguridad, permisos y RLS
+
+- `suppliers` es T: toda membresía autorizada del comercio puede acceder según permiso de proveedores.
+- `purchases`, renglones y recepciones son B: acceso por sucursal y permiso específico.
+- Pagos exigen permiso de pago a proveedores en la sucursal pagadora, y permiso de consulta/aplicación a cuenta corriente consolidada cuando se afecten obligaciones de otra sucursal.
+- La cuenta corriente es consolidada por proveedor/comercio, pero los permisos de sucursal siguen vigentes. Un permiso consolidado explícito autoriza consultar/aplicar a obligaciones de otras sucursales.
+- Devoluciones requieren permisos de devolución y alcance sobre la sucursal que despacha.
+- Confirmar compra, recepción, pago, devolución, aplicación de crédito, reconocimiento de nota de crédito y reversión son permisos diferenciados.
+- RLS habilitado y forzado en todas las tablas tenant-scoped; `USING` y `WITH CHECK`; FK compuestas tenant-safe.
+- RLS tenant no reemplaza la validación de sucursal, del proveedor, ni la autorización de operaciones consolidadas.
+- Runtime no puede UPDATE/DELETE de recepciones, movimientos de inventario/costo, pagos, aplicaciones ni ledger confirmados.
+- Toda operación registra actor, sucursal, fecha de servidor, motivo, correlación, idempotencia y resultado.
+- Acceso a estados de cuenta, informes y exportaciones de proveedores se audita conforme a la política común.
+
+## 23. Índices y restricciones de rendimiento
+
+Índices mínimos para DDL:
+- `suppliers(business_id,name_normalized)`; índice único parcial por identificador tributario normalizado.
+- `purchases(business_id,branch_id,status,document_date)`.
+- Índices únicos parciales para documento de proveedor por comercio/proveedor/tipo/número cuando se informe.
+- `purchase_items(business_id,purchase_id,product_id)`.
+- `purchase_receipts(business_id,purchase_id,recorded_at)`; UNIQUE por sucursal/número e idempotencia.
+- `purchase_receipt_items(business_id,purchase_item_id)`.
+- `purchase_receipt_discrepancies(business_id,branch_id,resolution_status,detected_at)`, índice parcial para abiertas.
+- `purchase_item_closures(business_id,purchase_item_id,closed_at)`.
+- `purchase_returns(business_id,branch_id,supplier_id,dispatched_at)`; índice parcial para borradores.
+- `purchase_return_items(business_id,purchase_receipt_item_id)`.
+- `payables(business_id,supplier_id,due_date,status)` y `payables(business_id,origin_branch_id)`.
+- `supplier_payments(business_id,supplier_id,payment_date)` y `supplier_payments(business_id,branch_id,payment_date)`.
+- `supplier_payment_components(business_id,supplier_payment_id)`.
+- `payable_applications(business_id,supplier_id,payable_id,applied_at)`; índice por fuente para impedir doble aplicación.
+- `supplier_credit_ledger(business_id,supplier_id,recorded_at)`; índice por origen e idempotencia.
+- `acquisition_cost_allocations(business_id,purchase_receipt_id)`; unicidad para impedir doble capitalización de fuente.
+- Todas las FK deben tener índices de soporte según patrón PostgreSQL y orden tenant-safe.
+
+## 24. Pruebas de aceptación obligatorias
+
+1. Un documento de compra de comercio A no puede referenciar proveedor, sucursal, producto o membresía de comercio B.
+2. Confirmar una compra no incrementa inventario ni genera evento de costo.
+3. Confirmar compra con efecto financiero genera exactamente una obligación; un documento sin efecto financiero no crea deuda.
+4. Una compra puede estar totalmente pagada y parcialmente recibida sin confundir ambos saldos.
+5. Una compra puede estar totalmente recibida y mantener deuda pendiente.
+6. Dos recepciones concurrentes no pueden aceptar en conjunto más cantidad que la ordenada/autorizada.
+7. La recepción parcial actualiza stock solo por cantidad aceptada; la rechazada no ingresa al stock disponible.
+8. Una recepción duplicada por reintento no duplica movimiento, costo ni regularización de stock negativo.
+9. La recepción, movimiento de inventario y evento de costo se confirman atómicamente.
+10. Una diferencia abierta no altera stock ni deuda hasta su resolución.
+11. Un sobrante no se acepta sin ampliación autorizada de cantidad.
+12. Cerrar cantidad pendiente requiere permiso y motivo y no genera stock ni deuda.
+13. Una devolución no supera la cantidad aceptada menos devoluciones previas y exige existencia física disponible.
+14. Despachar una devolución reduce inventario, pero no crea crédito financiero automáticamente.
+15. Una nota de crédito reconocida crea crédito del proveedor sin volver a incrementar stock.
+16. Un pago mixto conserva sus componentes y la suma coincide exactamente con el total.
+17. Un pago puede aplicarse a varias obligaciones del mismo proveedor y comercio.
+18. Un pago originado en sucursal A puede cancelar deuda originada en B solo con autorización consolidada.
+19. El excedente de pago se registra como crédito del comercio; no se pierde ni se devuelve automáticamente.
+20. La suma aplicada a obligaciones no supera pago disponible ni saldo pendiente.
+21. Una aplicación de crédito no puede sobregirar el ledger ni utilizar crédito de otro proveedor.
+22. Una reversión de pago compensa caja/fondos, aplicaciones y crédito sin borrar el pago original.
+23. Los gastos de adquisición no se capitalizan salvo política explícita; no se duplica el gasto.
+24. Un mismo gasto/flete no se capitaliza dos veces.
+25. Los pagos y recepciones offline no se aceptan por sincronización.
+26. Las políticas RLS impiden acceso a otra sucursal sin alcance, incluso dentro del mismo tenant.
+27. Las proyecciones de deuda y crédito se reconstruyen desde obligaciones, aplicaciones y ledger.
+28. La auditoría identifica quién creó, confirmó, recibió, pagó, devolvió, aplicó, revirtió o reconoció una diferencia.
+
+## 25. Pendientes antes del DDL definitivo
+
+- Cerrar el catálogo de tipos de documento de compra y determinar cuáles tienen efecto financiero.
+- Definir si se incorporará explícitamente el flujo de pedidos de compra separado del documento de compra confirmado; no se asume que toda compra nace como pedido.
+- Aprobar reglas y umbrales de autorización para excedentes, diferencias, cierres de pendientes, pagos, devoluciones y reversos.
+- Definir catálogo final de motivos y resolución de diferencias de recepción.
+- Cerrar tratamiento de productos dañados/rechazados que permanecen físicamente en la sucursal; si se requiere cuarentena/stock no vendible, será un subdominio de inventario explícito.
+- Aprobar fórmula contable de valuación de devoluciones a proveedor para último costo y promedio ponderado, conservando costo de origen y sin reescribir historia.
+- Definir políticas de gastos capitalizables, momento de capitalización y prorrateo.
+- Alinear `supplier_payment_components` con el diccionario físico definitivo de caja, medios y cuentas de fondos.
+- Completar DDL, FK concretas, predicados RLS, servicios transaccionales y pruebas automatizadas.
+- Cerrar las relaciones entre devoluciones a proveedores, notas de crédito, gastos y conciliación de fondos.
+
+**Estado real:** diseño físico preliminar. No existen tablas, compras, recepciones, pagos, devoluciones ni servicios de proveedores implementados en NaturalGestion.

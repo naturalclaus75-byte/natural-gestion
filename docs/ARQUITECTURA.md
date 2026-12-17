@@ -477,3 +477,7 @@ La arquitectura deberá mantener un proceso de reiteración para alertas crític
 ## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
 
 La arquitectura deberá resolver la política de reiteración según el comercio y la severidad de cada alerta, utilizando el intervalo configurado para esa combinación. Las políticas serán versionadas y los cambios auditables; la planificación de avisos conservará la referencia a la versión aplicable para asegurar trazabilidad y comportamiento reproducible. El proceso continuará hasta la atención autorizada, con idempotencia, concurrencia segura y tiempo autoritativo del servidor. Especificación documental, no implementación.
+
+## Decisión confirmada: resolución de destinatarios por etapa
+
+La arquitectura de alertas deberá resolver destinatarios de forma independiente para cada etapa de escalamiento. Una etapa podrá dirigirse a usuarios concretos, roles, grupos o una combinación de estos. El servicio de resolución deberá comprobar pertenencia al comercio, vigencia de las asignaciones y alcance/permisos aplicables, y generar una instantánea trazable de los destinatarios efectivos de cada ejecución para preservar la historia aunque luego cambien usuarios, roles o grupos. La configuración y sus modificaciones serán versionadas y auditadas. Esta definición no implica que el servicio esté implementado.

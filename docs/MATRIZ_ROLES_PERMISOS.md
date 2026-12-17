@@ -54,7 +54,7 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Importaciones | preparar; validar; confirmar importación |
 | Catálogo público | configurar; publicar/despublicar; consultar pedidos recibidos; aceptar/rechazar; preparar/entregar |
 | Notificaciones | consultar; configurar preferencias/canales; aprobar envíos; administrar destinatarios |
-| Auditoría y seguridad | consultar auditoría; consultar accesos sensibles; exportar auditoría; consultar alertas; atender alertas; administrar políticas de escalamiento |
+| Auditoría y seguridad | consultar auditoría; consultar accesos sensibles; exportar auditoría; consultar/revisar alertas; atender alertas críticas; administrar políticas/versiones/etapas; administrar destinatarios principales y de respaldo; consultar/resolver incidencias críticas de configuración; consultar alertas preventivas |
 | Suscripción | consultar estado; administrar plan/pago; cancelar suscripción; exportar datos del comercio |
 | Archivos y backups | consultar/descargar archivos autorizados; solicitar backup/restauración; autorizar restauración; ejecutar restauración |
 
@@ -84,6 +84,10 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Autorizar cambios sensibles de costos o políticas.
 - Registrar, modificar y cancelar promesas de pago, cada acción con permiso propio.
 - Atender alertas críticas.
+- Administrar políticas, versiones, etapas, intervalos y destinatarios de escalamiento requiere permisos independientes de consulta y atención.
+- Consultar o resolver incidencias críticas por ausencia de destinatarios finales se limita al propietario y administradores autorizados.
+- Consultar alertas preventivas no concede administración de la política ni atención de alertas críticas.
+- Revisar una alerta no equivale a atenderla; notificación, lectura o entrega no reemplazan la acción explícita autorizada.
 - Autorizar restauraciones selectivas de datos.
 - Aprobar individualmente envíos de estados de cuenta y recordatorios por WhatsApp.
 

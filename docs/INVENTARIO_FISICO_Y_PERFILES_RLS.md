@@ -201,8 +201,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `import_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `import_rows` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `stored_files` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `report_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
-| `report_exports` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
+| `report_runs` | X/T | X/T | SELECT por tenant y actor/permiso; API valida código, versión, filtros y alcance antes de consultar; worker recupera contexto confiable; filtros/corte/sucursales fijados; payload mínimo; sin SQL arbitrario. |
+| `report_exports` | X/T | X/T | Artefacto privado vinculado a ejecución; generación por worker autorizado; descarga revalida membresía, permiso, columnas sensibles y sucursales; URL no es autorización; expiración/revocación controladas. |
 | `notifications` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `notification_preferences` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `notification_deliveries` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |

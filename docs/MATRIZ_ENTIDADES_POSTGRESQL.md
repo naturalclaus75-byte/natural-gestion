@@ -605,3 +605,7 @@ Incluir en la matriz conceptual la relación entre versión de política de esca
 ## Decisión confirmada: consolidación de asignaciones que resuelven al mismo usuario
 
 La matriz conceptual deberá contemplar la resolución de múltiples asignaciones (usuario individual, rol y/o grupo) hacia un único destinatario efectivo por ejecución de etapa y canal. Debe conservarse la trazabilidad de todas las asignaciones de origen sin crear entregas duplicadas. La identidad de deduplicación incluirá comercio, ejecución de etapa, usuario efectivo y canal; validar que los reintentos no creen entregas adicionales. Esta matriz es conceptual y no constituye DDL ni implementación.
+
+## Decisión confirmada: entidades de destinatarios de respaldo
+
+La matriz conceptual deberá distinguir asignaciones principales y de respaldo por etapa y versión de política. Ambos tipos permitirán referencias tipadas a usuarios individuales, roles y grupos, con múltiples asignaciones, resolución a usuarios efectivos y trazabilidad de procedencia. Incluir la clasificación del conjunto en las ejecuciones y entregas. La regla exacta de activación de los respaldos queda pendiente. Esta matriz es conceptual y no constituye DDL ni implementación.

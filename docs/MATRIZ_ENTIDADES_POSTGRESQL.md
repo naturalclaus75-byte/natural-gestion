@@ -56,7 +56,9 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 
 **Autorización:** no basta con FK/RLS. Cada solicitud valida identidad, membresía activa, rol/permisos, alcance de sucursal y estado de suscripción. Contexto tenant se establece por transacción; rol DB no puede omitir RLS.
 
-El diccionario físico de catálogo, unidades, presentaciones, precios y costos se desarrolla en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).\n\n## 3. Catálogo, precios y costos
+El diccionario físico de catálogo, unidades, presentaciones, precios y costos se desarrolla en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).
+
+## 3. Catálogo, precios y costos
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|

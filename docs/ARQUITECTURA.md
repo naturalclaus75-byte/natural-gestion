@@ -489,3 +489,9 @@ El componente de resolución de destinatarios consolidará las coincidencias por
 ## Decisión confirmada: resolución de destinatarios de respaldo
 
 La arquitectura permitirá configurar destinatarios principales y destinatarios de respaldo independientemente en cada etapa. Ambos conjuntos admitirán usuarios individuales, roles y grupos, y pasarán por las mismas verificaciones de tenant, vigencia, permisos y alcance. El motor deberá resolver y registrar la procedencia de los destinatarios efectivos, deduplicar por usuario y canal y preservar el resultado de cada ejecución. La condición operativa exacta que activa los respaldos se definirá por separado; no se asumirá que un fallo de entrega equivale a que no existan destinatarios principales válidos. Esta definición no implica implementación.
+
+## Decisión confirmada: resolución parcial de destinatarios de respaldo
+
+La arquitectura de notificaciones resolverá destinatarios por etapa sin reemplazar indiscriminadamente a todos los principales. Se notificará a los principales vigentes y habilitados; los respaldos se incorporarán para cubrir los casos en que falte un destinatario principal disponible o una asignación vigente. Esta suplencia parcial permite que principales válidos y respaldos actúen en una misma etapa.
+
+La selección deberá ejecutarse de forma determinista, aislada por comercio y con validación de membresía, permisos y alcance de sucursales. Se conservarán versión de política, causa de activación, asignaciones y destinatarios efectivos. Los fallos de transporte/entrega se gestionan por canal mediante estados y reintentos independientes, sin convertirlos automáticamente en una sustitución de destinatario. Definición arquitectónica; no hay servicios implementados.

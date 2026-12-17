@@ -249,7 +249,10 @@ El saldo pendiente se calcula desde el total documental y las aplicaciones vigen
 
 ## Decisión confirmada: tratamiento económico de devoluciones de ventas
 
-El importe reconocido por una devolución de venta se acreditará íntegramente como crédito a favor del mismo cliente para futuras compras dentro del mismo comercio. No se reintegrará dinero en efectivo ni por el medio de pago original, no se transferirá el crédito a otro cliente y no se generará una salida de caja para cancelarlo. La acreditación deberá quedar vinculada a la devolución y a la venta original dentro del ledger de crédito del cliente, y confirmarse transaccionalmente con los efectos de inventario y Club que correspondan. La aplicación posterior seguirá la política general de créditos de clientes y conservará el remanente no utilizado.
+El importe reconocido por una devolución de venta se acreditará íntegramente como crédito a favor del mismo cliente para futuras compras dentro del mismo comercio.
+Cuando una devolución revierta puntos ya acreditados por la venta, el motor descontará primero los puntos aún disponibles en sus lotes originales. Si fueron consumidos, la parte no recuperable generará saldo negativo/deuda de puntos del socio, sin bloquear la devolución. Las acreditaciones posteriores cancelarán primero esa deuda y solo el excedente formará un nuevo lote; los puntos vencidos no se reactivarán. La reversión será transaccional, idempotente y trazable hasta los lotes y movimientos originales.
+
+ No se reintegrará dinero en efectivo ni por el medio de pago original, no se transferirá el crédito a otro cliente y no se generará una salida de caja para cancelarlo. La acreditación deberá quedar vinculada a la devolución y a la venta original dentro del ledger de crédito del cliente, y confirmarse transaccionalmente con los efectos de inventario y Club que correspondan. La aplicación posterior seguirá la política general de créditos de clientes y conservará el remanente no utilizado.
 
 ## Decisión confirmada: anticipos de clientes con aplicación exclusiva a futuras compras
 

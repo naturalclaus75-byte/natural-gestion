@@ -203,7 +203,7 @@ Restricciones:
 | `revoked_at` | TIMESTAMPTZ | Sí | Revocación lógica del vínculo |
 
 Restricciones:
-- PK propuesta `(business_id, membership_id, role_id)`; para conservar múltiples asignaciones históricas se deberá optar por tabla de eventos o identificador y unicidad parcial del vínculo vigente. No sobrescribir el historial.
+- PK `id`; UNIQUE `(business_id,id)`; índice único parcial `(business_id,membership_id,role_id) WHERE revoked_at IS NULL`. Permite revocar y volver a asignar el mismo rol conservando cada período histórico.
 - FK compuestas a `business_memberships(business_id,id)` y `roles(business_id,id)`.
 - Un rol solo es efectivo si el vínculo está vigente, la membresía está activa y el rol está activo.
 - La concesión o revocación requiere permiso administrativo, validación de alcance y auditoría.
@@ -293,9 +293,9 @@ Reglas transversales:
 - Runtime no es owner, no tiene `BYPASSRLS` ni `SUPERUSER`. RLS se habilita y fuerza en tablas tenant-scoped.
 - Ninguna UI puede conceder permisos por ocultar/mostrar controles; la API y PostgreSQL deben validar cada operación.
 
-## 14. Entidades de soporte que requieren modelado explícito
+## 14. Entidades de soporte y diccionarios complementarios
 
-Los documentos de identidad y titularidad ya exigen estos registros, pero no están todavía cerrados como tablas en el núcleo anterior. Se incorporarán a la matriz maestra y al diccionario en una etapa específica, sin simular que ya están implementados:
+Las estructuras auxiliares ya cuentan con una especificación física separada en [DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md). Ese documento desarrolla columnas, restricciones, relaciones, RLS, transacciones y pruebas para los siguientes grupos, sin simular que estén implementados:
 
 - **Titularidad e historial:** registro de titular único activo por comercio, con vigencias, actor, evidencia y transferencia transaccional.
 - **Invitaciones:** comercio, email destinatario, roles y sucursales propuestos, invitante, hash de token de un uso, vencimiento, aceptación y revocación.
@@ -319,7 +319,7 @@ Los documentos de identidad y titularidad ya exigen estos registros, pero no est
 - [Modelo de datos inicial](MODELO_DE_DATOS.md)
 - [Matriz maestra de entidades PostgreSQL](MATRIZ_ENTIDADES_POSTGRESQL.md)
 - [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
-- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)\n- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Seguridad, autenticación, sesiones y RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Inventario físico y perfiles RLS](INVENTARIO_FISICO_Y_PERFILES_RLS.md)
 - [Roadmap](ROADMAP.md)

@@ -317,3 +317,21 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad y el pri
 
 
 **Diccionario físico de cajas, fondos, arqueos y liquidaciones:** [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
+
+
+## Perfil complementario: suscripciones, facturación SaaS y continuidad
+
+El detalle funcional y físico está en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Aplican estos perfiles:
+
+| Entidad | Ámbito de seguridad | Perfil RLS / autorización |
+|---|---|---|
+| `subscription_plans` | G plataforma | Lectura pública solo de campos publicables necesarios para alta/consulta; escritura exclusiva de plataforma/migración, con versionado. No exponer datos internos de precios/costos si no corresponden. |
+| `subscriptions`, `subscription_periods` | Control de plataforma + proyección T | El servicio de plataforma es autoridad de estado. Tenant solo consulta sus propios datos contractuales mediante membresía y permiso; ninguna escritura directa del tenant sobre estado/fechas. |
+| `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` | G/H plataforma con referencia tenant | Lectura del comercio limitada a sus documentos/pagos y permiso de facturación; INSERT/transiciones solo servicio de pagos/conciliación. Nunca consultar pagos de otros tenants. No almacenar datos de tarjeta ni secretos. |
+| `subscription_events` | H/G o H/T según plano de control | Append-only; lectura tenant filtrada por suscripción y permiso; inserción solo servicios confiables; UPDATE/DELETE denegados. |
+| `subscription_notices` | X plataforma/tenant | Acceso mínimo por destinatario/tenant; workers con trabajo confiable e idempotente; estados de entrega no modifican contrato. |
+| `subscription_access_grants` | X/T y dispositivo | Solo servicio confiable emite/revoca; lectura limitada al dispositivo/sesión vinculada; grants firmados, con expiración, sin secretos reutilizables. |
+| `subscription_retention_jobs`, `subscription_retention_events` | X/G y H/G | Fuera del runtime comercial; workers privilegiados aislados. Eventos append-only; tenant consulta únicamente resultados exportables que le correspondan. |
+| `subscription_backup_jobs` | X/G infraestructura | Fuera de RLS comercial y del runtime tenant; servicio de infraestructura separado, autorización privilegiada y auditoría. |
+
+**Reglas transversales:** la suscripción se valida server-side en cada escritura, worker y exportación. Suspensión/cancelación bloquea escrituras sin borrar datos ni colas offline. Restaurar un tenant no puede alterar otros tenants ni reactivar estado contractual revocado; el estado autoritativo se reconcilia desde el plano de control. Soporte comercial excepcional es just-in-time y auditado. No implica políticas RLS ejecutables.

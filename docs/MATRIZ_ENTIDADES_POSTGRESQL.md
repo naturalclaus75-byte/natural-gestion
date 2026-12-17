@@ -250,12 +250,23 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `report_exports` | X/T | `id` | FK tenant-safe a report_runs; artefacto privado, formato, hash/tamaño, estado, expiración/revocación y descarga reautorizada |
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
-| `notification_deliveries` | X/T | `id` | Intentos, proveedor y estado |
+| `notification_deliveries` | X/T | `id`; idempotencia por alerta/ejecución/destinatario/canal | Intentos, proveedor y estado; puede referenciar alerta y ejecución de escalamiento |
 | `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
 | `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |
 | `sync_conflicts` | X/T | `id` | Entidad, operación, motivo, revisión y resolución |
 | `audit_events` | H/T | `id` | Actor, tenant, sucursal opcional, entidad y acción |
+| `security_alerts` | X/T | `id`; idempotencia/deduplicación por tenant y regla | Alerta derivada, origen, severidad, estado de atención y política/versión aplicada |
+| `security_alert_events` | H/T | `id`; correlación por tenant | Historial append-only de creación, reclasificación, revisión, atención y transiciones |
+| `security_alert_policies` | T | `id`; clave por comercio/severidad | Política lógica de alertas y escalamiento por comercio |
+| `security_alert_policy_versions` | H/T | `id`; versión única por política | Configuración inmutable, vigencia, canales, intervalos y reglas aplicadas |
+| `security_alert_escalation_stages` | H/T | `id`; orden único por versión | Etapas y plazos de escalamiento, incluida reiteración final |
+| `security_alert_recipient_assignments` | H/T | `id` | Asignaciones principales/respaldo por etapa, tipo de destinatario, referencia y alcance |
+| `security_alert_escalation_runs` | H/T | `id`; idempotencia/ordinal por alerta-etapa | Ejecuciones de etapa/reiteración, transición y resultado de resolución |
+| `security_alert_escalation_recipients` | H/T | `id`; deduplicación por ejecución/usuario/canal | Snapshot de destinatarios efectivos, procedencia, suplencia y canales |
+| `security_alert_configuration_incidents` | X/T | `id`; incidente activo único por alerta/etapa | Ausencia de destinatarios efectivos en etapa final; resolución separada de alerta original |
+| `security_alert_preventions` | X/T | `id`; episodio correlacionado | Riesgo preventivo de pérdida de destinatarios y resolución/recurrencia |
+| `security_alert_prevention_events` | H/T | `id` | Historial append-only de detección, reevaluación, resolución y reapertura |
 
 Los payloads de sincronización deben versionarse. No usar «última escritura gana» en ventas, caja, inventario ni finanzas. Operaciones offline preservadas hasta resolución.
 

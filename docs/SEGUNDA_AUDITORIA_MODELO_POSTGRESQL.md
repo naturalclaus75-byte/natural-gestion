@@ -508,3 +508,9 @@ La auditoría cruzada deberá verificar que cada etapa pueda configurar destinat
 La auditoría cruzada deberá verificar que la resolución por etapa conserve todos los destinatarios principales vigentes y habilitados, e incorpore respaldos solo para cubrir los casos de principales indisponibles o sin asignación vigente. La suplencia es parcial, no un reemplazo global: pueden coexistir principales válidos y respaldos en la misma ejecución.
 
 Comprobar que cada respaldo utilizado tenga motivo trazable y que se conserve la versión de política, las asignaciones de origen, los destinatarios efectivos deduplicados y los resultados independientes por canal. Validar tenant, membresía, vigencia, permisos y alcance de sucursales para principales y respaldos. Distinguir la indisponibilidad del destinatario de un fallo de entrega del proveedor, que debe activar los reintentos y controles propios del canal y no una sustitución automática por sí solo. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: auditoría de avance inmediato por ausencia de destinatarios
+
+La auditoría cruzada deberá verificar que, si una etapa queda sin destinatarios efectivos después de evaluar principales y respaldos, el sistema avance inmediatamente a la etapa siguiente, sin esperar el plazo ordinario. Deben quedar registrados la etapa evaluada, versión de política, resultado de elegibilidad, causas de ausencia, timestamp de servidor y etapa de destino.
+
+Comprobar que la transición sea atómica, idempotente y segura ante concurrencia, y que no marque la alerta como atendida ni cerrada. En la última etapa, verificar que se registre la ausencia de destinatarios, se mantenga la alerta abierta y se aplique la reiteración de máximo nivel sin inventar destinatarios.

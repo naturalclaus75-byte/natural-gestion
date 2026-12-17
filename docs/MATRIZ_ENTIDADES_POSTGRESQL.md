@@ -27,7 +27,7 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
 | `users` | G | `id`; email normalizado UNIQUE | Identidad global; autenticación delegada, sin contraseñas en claro |
-| `businesses` | T raíz | `id` | Tenant; estado y zona horaria |
+| `businesses` | T raíz | `id` | Tenant; ciclo de vida administrativo (`active`, `closed`) y zona horaria; no duplica estado SaaS |
 | `branches` | B | `id`; UNIQUE(`business_id,code`) | FK tenant; UNIQUE(`business_id,id`); una principal activa por comercio |
 | `business_memberships` | T | `id`; UNIQUE(`business_id,user_id`) | FK a users y businesses; estado invitada/activa/suspendida/revocada |
 | `roles` | T | `id`; UNIQUE(`business_id,code`) | Roles plantilla o personalizados dentro del comercio |
@@ -258,9 +258,11 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `report_exports` | X/T | `id` | FK tenant-safe a report_runs; artefacto privado, formato, hash/tamaño, estado, expiración/revocación y descarga reautorizada |
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
+| `notification_groups` | T | `id`; UNIQUE(`business_id,code`) | Grupos tenant-scoped para destinatarios; no son roles ni conceden permisos |
+| `notification_group_memberships` | T/H | `id`; asignación vigente única por grupo/membresía | Integrantes con vigencia/revocación; FK compuestas tenant-safe; solo membresías activas elegibles |
 | `notification_groups` | T | `id`; UNIQUE(`business_id,code`) | Grupos de destinatarios definidos por comercio para alertas/notificaciones; no son roles ni amplían permisos |
 | `notification_group_memberships` | T/H | `id`; una asignación vigente por grupo/membresía | Integrantes de grupo con vigencia/revocación; FK tenant-safe a grupo y membresía; solo miembros activos elegibles |
-| `notification_deliveries` | X/T + G/X plataforma | `id`; idempotencia por evento/destinatario/canal | Entregas tenant y avisos originados en plataforma; scope explícito, servicio confiable y separación de datos/credenciales del proveedor |
+| `notification_deliveries` | X/T | `id`; idempotencia por evento/destinatario/canal | Entregas tenant-scoped; los avisos SaaS se materializan por servicio en el tenant destinatario, después de validar su membresía; no almacena secretos del proveedor |
 | `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
 | `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |

@@ -70,6 +70,7 @@ Consultar:
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
 - [Diccionario físico de suscripciones, facturación SaaS y continuidad operativa](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md)
 - [Segunda auditoría cruzada del modelo PostgreSQL](docs/SEGUNDA_AUDITORIA_MODELO_POSTGRESQL.md)
+- [Auditoría cruzada integral del modelo PostgreSQL](docs/AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md)
 - [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)
 - [Matriz de base de datos SQLite de referencia](docs/MATRIZ_BASE_DATOS_NATURAL_CLAUS.md)
 - [Relevamiento de operaciones comerciales](docs/RELEVAMIENTO_OPERACIONES_COMERCIALES.md)

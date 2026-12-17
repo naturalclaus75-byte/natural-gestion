@@ -207,6 +207,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `subscription_access_grants` | G/X plataforma | G/X plataforma | Emisión/revocación solo por servicio; grant firmado entregado al dispositivo, sin acceso directo a tabla. |
 | `subscription_retention_jobs` | G/X plataforma | G/X plataforma | Evaluación/ejecución de retención postcancelación; worker aislado e idempotente. |
 | `subscription_retention_events` | G/H plataforma | G/H plataforma | Historial append-only de exportación, bloqueo, conservación y baja. |
+| `subscription_backup_jobs` | G/X plataforma opcional | G/X plataforma | Solo si no existe un motor de jobs de infraestructura reutilizable; autorización privilegiada y auditoría. |
 | `import_runs` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `import_rows` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `stored_files` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |

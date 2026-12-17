@@ -956,3 +956,9 @@ El modelo deberá permitir que varias asignaciones tipadas (usuario, rol o grupo
 ## Decisión confirmada: modelado de destinatarios principales y de respaldo
 
 El modelo conceptual deberá distinguir, dentro de cada etapa y versión de política, las asignaciones de destinatarios principales y las asignaciones de respaldo. Ambos conjuntos admitirán referencias tipadas a usuarios, roles y grupos, múltiples asignaciones y deduplicación al resolver usuarios efectivos. Deberá conservarse qué conjunto y qué asignaciones originaron cada destinatario efectivo y cada entrega. La condición exacta de activación del conjunto de respaldo queda pendiente de definición. Definición documental; no constituye DDL ni implementación.
+
+## Decisión confirmada: suplencia parcial de destinatarios de escalamiento
+
+El modelo deberá representar destinatarios principales y de respaldo por etapa. La resolución será parcial: conserva a los principales que estén vigentes y habilitados, y utiliza respaldos para cubrir los principales que no puedan participar por indisponibilidad o ausencia de asignación vigente. Los respaldos pueden ser usuarios, roles o grupos y deben respetar las mismas restricciones de tenant, membresía, vigencia, permisos y sucursales.
+
+Para reconstruir cada ejecución deberán conservarse la versión de la política, el motivo por el que se activó cada respaldo, las asignaciones de origen, la lista efectiva deduplicada y los resultados por canal. La falla de entrega de un proveedor/canal se registra y reintenta por separado; no equivale por sí sola a que el destinatario principal carezca de asignación o esté indisponible. Revisar integridad, idempotencia y concurrencia de la resolución parcial. Especificación documental, sin DDL ni implementación.

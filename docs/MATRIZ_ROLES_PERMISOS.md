@@ -127,3 +127,20 @@ Esta tabla no reemplaza permisos atómicos ni permite inferir autorizaciones esp
 7. Definir quién puede conceder cada permiso especial y si algunas acciones requieren aprobación adicional. Se mantiene como regla general que una excepción puntual debe tener un autorizador distinto del actor cuando así lo exijan los controles específicos del flujo; no se presume doble aprobación para todos los casos.
 
 No se generará DDL definitivo hasta cerrar estos puntos y revisar que la matriz sea consistente con los casos de uso de cada módulo.
+
+
+## 9. Gobierno del rol Propietario
+
+Cada comercio tendrá un único titular principal activo, aunque puede contar con varios administradores. La titularidad se registra mediante una relación explícita e histórica; no se infiere del rol Administrador ni se concede como una asignación ordinaria. El rol Propietario queda reservado al titular y no puede duplicarse manualmente en otras membresías.
+
+La titularidad no se transfiere editando roles. La transferencia voluntaria requiere autenticación reciente del titular actual y aceptación autenticada del destinatario. El cambio se ejecuta transaccionalmente, sin dos titulares activos ni intervalo sin titular. El anterior conserva solo los roles que el nuevo titular le asigne.
+
+No se podrá revocar la membresía titular mientras mantenga titularidad ni dejar al comercio sin titular mediante una operación ordinaria. La recuperación excepcional exige verificación reforzada, revisión independiente, notificación y auditoría. El detalle está en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`.
+
+## 10. Invitaciones, recuperación y sesiones
+
+Las invitaciones no conceden acceso hasta su aceptación autenticada. Utilizan token de un solo uso almacenado como hash, vencimiento y revocación. El invitante debe conservar autoridad al momento de la aceptación. La recuperación de identidad no reactiva membresías revocadas ni permisos retirados.
+
+Las acciones de titularidad, recuperación excepcional y administración de roles requieren conexión y confirmación del servidor, autenticación reciente y MFA cuando esté disponible. Sesiones y dispositivos deben poder consultarse y revocarse. El soporte no puede leer datos comerciales ni cambiar titularidad fuera del procedimiento formal.
+
+Los cambios de identidad, membresía, roles, alcance, sesiones, dispositivos y titularidad se registran en auditoría append-only.

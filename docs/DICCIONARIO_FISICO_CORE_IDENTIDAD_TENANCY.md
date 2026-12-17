@@ -53,7 +53,7 @@ Restricciones:
 | `legal_name` | TEXT | Sí | Razón social, si corresponde |
 | `trade_name` | TEXT | No | Nombre comercial visible |
 | `tax_id` | TEXT | Sí | Identificación fiscal normalizada; unicidad por jurisdicción si se define |
-| `status` | TEXT | No | `trial`, `active`, `suspended`, `cancelled` |
+| `status` | TEXT | No | `active`, `closed` — ciclo de vida administrativo del registro, no estado de suscripción |
 | `timezone` | TEXT | No | Zona IANA válida; no usar offset fijo |
 | `default_currency` | CHAR(3) | No | Código ISO 4217; ARS predeterminado según configuración inicial |
 | `locale` | TEXT | No | Locale de presentación |
@@ -65,7 +65,9 @@ Restricciones:
 - `PRIMARY KEY (id)`.
 - `CHECK` de estado y formato de moneda.
 - El tenant se crea mediante onboarding transaccional; la primera sucursal, la membresía del titular y su titularidad deben quedar creadas en el mismo flujo lógico, sin dejar un comercio huérfano.
-- La suspensión/cancelación comercial no elimina filas ni membresías; se aplica la política de suscripción ya definida.
+- `businesses.status` representa exclusivamente el ciclo de vida administrativo del comercio (`active` o `closed`); no duplica los estados de suscripción (`active`, `grace_period`, `suspended_nonpayment`, `cancel_at_period_end`, etc.).
+- El acceso comercial efectivo se deriva de la suscripción autoritativa en el plano de control SaaS. No se permite modificar `businesses.status` para eludir una suspensión o cancelación.
+- La suspensión por impago y la cancelación contractual no cambian `businesses.status`, no eliminan filas ni membresías. `closed` solo se usa al completar el procedimiento definitivo de baja y retención, con sus obligaciones legales resueltas.
 - El CUIT no se fuerza como único global sin definir jurisdicción, sucursales/razones sociales y reglas legales.
 
 ## 4. Tabla `branches` — sucursales

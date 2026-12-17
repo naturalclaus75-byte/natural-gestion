@@ -250,5 +250,6 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad, titular
 - [Matriz de políticas RLS](MATRIZ_POLITICAS_RLS.md)
 - [Seguridad de autenticación, sesiones y aislamiento RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
-- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)\n- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Roadmap](ROADMAP.md)

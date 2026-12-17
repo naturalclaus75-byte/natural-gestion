@@ -162,9 +162,10 @@ Restricciones:
 | `adjustment_id` | UUID | No | Cabecera |
 | `product_id` | UUID | No | Producto |
 | `base_unit_id` | UUID | No | Unidad base |
-| `system_quantity_snapshot` | NUMERIC(24,9) | No | Saldo físico observado al preparar/confirmar según modalidad |
+| `system_quantity_snapshot` | NUMERIC(24,9) | No | Saldo físico observado al preparar el ajuste |
+| `system_quantity_at_confirmation` | NUMERIC(24,9) | No | Saldo físico revalidado bajo bloqueo al confirmar |
 | `counted_quantity` | NUMERIC(24,9) | No | Cantidad física declarada |
-| `quantity_delta_base` | NUMERIC(24,9) | No | Diferencia calculada por servidor |
+| `quantity_delta_base` | NUMERIC(24,9) | No | Diferencia calculada contra saldo revalidado |
 | `cost_snapshot` | NUMERIC(20,6) | Sí | Costo aplicado al efecto |
 | `movement_id` | UUID | Sí | Movimiento generado al confirmar |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
@@ -172,7 +173,7 @@ Restricciones:
 Restricciones:
 - FK tenant-safe a cabecera, producto, unidad y movimiento.
 - UNIQUE `(business_id,adjustment_id,product_id)` salvo que una futura regla aprobada requiera varias líneas separadas por lote/condición.
-- CHECK cantidades válidas; `quantity_delta_base = counted_quantity - system_quantity_snapshot` calculado/validado por servidor.
+- CHECK cantidades válidas; `quantity_delta_base = counted_quantity - system_quantity_at_confirmation` calculado/validado por servidor. El snapshot inicial se conserva para explicar cambios ocurridos durante la preparación.
 - No permitir detalle de producto `tracks_stock=false`.
 - El saldo se vuelve a validar al confirmar bajo bloqueo. Si cambió desde el snapshot, la operación debe recalcular diferencia o pedir revisión explícita; nunca aplicar silenciosamente una diferencia obsoleta.
 - La diferencia cero no genera movimiento.
@@ -224,11 +225,13 @@ Restricciones:
 | `product_id` | UUID | No | Producto |
 | `base_unit_id` | UUID | No | Unidad base snapshot |
 | `system_quantity_at_cutoff` | NUMERIC(24,9) | No | Saldo esperado al corte |
-| `counted_quantity` | NUMERIC(24,9) | Sí | Conteo presentado |
+| `movement_sequence_at_cutoff` | BIGINT | No | Última secuencia de inventario incluida en el saldo al corte |
+| `counted_quantity` | NUMERIC(24,9) | Sí | Primer conteo presentado |
 | `recount_quantity` | NUMERIC(24,9) | Sí | Recuento independiente opcional |
+| `accepted_quantity` | NUMERIC(24,9) | Sí | Cantidad final aceptada para conciliación |
 | `counted_by_membership_id` | UUID | Sí | Responsable del conteo |
 | `recounted_by_membership_id` | UUID | Sí | Responsable del recuento |
-| `difference_quantity` | NUMERIC(24,9) | Sí | Diferencia calculada por servidor |
+| `difference_quantity` | NUMERIC(24,9) | Sí | Diferencia entre cantidad aceptada y saldo teórico reconciliado |
 | `movement_id` | UUID | Sí | Ajuste generado al conciliar |
 | `line_status` | TEXT | No | `pending`, `counted`, `recount_required`, `accepted`, `adjusted`, `excluded` |
 | `counted_at` | TIMESTAMPTZ | Sí | Servidor |
@@ -238,9 +241,10 @@ Restricciones:
 - UNIQUE `(business_id,stock_count_id,product_id)`.
 - FK tenant-safe a sesión, producto, unidad, membresías y movimiento.
 - El detalle solo contiene productos incluidos en el alcance. Ausencia de renglón significa no contado, nunca stock cero.
+- La secuencia por producto/sucursal identifica exactamente qué movimientos forman el saldo al corte. El corte no se identifica únicamente con timestamp.
 - La cantidad contada no puede ser negativa salvo que el proceso de conteo permita documentar explícitamente un saldo negativo de sistema; la existencia física observada no puede ser menor que cero.
-- Si recuento difiere del primer conteo, queda conservado y se aplica la regla de aprobación/recuento configurada. No se sobrescribe el primer valor.
-- `difference_quantity` se calcula contra el saldo reconciliado al corte, no contra un valor de pantalla desactualizado.
+- Si recuento difiere del primer conteo, queda conservado y se aplica la regla de aprobación/recuento configurada. La cantidad finalmente aceptada se registra en `accepted_quantity`; no se sobrescriben los conteos originales.
+- `difference_quantity` se calcula como `accepted_quantity - system_quantity_at_cutoff`, ajustando el saldo teórico por los movimientos posteriores al corte cuando el modo de conteo no congeló movimientos. No se usa un valor de pantalla desactualizado.
 - La conciliación genera ajustes/movimientos compensatorios únicamente para renglones aceptados con diferencia distinta de cero.
 
 ### 6.3 Conciliación y cierre

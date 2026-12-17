@@ -530,6 +530,8 @@ Los informes se podrán imprimir y exportar a PDF y Excel. El modelo deberá per
 
 El detalle de indicadores, dimensiones, fórmulas, snapshots, formatos y auditoría de exportaciones se precisará durante los casos de uso y el diseño técnico. Esta sección define requisitos funcionales, no tablas ni código ya implementados.
 
+El diseño físico preliminar de catálogo, parámetros, cortes temporales, cálculos conciliables, ejecución, exportaciones, archivos privados, permisos, RLS y auditoría se especifica en [DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md](DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md). Ese documento desarrolla las entidades `report_runs` y `report_exports`, reutiliza `account_statement_exports` como snapshot especializado y no incorpora programación recurrente a v1.
+
 ## Combos, recetas y producción
 
 **Decisión confirmada:** NaturalGestion deberá contemplar combos comerciales compuestos por varios productos y con precio de venta propio, además de recetas que definan ingredientes y cantidades para elaborar productos.

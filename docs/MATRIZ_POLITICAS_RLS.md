@@ -1,0 +1,221 @@
+# Matriz de políticas RLS — NaturalGestion
+
+**Estado:** especificación de seguridad previa al DDL. No hay políticas PostgreSQL implementadas ni pruebas ejecutadas en una base real.
+
+## 1. Objetivo y límites
+
+Esta matriz traduce el modelo multiempresa y multisucursal a criterios de aislamiento de filas. Su objetivo primario es impedir que una identidad autenticada acceda a filas de otro comercio, incluso ante errores de filtros en la API.
+
+RLS no reemplaza:
+- autenticación de la identidad;
+- validación de membresía activa y titularidad;
+- autorización por permiso/acción;
+- alcance de sucursal;
+- estado de suscripción y reglas de negocio;
+- validación transaccional, idempotencia y concurrencia.
+
+La API debe aplicar todos esos controles antes de ejecutar operaciones. La matriz usa los ámbitos ya definidos en `MATRIZ_ENTIDADES_POSTGRESQL.md`; los nombres son entidades propuestas, no certifican que existan tablas físicas.
+
+## 2. Clases de ámbito
+
+| Código | Ámbito | Regla de aislamiento |
+|---|---|---|
+| G | Global/plataforma | No tiene `business_id`. Acceso únicamente a datos globales estrictamente necesarios. |
+| T | Comercio | Toda fila contiene `business_id` obligatorio y queda limitada al tenant activo autorizado. |
+| B | Sucursal | Contiene `business_id` y `branch_id`; RLS asegura tenant y la API valida además alcance de sucursal. |
+| H | Histórico/ledger | Es T o B según el origen; lectura acotada y escritura de anexado controlada. Sin edición/borrado ordinarios. |
+| X | Integración/operación técnica | Conserva tenant, actor/dispositivo y correlación; acceso restringido por propósito y servicio. |
+
+Una entidad marcada T/B debe resolver explícitamente en el diccionario físico si cada fila puede ser común al comercio o si requiere sucursal. No se admite inferir el ámbito a partir de datos del cliente.
+
+## 3. Contexto confiable de ejecución
+
+1. La API autentica la identidad y resuelve la membresía, comercio, permisos y alcance desde información autoritativa del servidor.
+2. El cliente no puede elegir libremente el tenant, la membresía, el usuario efectivo, el rol ni el alcance.
+3. Cada operación de base de datos se ejecuta dentro de una transacción. La API establece el contexto autorizado mediante variables locales a esa transacción (`SET LOCAL` o mecanismo equivalente), nunca mediante estado persistente de sesión.
+4. El contexto debe contener como mínimo la identidad autenticada y el comercio autorizado. Cuando una consulta u operación dependa de una sucursal, debe contener también el conjunto de sucursales autorizado o la sucursal validada.
+5. La función que expone el contexto a las políticas debe rechazar valores ausentes, mal formados o inconsistentes. Un valor nulo no debe convertirse en acceso irrestricto.
+6. El pool debe iniciar cada transacción con contexto limpio. Al confirmar o revertir, no puede quedar contexto de tenant, usuario o sucursal disponible para la siguiente solicitud.
+7. La cuenta de runtime no será superusuario, propietaria de tablas protegidas ni tendrá `BYPASSRLS`. Las migraciones utilizarán una identidad separada, fuera del runtime.
+8. El contexto de tenant no es una prueba de autorización por sí solo: la API debe verificar membresía activa y permisos antes de establecerlo. No se expondrá al cliente una conexión SQL que le permita fijar libremente esas variables.
+9. Las políticas se habilitarán y forzarán en todas las tablas tenant-scoped, incluidas tablas auxiliares, historiales, tablas de integración y auditoría.
+10. Las funciones `SECURITY DEFINER` se evitarán. Si una necesidad demostrada obliga a utilizarlas, deberán tener propietario controlado, `search_path` fijo, privilegios mínimos, validación explícita de tenant y pruebas de escape de contexto.
+
+## 4. Matriz de entidades y políticas
+
+La siguiente matriz establece el comportamiento esperado. La política concreta debe expresarse con políticas separadas para SELECT, INSERT, UPDATE y DELETE; no se debe asumir que permitir lectura habilita escritura.
+
+| Entidades del modelo | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `businesses` | T raíz | Solo comercio del contexto y membresía vigente | Alta mediante flujo de onboarding autorizado | Solo administración autorizada; cambios de titularidad por flujo específico | No borrar físicamente un comercio con historial; baja lógica/ciclo de vida |
+| `branches` | B | Solo sucursales del tenant; API limita las visibles por membresía | Solo administración con permiso | Solo administración; no cambiar tenant ni identidad de fila | No borrar si hay operaciones; desactivar |
+| `users` | G | El usuario consulta su identidad; datos mínimos de otros usuarios solo por flujos autorizados | Alta/actualización mediante proveedor de identidad o flujo controlado | No permitir que una membresía edite identidad global de otra persona | No borrar desde operación comercial |
+| `business_memberships` | T | Usuario puede consultar su propia membresía; administradores autorizados pueden consultar las del tenant | Invitación/aceptación validada por servidor | Cambios de estado/rol bajo permisos; proteger titular y último administrador | No borrado físico; revocación conservando historial |
+| `roles`, `role_permissions`, `membership_roles` | T | Solo dentro del tenant; lectura según permiso de administración | Administración autorizada | Administración autorizada; no elevar privilegios por autoasignación | Retirar asignaciones/roles sin destruir trazabilidad necesaria |
+| `permissions` | G | Catálogo global de solo lectura para runtime | Solo migración/plataforma | Solo migración/plataforma | Solo migración/plataforma |
+| `membership_branch_scopes`, `membership_branches` | T/B | Según membresía propia o permiso de administración | Administración autorizada; sucursales del mismo tenant | Administración autorizada | Solo modificar alcance mediante operación autorizada y auditada |
+| `business_settings`, `branch_settings` | T/B | Tenant; sucursal según alcance | Permiso de configuración | Permiso de configuración; no permitir alterar tenant/branch | Solo parámetros eliminables expresamente; preferir desactivar/versionar |
+| Catálogo: `categories`, `products`, `product_presentations`, `unit_conversions` | T | Tenant | Permiso de catálogo | Permiso de catálogo; claves de tenant inmutables | Baja lógica; no borrar si existen referencias |
+| `units_of_measure` | G/T | Catálogo global o tenant según variante física | Catálogo global por migración; variante tenant por permiso | Según propietario del catálogo | No borrar si está referenciado |
+| `product_branch_settings`, `product_branch_cost_state` | B | Tenant y alcance de sucursal | API valida sucursal y permiso operativo | API valida sucursal y permiso; proyecciones solo por operación controlada | No borrar historia; desactivar configuración |
+| `costing_policies`, `price_lists`, `product_prices` | T/B | Tenant; precios excepcionales visibles solo en alcance autorizado | Permiso de configuración comercial | Permiso específico y vigencia; conservar snapshots | No borrar versiones aplicadas; cerrar vigencia |
+| `costing_policy_history`, `product_cost_events`, `price_history` | H/T/B | Tenant y sucursal según origen | Solo proceso de negocio autorizado | Prohibido para runtime ordinario | Prohibido para runtime ordinario |
+| `inventory_balances` | B | Tenant y sucursal autorizada | Solo procedimientos transaccionales de inventario | Solo procedimientos transaccionales; no edición manual directa | Prohibido |
+| `inventory_movements`, reservas y eventos de reservas | H/B | Tenant y sucursal autorizada | Solo flujo de inventario/pedido autorizado | Eventos históricos inmutables; estado proyectado solo mediante flujo | Prohibido en históricos |
+| Transferencias, despachos, recepciones, diferencias y cargos | B/H | Tenant; API valida origen/destino y alcance de ambas sucursales | Flujo autorizado; ambas sucursales deben pertenecer al tenant | Solo transiciones válidas; preservar eventos | Prohibido para movimientos confirmados |
+| `suppliers`, `clients` | T | Ficha compartida dentro del tenant; permisos de datos sensibles | Permiso de agenda | Permiso de agenda; registrar cambios sensibles | Baja lógica; no borrar si hay historia |
+| Compras, renglones, recepciones y devoluciones a proveedor | B/H | Tenant y sucursal autorizada | Flujo de compras/recepción | Solo estados y correcciones autorizados | No borrar documentos confirmados ni recepciones |
+| Ventas, renglones, devoluciones y entregas convertidas en venta | B/H | Tenant y sucursal autorizada; consolidado requiere alcance completo | Flujo de venta validado por API | Solo transiciones permitidas; conservar snapshots | Prohibido para ventas confirmadas; anulación compensatoria |
+| `receivables`, `payables` | T/B | Tenant; alcance por sucursal de origen y permiso financiero | Derivado de documento confirmado | No editar saldo derivado; cambios mediante aplicaciones | Prohibido si existe historia |
+| Pagos/cobros, componentes y aplicaciones | B/H/T | Tenant; sucursal receptora/origen según entidad | Flujo financiero autorizado e idempotente | Aplicaciones solo por procedimiento transaccional y compensación | Prohibido para operaciones confirmadas |
+| `customer_credit_ledger`, `supplier_credit_ledger` | H/T | Tenant y permiso financiero | Solo anexado por operación autorizada | Prohibido | Prohibido |
+| Gastos, pagos y distribuciones | T/B/H | Tenant; sucursal o consolidado según permiso | Flujo financiero autorizado | Cambios auditados antes de confirmar; historia por anexado | No borrar movimientos confirmados |
+| Cajas, sesiones, movimientos, arqueos y transferencias internas | B/H | Tenant y sucursal autorizada | Flujo de caja; sesión y sucursal validadas | Solo transición autorizada; movimientos confirmados inmutables | Prohibido para movimientos confirmados |
+| Medios de pago y cuentas de fondos | T/B | Tenant; sucursal para habilitación | Administración financiera | Administración financiera | Desactivar si tiene referencias |
+| Liquidaciones, ítems y ajustes | T/B/H | Tenant y alcance financiero | Proceso de conciliación autorizado | Ajustes mediante evento separado; no reescribir liquidación cerrada | Prohibido tras confirmar |
+| Club: programa, membresías, recompensas y promociones | T | Tenant; datos compartidos entre sucursales | Permiso de configuración/gestión Club | Permiso específico | Desactivar/versionar; no borrar si referenciado |
+| Lotes, ledger, consumos y canjes Club | H/T/B | Tenant; sucursal de origen cuando corresponda | Solo flujo transaccional de puntos/canje | Ledger y consumos confirmados inmutables | Prohibido |
+| Catálogo público y medios asociados | T | Tenant; datos públicos solo mediante proyección pública deliberada | Administración del catálogo | Administración; medios mediante storage privado | Despublicar; borrar objeto solo según retención y referencias |
+| Pedidos web, eventos, propuestas, entregas y cargos | T/B/H | Tenant; sucursal de cumplimiento y permisos | API valida pedido, comercio y sucursal | Solo transiciones explícitas; eventos históricos append-only | No borrar pedidos aceptados ni entregas confirmadas |
+| Recetas, combos y sus componentes | T | Tenant | Permiso de catálogo/producción | Versionar cambios para no reescribir historia | Desactivar; no borrar si hay operaciones |
+| Órdenes, consumos y salidas de producción | B/H | Tenant y sucursal autorizada | Flujo de producción atómico | Solo transiciones permitidas | Prohibido para producción confirmada |
+| `plans` | G | Catálogo global de solo lectura | Solo plataforma/migración | Solo plataforma/migración | Solo plataforma/migración |
+| Suscripciones, eventos, pagos y avisos | T/H/X | Tenant; datos de facturación solo a usuarios autorizados | Servicio SaaS/proveedor con tenant explícito y correlación | Cambios de estado por servicio autorizado; eventos append-only | No borrar eventos/pagos; retención legal y contractual |
+| Importaciones y filas de importación | X/T | Tenant y usuario autorizado; payloads minimizados | API/worker asociado al tenant y usuario iniciador | Estado de proceso por worker autorizado; conservar resultados | Purga solo al vencer retención y sin referencias legales/auditables |
+| `stored_files`, medios y adjuntos | T | Metadatos tenant; objeto solo con autorización y vínculo vigente | API valida tenant, tipo, tamaño, propietario y entidad asociada | Metadatos/versiones por flujo autorizado | Eliminar objeto solo tras política de retención y verificación de referencias |
+| Informes, ejecuciones y exportaciones | X/T | Tenant; API aplica permiso y alcance exacto de sucursales | Generador de informes con contexto del solicitante | Estado de proceso por worker; parámetros/resultados históricos no se reescriben | Artefactos temporales al vencer retención; auditoría de generación permanece |
+| Notificaciones, preferencias y entregas | X/T | Tenant y destinatario autorizado; preferencias propias salvo administración | Servicio de notificaciones con tenant y destinatarios validados | Estado de entrega/reintentos por worker; preferencias por usuario | No borrar eventos relevantes; purga según retención sin perder auditoría |
+| Dispositivos, cursores, operaciones y conflictos de sincronización | X/T | Tenant, usuario y dispositivo vinculados; sucursal autorizada | API valida dispositivo activo, usuario, tenant, secuencia e idempotencia | Worker/API controla estados y resolución; no aceptar payload como autoridad | Revocar dispositivo; conservar evidencia de conflictos según retención |
+| `audit_events` | H/T | Solo permiso de auditoría y alcance del tenant/sucursales; accesos sensibles también se auditan | Solo servicio de auditoría confiable | Prohibido | Prohibido; conservación indefinida según decisión vigente y obligaciones legales |
+| Backups y restauraciones | Operación privilegiada separada | Nunca disponibles a runtime comercial; acceso infra excepcional y auditado | Servicio de respaldo/restauración separado | Procedimiento privilegiado, doble control según política operativa | No exponer borrado desde API comercial; retención definida |
+
+## 5. Reglas transversales de política
+
+### 5.1 SELECT
+
+- Toda consulta tenant-scoped debe exigir coincidencia exacta entre `business_id` de la fila y tenant del contexto confiable.
+- Una fila B debe además pertenecer a una sucursal del mismo tenant. La API debe comprobar que el actor tiene alcance sobre esa sucursal.
+- Para consultas consolidadas, la API calcula el conjunto permitido de sucursales y lo aplica explícitamente; no basta con que el usuario pertenezca al tenant.
+- Una tabla global no debe recibir un filtro ficticio por tenant. Su lectura se limita a los campos y filas necesarios para el propósito global.
+- Las búsquedas por UUID, código, barcode o identificador externo no pueden omitir las mismas reglas.
+
+### 5.2 INSERT
+
+- `WITH CHECK` debe exigir que el tenant insertado coincida con el contexto autorizado.
+- En tablas B, comprobar que `branch_id` pertenece al mismo `business_id`; reforzar con FK compuesta `(business_id, branch_id)`.
+- La API asigna tenant, actor y sucursal desde contexto validado. No acepta estos valores como autoridad desde el cuerpo enviado por el cliente.
+- La inserción de filas históricas se limita a servicios/operaciones que producen el evento correspondiente.
+- Las relaciones entre filas deben usar FK compuestas que incluyan tenant; una FK simple por UUID no evita referencias cruzadas.
+
+### 5.3 UPDATE
+
+- `USING` limita la fila existente al tenant/contexto autorizado.
+- `WITH CHECK` vuelve a validar la fila resultante. No se permite cambiar `business_id`, ni mover una fila a otra sucursal por un UPDATE ordinario.
+- Cambios de sucursal, cuando el modelo los permita, se implementan como operación de negocio explícita, autorizada y auditada; no como modificación genérica de FK.
+- Los estados derivados y proyecciones se actualizan solo mediante flujos transaccionales controlados.
+- Para entidades append-only, no se concede UPDATE al rol de runtime comercial.
+
+### 5.4 DELETE
+
+- Denegar DELETE por defecto en tablas tenant-scoped.
+- Ledgers, documentos confirmados, movimientos, recepciones, aplicaciones, canjes y auditoría no admiten borrado ordinario.
+- Correcciones financieras/operativas se representan mediante reversión o movimiento compensatorio enlazado al original.
+- La baja lógica no debe borrar ni hacer invisibles los registros históricos necesarios para auditoría.
+- La eliminación física excepcional se limita a datos temporales o personales sujetos a política aprobada, retención y obligaciones legales; debe ejecutarse por proceso separado y auditado.
+
+## 6. Tablas globales y datos compartidos
+
+- `users`, `permissions`, `plans` y catálogos globales no llevan `business_id` si su alcance es realmente global.
+- La identidad global no otorga acceso a ningún comercio: cada acceso comercial requiere membresía independiente y vigente.
+- `units_of_measure` debe resolverse físicamente como catálogo global inmutable o catálogo propio del tenant; no mezclar ambos alcances en una misma política ambigua.
+- Las membresías son tenant-scoped aunque apunten a una identidad global.
+- Los clientes, proveedores, productos y reglas comunes son compartidos entre sucursales dentro de un comercio, no entre comercios.
+- El alcance compartido entre sucursales no autoriza automáticamente a todo usuario a consultar/operar en todas ellas.
+
+## 7. Archivos, informes, vistas y notificaciones
+
+### Archivos y almacenamiento de objetos
+
+- El registro de metadatos incluye tenant propietario y, cuando aplique, sucursal y entidad propietaria.
+- El object key debe estar namespaced por tenant, pero la ruta no es una autorización: validar siempre el registro y los permisos.
+- Los contenedores/buckets serán privados. Las URLs firmadas serán de vida breve y se emitirán después de validar membresía, permisos, alcance y relación del objeto.
+- No permitir que el cliente indique una ruta arbitraria o reutilice una URL firmada para otro objeto.
+- La eliminación de objetos debe comprobar referencias, retención, auditoría y consistencia con la base de datos.
+
+### Informes, vistas y exportaciones
+
+- Las vistas normales deben preservar el contexto del usuario invocante y no ejecutar con privilegios que evadan RLS.
+- La API aplica permisos y sucursales permitidas antes de agregar datos; un informe consolidado no significa acceso irrestricto a todas las sucursales.
+- Las vistas materializadas no deben contener datos mezclados de tenants accesibles sin segmentación segura. Preferir materialización por tenant o agregados segregados; el refresco corre con rol técnico controlado.
+- Cada ejecución/exportación conserva tenant, actor, período, filtros, sucursales incluidas, formato y correlación. La descarga vuelve a validar autorización.
+- La auditoría de la consulta/exportación registra parámetros y alcance sin duplicar innecesariamente datos sensibles ni secretos.
+
+### Notificaciones y procesos automáticos
+
+- Cada notificación conserva tenant y destinatarios autorizados; las preferencias de usuario no permiten leer las de otros usuarios salvo permiso administrativo.
+- Los workers procesan un tenant por contexto transaccional explícito. No reutilizan contexto entre trabajos.
+- Los reintentos son idempotentes y no cambian tenant/destinatarios del evento original.
+- La entrega externa no debe incluir información sensible innecesaria. El proveedor recibe únicamente los datos requeridos para el envío.
+
+## 8. Procesos privilegiados, backups y soporte
+
+- Runtime API, workers, informes, notificaciones y sincronización no pueden omitir RLS.
+- Los workers deben recibir un identificador de trabajo validado, recuperar el tenant desde un registro confiable y establecer contexto local antes de consultar/modificar datos.
+- No crear un rol técnico compartido con acceso irrestricto a todos los tenants para tareas rutinarias.
+- Las migraciones usan una credencial separada y no disponible en producción de runtime.
+- Backups y restauraciones son operaciones de infraestructura separadas. El runtime comercial no puede leer copias, restaurar tenants ni ejecutar SQL privilegiado.
+- La restauración selectiva por tenant requiere autorización, aislamiento, validación de consistencia, registro de punto temporal y auditoría. Debe preservar los demás comercios.
+- Soporte no obtiene acceso comercial permanente por pertenecer al operador SaaS. Cualquier acceso excepcional debe tener motivo, alcance, vencimiento, autorización y auditoría.
+
+## 9. Pruebas de seguridad obligatorias
+
+Las pruebas deben ejecutarse con el mismo rol de runtime que usará la API, sin privilegios de propietario ni bypass. Deben cubrir como mínimo:
+
+1. Dos comercios A y B con datos equivalentes: una sesión de A no lee filas de B, aunque conozca UUID, SKU, código o identificador.
+2. INSERT con `business_id` de B desde contexto A es rechazado por `WITH CHECK`.
+3. UPDATE de fila A intentando cambiar su tenant a B o su sucursal a una sucursal ajena es rechazado.
+4. DELETE de movimientos, ledger, documentos confirmados y auditoría es rechazado.
+5. Usuario con acceso solo a sucursal A no puede leer, insertar ni modificar operaciones de sucursal B, incluso dentro del mismo tenant.
+6. Un informe consolidado incluye exactamente las sucursales autorizadas y no otras.
+7. Una membresía revocada o suspendida no conserva acceso por sesión, caché o contexto anterior.
+8. Cambio de usuario/tenant en una conexión reutilizada no hereda contexto de la transacción anterior.
+9. Contexto ausente, vacío, alterado o mal formado falla cerrado; nunca habilita acceso global.
+10. Tablas auxiliares, hijos, historial, tablas de importación, sincronización, archivos y notificaciones no filtran datos por consultas directas.
+11. Una FK compuesta rechaza asociar una fila de otro tenant, aunque el UUID referenciado exista.
+12. Funciones, triggers y `SECURITY DEFINER` no permiten saltar políticas ni reutilizar contexto ajeno.
+13. Jobs concurrentes de tenants distintos no mezclan contexto, resultados, cachés ni claves de idempotencia.
+14. URLs firmadas y rutas de almacenamiento no permiten descargar objetos de otro tenant ni de otra entidad no autorizada.
+15. Vistas, materializaciones, exportaciones y reportes respetan tenant, sucursales y permisos en generación y descarga.
+16. Suscripciones suspendidas/canceladas no habilitan escrituras comerciales por acceso directo a tabla o endpoint alternativo.
+17. Los eventos de auditoría no se modifican ni eliminan mediante runtime; los intentos denegados relevantes quedan trazados.
+18. Restaurar un tenant no modifica filas, archivos ni permisos de otros comercios.
+
+Cada prueba debe registrar rol utilizado, contexto, operación, resultado esperado/real y evidencia. Deben existir pruebas positivas para evitar que el aislamiento bloquee operaciones legítimas.
+
+## 10. Decisiones que deben cerrarse en el diccionario físico
+
+Antes de escribir DDL se debe completar, para cada tabla real:
+- ámbito exacto G/T/B/H/X y presencia obligatoria de `business_id` y `branch_id`;
+- política concreta por operación SELECT/INSERT/UPDATE/DELETE;
+- rol PostgreSQL que la ejecuta y si requiere procedimiento controlado;
+- relación padre y FK compuesta tenant-safe;
+- clasificación append-only, mutable, proyección o temporal;
+- tratamiento de filas globales y datos personales;
+- alcance de sucursal en lectura y escritura;
+- retención, baja lógica y eliminación excepcional;
+- cobertura de tests RLS y de autorización de API.
+
+También quedan pendientes el proveedor de identidad, la implementación del backend/pool, la estrategia de storage, la infraestructura de backups y el diseño físico definitivo.
+
+## 11. Criterio de aceptación
+
+La especificación se considerará lista para pasar a DDL cuando todas las entidades del diccionario físico tengan ámbito, políticas por operación, rol de ejecución, integridad referencial y pruebas asignadas. La seguridad solo podrá considerarse implementada después de crear las políticas/migraciones, configurar los roles reales y ejecutar satisfactoriamente las pruebas con el rol de runtime.
+
+## 12. Documentos relacionados
+
+- [Modelo de datos inicial](MODELO_DE_DATOS.md)
+- [Matriz maestra de entidades PostgreSQL](MATRIZ_ENTIDADES_POSTGRESQL.md)
+- [Seguridad de autenticación, sesiones y aislamiento RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
+- [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Roadmap](ROADMAP.md)

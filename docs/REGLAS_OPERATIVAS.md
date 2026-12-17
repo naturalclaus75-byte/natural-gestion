@@ -272,13 +272,14 @@ Los algoritmos de ordenamiento, bloqueo, conciliación de concurrencia y resoluc
 
 - La devolución registrará productos, cantidades, importes y condiciones correspondientes a los renglones originales.
 - La mercadería solo incrementará el stock después de confirmar su recepción física. El movimiento se registrará en la sucursal donde se recibe la devolución, que no necesariamente tiene que ser la sucursal de la venta original; cualquier diferencia de sucursal deberá quedar identificada y auditada.
-- El reintegro al cliente se registrará como movimiento financiero separado, con importe, fecha, usuario, sucursal y medio de devolución. Si no corresponde reintegro, deberá quedar explícita la condición y su motivo.
+- **El importe reconocido por la devolución se acreditará íntegramente a favor del mismo cliente para futuras compras dentro del mismo comercio. No se reintegrará dinero en efectivo ni por el medio de pago original; tampoco se permitirá transferir ese crédito a otro cliente ni retirarlo de caja.**
+- El crédito generado por la devolución se registrará como movimiento identificable del ledger de créditos del cliente, vinculado con la devolución y la venta original. Su aplicación posterior respetará las reglas generales: mismo cliente y comercio, aplicación hasta el importe pendiente de una compra y conservación del remanente para compras futuras.
 - Si la venta generó puntos del Club, se calculará y registrará la reversión que corresponda a los importes devueltos, respetando el ledger, los lotes de acreditación, los consumos ya realizados y los vencimientos. No se borrarán ni reescribirán movimientos previos.
 - La devolución conservará usuario responsable, fecha/hora, sucursal, motivo y vínculo con la venta y sus renglones.
 - Las devoluciones confirmadas no se eliminarán físicamente; cualquier corrección posterior se hará mediante una reversión auditada e idempotente.
-- Los permisos para registrar, aprobar y reintegrar devoluciones se definirán en los casos de uso y matriz de permisos.
+- Los permisos para registrar y aprobar devoluciones se definirán en los casos de uso y matriz de permisos. La acreditación del crédito deberá formar parte de la misma operación transaccional de confirmación.
 
-La operación deberá ser transaccional en sus efectos sobre documento de devolución, stock, movimientos financieros y puntos. Las reglas para devoluciones de ventas originalmente registradas offline se ajustarán al protocolo de sincronización y conciliación aprobado.
+La operación deberá ser transaccional en sus efectos sobre documento de devolución, stock, ledger de crédito del cliente y puntos. Las reglas para devoluciones de ventas originalmente registradas offline se ajustarán al protocolo de sincronización y conciliación aprobado.
 
 ## 12.2. Devoluciones a proveedores
 
@@ -310,14 +311,14 @@ La distribución de un cobro entre medios de pago deberá sumar exactamente el i
 
 ## 6.2. Anticipos y saldos a favor de clientes
 
-**Decisión confirmada:** el comercio podrá registrar anticipos entregados por clientes antes de una compra y créditos originados por importes cobrados por encima del saldo exigible de sus ventas. Estos importes constituirán saldo a favor del cliente en su cuenta corriente.
+**Decisión confirmada:** el comercio podrá registrar anticipos entregados por clientes antes de una compra y créditos originados por importes cobrados por encima del saldo exigible de sus ventas, así como créditos generados por devoluciones de ventas. Estos importes constituirán saldo a favor del cliente en su cuenta corriente.
 
 - El saldo a favor pertenece al cliente y es compartido por todas las sucursales del comercio.
-- Podrá aplicarse total o parcialmente al pago de una o más ventas futuras, incluso si se originó en otra sucursal.
-- Cada anticipo, crédito, aplicación, reversión o reintegro identificará comercio, sucursal, usuario, fecha/hora, importe y operación relacionada cuando corresponda.
+- Podrá aplicarse total o parcialmente al pago de una o más ventas futuras del mismo cliente y comercio, incluso si se originó en otra sucursal.
+- Cada anticipo, crédito, aplicación o reversión identificará comercio, sucursal, usuario, fecha/hora, importe y operación relacionada cuando corresponda.
 - La aplicación se registrará como movimiento explícito y reducirá el crédito disponible; no modificará ni sobrescribirá el cobro original.
 - El sistema impedirá aplicar un importe superior al saldo disponible o consumir dos veces el mismo crédito, incluso ante operaciones concurrentes. La validación y el débito del saldo serán transaccionales e idempotentes.
-- Los reintegros de dinero al cliente requerirán una operación específica, permisos y autorización según la política del comercio, con referencia al crédito que se reintegra y al medio utilizado.
+- Los anticipos y saldos a favor, incluidos los originados por devoluciones, solo podrán utilizarse para futuras compras del mismo cliente dentro del mismo comercio. No serán reembolsables en efectivo, no se transferirán a otro cliente ni generarán una salida de caja para cancelar el crédito.
 - Las correcciones se harán mediante movimientos compensatorios auditados; no se eliminarán movimientos confirmados.
 - Esta decisión no habilita por sí sola la creación ni la aplicación offline de anticipos/saldos a favor. Su alcance offline se definirá expresamente en una etapa posterior.
 

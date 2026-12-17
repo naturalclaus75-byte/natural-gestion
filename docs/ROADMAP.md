@@ -51,9 +51,9 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Definir el enfoque multiempresa, multiusuario y multisucursal.
 - [x] Definir separación de datos compartidos del comercio y datos propios de cada sucursal.
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
-- [ ] Cerrar el diccionario físico: columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
+- [~] Inventariar las 118 entidades propuestas y asignarles ámbito y perfil RLS inicial (documentado en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); falta cerrar columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
-- [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (documentos generales y matriz RLS por entidad creados; faltan diccionario físico completo, proveedor y pruebas).
+- [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (reglas generales, matriz RLS y perfiles por entidad documentados; faltan DDL, proveedor y pruebas).
 - [~] Definir identidad, titularidad, recuperación, sesiones y dispositivos (especificación inicial creada; faltan proveedor y parámetros operativos).
 - [ ] Formalizar invariantes financieros, de costos, inventario, Club y concurrencia.
 
@@ -128,4 +128,4 @@ Una etapa no se considera terminada por tener documentación o pantallas visible
 
 ## Situación actual
 
-NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`; identidad y titularidad en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`; autenticación, sesiones y RLS en `docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md`. La prioridad inmediata es cerrar sus decisiones de gobierno y asignación, junto con los pendientes de especificación, diccionario físico, seguridad y criterios de prueba antes de comenzar la implementación.
+NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`; identidad y titularidad en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`; autenticación, sesiones y RLS en `docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md`. La prioridad inmediata es cerrar el diccionario físico (columnas, tipos, claves, restricciones e índices), resolver ámbitos mixtos y convertir los perfiles RLS en predicados y pruebas antes de comenzar la implementación.

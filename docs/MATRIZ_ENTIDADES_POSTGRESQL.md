@@ -230,7 +230,8 @@ Reservas de 48 horas por defecto, configurables por comercio; se crean solo si e
 | `production_orders` | B/H | `id` | Ejecución en una sucursal |
 | `production_consumptions` | B/H | `id` | Consumo de componentes |
 | `production_outputs` | B/H | `id` | Salida de producto terminado |
-| `combos` / `combo_items` | T | `id` | Composición de catálogo/venta; snapshot al vender |
+| `combos` | T | `id` | Composición lógica del catálogo; cambios versionados/snapshot al vender |
+| `combo_items` | T | `id` | Componentes con FK tenant-safe a combo/producto; cantidades y orden; snapshot al vender |
 
 Consumo y producción deben confirmarse atómicamente en una sola sucursal. Recetas y costos deben quedar versionados para preservar historia.
 

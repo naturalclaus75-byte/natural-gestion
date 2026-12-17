@@ -1,0 +1,528 @@
+# Diccionario físico — inventario y movimientos de stock
+
+**Estado:** especificación física preliminar para revisión; no es DDL ejecutable ni implementación.
+**Dependencias:** `MODELO_DE_DATOS.md`, `MATRIZ_ENTIDADES_POSTGRESQL.md`, `INVENTARIO_FISICO_Y_PERFILES_RLS.md`, `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md`, `DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md` y `DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md`.
+**Alcance:** saldos por producto/sucursal, libro inmutable de movimientos, ajustes, inventarios físicos, transferencias entre sucursales, mercadería en tránsito, diferencias, reservas y conciliación con costos.
+**Fuera de alcance:** el detalle físico completo de compras, ventas, devoluciones, producción y reservas se cerrará en sus diccionarios de dominio. Este documento define los contratos que esos dominios deben cumplir al afectar inventario.
+
+## 1. Principios y fuente de verdad
+
+1. El stock se controla por comercio, sucursal y producto. El catálogo y las presentaciones son compartidos por comercio.
+2. La cantidad de inventario se expresa siempre en la unidad base del producto. Una presentación comercial se convierte mediante el factor vigente/snapshot de esa operación.
+3. `inventory_movements` es el libro histórico autoritativo de variaciones confirmadas de stock. Es append-only: no se actualiza ni elimina un movimiento confirmado.
+4. `inventory_balances` es una proyección actual por producto/sucursal, reconstruible desde el libro y conciliable. No reemplaza ni duplica la historia.
+5. La cantidad reservada proviene de reservas activas confirmadas. El saldo proyectado puede mantener el total reservado para lectura eficiente, pero ese valor debe poder reconstruirse desde las reservas y sus eventos.
+6. La cantidad disponible se deriva: `on_hand_quantity - reserved_quantity`. No se almacena como una segunda verdad independiente.
+7. La mercadería despachada en una transferencia deja el stock físico de origen y queda en tránsito. Solo la cantidad efectivamente recibida ingresa al stock físico de destino.
+8. El tránsito se deriva de despachos menos recepciones y diferencias resueltas. No se suma al stock disponible de ninguna sucursal.
+9. Cada operación de negocio que afecta stock y costo confirma ambos efectos en una única transacción lógica. Un movimiento de inventario no reemplaza un evento de costo ni viceversa.
+10. El servidor es autoridad final para secuencia, autorización, hora de confirmación, idempotencia, concurrencia y saldo. El cliente no puede imponer saldos ni secuencias.
+11. Los movimientos confirmados se corrigen mediante movimientos compensatorios vinculados al original. Nunca se reescribe el pasado.
+12. Los datos históricos conservan la sucursal, producto, unidad base, cantidad, factor de conversión y snapshots necesarios para explicar el efecto aunque cambie el catálogo.
+
+## 2. Convenciones
+
+- UUID como identificador; `TIMESTAMPTZ` UTC para instantes; valores temporales y secuencias generados/controlados por servidor.
+- Todas las entidades tenant-scoped llevan `business_id`; relaciones dentro del comercio usan FK compuestas.
+- Las entidades con `branch_id` usan FK compuesta a `branches(business_id,id)`. RLS de tenant no sustituye la validación de alcance de sucursal.
+- Cantidades: `NUMERIC(24,9)` en unidad base, sin redondear conversiones intermedias. La precisión comercial visible puede ser menor según unidad/presentación.
+- Importes y valuaciones: tipos NUMERIC coherentes con el diccionario de costos y la moneda funcional.
+- Los tipos de movimiento son códigos controlados por backend/dominio y versionados. No se aceptan códigos arbitrarios enviados por el cliente.
+- Los estados de documentos operativos pueden cambiar antes de confirmar; los efectos de inventario solo nacen al confirmar el evento de dominio correspondiente.
+- Las tablas históricas H no admiten UPDATE/DELETE desde runtime, incluidos administradores comerciales.
+
+## 3. Saldos por sucursal — `inventory_balances`
+
+**Ámbito:** B. Proyección actual reconciliable. Una fila por producto y sucursal; cantidades en unidad base.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `product_id` | UUID | No | Producto |
+| `on_hand_quantity` | NUMERIC(24,9) | No | Stock físico neto; puede ser negativo si la política lo permite |
+| `reserved_quantity` | NUMERIC(24,9) | No | Total de reservas activas no consumidas ni liberadas |
+| `movement_sequence` | BIGINT | No | Última secuencia de inventario aplicada a esta combinación |
+| `last_movement_id` | UUID | Sí | Último movimiento aplicado |
+| `last_reconciled_at` | TIMESTAMPTZ | Sí | Última conciliación completa |
+| `updated_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones y reglas:
+- PK `(business_id,branch_id,product_id)`.
+- FK tenant-safe a sucursal y producto.
+- CHECK `reserved_quantity >= 0`. El stock físico puede ser negativo cuando la política comercial lo permite.
+- La disponibilidad se calcula como `on_hand_quantity - reserved_quantity`; no se persiste como campo editable.
+- La reserva nunca puede exceder la cantidad permitida por la política de reserva y el saldo disponible en el instante de confirmación. Se valida bajo bloqueo transaccional.
+- Un producto con `tracks_stock=false` no genera movimientos ordinarios ni reservas de inventario.
+- La fila puede crearse al primer movimiento confirmado o por inicialización controlada con saldo cero. No se crea una fila por cada producto sin uso.
+- `movement_sequence` es monotónica por comercio/sucursal/producto y no se reutiliza. La secuencia se asigna en servidor bajo bloqueo de la fila de saldo.
+- La proyección se actualiza en la misma transacción que inserta el movimiento. Un fallo revierte ambos efectos.
+- La reconstrucción usa movimientos confirmados y, para `reserved_quantity`, el ledger/proyección de reservas. Nunca se reconstruye el stock físico sumando reservas.
+- La diferencia entre proyección y suma de movimientos es un incidente de integridad: se registra, alerta y corrige mediante reconstrucción controlada, sin editar movimientos históricos.
+
+## 4. Libro de movimientos — `inventory_movements`
+
+**Ámbito:** H/B. Libro append-only de cada variación confirmada de stock físico.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal afectada |
+| `product_id` | UUID | No | Producto |
+| `movement_sequence` | BIGINT | No | Secuencia por comercio/sucursal/producto |
+| `movement_type` | TEXT | No | Código de evento de dominio controlado |
+| `quantity_delta_base` | NUMERIC(24,9) | No | Variación firmada en unidad base |
+| `quantity_before` | NUMERIC(24,9) | No | Snapshot del saldo físico previo |
+| `quantity_after` | NUMERIC(24,9) | No | Snapshot del saldo físico posterior |
+| `base_unit_id` | UUID | No | Unidad base snapshot/referenciada |
+| `source_domain` | TEXT | No | Dominio origen: compra, venta, ajuste, transferencia, devolución, producción u otro aprobado |
+| `source_id` | UUID | No | Identificador de documento/evento origen |
+| `source_line_id` | UUID | Sí | Renglón origen, si corresponde |
+| `idempotency_key` | TEXT | No | Clave única de operación confirmable |
+| `correlation_id` | UUID | No | Correlación entre efectos de una operación |
+| `reversal_of_movement_id` | UUID | Sí | Movimiento original compensado |
+| `occurred_at` | TIMESTAMPTZ | No | Instante de negocio declarado/snapshot validado |
+| `recorded_at` | TIMESTAMPTZ | No | Instante de confirmación del servidor |
+| `created_by_membership_id` | UUID | Sí | Actor humano, si corresponde |
+| `device_registration_id` | UUID | Sí | Dispositivo autorizado que originó la solicitud |
+| `reason_code` | TEXT | Sí | Motivo controlado cuando aplique |
+| `notes` | TEXT | Sí | Observación no sensible |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`.
+- UNIQUE `(business_id,idempotency_key)` para impedir duplicación de efectos por reintentos.
+- UNIQUE `(business_id,branch_id,product_id,movement_sequence)`.
+- FK compuestas a sucursal, producto, unidad base y membresía. La relación de dispositivo debe validar usuario/membresía/tenant según el esquema de dispositivos.
+- FK autorreferente tenant-safe para `reversal_of_movement_id`.
+- CHECK `quantity_delta_base <> 0`; `quantity_after = quantity_before + quantity_delta_base` dentro de la precisión almacenada.
+- La secuencia y snapshots antes/después los calcula el servidor dentro de la transacción; nunca se aceptan como autoridad desde Android/Web.
+- `source_domain/source_id/source_line_id` es una referencia polimórfica controlada por el backend. Como PostgreSQL no puede crear una FK genérica a múltiples dominios, cada adaptador de dominio valida la existencia y tenant del documento/renglón fuente antes de confirmar.
+- Un mismo renglón fuente no puede generar dos veces el mismo efecto lógico. Se impone idempotencia por clave y una restricción/índice de unicidad de origen según granularidad del adaptador.
+- Los movimientos de origen y su compensación quedan vinculados. Una compensación no elimina ni cambia el original.
+- No UPDATE/DELETE desde runtime. El servicio de dominio inserta el movimiento y actualiza el saldo en la misma transacción.
+- El snapshot de cantidad antes/después permite auditoría rápida; la verdad histórica sigue siendo la secuencia de movimientos.
+
+### 4.1 Tipos y signos de movimientos
+
+El catálogo de códigos se mantiene en backend con versión y validación por dominio. Como mínimo, se contemplan efectos asociados a:
+
+- Recepción de compra: incremento por cantidad físicamente recibida y aceptada.
+- Salida por venta/entrega: decremento por cantidad efectivamente vendida/entregada.
+- Devolución de cliente: incremento únicamente al confirmar recepción física de la mercadería en la sucursal receptora y en condición inventariable.
+- Devolución a proveedor: decremento al confirmar la salida física.
+- Ajuste positivo/negativo: diferencia de inventario autorizada y confirmada.
+- Despacho de transferencia: decremento en sucursal origen.
+- Recepción de transferencia: incremento en sucursal destino por cantidad efectivamente recibida.
+- Reversión/compensación: efecto opuesto vinculado al movimiento que se corrige.
+- Consumo/salida y entrada de producción: según el documento de producción y su confirmación.
+
+No se genera movimiento por presupuesto, pedido pendiente, compra no recibida, venta no confirmada, reserva, consulta, conteo aún no conciliado ni mercadería meramente despachada hacia otra sucursal como si ya hubiera sido recibida.
+
+## 5. Ajustes de inventario
+
+El ajuste es una operación de dominio con borrador editable y confirmación autorizada. No se permite editar directamente `inventory_balances`.
+
+### 5.1 Cabecera — `inventory_adjustments`
+
+**Ámbito:** B antes de confirmar; su confirmación produce eventos H/B.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `adjustment_number` | BIGINT | No | Numeración interna por sucursal |
+| `status` | TEXT | No | `draft`, `confirmed`, `cancelled` |
+| `reason_code` | TEXT | No | Motivo controlado |
+| `reason_detail` | TEXT | Sí | Explicación |
+| `created_by_membership_id` | UUID | No | Creador |
+| `approved_by_membership_id` | UUID | Sí | Aprobador requerido según permisos/política |
+| `confirmed_by_membership_id` | UUID | Sí | Actor que confirma |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `idempotency_key` | TEXT | No | Idempotencia de confirmación |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,adjustment_number)`; UNIQUE `(business_id,idempotency_key)`.
+- FK compuestas a sucursal y membresías.
+- CHECK de estados y coherencia de timestamps/aprobadores.
+- Solo borradores pueden modificarse o cancelarse. Confirmado es inmutable.
+- La confirmación exige permiso específico de ajuste; la aprobación separada se exige cuando la matriz de permisos o el umbral configurado lo requiera. El creador no puede aprobar su propio ajuste cuando se requiera doble control.
+- Cada renglón confirmado genera exactamente un movimiento de inventario y, cuando corresponda, un evento de costo en la misma transacción.
+- El ajuste no permite seleccionar libremente un costo arbitrario para modificar valuación: se aplica la política de costo vigente y se registra snapshot/razón.
+
+### 5.2 Detalle — `inventory_adjustment_items`
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `adjustment_id` | UUID | No | Cabecera |
+| `product_id` | UUID | No | Producto |
+| `base_unit_id` | UUID | No | Unidad base |
+| `system_quantity_snapshot` | NUMERIC(24,9) | No | Saldo físico observado al preparar/confirmar según modalidad |
+| `counted_quantity` | NUMERIC(24,9) | No | Cantidad física declarada |
+| `quantity_delta_base` | NUMERIC(24,9) | No | Diferencia calculada por servidor |
+| `cost_snapshot` | NUMERIC(20,6) | Sí | Costo aplicado al efecto |
+| `movement_id` | UUID | Sí | Movimiento generado al confirmar |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- FK tenant-safe a cabecera, producto, unidad y movimiento.
+- UNIQUE `(business_id,adjustment_id,product_id)` salvo que una futura regla aprobada requiera varias líneas separadas por lote/condición.
+- CHECK cantidades válidas; `quantity_delta_base = counted_quantity - system_quantity_snapshot` calculado/validado por servidor.
+- No permitir detalle de producto `tracks_stock=false`.
+- El saldo se vuelve a validar al confirmar bajo bloqueo. Si cambió desde el snapshot, la operación debe recalcular diferencia o pedir revisión explícita; nunca aplicar silenciosamente una diferencia obsoleta.
+- La diferencia cero no genera movimiento.
+
+## 6. Inventarios físicos y conteos
+
+El conteo físico registra observaciones; no altera stock hasta una conciliación confirmada. Debe permitir conteos completos o parciales, por categoría, ubicación o selección de productos, sin asumir que lo no contado equivale a cero.
+
+### 6.1 Sesión — `stock_counts`
+
+**Ámbito:** B. Cabecera mutable hasta cierre/conciliación.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `branch_id` | UUID | No | Sucursal |
+| `count_number` | BIGINT | No | Número por sucursal |
+| `count_type` | TEXT | No | `full`, `partial`, `cycle` |
+| `status` | TEXT | No | `draft`, `in_progress`, `submitted`, `reconciled`, `cancelled` |
+| `cutoff_at` | TIMESTAMPTZ | No | Corte lógico/temporal de referencia |
+| `snapshot_sequence` | BIGINT | Sí | Referencia de corte; la secuencia puede ser por producto y se conserva también en detalle |
+| `freeze_movements` | BOOLEAN | No | Si se congela operativamente el producto/sucursal durante el conteo |
+| `scope_definition` | JSONB | No | Criterio reproducible de alcance, no fuente de cantidades |
+| `created_by_membership_id` | UUID | No | Creador |
+| `submitted_by_membership_id` | UUID | Sí | Responsable de presentación |
+| `reconciled_by_membership_id` | UUID | Sí | Usuario que confirma conciliación |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `submitted_at` | TIMESTAMPTZ | Sí | Servidor |
+| `reconciled_at` | TIMESTAMPTZ | Sí | Servidor |
+| `idempotency_key` | TEXT | No | Idempotencia de conciliación |
+
+Restricciones:
+- PK `id`; UNIQUE tenant/ID; UNIQUE por comercio/sucursal/número e idempotency key.
+- FK compuestas a sucursal y membresías.
+- CHECK de estados y coherencia de fechas.
+- Solo una sesión activa incompatible puede congelar el mismo alcance/sucursal; la API serializa la apertura.
+- Si `freeze_movements=true`, el backend impide movimientos sobre el alcance congelado hasta liberar el conteo o establece una cola controlada. No se depende de la interfaz para bloquear.
+- Si no se congelan movimientos, el conteo debe reconciliar contra un corte consistente: movimientos posteriores al corte se consideran al calcular saldo esperado a la hora de confirmación o el conteo se somete a revisión. El método elegido debe quedar fijado en la sesión.
+- Conteos cancelados o abandonados no cambian inventario.
+
+### 6.2 Alcance y renglones — `stock_count_items`
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `stock_count_id` | UUID | No | Sesión |
+| `product_id` | UUID | No | Producto |
+| `base_unit_id` | UUID | No | Unidad base snapshot |
+| `system_quantity_at_cutoff` | NUMERIC(24,9) | No | Saldo esperado al corte |
+| `counted_quantity` | NUMERIC(24,9) | Sí | Conteo presentado |
+| `recount_quantity` | NUMERIC(24,9) | Sí | Recuento independiente opcional |
+| `counted_by_membership_id` | UUID | Sí | Responsable del conteo |
+| `recounted_by_membership_id` | UUID | Sí | Responsable del recuento |
+| `difference_quantity` | NUMERIC(24,9) | Sí | Diferencia calculada por servidor |
+| `movement_id` | UUID | Sí | Ajuste generado al conciliar |
+| `line_status` | TEXT | No | `pending`, `counted`, `recount_required`, `accepted`, `adjusted`, `excluded` |
+| `counted_at` | TIMESTAMPTZ | Sí | Servidor |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- UNIQUE `(business_id,stock_count_id,product_id)`.
+- FK tenant-safe a sesión, producto, unidad, membresías y movimiento.
+- El detalle solo contiene productos incluidos en el alcance. Ausencia de renglón significa no contado, nunca stock cero.
+- La cantidad contada no puede ser negativa salvo que el proceso de conteo permita documentar explícitamente un saldo negativo de sistema; la existencia física observada no puede ser menor que cero.
+- Si recuento difiere del primer conteo, queda conservado y se aplica la regla de aprobación/recuento configurada. No se sobrescribe el primer valor.
+- `difference_quantity` se calcula contra el saldo reconciliado al corte, no contra un valor de pantalla desactualizado.
+- La conciliación genera ajustes/movimientos compensatorios únicamente para renglones aceptados con diferencia distinta de cero.
+
+### 6.3 Conciliación y cierre
+
+- Presentar un conteo no altera stock.
+- La conciliación requiere permiso específico y, cuando corresponda, aprobación independiente según umbral/segregación de funciones.
+- El servidor vuelve a validar el corte, bloquea las filas de saldo afectadas en orden determinista y calcula diferencias.
+- La transacción crea el ajuste, sus detalles, los movimientos y eventos de costo requeridos, actualiza proyecciones y marca la sesión conciliada.
+- Todo se confirma o revierte; no puede quedar una parte del conteo aplicada.
+- Si no puede demostrarse una base temporal consistente por movimientos concurrentes, la conciliación queda en revisión y no afecta saldos.
+- Una sesión conciliada es inmutable. Correcciones posteriores requieren nuevo ajuste con referencia al conteo original.
+
+## 7. Transferencias entre sucursales
+
+Una transferencia es un documento entre dos sucursales del mismo comercio. El despacho reduce stock en origen; la recepción incrementa stock en destino. El tránsito es un estado cuantitativo separado, no stock de sucursal.
+
+### 7.1 Cabecera — `stock_transfers`
+
+**Ámbito:** B. Documento operativo.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `transfer_number` | BIGINT | No | Numeración interna del comercio |
+| `origin_branch_id` | UUID | No | Sucursal origen |
+| `destination_branch_id` | UUID | No | Sucursal destino |
+| `status` | TEXT | No | `draft`, `approved`, `in_transit`, `partially_received`, `received`, `discrepancy_review`, `closed`, `cancelled` |
+| `requested_by_membership_id` | UUID | No | Solicitante |
+| `approved_by_membership_id` | UUID | Sí | Aprobador |
+| `dispatched_by_membership_id` | UUID | Sí | Responsable de despacho |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+| `approved_at` | TIMESTAMPTZ | Sí | Servidor |
+| `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
+| `closed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `reason` | TEXT | Sí | Motivo |
+| `idempotency_key` | TEXT | No | Idempotencia de creación/confirmación según comando |
+| `correlation_id` | UUID | No | Correlación |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,transfer_number)`; unicidad idempotente por comando.
+- FK tenant-safe a ambas sucursales y membresías.
+- CHECK origen distinto de destino.
+- Ambos branch_id deben pertenecer al mismo business_id. El actor debe tener permisos y alcance para cada sucursal según la acción.
+- La transferencia no se despacha ni recibe offline en la primera versión; requiere conexión y validación server-side.
+- Solo el borrador puede editar renglones libremente. Aprobación, despacho, recepción y cierre son transiciones controladas y auditadas.
+- La cancelación solo es posible antes del despacho. Después del despacho, cualquier corrección se resuelve mediante recepción, diferencia y/o movimiento compensatorio; no se cancela el tránsito borrando efectos.
+
+### 7.2 Renglones — `stock_transfer_items`
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `transfer_id` | UUID | No | Cabecera |
+| `product_id` | UUID | No | Producto |
+| `base_unit_id` | UUID | No | Unidad base |
+| `requested_quantity` | NUMERIC(24,9) | No | Cantidad solicitada |
+| `approved_quantity` | NUMERIC(24,9) | No | Cantidad aprobada |
+| `dispatched_quantity` | NUMERIC(24,9) | No | Total despachado acumulado |
+| `received_quantity` | NUMERIC(24,9) | No | Total recibido acumulado |
+| `resolved_difference_quantity` | NUMERIC(24,9) | No | Cantidad resuelta como faltante/daño/pérdida |
+| `origin_unit_cost_snapshot` | NUMERIC(20,6) | Sí | Costo contable de origen al despacho |
+| `currency_code` | CHAR(3) | No | Moneda funcional |
+| `created_at` | TIMESTAMPTZ | No | Servidor |
+
+Restricciones:
+- UNIQUE `(business_id,transfer_id,product_id)` para una línea agregada por producto.
+- FK tenant-safe a transferencia, producto y unidad.
+- CHECK cantidades no negativas y `dispatched_quantity <= approved_quantity`.
+- `received_quantity + resolved_difference_quantity <= dispatched_quantity`; lo restante es tránsito pendiente.
+- El costo unitario snapshot se fija en el primer despacho y no se cambia en recepciones parciales.
+- La cantidad despachada no puede superar stock disponible si la política de stock lo bloquea; si permite stock negativo, se aplica la política de salida negativa y su costeo.
+- Un producto sin control de stock no se incluye en transferencia.
+
+### 7.3 Despachos — `stock_transfer_dispatches` y `stock_transfer_dispatch_items`
+
+**Cabecera `stock_transfer_dispatches` — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `dispatch_number INTEGER NOT NULL`.
+- `dispatched_at TIMESTAMPTZ NOT NULL`, `dispatched_by_membership_id UUID NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,dispatch_number)`, UNIQUE `(business_id,idempotency_key)`.
+- FK tenant-safe a transferencia y membresía.
+- Un despacho confirmado es inmutable.
+
+**Detalle `stock_transfer_dispatch_items` — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `dispatch_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
+- `quantity_dispatched NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `origin_unit_cost_snapshot NUMERIC(20,6) NULL`, `inventory_movement_id UUID NOT NULL`, `cost_event_id UUID NULL`.
+- `created_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a despacho, renglón, unidad y movimiento; FK a evento de costo cuando aplique.
+- CHECK cantidad positiva.
+- El movimiento de inventario origen es negativo; el tránsito aumenta por la misma cantidad. El evento de costo conserva el valor contable de origen.
+- El detalle y el movimiento se insertan atómicamente; no se despacha parcialmente un renglón sin registrar exactamente la cantidad efectiva.
+
+### 7.4 Recepciones parciales — `stock_transfer_receipts` y `stock_transfer_receipt_items`
+
+**Cabecera `stock_transfer_receipts` — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `receipt_number INTEGER NOT NULL`.
+- `received_at TIMESTAMPTZ NOT NULL`, `received_by_membership_id UUID NOT NULL`.
+- `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,receipt_number)`, UNIQUE `(business_id,idempotency_key)`.
+- FK tenant-safe a transferencia y membresía.
+- Cada recepción confirmada es inmutable; una transferencia admite varias recepciones parciales.
+
+**Detalle `stock_transfer_receipt_items` — ámbito H/B:**
+- `id UUID PK`, `business_id UUID NOT NULL`, `receipt_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
+- `quantity_received NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
+- `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a recepción, renglón, unidad, movimiento y evento de costo.
+- CHECK cantidad positiva.
+- Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.
+- La suma acumulada recibida por renglón no supera la cantidad despachada.
+- El ingreso destino conserva el costo unitario contable snapshot del origen, no el promedio anterior del destino. El evento de costo de destino y movimiento de inventario se confirman juntos.
+
+### 7.5 Diferencias — `stock_transfer_discrepancies`
+
+**Ámbito:** H/B. Registro inmutable de faltantes, daños, pérdidas u otras diferencias detectadas en despacho/recepción.
+
+Campos:
+- `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
+- `dispatch_item_id UUID NULL`, `receipt_item_id UUID NULL`.
+- `discrepancy_type TEXT NOT NULL`: código controlado (faltante, daño, pérdida u otro aprobado).
+- `quantity NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `detected_at TIMESTAMPTZ NOT NULL`, `detected_by_membership_id UUID NOT NULL`, `reason TEXT NOT NULL`.
+- `resolution_status TEXT NOT NULL`, `resolved_at TIMESTAMPTZ NULL`, `resolved_by_membership_id UUID NULL`, `resolution_code TEXT NULL`.
+- `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Restricciones y reglas:
+- FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
+- CHECK cantidad positiva y estados controlados.
+- Una diferencia no se resuelve simplemente reduciendo el tránsito de manera manual. La resolución debe producir una transición auditada: recepción posterior, reconocimiento de pérdida/daño, devolución a origen u otra acción expresamente soportada.
+- Solo al confirmar una resolución se reduce la cantidad pendiente en tránsito. La resolución contable genera el evento de costo/merma correspondiente según política aprobada.
+- Una diferencia detectada no debe contarse simultáneamente como recibida y como faltante.
+- Las discrepancias confirmadas son append-only; un error se corrige mediante evento de resolución compensatorio, no editando el registro original.
+
+### 7.6 Conciliación de cantidades en tránsito
+
+Por cada renglón de transferencia:
+
+`dispatched_quantity = received_quantity + resolved_difference_quantity + in_transit_quantity`
+
+Donde `in_transit_quantity` es derivado y no editable. Nunca puede ser negativa.
+
+- Despacho: reduce stock origen y aumenta tránsito en la misma transacción.
+- Recepción aceptada: reduce tránsito e incrementa stock destino.
+- Recepción parcial: solo descuenta del tránsito la cantidad recibida.
+- Diferencia abierta: permanece en tránsito hasta resolución; no ingresa al stock destino.
+- Resolución confirmada: reduce tránsito y genera la consecuencia física/contable documentada.
+- Cierre: exige tránsito cero y que todas las diferencias estén resueltas. No se permite cerrar con cantidades sin explicar.
+
+Los gastos de transferencia/flete y sus asignaciones permanecen en `stock_transfer_charges` y `stock_transfer_charge_allocations`, ya inventariadas en la matriz. No se incorporan automáticamente al costo de mercadería: solo cuando una decisión explícita de capitalización lo autorice y se conserve el criterio de prorrateo.
+
+## 8. Reservas y disponibilidad
+
+Las entidades `stock_reservations`, `stock_reservation_items` y `stock_reservation_events` ya están incluidas en la matriz maestra. Su diccionario físico detallado se cerrará junto con pedidos y ventas; mientras tanto rigen estas invariantes:
+
+- La reserva no es movimiento físico y no modifica `on_hand_quantity`.
+- La reserva activa incrementa `reserved_quantity` y reduce disponibilidad derivada.
+- La cantidad reservada se vincula a pedido, sucursal, producto y unidad base.
+- La suma de reservas activas no puede superar la política de disponibilidad, validada con bloqueo de saldo.
+- Renovación, consumo, liberación y expiración generan eventos idempotentes; los eventos históricos no se editan.
+- Al convertir un pedido a venta/entrega, la reserva se consume y el movimiento de salida se genera una sola vez en la misma operación lógica. La cantidad no se descuenta dos veces.
+- Cancelación/expiración libera reserva, no genera movimiento físico.
+- Una reserva vencida no se libera por el mero paso del reloj del dispositivo: un proceso de servidor confirma la expiración con hora de servidor.
+- Stock negativo y reserva son conceptos distintos. No se crea reserva negativa ni se usa una reserva para ocultar un faltante.
+
+## 9. Integración con costos
+
+El diccionario `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md` define `product_branch_cost_state`, `product_cost_events`, capas de costo provisional por stock negativo y sus regularizaciones. Este documento establece sus contratos de integración:
+
+1. Cada movimiento que afecte valuación debe tener un evento de costo asociado cuando corresponda. Los dos comparten tenant, sucursal, producto, origen, renglón e idempotencia/correlación.
+2. No todo movimiento genera necesariamente un impacto de costo; el servicio de dominio define la excepción y la documenta. Una reserva no genera evento de costo.
+3. Recepciones de compra generan movimiento positivo y evento `purchase_receipt`; ventas generan movimiento negativo y evento `sale_issue`; transferencia genera `transfer_out` en origen y `transfer_in` en destino; ajustes usan `adjustment`; compensaciones usan `reversal` o evento de ajuste específico según el dominio.
+4. Una transferencia conserva el costo contable de origen. El evento destino usa ese snapshot; no recalcula el costo al promedio previo de destino.
+5. Si una salida produce stock negativo bajo promedio ponderado, se conserva el último promedio válido y se crea la capa provisional vinculada al movimiento. Una recepción posterior regulariza las capas FIFO sin reescribir ventas ni movimientos.
+6. Las devoluciones solo afectan costo/stock al confirmarse físicamente y deben referenciar el documento original. Las reglas detalladas se completarán en los diccionarios de compras/ventas.
+7. Actualizar saldo físico, proyección de costo, eventos de costo y registros de regularización necesarios es una transacción indivisible. No se admite éxito parcial.
+8. El orden de bloqueo debe ser determinista (por tenant, sucursal y producto) para evitar deadlocks entre operaciones de varios productos.
+
+## 10. Stock negativo, mínimos y política de bloqueo
+
+- Por defecto, el comercio permite stock negativo con advertencia.
+- El comercio puede configurar el bloqueo de nuevas salidas cuando no exista disponibilidad suficiente.
+- El stock mínimo configurado en `product_branch_settings` es una advertencia de reposición; no bloquea una venta por sí mismo.
+- La política de stock insuficiente y su eventual excepción autorizada se valida en backend al confirmar la venta/entrega, no solo al preparar el carrito.
+- Si la política permite negativo, el movimiento se confirma y el saldo físico puede quedar bajo cero; se registra advertencia y se aplica costeo provisional cuando corresponda.
+- Si la política bloquea negativo, el backend serializa las salidas concurrentes y rechaza la operación completa si el saldo disponible resulta insuficiente. No crea venta confirmada, movimiento, cobro ni efectos parciales.
+- Una autorización excepcional para operar bajo bloqueo requiere permiso específico, justificación, actor y auditoría; no cambia la política general.
+- Los avisos de mínimo/stock insuficiente no sustituyen las reglas de autorización ni el control transaccional.
+
+## 11. Concurrencia, secuencias e idempotencia
+
+- Todas las mutaciones de saldo se ejecutan en el servidor dentro de transacciones.
+- Bloquear las filas de `inventory_balances` afectadas en orden determinista antes de calcular `quantity_before`, `quantity_after` y secuencia.
+- Si la fila no existe, crearla con inserción protegida por PK/UNIQUE y reintentar la transacción ante conflicto.
+- Una clave de idempotencia identifica un comando/efecto estable. Reintentar devuelve el resultado previo, no genera otro movimiento.
+- Las secuencias son por producto/sucursal, estrictamente crecientes y asignadas bajo bloqueo. No usar timestamps como orden único.
+- Un documento con múltiples productos confirma todos sus efectos en una transacción; ante una falla, se revierte todo.
+- Para transferencias se bloquean de forma determinista los saldos origen de todos los productos; para recepciones, los saldos destino. La cabecera y renglones también se bloquean durante acumulación de parciales.
+- Las cantidades recibidas, despachadas, reservadas y resueltas se calculan desde detalles confirmados/proyecciones reconciliables; no confiar en totales suministrados por cliente.
+- Las restricciones UNIQUE y CHECK complementan, pero no reemplazan, las validaciones transaccionales.
+- Un conflicto de concurrencia debe producir reintento seguro o respuesta explícita de revisión; nunca aceptar cantidades duplicadas ni descartar silenciosamente la operación.
+
+## 12. Offline y sincronización
+
+En la primera versión Android offline:
+- Se permite consultar productos, clientes, precios y stock sincronizados, mostrando fecha/hora de última sincronización y advertencia de antigüedad.
+- Se permite registrar ventas y cobros offline dentro de las reglas ya definidas. El movimiento de inventario definitivo se confirma en servidor al sincronizar, sujeto a autorización y política vigente. El dispositivo conserva snapshot de stock observado y política/versiones usadas.
+- No se permite crear/confirmar offline compras, recepciones, transferencias, ajustes, inventarios físicos ni canjes del Club.
+- Una venta offline con bloqueo de stock se revalida server-side al sincronizar. Si el stock vigente no alcanza, queda en conflicto/revisión y no se confirma parcialmente ni se generan efectos financieros/inventario.
+- Si se permite stock negativo, la venta puede procesarse conforme a esa regla, manteniendo snapshot offline y auditoría.
+- El orden de sincronización respeta dependencias de la cola y claves idempotentes; no se confía en la hora local para resolver autorización ni vencimientos.
+- La cola conserva operaciones pendientes y evidencia mínima si se revoca usuario/dispositivo o se suspende suscripción; el servidor decide su aceptación/rechazo conforme a reglas temporales ya acordadas.
+- Las consultas offline no alteran stock. Una lectura desactualizada nunca se presenta como saldo confirmado en tiempo real.
+
+## 13. Auditoría, RLS y privilegios
+
+- Entidades B solo son visibles para membresías activas con permiso y alcance a la sucursal. Una transferencia exige autorización tanto sobre origen como sobre destino según la acción.
+- Entidades H/B se leen con permiso de consulta de movimientos/inventario y alcance de la sucursal; escrituras solo mediante servicio de dominio autorizado.
+- RLS habilitado y forzado en todas las tablas tenant-scoped; `USING` y `WITH CHECK`; FK compuestas impiden cruces entre tenant.
+- El backend valida branch_id y alcance de membresía. No confiar en que RLS tenant por sí sola limite sucursales.
+- Runtime no puede actualizar/eliminar movimientos, recepciones, despachos, diferencias confirmadas ni eventos de conteo conciliado.
+- Las tablas operativas mutables admiten cambios solo en estados previos a confirmación y con permisos específicos.
+- Toda creación, aprobación, despacho, recepción, ajuste, conteo, conciliación, diferencia y reversión registra actor, fecha de servidor, motivo, correlación, dispositivo cuando aplique y resultado.
+- Las consultas/exportaciones sensibles de historial de inventario se auditan conforme a la política común.
+- No registrar secretos ni payloads innecesarios en eventos.
+
+## 14. Índices y restricciones de rendimiento
+
+Índices mínimos a materializar en el DDL:
+- `inventory_balances(business_id,branch_id,product_id)` como PK/índice de acceso.
+- `inventory_movements(business_id,branch_id,product_id,movement_sequence)` para historial ordenado.
+- `inventory_movements(business_id,source_domain,source_id,source_line_id)` para trazabilidad de origen, con unicidad parcial según el adaptador.
+- `inventory_movements(business_id,recorded_at)` y por sucursal/fecha para informes.
+- `inventory_adjustments(business_id,branch_id,status,created_at)`.
+- `stock_counts(business_id,branch_id,status,created_at)` y detalles por sesión/producto.
+- Transferencias por tenant/estado/fecha, origen/fecha y destino/fecha.
+- Despachos/recepciones por transferencia y secuencia.
+- Diferencias abiertas por tenant/transferencia/estado.
+- Reservas activas por tenant/sucursal/producto/estado/vencimiento.
+- Índices parciales para estados abiertos/activos cuando reduzcan el conjunto consultado.
+- Índices y FK deben respetar el orden de columnas tenant-safe usado en las restricciones únicas referenciadas.
+
+## 15. Pruebas de aceptación obligatorias
+
+1. Un movimiento de comercio A no puede referenciar producto, sucursal, usuario o documento de comercio B.
+2. Una membresía sin alcance a sucursal no puede consultar ni modificar su inventario.
+3. Un saldo reconstruido desde movimientos coincide con `inventory_balances`.
+4. La disponibilidad equivale a stock físico menos reservas activas; las reservas no cambian stock físico.
+5. Dos ventas concurrentes con bloqueo de stock no pueden consumir más disponibilidad que la permitida.
+6. Dos reintentos con la misma idempotency key generan un solo movimiento y un solo efecto de costo.
+7. Un movimiento confirmado no puede modificarse ni eliminarse con runtime ni administrador comercial.
+8. Un ajuste exige motivo, permiso y aprobación cuando corresponda; confirmarlo genera un solo movimiento.
+9. Un conteo presentado no cambia stock; conciliarlo aplica solo diferencias aceptadas, atómicamente.
+10. Productos no incluidos en conteo parcial no se consideran cantidad cero.
+11. Movimientos concurrentes durante conteo congelado son rechazados/encolados según política; sin congelamiento, la conciliación respeta el corte consistente.
+12. El despacho reduce origen y crea tránsito; no incrementa destino.
+13. Recepciones parciales incrementan destino solo por cantidad aceptada y reducen tránsito por igual cantidad.
+14. Una recepción duplicada no vuelve a incrementar stock.
+15. El tránsito nunca se muestra como disponible en origen ni destino.
+16. La suma recibida más diferencia resuelta nunca supera lo despachado; cierre exige tránsito cero.
+17. Una diferencia abierta no se descuenta de tránsito hasta su resolución confirmada.
+18. El costo transferido conserva snapshot de origen, aun si destino tiene promedio distinto.
+19. Una salida a stock negativo conserva el último promedio válido y genera capa provisional; recepción regulariza sin reescribir la salida.
+20. Stock mínimo genera advertencia y no bloqueo; la política explícita de stock insuficiente sí puede bloquear.
+21. Una operación offline no autorizada (compra, ajuste, transferencia, recepción o conteo) no puede confirmarse por sincronización.
+22. La revocación de membresía/dispositivo y la suspensión de suscripción se revalidan en servidor; las colas locales no se descartan.
+23. Una reversión crea efecto compensatorio vinculado y conserva ambos movimientos.
+24. Informes por sucursal y consolidados respetan alcance y no duplican tránsito como stock.
+
+## 16. Pendientes antes del DDL definitivo
+
+- Cerrar el diccionario físico completo de reservas junto con pedidos/ventas y sus transiciones de consumo/liberación.
+- Cerrar en compras y ventas los contratos de recepción, entrega, devoluciones y sus FK concretas a movimientos.
+- Definir umbrales y reglas de aprobación separada para ajustes y diferencias de conteo; el permiso específico y la auditoría son obligatorios.
+- Definir catálogo final de motivos de ajuste, condiciones de recepción y tipos de diferencia.
+- Definir política de congelamiento de movimientos durante inventarios físicos y tratamiento operativo de sucursales grandes.
+- Definir granularidad de numeración de transferencias, ajustes y conteos (se propone por sucursal para ajustes/conteos y por comercio para transferencias).
+- Definir retención/particionado del libro de movimientos y estrategia de reconstrucción para grandes volúmenes.
+- Convertir las reglas en DDL, triggers/servicios transaccionales, predicados RLS y pruebas automatizadas.
+- Verificar que todos los adaptadores de dominio enlacen movimiento y evento de costo en la misma transacción.
+
+**Estado real:** diseño físico preliminar. No existen tablas, movimientos, ajustes, conteos, transferencias, saldos ni políticas RLS implementados en NaturalGestion.

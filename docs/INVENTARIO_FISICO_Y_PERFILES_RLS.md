@@ -211,6 +211,17 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `sync_operations` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `sync_conflicts` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `audit_events` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `security_alerts` | X/T | X/T | Tenant obligatorio; consulta por permiso y alcance; atención solo por permiso específico; estado no se deriva de entregas. |
+| `security_alert_events` | H/T | H + ámbito indicado | Historial append-only; INSERT por servicio confiable; SELECT por permiso/alcance; UPDATE/DELETE ordinarios denegados. |
+| `security_alert_policies` | T | T | Administración solo por propietario/administradores con permiso; cambios generan nueva versión; tenant estricto. |
+| `security_alert_policy_versions` | H/T | H/T | Versiones inmutables; SELECT por administradores autorizados; creación/publicación por servicio/API autorizada; sin UPDATE/DELETE ordinarios. |
+| `security_alert_escalation_stages` | H/T | H/T | Hijas de versión inmutable; orden y plazos validados; sin ciclos ni edición histórica. |
+| `security_alert_recipient_assignments` | H/T | H/T | Asignaciones versionadas; validar tipo/referencia, membresía, rol/grupo, vigencia y sucursal; cambios auditados. |
+| `security_alert_escalation_runs` | H/T | H/T | Workers con tenant/política confiables; idempotencia y concurrencia; historial no editable por usuarios. |
+| `security_alert_escalation_recipients` | H/T | H/T | Snapshot de destinatarios resueltos; referencias tenant-safe; sin acceso a datos de otros usuarios fuera del propósito. |
+| `security_alert_configuration_incidents` | X/T | X/T | Solo propietario/administradores autorizados; apertura/resolución idempotente; no atiende alerta original. |
+| `security_alert_preventions` | X/T | X/T | Consulta por administradores responsables; resolución automática auditada; nuevo episodio ante recurrencia. |
+| `security_alert_prevention_events` | H/T | H/T | Historial append-only de episodios; INSERT por servicio confiable; sin UPDATE/DELETE ordinarios. |
 | `currency_definitions` | G | G | Lectura mínima autenticada según finalidad; escritura solo por proceso de plataforma/migración. Sin contexto tenant. |
 
 ## 5. Reglas especiales por familia

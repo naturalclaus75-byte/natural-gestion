@@ -239,15 +239,15 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
 | `subscription_plans` (formaliza `plans`) | G | `id`; código/versionado único | Catálogo global de prestaciones, límites, precio y vigencia; no duplicar `plans` |
-| `subscriptions` | T/control plataforma | `id` | Suscripción por comercio; historial y estado contractual autoritativo |
-| `subscription_periods` | H/T o control plataforma | `id`; no solapamiento por suscripción | Períodos mensuales, plan/precio/moneda/beneficios snapshot y vencimiento |
+| `subscriptions` | G/H plataforma (asociada a tenant) | `id`; una vigente por comercio | Estado contractual autoritativo en plano de control; `business_id` identifica el comercio pero no concede escritura/RLS tenant directa; proyección de consulta tenant-safe |
+| `subscription_periods` | G/H plataforma | `id`; no solapamiento por suscripción | Períodos mensuales, plan/precio/moneda/beneficios snapshot y vencimiento; acceso tenant mediante servicio/proyección |
 | `subscription_invoices` | G/H plataforma | `id`; referencia documental única | Cargos SaaS emitidos por la plataforma; no son documentos del tenant |
 | `subscription_payments` | G/H plataforma | `id`; idempotencia y referencia externa | Pagos recibidos por plataforma, confirmación y conciliación |
 | `subscription_payment_applications` | G/H plataforma | `id`; idempotencia | Aplicaciones parciales/total a facturas SaaS; sin ledger tenant |
-| `subscription_events` | H/T o G/H plataforma | `id`; append-only | Cambios de estado, gracia, suspensión, reactivación y cancelación |
-| `subscription_notices` | X/G o X/T | `id`; idempotencia por evento/destinatario/canal | Avisos; la entrega no cambia estado contractual |
-| `subscription_access_grants` | X/T | `id`; dispositivo/tenant/vigencia | Confirmación server-side para autorización y tolerancia offline 72 h |
-| `subscription_retention_jobs` | X/G | `id`; claim/idempotencia | Evaluación y ejecución de ventana postcancelación y cierre |
+| `subscription_events` | G/H plataforma | `id`; append-only | Historial contractual autoritativo; lectura limitada al comercio mediante servicio/proyección |
+| `subscription_notices` | G/X plataforma | `id`; idempotencia por evento/tenant/tipo | Intención/planificación del aviso SaaS; la entrega real se materializa en `notifications` y `notification_deliveries`, sin duplicar estado de proveedor/canal |
+| `subscription_access_grants` | G/X plataforma | `id`; dispositivo/tenant/vigencia | Grant emitido por plano de control; se entrega al dispositivo por API, sin lectura/escritura directa de tabla desde tenant |
+| `subscription_retention_jobs` | G/X plataforma | `id`; claim/idempotencia | Evaluación y ejecución de ventana postcancelación y cierre |
 | `subscription_retention_events` | H/G | `id`; append-only | Evidencia de exportación, bloqueo, conservación, anonimización y baja |
 | `subscription_adjustments` | G/H plataforma (opcional) | `id`; referencia contractual | Créditos/descuentos/notas de plataforma, si se aprueban |
 | `subscription_backup_jobs` | X/G (opcional) | `id`; reutilizar jobs comunes si existen | Seguimiento técnico de backups/restauraciones; no duplicar motor de jobs |
@@ -258,12 +258,14 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `report_exports` | X/T | `id` | FK tenant-safe a report_runs; artefacto privado, formato, hash/tamaño, estado, expiración/revocación y descarga reautorizada |
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
-| `notification_deliveries` | X/T | `id`; idempotencia por alerta/ejecución/destinatario/canal | Intentos, proveedor y estado; puede referenciar alerta y ejecución de escalamiento |
+| `notification_groups` | T | `id`; UNIQUE(`business_id,code`) | Grupos de destinatarios definidos por comercio para alertas/notificaciones; no son roles ni amplían permisos |
+| `notification_group_memberships` | T/H | `id`; una asignación vigente por grupo/membresía | Integrantes de grupo con vigencia/revocación; FK tenant-safe a grupo y membresía; solo miembros activos elegibles |
+| `notification_deliveries` | X/T + G/X plataforma | `id`; idempotencia por evento/destinatario/canal | Entregas tenant y avisos originados en plataforma; scope explícito, servicio confiable y separación de datos/credenciales del proveedor |
 | `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
 | `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |
 | `sync_conflicts` | X/T | `id` | Entidad, operación, motivo, revisión y resolución |
-| `audit_events` | H/T | `id` | Actor, tenant, sucursal opcional, entidad y acción |
+| `audit_events` | H/T + G/H plataforma | `id` | Libro append-only común; eventos tenant y eventos de plataforma con ámbito explícito, sin tenant ficticio |
 | `security_alerts` | X/T | `id`; idempotencia/deduplicación por tenant y regla | Alerta derivada, origen, severidad, estado de atención y política/versión aplicada |
 | `security_alert_events` | H/T | `id`; correlación por tenant | Historial append-only de creación, reclasificación, revisión, atención y transiciones |
 | `security_alert_policies` | T | `id`; clave por comercio/severidad | Política lógica de alertas y escalamiento por comercio |

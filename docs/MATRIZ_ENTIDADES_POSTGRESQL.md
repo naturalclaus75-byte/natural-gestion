@@ -597,3 +597,7 @@ Incluir en la revisión del modelo la configuración del intervalo de reiteraci�
 ## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
 
 Incluir en el modelo entidades/relaciones para políticas de reiteración por comercio y severidad, sus versiones/vigencias y la referencia desde alertas y ejecuciones a la política aplicada. Verificar que cada reiteración pueda reconstruirse con su intervalo configurado y que los cambios de política no modifiquen el historial. La reiteración se detiene solo por atención autorizada. No implica DDL ni implementación.
+
+## Decisión confirmada: asignaciones de destinatarios por etapa
+
+Incluir en la matriz conceptual la relación entre versión de política de escalamiento, etapa y asignaciones de destinatarios. Cada etapa admite múltiples destinatarios y puede combinar referencias tipadas a usuarios individuales, roles y grupos de usuarios. La relación debe conservar tenant/comercio, tipo y referencia del destinatario, y permitir vincular la resolución efectiva a cada ejecución para auditoría histórica. Verificar integridad referencial, aislamiento entre comercios, alcance de sucursales y cambios de membresía o roles. Esta matriz es conceptual y no constituye DDL ni implementación.

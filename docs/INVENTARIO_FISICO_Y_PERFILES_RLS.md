@@ -209,7 +209,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `notification_preferences` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `notification_groups` | T | T | Administración con permiso específico; FK tenant-safe; grupos no conceden permisos. |
 | `notification_group_memberships` | T/H | T/H | Asignaciones vigentes/revocadas con historial; validar que grupo y membresía pertenezcan al mismo tenant y que la membresía esté activa. |
-| `notification_deliveries` | X/T + G/X plataforma | X/T y G/X separados | Entregas tenant y avisos SaaS materializados por servicio confiable; scope explícito, destinatario validado, payload mínimo e idempotencia. |
+| `notification_deliveries` | X/T | X/T | Entregas tenant-scoped; los avisos SaaS se materializan por servicio en el tenant destinatario después de validar membresía y permisos; idempotencia por destinatario/canal. |
 | `business_device_registrations` | X/T | X/T | Vinculación tenant del dispositivo global; usuario y membresía autorizados; revocación y workers con contexto transaccional de tenant. |
 | `device_sync_cursors` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
 | `sync_operations` | X/T | X/T | Tenant obligatorio; usuario/actor/propósito y dispositivo validados; workers con contexto transaccional de tenant; payload mínimo. |
@@ -262,7 +262,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 - `report_runs` y `report_exports` heredan tenant, usuario solicitante y sucursales incluidas. La descarga vuelve a validar pertenencia y permisos; no basta con conocer el UUID o URL.
 - `notifications` y `notification_deliveries` mantienen scope explícito tenant o plataforma. Los avisos SaaS originados en plataforma se materializan para destinatarios del tenant mediante servicio confiable; las preferencias y grupos no amplían permisos.
 - `registered_devices`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` validan usuario, dispositivo registrado, tenant, sucursal y clave idempotente; payloads no deben poder introducir otro tenant.
-- `audit_events` es append-only, con acceso de lectura específico y auditoría de consultas sensibles. El runtime no puede modificar ni borrar eventos.
+- `audit_events` es append-only y admite H/T para eventos de comercio y G/H para eventos de plataforma; cada ámbito tiene roles de lectura separados. El runtime no puede modificar ni borrar eventos.
 
 ## 6. Integridad física obligatoria antes de las políticas
 
@@ -330,12 +330,12 @@ El detalle funcional y físico está en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTUR
 | Entidad | Ámbito de seguridad | Perfil RLS / autorización |
 |---|---|---|
 | `subscription_plans` | G plataforma | Lectura pública solo de campos publicables necesarios para alta/consulta; escritura exclusiva de plataforma/migración, con versionado. No exponer datos internos de precios/costos si no corresponden. |
-| `subscriptions`, `subscription_periods` | Control de plataforma + proyección T | El servicio de plataforma es autoridad de estado. Tenant solo consulta sus propios datos contractuales mediante membresía y permiso; ninguna escritura directa del tenant sobre estado/fechas. |
+| `subscriptions`, `subscription_periods` | G/H plataforma asociada a tenant | Plano de control autoritativo; `business_id` es referencia contractual. Tenant consulta por API/proyección y permiso; ninguna escritura directa ni RLS tenant sobre tablas de control. |
 | `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` | G/H plataforma con referencia tenant | Lectura del comercio limitada a sus documentos/pagos y permiso de facturación; INSERT/transiciones solo servicio de pagos/conciliación. Nunca consultar pagos de otros tenants. No almacenar datos de tarjeta ni secretos. |
-| `subscription_events` | H/G o H/T según plano de control | Append-only; lectura tenant filtrada por suscripción y permiso; inserción solo servicios confiables; UPDATE/DELETE denegados. |
-| `subscription_notices` | X plataforma/tenant | Acceso mínimo por destinatario/tenant; workers con trabajo confiable e idempotente; estados de entrega no modifican contrato. |
-| `subscription_access_grants` | X/T y dispositivo | Solo servicio confiable emite/revoca; lectura limitada al dispositivo/sesión vinculada; grants firmados, con expiración, sin secretos reutilizables. |
-| `subscription_retention_jobs`, `subscription_retention_events` | X/G y H/G | Fuera del runtime comercial; workers privilegiados aislados. Eventos append-only; tenant consulta únicamente resultados exportables que le correspondan. |
+| `subscription_events` | G/H plataforma | Append-only; transiciones por servicio; consulta tenant filtrada por API/proyección. UPDATE/DELETE denegados. |
+| `subscription_notices` | G/X plataforma | Registra intención/planificación de aviso; no duplica entrega. Servicio crea notificación tenant-scoped en `notifications`; `notification_deliveries` registra los canales e intentos. |
+| `subscription_access_grants` | G/X plataforma | Solo servicio confiable emite/revoca; grant firmado se entrega por API al dispositivo, sin lectura directa de tabla. |
+| `subscription_retention_jobs`, `subscription_retention_events`, `subscription_backup_jobs` | G/X y G/H plataforma | Fuera del runtime comercial; workers privilegiados aislados. Eventos append-only; reutilizar jobs comunes si existen. |
 | `subscription_backup_jobs` | X/G infraestructura | Fuera de RLS comercial y del runtime tenant; servicio de infraestructura separado, autorización privilegiada y auditoría. |
 
 **Reglas transversales:** la suscripción se valida server-side en cada escritura, worker y exportación. Suspensión/cancelación bloquea escrituras sin borrar datos ni colas offline. Restaurar un tenant no puede alterar otros tenants ni reactivar estado contractual revocado; el estado autoritativo se reconcilia desde el plano de control. Soporte comercial excepcional es just-in-time y auditado. No implica políticas RLS ejecutables.

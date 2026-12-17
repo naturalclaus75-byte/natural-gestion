@@ -29,7 +29,7 @@ Este documento define el maestro de catálogo compartido por comercio y las proy
 |---|---|---:|---|
 | `id` | UUID | No | PK |
 | `business_id` | UUID | No | Tenant |
-| `name` | TEXT | No | Nombre no vacío, normalizado para comparación |
+| `name` | TEXT | No | Nombre visible no vacío |\n| `name_normalized` | TEXT | No | Nombre normalizado por backend para unicidad/consulta |
 | `parent_id` | UUID | Sí | Categoría padre del mismo comercio |
 | `sort_order` | INTEGER | No | Orden de presentación, default 0 |
 | `active` | BOOLEAN | No | Default true |

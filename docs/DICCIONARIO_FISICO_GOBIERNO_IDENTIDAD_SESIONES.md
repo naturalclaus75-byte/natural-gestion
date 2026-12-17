@@ -53,7 +53,7 @@ Restricciones e invariantes:
 | `business_id` | UUID | No | Tenant |
 | `recipient_email_normalized` | TEXT | No | Email normalizado con la misma regla global |
 | `invited_user_id` | UUID | Sí | Se completa si la identidad ya existe y coincide |
-| `token_hash` | BYTEA | No | Hash criptográfico del token aleatorio; nunca token claro |
+| `token_hash` | BYTEA | No | Hash criptográfico del token aleatorio; nunca token claro |\n| `proposed_scope_mode` | TEXT | No | `all_branches` o `selected_branches` |
 | `status` | TEXT | No | `pending`, `accepted`, `revoked`, `expired`, `superseded` |
 | `invited_by_membership_id` | UUID | No | Membresía invitante |
 | `expires_at` | TIMESTAMPTZ | No | Vencimiento |

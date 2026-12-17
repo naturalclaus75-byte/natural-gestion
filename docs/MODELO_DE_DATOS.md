@@ -995,3 +995,12 @@ La alerta preventiva es distinta de la alerta crítica original y de la incidenc
 Las alertas preventivas por riesgo de pérdida de destinatarios deberán cerrarse automáticamente cuando una reevaluación de la configuración vigente confirme que el riesgo desapareció y la etapa vuelve a contar con destinatarios efectivos suficientes. La resolución conservará causa, versión de política, resultado de elegibilidad, destinatarios efectivos y timestamp de servidor; identificará al usuario responsable si la corrección fue humana, o el origen automático cuando corresponda.
 
 La resolución será idempotente, auditable y segura ante concurrencia. Si el riesgo reaparece, deberá registrarse un nuevo episodio o reapertura trazable sin borrar el historial anterior. Este estado es independiente de la alerta crítica original y de cualquier incidencia de configuración crítica. Esta aclaración es documental y no implica implementación.
+
+
+## Regla confirmada del modelo: operaciones offline y suspensión no conocida por el dispositivo
+
+El modelo deberá permitir reconstruir la decisión de sincronización de cada operación offline cuando la suspensión del comercio se hizo efectiva antes de que el dispositivo recibiera la notificación. Se conservarán, como mínimo, la hora declarada de creación, secuencia local, dispositivo, usuario, comercio, sucursal, última confirmación de suscripción conocida por el dispositivo, versión/identificador del estado comunicado, fecha/hora efectiva de suspensión y fecha/hora de recepción en servidor.
+
+La operación deberá registrar un resultado explícito de validación (aceptada, rechazada o pendiente de revisión), motivo, fecha/hora de decisión, versión de reglas aplicada y referencias a los eventos de suscripción y sincronización. Una fecha de origen validada anterior a la suspensión efectiva permite continuar las validaciones ordinarias; una fecha igual o posterior impide la confirmación comercial ordinaria. Si la evidencia temporal es insuficiente o contradictoria, se requiere revisión autorizada. La hora del dispositivo no constituye autoridad única.
+
+La recepción tardía de la suspensión no modifica su fecha efectiva ni extiende el plazo contractual. El esquema deberá preservar la operación original y permitir una resolución atómica e idempotente, sin efectos parciales ni borrado destructivo. La regla no modifica el máximo de 72 horas offline ni permite crear operaciones después de que el dispositivo recibió el bloqueo.

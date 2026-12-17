@@ -258,11 +258,13 @@ Esta es una regla funcional acordada; no significa que la sincronización ya est
 
 **Decisión confirmada para NaturalGestion:** las devoluciones se vincularán con la venta original y sus renglones, y podrán ser parciales o totales. El sistema impedirá devolver más unidades de las efectivamente vendidas, considerando devoluciones anteriores.
 
-La mercadería incrementará el stock únicamente cuando se confirme su recepción física. El movimiento se atribuirá a la sucursal receptora y quedará relacionado con la venta original. El reintegro al cliente se registrará como movimiento financiero separado, con su medio de devolución.
+La mercadería incrementará el stock únicamente cuando se confirme su recepción física. El movimiento se atribuirá a la sucursal receptora y quedará relacionado con la venta original.
+
+**El importe reconocido por la devolución quedará íntegramente como crédito a favor del mismo cliente para futuras compras dentro del mismo comercio. No se realizará reintegro en efectivo ni por el medio de pago original, y el crédito no será transferible a otro cliente ni retirable de caja.** El movimiento de crédito se registrará en el ledger de la cuenta corriente, vinculado a la devolución y a la venta original. Su aplicación futura respetará las reglas generales de créditos de clientes y conservará cualquier remanente no utilizado.
 
 Cuando la venta haya generado puntos del Club, se registrará el ajuste correspondiente en el ledger, considerando los puntos acreditados, consumidos y vencidos. No se eliminarán movimientos anteriores. Cada devolución conservará usuario, fecha/hora, sucursal, motivo y referencias al documento original.
 
-La confirmación de la devolución y sus efectos sobre inventario, finanzas y puntos deberán ser transaccionales. Las correcciones posteriores se harán mediante reversiones auditadas e idempotentes. Los detalles de tratamiento de puntos cuando el socio ya no tenga saldo suficiente, permisos y devoluciones originadas offline se resolverán en los casos de uso.
+La confirmación de la devolución y sus efectos sobre inventario, crédito del cliente y puntos deberán ser transaccionales. Las correcciones posteriores se harán mediante reversiones auditadas e idempotentes. Los detalles de tratamiento de puntos cuando el socio ya no tenga saldo suficiente, permisos y devoluciones originadas offline se resolverán en los casos de uso.
 
 Este acuerdo es una especificación funcional; no implica que el módulo de devoluciones esté implementado.
 
@@ -296,9 +298,9 @@ Este acuerdo es una especificación funcional; no implica que la funcionalidad e
 
 La aplicación podrá ser total o parcial. Cada aplicación identificará la venta, sucursal, usuario, fecha/hora e importe; el saldo disponible se reducirá como movimiento de cuenta corriente, sin alterar el cobro que originó el crédito. El sistema impedirá aplicaciones superiores al saldo disponible y doble consumo ante operaciones simultáneas mediante validación transaccional e idempotencia.
 
-El reintegro de dinero al cliente requerirá una operación específica y autorizada, vinculada al crédito original y al medio de devolución. Los movimientos confirmados se conservarán; las correcciones se realizarán mediante reversiones auditadas.
+Los créditos originados por devoluciones, anticipos y excedentes cobrados no serán reembolsables en dinero ni transferibles. Solo podrán aplicarse a futuras compras del mismo cliente y comercio. Las correcciones se realizarán mediante reversiones auditadas.
 
-La confirmación no amplía el alcance offline inicial: la creación, aplicación y reintegro de anticipos/saldos a favor offline quedan fuera de la primera versión y requerirán diseño y aprobación específica para una etapa posterior.
+La confirmación no amplía el alcance offline inicial: la creación y aplicación de anticipos/saldos a favor offline quedan fuera de la primera versión y requerirán diseño y aprobación específica para una etapa posterior.
 
 Esta es una regla funcional acordada; no significa que la cuenta corriente de anticipos y saldos a favor esté implementada.
 

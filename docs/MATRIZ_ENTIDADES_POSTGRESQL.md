@@ -145,6 +145,7 @@ La apertura requiere validación online y exclusividad server-side. Una sesión 
 | `loyalty_promotions` | T | `id` | Vigencias y reglas del comercio |
 
 La reversión de puntos ya gastados puede producir saldo negativo; futuras acreditaciones compensan primero esa deuda. Lotes vencidos no se reactivan. Canjes offline fuera de v1.
+La regla también aplica a devoluciones parciales o totales de ventas: primero se recuperan puntos aún disponibles de los lotes originales; la parte ya consumida y no recuperable se registra como saldo negativo/deuda, sin bloquear la devolución. Las acreditaciones futuras cancelan primero la deuda y solo el excedente crea un lote disponible nuevo. Lotes vencidos no se reactivan. La reversión debe referenciar devolución, venta, acreditación y lotes afectados.
 
 ## 8. Pedidos, catálogo y entregas
 

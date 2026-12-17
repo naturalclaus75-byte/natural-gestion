@@ -125,15 +125,26 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `purchase_returns` | B/H | `id` | Vinculada a compra y sucursal; parcial o total |
 | `purchase_return_items` | B/H | `id` | Salida física por cantidad aceptada y disponible; evento de costo vinculado |
 | `clients` | T | `id` | Ficha única por comercio, no por sucursal |
-| `sales` | B/H | `id`; UNIQUE idempotencia | Una sucursal; snapshots de cliente, precio, moneda y totales |
-| `sale_items` | B/H | `id` | Snapshot de producto/presentación, cantidad, costo y precio |
-| `sale_returns` | B/H | `id` | Devolución parcial/total vinculada a venta |
-| `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido menos devoluciones previas |
-| `receivables` | T/B | `id` | Obligación de cliente originada por venta/documento |
-| `receivable_payments` | B/H | `id` | Cobro con sucursal receptora, fecha y usuario |
-| `payment_components` | B/H | `id` | Suma de componentes = importe del cobro/pago |
-| `receivable_applications` | H/T | `id` | Aplicación a deuda; suma no supera saldo disponible ni obligación |
-| `customer_credit_ledger` | H/T | `id` | Anticipos, créditos, aplicaciones y reversiones compensatorias |
+| `sales` | B/H | `id`; UNIQUE idempotencia y número por sucursal | Documento interno de una sucursal; snapshots; confirmación atómica con inventario/costo y obligación |
+| `sale_items` | B/H | `id`; UNIQUE(`business_id,sale_id,line_number`) | Snapshot de producto/presentación, unidad, cantidad, costo, precio, descuentos e impuestos |
+| `sale_returns` | B/H | `id`; idempotencia única | Devolución parcial/total vinculada a venta; crédito del mismo cliente |
+| `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido; snapshots y disposición física |
+| `sale_item_tax_snapshots` | B/H | `id` | Snapshot administrativo de tasas/bases por renglón; no fiscal |
+| `sale_discount_allocations` | B/H | `id` | Asignación de descuentos por renglón mediante mayores restos |
+| `sale_return_receipts` | B/H | `id`; idempotencia única | Recepción física parcial; solo cantidad usable ingresa a stock |
+| `business_credit_policies` | T | `id`; una versión vigente por comercio | Límite, plazo, gracia y zona horaria general con vigencias |
+| `client_credit_settings` | T | `id`; una versión vigente por cliente | Override opcional de límite/plazo/gracia; NULL hereda |
+| `credit_policy_events` | H/T | `id`; idempotencia única | Historial append-only de políticas y overrides |
+| `credit_authorizations` | B/H | `id`; idempotencia única | Excepción puntual de límite/mora vinculada a una venta |
+| `payment_promises` | T | `id`; UNIQUE parcial cliente/comercio activo | Una promesa activa por cliente; no es pago ni reduce deuda |
+| `payment_promise_receivables` | H/T | `id`; UNIQUE promesa/obligación | Asociación sin efecto financiero; documentos del mismo cliente |
+| `payment_promise_events` | H/T | `id`; idempotencia única | Historial append-only; cambios/cancelación/cumplimiento/incumplimiento |
+| `account_statement_exports` | H/T | `id` | Snapshot de filtros, alcance, período y contenido exportado |
+| `receivables` | B/H | `id`; UNIQUE(`business_id,sale_id`) | Obligación por venta; sucursal de origen; cuenta consolidada por cliente/comercio |
+| `receivable_payments` | B/H | `id`; idempotencia única y número por sucursal | Cobro independiente, puede aplicarse a varias obligaciones; sucursal receptora |
+| `payment_components` | B/H | `id` | Componentes de cobros de clientes; suma exacta igual al cobro |
+| `receivable_applications` | B/H | `id`; idempotencia única | Aplicación pago-obligación; puede cruzar sucursales con permisos |
+| `customer_credit_ledger` | H/B | `id`; idempotencia única | Ledger append-only consolidado por cliente; origen/ejecución conserva sucursal |
 | `payables` | B | `id`; UNIQUE(`business_id,purchase_id`) | Obligación por documento financiero; cuenta corriente consolidada por proveedor/comercio |
 | `supplier_payments` | B/H | `id`; idempotencia única | Pago independiente; permite aplicar a varias obligaciones y generar crédito excedente |
 | `supplier_payment_components` | B/H | `id` | Medios de pago; suma igual al total; caja/fondos de sucursal pagadora |
@@ -144,7 +155,7 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `expense_allocations` | H/T | `id` | Distribución de gasto entre sucursales o costos sin duplicar gasto |
 | `acquisition_cost_allocations` | H/B | `id` | Asignación de flete/otros costos a recepción y productos |
 
-Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se almacenan como un booleano editable. La operatoria offline inicial excluye compras, recepciones, devoluciones, pagos a proveedores, anticipos y aplicaciones de créditos. El detalle físico de estos dominios se define en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md). La tabla `payment_components` corresponde al flujo de cobros de clientes; los pagos a proveedores usan `supplier_payment_components` para mantener FK concretas.
+Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se almacenan como un booleano editable. En v1 se permite registrar ventas y cobros asociados offline; compras, recepciones, devoluciones, anticipos, créditos, aplicaciones de crédito y excepciones de crédito son online only. El detalle físico de compras/proveedores se define en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md) y el de ventas/clientes/cobros en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md). La tabla `payment_components` corresponde al flujo de cobros de clientes; los pagos a proveedores usan `supplier_payment_components` para mantener FK concretas.
 
 ## 6. Cajas, fondos y conciliación
 

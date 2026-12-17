@@ -551,6 +551,8 @@ Conciliaciones obligatorias:
 - Las restricciones UNIQUE, CHECK y FK complementan las validaciones transaccionales; no las sustituyen.
 - Los errores de concurrencia generan reintento seguro o revisión explícita; nunca se descartan silenciosamente.
 
+**Contrato físico de caja y fondos:** [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md) define sesiones, cajas, ledger de efectivo/fondos y liquidaciones. Cada componente de pago a proveedor genera un único efecto en caja o cuenta de fondos; la aplicación a la obligación no genera otra salida.
+
 ## 21. Offline, caja y sincronización
 
 - Compras, recepciones, devoluciones a proveedores, pagos a proveedores, anticipos y aplicaciones de créditos son online-only en v1.

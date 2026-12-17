@@ -32,7 +32,7 @@
 | H — histórico | Tenant y sucursal del evento; lectura sensible requiere permiso y puede auditarse. | Solo operación de dominio validada, idempotente y transaccional. | Denegado para eventos confirmados; corrección por evento compensatorio. | Denegado en runtime, incluidos administradores comerciales. |
 | X — técnico | Tenant, usuario/propósito y alcance de sucursal cuando corresponda. | API/worker autorizado con identificador de trabajo validado y tenant resuelto en servidor. | Solo transiciones de estado previstas; conservar historial de intentos y resultados. | Según retención documentada y proceso técnico aislado; nunca por endpoint comercial ordinario. |
 
-**Diccionario físico comercial:** las estructuras de catálogo, unidades, presentaciones, precios y costos se detallan en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md).
+**Diccionarios físicos comerciales:** catálogo, unidades, presentaciones, precios y costos se detallan en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md); saldos, movimientos, ajustes, conteos, transferencias, tránsito y conciliación de inventario se detallan en [DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md).
 
 **Importante:** RLS no debe inferir permiso granular a partir de un UUID ni aceptar un `business_id` enviado libremente por web/Android. Los controles de sucursal y permiso se validan también en API; el predicado RLS de sucursal solo se incorpora cuando el contexto de sucursal sea confiable.
 
@@ -88,13 +88,18 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `price_history` | H/T | H/T | Eventos append-only de precios generales; lectura con permiso de historial y sin UPDATE/DELETE. |
 | `branch_price_history` | H/B | H/B | Eventos append-only de excepciones por sucursal; lectura con permiso y alcance de sucursal. |
 | `inventory_balances` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `inventory_movements` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `inventory_movements` | H/B | H + ámbito indicado | SELECT con permiso y sucursal autorizada; INSERT solo por operación de dominio transaccional; UPDATE/DELETE denegados. |
+| `inventory_adjustments` | B/H | B + H al confirmar | Borradores visibles por sucursal; confirmar requiere permiso de ajuste, motivo y aprobación si corresponde; confirmado inmutable. |
+| `inventory_adjustment_items` | B/H | B + H al confirmar | Detalle tenant/sucursal; diferencia calculada y saldo revalidado por servidor; movimiento enlazado al confirmar. |
+| `stock_counts` | B | B | Sesiones por sucursal; permisos de conteo/conciliación separados; cancelación solo antes de conciliar. |
+| `stock_count_items` | B | B + referencia H al conciliar | Conteos y recuentos por sesión; solo renglones aceptados generan ajustes; historial de conteo protegido. |
 | `stock_reservations` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `stock_reservation_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `stock_reservation_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_transfers` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `stock_transfer_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `stock_transfer_dispatches` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_dispatches` | H/B | H + ámbito indicado | SELECT con permiso y alcance sobre origen; INSERT por despacho transaccional; UPDATE/DELETE denegados. |
+| `stock_transfer_dispatch_items` | H/B | H + ámbito indicado | SELECT con permiso y alcance de origen; INSERT atómico con movimiento/costo; UPDATE/DELETE denegados. |
 | `stock_transfer_receipts` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_transfer_receipt_items` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_transfer_discrepancies` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |

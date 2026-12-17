@@ -42,7 +42,7 @@ Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - FK `(business_id,parent_id)` a `categories(business_id,id)`.
 - CHECK nombre no vacío y `parent_id IS NULL OR parent_id <> id`.
-- Índice único por comercio y nombre normalizado entre categorías no eliminadas; la política de duplicados de nombre bajo padres distintos debe quedar consistente en API e índice (se recomienda unicidad por `business_id,parent_id,name_normalized`).
+- Índices únicos parciales separados para categorías raíz (`parent_id IS NULL`) y categorías hijas (`parent_id IS NOT NULL`), usando `business_id,parent_id,name_normalized` y excluyendo bajas lógicas. Así no se depende del tratamiento de NULL de una restricción UNIQUE.
 - La API impide ciclos en la jerarquía y no permite asignar como padre una categoría eliminada.
 - Desactivar una categoría no desactiva ni elimina sus productos. La reasignación de productos es una operación separada y auditada.
 
@@ -304,7 +304,7 @@ Restricciones:
 - CHECK `unit_price >= 0`.
 - Solo existe una excepción efectiva por sucursal/producto/presentación y período de versión.
 - Resolver precio efectivo: excepción vigente de sucursal, si existe; en su defecto, precio general de la misma versión. Nunca modificar el precio general al cargar una excepción.
-- La versión publicada y sus excepciones son inmutables; correcciones mediante nueva versión/evento.
+- El contenido de versión y sus excepciones publicadas son inmutables; solo se permite fijar una vez el fin temporal de la versión anterior. Correcciones mediante nueva versión/evento.
 
 ## 13. Historial de cambios de precio — `price_history` y `branch_price_history`
 

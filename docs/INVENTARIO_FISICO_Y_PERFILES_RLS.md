@@ -146,15 +146,23 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `expense_allocations` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `acquisition_cost_allocations` | H/B | H + ámbito indicado | Capitalización solo con política explícita; evitar doble asignación; append-only y reversible. |
 | `cash_registers` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `cash_sessions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `cash_movements` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `cash_counts` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `internal_cash_transfers` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `cash_sessions` | B/H | B + H | Apertura online exclusiva por caja; lectura por sucursal; cierre pendiente bloquea nueva sesión; transiciones autorizadas. |
+| `cash_movements` | B/H | B + H | Ledger de efectivo; lectura por sucursal; inserción por operación validada; UPDATE/DELETE denegados; reversión compensatoria. |
+| `cash_session_events` | H/T | H + tenant | Eventos append-only; transición solo por servicio de dominio; UPDATE/DELETE denegados. |
+| `cash_session_closures` | B/H | B + H | Snapshot de cierre; acceso por sucursal; procesamiento idempotente; inmutable tras confirmar. |
+| `cash_count_items` | B/H | B + H | Detalle de arqueo; validar pertenencia a sesión/caja/sucursal; cierre inmutable. |
+| `internal_cash_transfer_events` | H/T | H + tenant y alcance origen/destino | Eventos append-only; requiere permiso de ambas sucursales; UPDATE/DELETE denegados. |
+| `fund_movements` | B/H o T/H | Alcance de fund_account_id | Acceso heredado de cuenta; movimientos append-only; no exponer cuenta business sin permiso consolidado. |
+| `fund_transfers` | T/B | Alcance de cuentas origen/destino | Operación requiere permiso sobre ambas cuentas; validación de mismo comercio/moneda. |
+| `cash_fund_transfers` | B/H | B + H | Requiere permiso sobre caja y cuenta destino/origen; despacho y confirmación separados. |
+| `expense_payment_components` | B/H | B + H | Permiso de pago de gasto; medios habilitados; componentes inmutables al confirmar. |
+| `cash_counts` | B/H | B + H | Arqueos por sesión; borrador según permiso; enviados/cerrados inmutables; ajuste por movimiento separado. |
+| `internal_cash_transfers` | B/H | B + H | Acceso requiere permiso sobre origen y destino; despacho/recepción separados; ledger compensatorio. |
 | `payment_methods` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `branch_payment_methods` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `fund_accounts` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
-| `settlements` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
-| `settlement_items` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `fund_accounts` | T/B | T o B por fila | account_scope business/branch obligatorio; branch_id coherente con alcance; acceso consolidado requiere permiso específico. |
+| `settlements` | T/B | T o B por fila | Cuenta de operador y alcance explícito; lectura por sucursal/permiso consolidado; conciliación con permiso específico. |
+| `settlement_items` | T/B | T o B por fila | Validar alcance de cuenta y componentes incluidos; unicidad para evitar doble liquidación. |
 | `settlement_adjustments` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `loyalty_programs` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `loyalty_memberships` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -288,3 +296,6 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad y el pri
 
 
 **Diccionario físico de ventas, clientes, cobros y cuentas corrientes:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
+
+
+**Diccionario físico de cajas, fondos, arqueos y liquidaciones:** [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).

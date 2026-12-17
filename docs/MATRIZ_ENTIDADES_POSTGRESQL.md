@@ -248,9 +248,9 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `subscription_notices` | G/X plataforma | `id`; idempotencia por evento/tenant/tipo | Intención/planificación del aviso SaaS; la entrega real se materializa en `notifications` y `notification_deliveries`, sin duplicar estado de proveedor/canal |
 | `subscription_access_grants` | G/X plataforma | `id`; dispositivo/tenant/vigencia | Grant emitido por plano de control; se entrega al dispositivo por API, sin lectura/escritura directa de tabla desde tenant |
 | `subscription_retention_jobs` | G/X plataforma | `id`; claim/idempotencia | Evaluación y ejecución de ventana postcancelación y cierre |
-| `subscription_retention_events` | H/G | `id`; append-only | Evidencia de exportación, bloqueo, conservación, anonimización y baja |
+| `subscription_retention_events` | G/H plataforma | `id`; append-only | Evidencia de exportación, bloqueo, conservación, anonimización y baja |
 | `subscription_adjustments` | G/H plataforma (opcional) | `id`; referencia contractual | Créditos/descuentos/notas de plataforma, si se aprueban |
-| `subscription_backup_jobs` | X/G (opcional) | `id`; reutilizar jobs comunes si existen | Seguimiento técnico de backups/restauraciones; no duplicar motor de jobs |
+| `subscription_backup_jobs` | G/X (opcional) | `id`; reutilizar jobs comunes si existen | Seguimiento técnico de backups/restauraciones; no duplicar motor de jobs |
 | `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
 | `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
 | `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |

@@ -481,3 +481,7 @@ La arquitectura deberá resolver la política de reiteración según el comercio
 ## Decisión confirmada: resolución de destinatarios por etapa
 
 La arquitectura de alertas deberá resolver destinatarios de forma independiente para cada etapa de escalamiento. Una etapa podrá dirigirse a usuarios concretos, roles, grupos o una combinación de estos. El servicio de resolución deberá comprobar pertenencia al comercio, vigencia de las asignaciones y alcance/permisos aplicables, y generar una instantánea trazable de los destinatarios efectivos de cada ejecución para preservar la historia aunque luego cambien usuarios, roles o grupos. La configuración y sus modificaciones serán versionadas y auditadas. Esta definición no implica que el servicio esté implementado.
+
+## Decisión confirmada: deduplicación en la resolución de destinatarios
+
+El componente de resolución de destinatarios consolidará las coincidencias por identidad de usuario dentro de cada ejecución de etapa. Si el mismo usuario pertenece a varios roles/grupos o además está asignado individualmente, se generará una sola entrega por canal, conservando las fuentes de inclusión para auditoría. La deduplicación será por ejecución de etapa y canal; no impedirá que el usuario reciba notificaciones correspondientes a otras etapas o alertas distintas. Los reintentos deberán reutilizar la misma identidad idempotente de entrega.

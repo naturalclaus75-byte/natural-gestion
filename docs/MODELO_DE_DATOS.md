@@ -948,3 +948,7 @@ El modelo deberá permitir configurar intervalos de reiteración por comercio y 
 ## Decisión confirmada: destinatarios mixtos e independientes por etapa de escalamiento
 
 El modelo deberá representar destinatarios asociados a cada etapa de una política de escalamiento, permitiendo múltiples asignaciones por etapa y la combinación de usuarios individuales, roles y grupos de usuarios. Las asignaciones deberán mantener el tipo de destinatario y su referencia, estar vinculadas al comercio y a la versión de política correspondiente, y permitir reconstruir qué destinatarios se resolvieron para cada ejecución histórica. No se asumirá una lista global común a todas las etapas. La integridad referencial, el alcance por sucursal cuando corresponda y la vigencia de membresías/roles/grupos deberán validarse al configurar y ejecutar la política. Definición documental; no constituye DDL ni implementación.
+
+## Decisión confirmada: identidad efectiva y deduplicación de destinatarios
+
+El modelo deberá permitir que varias asignaciones tipadas (usuario, rol o grupo) resuelvan al mismo usuario y consolidar ese usuario en un único destinatario efectivo por ejecución de etapa y canal. Se conservará la relación de procedencia entre el destinatario efectivo y todas las asignaciones que lo incluyeron, para trazabilidad, sin duplicar entregas. La clave de deduplicación deberá considerar comercio, ejecución/etapa, usuario efectivo y canal; los reintentos deberán ser idempotentes. Definición documental; no constituye DDL ni implementación.

@@ -267,7 +267,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 - `subscription_plans` y `currency_definitions` son catálogos G. Suscripciones, períodos, pagos y eventos SaaS pertenecen al plano de control de plataforma (G/H) y se consultan desde el tenant mediante proyección/API; no son ledgers del comercio.
 - `stored_files` debe tener tenant propietario, metadatos de entidad y autorización. Storage privado y URL firmada breve; validar permiso en emisión y descarga, no confiar solo en prefijo/ruta del objeto.
 - `report_runs` y `report_exports` heredan tenant, usuario solicitante y sucursales incluidas. La descarga vuelve a validar pertenencia y permisos; no basta con conocer el UUID o URL.
-- `notifications` y `notification_deliveries` mantienen scope explícito tenant o plataforma. Los avisos SaaS originados en plataforma se materializan para destinatarios del tenant mediante servicio confiable; las preferencias y grupos no amplían permisos.
+- `notifications` y `notification_deliveries` son X/T y quedan asociadas al tenant destinatario. Los avisos SaaS se originan en `subscription_notices` G/X y se materializan en el tenant mediante servicio confiable; las preferencias y grupos no amplían permisos.
 - `registered_devices`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` validan usuario, dispositivo registrado, tenant, sucursal y clave idempotente; payloads no deben poder introducir otro tenant.
 - `audit_events` es append-only y admite H/T para eventos de comercio y G/H para eventos de plataforma; cada ámbito tiene roles de lectura separados. El runtime no puede modificar ni borrar eventos.
 
@@ -342,7 +342,8 @@ El detalle funcional y físico está en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTUR
 | `subscription_events` | G/H plataforma | Append-only; transiciones por servicio; consulta tenant filtrada por API/proyección. UPDATE/DELETE denegados. |
 | `subscription_notices` | G/X plataforma | Registra intención/planificación de aviso; no duplica entrega. Servicio crea notificación tenant-scoped en `notifications`; `notification_deliveries` registra los canales e intentos. |
 | `subscription_access_grants` | G/X plataforma | Solo servicio confiable emite/revoca; grant firmado se entrega por API al dispositivo, sin lectura directa de tabla. |
-| `subscription_retention_jobs`, `subscription_retention_events`, `subscription_backup_jobs` | G/X y G/H plataforma | Fuera del runtime comercial; workers privilegiados aislados. Eventos append-only; reutilizar jobs comunes si existen. |
+| `subscription_retention_jobs` | G/X plataforma | G/X plataforma | Evaluación/ejecución de retención postcancelación; worker aislado e idempotente. |
+| `subscription_retention_events` | G/H plataforma | G/H plataforma | Historial append-only de exportación, bloqueo, conservación y baja. |
 | `subscription_backup_jobs` | G/X plataforma opcional | G/X plataforma | Solo si no existe un motor de jobs de infraestructura reutilizable; autorización privilegiada y auditoría. |
 
 **Reglas transversales:** la suscripción se valida server-side en cada escritura, worker y exportación. Suspensión/cancelación bloquea escrituras sin borrar datos ni colas offline. Restaurar un tenant no puede alterar otros tenants ni reactivar estado contractual revocado; el estado autoritativo se reconcilia desde el plano de control. Soporte comercial excepcional es just-in-time y auditado. No implica políticas RLS ejecutables.

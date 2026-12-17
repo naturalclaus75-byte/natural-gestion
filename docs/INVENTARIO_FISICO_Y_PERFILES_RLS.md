@@ -332,18 +332,8 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad y el pri
 
 ## Perfil complementario: suscripciones, facturación SaaS y continuidad
 
-El detalle funcional y físico está en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Aplican estos perfiles:
+El perfil entidad por entidad se encuentra en la sección 4 de este inventario y se desarrolla en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Las entidades de suscripción, períodos, facturación, pagos, aplicaciones y eventos son G/H del plano de control de plataforma; avisos, grants y jobs son G/X. El comercio consulta una proyección mediante API y nunca modifica el estado contractual ni accede directamente a las tablas de control.
 
-| Entidad | Ámbito de seguridad | Perfil RLS / autorización |
-|---|---|---|
-| `subscription_plans` | G plataforma | Lectura pública solo de campos publicables necesarios para alta/consulta; escritura exclusiva de plataforma/migración, con versionado. No exponer datos internos de precios/costos si no corresponden. |
-| `subscriptions`, `subscription_periods` | G/H plataforma asociada a tenant | Plano de control autoritativo; `business_id` es referencia contractual. Tenant consulta por API/proyección y permiso; ninguna escritura directa ni RLS tenant sobre tablas de control. |
-| `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` | G/H plataforma con referencia tenant | Lectura del comercio limitada a sus documentos/pagos y permiso de facturación; INSERT/transiciones solo servicio de pagos/conciliación. Nunca consultar pagos de otros tenants. No almacenar datos de tarjeta ni secretos. |
-| `subscription_events` | G/H plataforma | Append-only; transiciones por servicio; consulta tenant filtrada por API/proyección. UPDATE/DELETE denegados. |
-| `subscription_notices` | G/X plataforma | Registra intención/planificación de aviso; no duplica entrega. Servicio crea notificación tenant-scoped en `notifications`; `notification_deliveries` registra los canales e intentos. |
-| `subscription_access_grants` | G/X plataforma | Solo servicio confiable emite/revoca; grant firmado se entrega por API al dispositivo, sin lectura directa de tabla. |
-| `subscription_retention_jobs` | G/X plataforma | G/X plataforma | Evaluación/ejecución de retención postcancelación; worker aislado e idempotente. |
-| `subscription_retention_events` | G/H plataforma | G/H plataforma | Historial append-only de exportación, bloqueo, conservación y baja. |
-| `subscription_backup_jobs` | G/X plataforma opcional | G/X plataforma | Solo si no existe un motor de jobs de infraestructura reutilizable; autorización privilegiada y auditoría. |
+Los avisos SaaS se planifican en `subscription_notices` y se materializan como notificaciones tenant-scoped para miembros autorizados. `notifications` y `notification_deliveries` permanecen X/T y no duplican el ledger de avisos de plataforma. `audit_events` admite H/T y G/H con roles separados. La tolerancia offline de 72 horas no extiende la vigencia contractual. La suspensión/cancelación bloquea escrituras sin borrar datos ni colas; restaurar un tenant no reactiva suscripción ni permisos revocados.
 
-**Reglas transversales:** la suscripción se valida server-side en cada escritura, worker y exportación. Suspensión/cancelación bloquea escrituras sin borrar datos ni colas offline. Restaurar un tenant no puede alterar otros tenants ni reactivar estado contractual revocado; el estado autoritativo se reconcilia desde el plano de control. Soporte comercial excepcional es just-in-time y auditado. No implica políticas RLS ejecutables.
+Esta clasificación es documental; no implica RLS SQL, servicios ni procesos implementados.

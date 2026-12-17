@@ -50,7 +50,7 @@ Cada permiso tendrá un código estable, descripción, dominio, acción y, cuand
 | Stock e inventario | consultar; contar; ajustar; aprobar ajustes; transferir; despachar; recibir transferencias |
 | Caja y gastos | consultar; abrir/cerrar; registrar ingreso/retiro manual; arquear; revisar diferencias; aprobar ajustes; transferir efectivo/fondos; administrar cuentas/medios; administrar y pagar gastos; conciliar liquidaciones; solicitar/aprobar reapertura; exportar |
 | Club de Beneficios | consultar socios/saldo/movimientos; administrar reglas y recompensas; alta/activación/baja lógica de socios; acreditar manualmente con permiso especial; canjear online; revertir canjes/puntos; consultar próximos vencimientos; exportar historial autorizado |
-| Informes y exportaciones | consultar cada informe; consultar datos consolidados; exportar PDF/Excel; generar/compartir documentos |
+| Informes y exportaciones | consultar cada informe/código; consultar datos consolidados; exportar por informe y formato; descargar artefactos; acceder a columnas sensibles (costos/márgenes, datos personales, cuenta corriente, fondos, Club y auditoría) según permiso específico |
 | Importaciones | preparar; validar; confirmar importación |
 | Catálogo público | configurar; publicar/despublicar; consultar pedidos recibidos; aceptar/rechazar; preparar/entregar |
 | Notificaciones | consultar; configurar preferencias/canales; aprobar envíos; administrar destinatarios |
@@ -88,6 +88,14 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Aprobar individualmente envíos de estados de cuenta y recordatorios por WhatsApp.
 
 Una excepción comercial se autoriza para una operación concreta, queda vinculada a ella y se audita. No cambia la configuración general ni concede permiso permanente. Las acciones que requieren autorización online no podrán considerarse aprobadas por un dispositivo offline.
+
+### Precisiones de permisos para informes
+
+- El permiso de consulta se evalúa por código/familia de informe y no concede exportación.
+- La exportación y la descarga son acciones diferenciadas; cada una requiere autorización específica vigente.
+- El alcance consolidado exige permiso explícito y autorización sobre todas las sucursales incluidas.
+- Las columnas de costos, márgenes, datos de contacto, cuenta corriente, fondos, Club y auditoría requieren permisos de lectura sensibles del dominio correspondiente; el permiso general de informes no los sustituye.
+- El permiso de auditoría no concede acceso a los documentos comerciales subyacentes.
 
 ## 5. Separación entre consulta, exportación y administración
 

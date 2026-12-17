@@ -79,8 +79,12 @@ La siguiente matriz establece el comportamiento esperado. La política concreta 
 | Pedidos web, eventos, propuestas, entregas y cargos | T/B/H | Tenant; sucursal de cumplimiento y permisos | API valida pedido, comercio y sucursal | Solo transiciones explícitas; eventos históricos append-only | No borrar pedidos aceptados ni entregas confirmadas |
 | Recetas, combos y sus componentes | T | Tenant | Permiso de catálogo/producción | Versionar cambios para no reescribir historia | Desactivar; no borrar si hay operaciones |
 | Órdenes, consumos y salidas de producción | B/H | Tenant y sucursal autorizada | Flujo de producción atómico | Solo transiciones permitidas | Prohibido para producción confirmada |
-| `plans` | G | Catálogo global de solo lectura | Solo plataforma/migración | Solo plataforma/migración | Solo plataforma/migración |
-| Suscripciones, eventos, pagos y avisos | T/H/X | Tenant; datos de facturación solo a usuarios autorizados | Servicio SaaS/proveedor con tenant explícito y correlación | Cambios de estado por servicio autorizado; eventos append-only | No borrar eventos/pagos; retención legal y contractual |
+| `subscription_plans` | G | Campos publicables mínimos | Solo plataforma/migración | Solo plataforma/migración con nueva versión | Solo plataforma/migración |
+| Suscripciones y períodos SaaS | G/H plataforma asociada a tenant | Servicio/proyección: solo datos del propio comercio y permiso contractual | Solo servicio de plataforma | Solo servicio de plataforma; eventos de transición append-only | No borrar historial contractual ni documentos sujetos a conservación |
+| Facturas, pagos y aplicaciones SaaS | G/H plataforma | Propio comercio mediante API y permiso de facturación | Servicio de pagos/conciliación; webhook verificado e idempotente | Compensaciones/ajustes controlados; no editar pagos confirmados | Según retención legal/contable de plataforma |
+| Avisos y grants SaaS | G/X plataforma | Estado propio por API; grants no consultables como tabla | Servicio confiable | Revocación/actualización solo servicio | Retención técnica/contractual; sin secretos |
+| Grupos de notificación | T/H | Tenant y permiso de administración de grupos | API autorizada; FK tenant-safe | Cambios auditados; revocación de membresía | Conservar historial de asignación |
+| Entregas de notificaciones | X/T o G/X plataforma | Destinatario y scope autorizado | Servicio confiable con tenant/origen validado | Worker idempotente actualiza resultado por canal | No borrar evidencia de entregas relevantes |
 | Importaciones y filas de importación | X/T | Tenant y usuario autorizado; payloads minimizados | API/worker asociado al tenant y usuario iniciador | Estado de proceso por worker autorizado; conservar resultados | Purga solo al vencer retención y sin referencias legales/auditables |
 | `stored_files`, medios y adjuntos | T | Metadatos tenant; objeto solo con autorización y vínculo vigente | API valida tenant, tipo, tamaño, propietario y entidad asociada | Metadatos/versiones por flujo autorizado | Eliminar objeto solo tras política de retención y verificación de referencias |
 | Informes, ejecuciones y exportaciones | X/T | Tenant; API aplica permiso y alcance exacto de sucursales | Generador de informes con contexto del solicitante | Estado de proceso por worker; parámetros/resultados históricos no se reescriben | Artefactos temporales al vencer retención; auditoría de generación permanece |
@@ -132,7 +136,7 @@ La siguiente matriz establece el comportamiento esperado. La política concreta 
 
 ## 6. Tablas globales y datos compartidos
 
-- `users`, `permissions`, `plans` y catálogos globales no llevan `business_id` si su alcance es realmente global.
+- `users`, `permissions`, `subscription_plans` y catálogos globales no llevan `business_id` si su alcance es realmente global. Los registros de plano de control SaaS pueden llevar `business_id` como referencia contractual, pero no se convierten por ello en tablas tenant-owned ni admiten acceso directo del cliente.
 - La identidad global no otorga acceso a ningún comercio: cada acceso comercial requiere membresía independiente y vigente.
 - `units_of_measure` debe resolverse físicamente como catálogo global inmutable o catálogo propio del tenant; no mezclar ambos alcances en una misma política ambigua.
 - Las membresías son tenant-scoped aunque apunten a una identidad global.

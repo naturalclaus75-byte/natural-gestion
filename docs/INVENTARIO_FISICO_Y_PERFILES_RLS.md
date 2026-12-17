@@ -66,7 +66,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `business_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `categories` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `unit_definitions` | G | G | Catálogo canónico global; lectura mínima; escritura solo plataforma/migración. |\n| `units_of_measure` | T | T | Unidades estándar instanciadas o personalizadas por comercio; RLS tenant y permiso de catálogo. |
+| `unit_definitions` | G | G | Catálogo canónico global; lectura mínima; escritura solo plataforma/migración. |
+| `units_of_measure` | T | T | Unidades estándar instanciadas o personalizadas por comercio; RLS tenant y permiso de catálogo. |
 | `unit_conversions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `products` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `product_branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
@@ -74,10 +75,16 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `costing_policies` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `costing_policy_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `product_branch_cost_state` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |\n| `negative_stock_cost_layers` | H/B | H/B | Capas provisionales append-only con saldo remanente consumido transaccionalmente; sin borrado. |\n| `negative_stock_cost_regularizations` | H/B | H/B | Regularizaciones idempotentes vinculadas a recepciones; escritura solo por servicio de costeo. |\n| `negative_stock_cost_regularization_items` | H/B | H/B | Detalle de consumo de capas; sin UPDATE/DELETE; límites bloqueados en transacción. |
+| `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `negative_stock_cost_layers` | H/B | H/B | Capas provisionales append-only con saldo remanente consumido transaccionalmente; sin borrado. |
+| `negative_stock_cost_regularizations` | H/B | H/B | Regularizaciones idempotentes vinculadas a recepciones; escritura solo por servicio de costeo. |
+| `negative_stock_cost_regularization_items` | H/B | H/B | Detalle de consumo de capas; sin UPDATE/DELETE; límites bloqueados en transacción. |
 | `price_lists` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `price_list_versions` | H/T | H/T | Versiones publicadas inmutables; publicación transaccional con permiso especial. |\n| `product_prices` | T | T | Precio general por versión/producto/presentación; inmutable al publicar. |\n| `branch_product_prices` | B | B | Excepción por sucursal y versión; validar alcance y permiso específico. |
-| `price_history` | H/T | H/T | Eventos append-only de precios generales; lectura con permiso de historial y sin UPDATE/DELETE. |\n| `branch_price_history` | H/B | H/B | Eventos append-only de excepciones por sucursal; lectura con permiso y alcance de sucursal. |
+| `price_list_versions` | H/T | H/T | Versiones publicadas inmutables; publicación transaccional con permiso especial. |
+| `product_prices` | T | T | Precio general por versión/producto/presentación; inmutable al publicar. |
+| `branch_product_prices` | B | B | Excepción por sucursal y versión; validar alcance y permiso específico. |
+| `price_history` | H/T | H/T | Eventos append-only de precios generales; lectura con permiso de historial y sin UPDATE/DELETE. |
+| `branch_price_history` | H/B | H/B | Eventos append-only de excepciones por sucursal; lectura con permiso y alcance de sucursal. |
 | `inventory_balances` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `inventory_movements` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_reservations` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |

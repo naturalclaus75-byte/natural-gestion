@@ -68,6 +68,7 @@ Consultar:
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
+- [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Segunda auditoría cruzada del modelo PostgreSQL](docs/SEGUNDA_AUDITORIA_MODELO_POSTGRESQL.md)
 - [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)

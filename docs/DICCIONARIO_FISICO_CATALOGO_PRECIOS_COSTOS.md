@@ -131,9 +131,9 @@ Restricciones:
 | `business_id` | UUID | No | Tenant |
 | `category_id` | UUID | Sí | Categoría del mismo comercio |
 | `base_unit_id` | UUID | No | Unidad base comercial |
-| `sku` | TEXT | Sí | Código interno |
-| `barcode` | TEXT | Sí | Código de barras normalizado |
-| `name` | TEXT | No | Nombre no vacío |
+| `sku` | TEXT | Sí | Código interno visible |
+| `sku_normalized` | TEXT | Sí | Valor normalizado por backend para unicidad |
+| `barcode` | TEXT | Sí | Código de barras visible |\n| `barcode_normalized` | TEXT | Sí | Valor normalizado por backend para unicidad/búsqueda |\n| `name` | TEXT | No | Nombre no vacío |
 | `description` | TEXT | Sí | Descripción interna |
 | `tracks_stock` | BOOLEAN | No | Controla existencia |
 | `is_combo` | BOOLEAN | No | Producto compuesto; detalle de receta en dominio de producción |
@@ -239,9 +239,9 @@ Restricciones:
 | `business_id` | UUID | No | Tenant |
 | `price_list_id` | UUID | No | Lista |
 | `version_number` | BIGINT | No | Secuencia por lista |
-| `status` | TEXT | No | `draft`, `published`, `superseded`, `cancelled` |
+| `status` | TEXT | No | `draft`, `published`, `cancelled` (cancelled solo para draft) |
 | `effective_from` | TIMESTAMPTZ | No | Inicio |
-| `effective_to` | TIMESTAMPTZ | Sí | Fin exclusivo |
+| `effective_to` | TIMESTAMPTZ | Sí | Fin temporal; se fija una sola vez al publicar la sucesora |
 | `created_by_membership_id` | UUID | No | Autor |
 | `published_by_membership_id` | UUID | Sí | Aprobador/publicador |
 | `published_at` | TIMESTAMPTZ | Sí | Publicación |
@@ -252,9 +252,9 @@ Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,price_list_id,version_number)`.
 - FK compuestas a lista y membresías actoras.
 - CHECK de estados y vigencia.
-- Una versión publicada es inmutable; una corrección crea versión nueva y no modifica la anterior.
-- No pueden existir dos versiones publicadas solapadas de la misma lista para el mismo alcance temporal.
-- La publicación es transaccional: validar todos los renglones, cerrar la vigencia previa, activar la nueva y emitir historial.
+- El contenido de una versión publicada (renglones y metadatos comerciales) es inmutable; al publicar una sucesora solo puede fijarse una vez el `effective_to` de la versión anterior.
+- No pueden existir dos versiones publicadas solapadas; `effective_from` debe ser estrictamente creciente por lista.
+- La publicación es transaccional: validar renglones, fijar el fin temporal previo, publicar la nueva y emitir historial; todo o nada.
 - Una versión usada por ventas offline permanece disponible para auditar el snapshot sincronizado.
 
 ## 11. Precios generales — `product_prices`
@@ -423,15 +423,15 @@ Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
 - `source_cost_event_id UUID NOT NULL`: evento de salida/provisional que originó el saldo.
 - `source_movement_id UUID NOT NULL`: movimiento de inventario de origen.
-- `original_quantity NUMERIC(24,9) NOT NULL`; `remaining_quantity NUMERIC(24,9) NOT NULL`.
-- `provisional_unit_cost NUMERIC(20,6) NOT NULL`; `remaining_provisional_value NUMERIC(24,6) NOT NULL`.
-- `created_at TIMESTAMPTZ NOT NULL`; `closed_at TIMESTAMPTZ NULL`.
+- `original_quantity NUMERIC(24,9) NOT NULL`.
+- `provisional_unit_cost NUMERIC(20,6) NOT NULL`; `original_provisional_value NUMERIC(24,6) NOT NULL`.
+- `created_at TIMESTAMPTZ NOT NULL`. El saldo remanente se deriva de la cantidad original menos los ítems de regularización confirmados; la capa de origen no se modifica.
 
 Restricciones:
 - FK tenant-safe a sucursal/producto/evento; referencia al movimiento de inventario del dominio de inventario.
-- CHECK `original_quantity > 0`, `remaining_quantity >= 0 AND remaining_quantity <= original_quantity`, valores no negativos.
-- Índice por comercio/sucursal/producto y estado abierto.
-- La capa se consume al regularizar recepciones posteriores; no se altera ni borra su origen.
+- CHECK `original_quantity > 0` y valores no negativos.
+- Índice por comercio/sucursal/producto y fecha de creación.
+- La capa de origen es inmutable; la cantidad consumida se obtiene de la suma de `quantity_regularized` en detalles confirmados. El servicio bloquea la capa y verifica que la suma no supere la cantidad original.
 - La asignación de recepciones a capas sigue orden determinista (FIFO por secuencia/fecha del evento), salvo que una regla contable aprobada defina otro criterio. No se permite selección arbitraria del cliente.
 
 ## 19. Regularizaciones — `negative_stock_cost_regularizations` y `negative_stock_cost_regularization_items`
@@ -451,7 +451,7 @@ Restricciones:
 - FK compuestas a sucursal/producto, recepción fuente, capa y cabecera.
 - UNIQUE `(business_id,idempotency_key)` en cabecera; UNIQUE por regularización/capa en detalle, o índice único según la granularidad aprobada.
 - CHECK cantidades positivas y `received_quantity = quantity_applied_to_negative + quantity_entering_positive_stock` dentro de tolerancia decimal definida.
-- La suma regularizada por capa nunca supera `remaining_quantity`; se valida bloqueando filas de capa y recepción en la transacción.
+- La suma regularizada por capa nunca supera `original_quantity`; se calcula contra los detalles confirmados y se valida bloqueando la capa y la recepción en la transacción.
 - La regularización registra diferencia entre costo real de recepción y costo provisional atribuido a las salidas previas. No reescribe ventas ni movimientos históricos; crea ajuste compensatorio de valuación.
 - El excedente de recepción ingresa al stock positivo y participa del nuevo promedio ponderado. La parte que cubre negativo liquida la capa provisional; el servicio concilia cantidades, valores y nuevo estado.
 - Reintentos no duplican regularizaciones ni ajustes.

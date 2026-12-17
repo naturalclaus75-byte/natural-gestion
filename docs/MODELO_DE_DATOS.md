@@ -109,7 +109,7 @@ Cada comercio selecciona un único método: último costo o promedio ponderado m
 ## 5. Inventario por sucursal
 
 ### `inventory_balances`
-Saldo actual/proyectado por combinación `business_id + branch_id + product_id`. Restricción única sobre esa combinación. El saldo es una proyección transaccional; el libro de movimientos es la fuente auditable.
+Saldo actual/proyectado por combinación `business_id + branch_id + product_id`. Restricción única sobre esa combinación. El saldo es una proyección transaccional; el libro de movimientos es la fuente auditable. El diseño físico de saldos, ledger, secuencias, ajustes y conciliación se detalla en [DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md).
 
 ### `inventory_movements`
 Libro inmutable de movimientos:
@@ -125,7 +125,7 @@ No se editan ni borran movimientos confirmados. Una corrección genera movimient
 ### `stock_transfers` y `stock_transfer_items`
 Transferencias entre sucursales del mismo comercio:
 - origen y destino obligatorios y diferentes.
-- estados draft, dispatched/in_transit, partially_received, received, closed, cancelled.
+- estados draft, approved, in_transit, partially_received, received, discrepancy_review, closed y cancelled; el detalle físico fija las transiciones y exige despacho y recepción separados.
 - detalle de productos, cantidades despachadas, cantidades recibidas y diferencias justificadas.
 - movimientos de salida y entrada vinculados a la transferencia, con claves idempotentes.
 - recepción parcial admitida; las cantidades pendientes permanecen en tránsito hasta su recepción o resolución auditada.

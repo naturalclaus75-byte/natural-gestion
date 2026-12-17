@@ -530,3 +530,6 @@ En la primera versión Android offline:
 - Verificar que todos los adaptadores de dominio enlacen movimiento y evento de costo en la misma transacción.
 
 **Estado real:** diseño físico preliminar. No existen tablas, movimientos, ajustes, conteos, transferencias, saldos ni políticas RLS implementados en NaturalGestion.
+
+
+**Contrato físico de ventas y devoluciones:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md) define los documentos/renglones de venta, las devoluciones y el evento de recepción física. Este diccionario de inventario conserva la autoridad del ledger de stock y sus saldos; la venta o devolución no escribe saldos por fuera del contrato de movimientos.

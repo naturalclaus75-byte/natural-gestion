@@ -502,3 +502,9 @@ La auditoría cruzada deberá verificar que un usuario incluido en una misma eta
 ## Decisión confirmada: auditoría de destinatarios de respaldo
 
 La auditoría cruzada deberá verificar que cada etapa pueda configurar destinatarios principales y de respaldo, ambos con usuarios, roles y grupos. Debe conservarse la versión de política, el conjunto utilizado, las asignaciones de origen, los destinatarios efectivos, la deduplicación y los resultados por canal. Comprobar las mismas restricciones de tenant, membresía, vigencia, permisos y alcance que para destinatarios principales. La condición que activa los respaldos queda pendiente y no debe inferirse que cualquier fallo de entrega la activa. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: auditoría de suplencia parcial de destinatarios de respaldo
+
+La auditoría cruzada deberá verificar que la resolución por etapa conserve todos los destinatarios principales vigentes y habilitados, e incorpore respaldos solo para cubrir los casos de principales indisponibles o sin asignación vigente. La suplencia es parcial, no un reemplazo global: pueden coexistir principales válidos y respaldos en la misma ejecución.
+
+Comprobar que cada respaldo utilizado tenga motivo trazable y que se conserve la versión de política, las asignaciones de origen, los destinatarios efectivos deduplicados y los resultados independientes por canal. Validar tenant, membresía, vigencia, permisos y alcance de sucursales para principales y respaldos. Distinguir la indisponibilidad del destinatario de un fallo de entrega del proveedor, que debe activar los reintentos y controles propios del canal y no una sustitución automática por sí solo. Esta decisión es documental y no implica DDL ni implementación.

@@ -150,15 +150,36 @@ Confirmar una compra no incrementa stock: solo la recepción física confirmada 
 `clients` es una agenda única y compartida por todo el comercio, con identificador interno, nombre, contacto, dirección y estado. Todas las sucursales autorizadas consultan la misma ficha y el historial comercial unificado. La sucursal donde se originó cada operación se registra en la venta u otra operación correspondiente, no duplicando la ficha. La visualización de datos y operaciones se controla mediante permisos.
 
 ### Ventas
-- `sales`: comercio, sucursal, caja/turno, cliente opcional, estado, fecha, moneda, totales, usuario vendedor y clave idempotente.
-- `sale_items`: producto, presentación, cantidad, precio unitario aplicado, descuentos y total. Se guarda una instantánea de nombre/código/unidad y precio para preservar el comprobante histórico aunque el catálogo cambie. Cada renglón conserva también la versión de lista de precios utilizada (y su referencia temporal de sincronización cuando corresponda), de modo que una venta offline pueda auditarse sin recalcularse con precios posteriores.
-- `sale_payments`: uno o varios pagos, medio, importe, fecha y referencia.
-- `cash_registers`, `cash_sessions`, `cash_movements`: cajas, sesiones, aperturas/cierres y movimientos de efectivo/medios de pago. **Decisión confirmada:** las cajas y sus cierres son independientes por sucursal; los informes consolidados agregan resultados sin mezclar saldos ni movimientos entre sucursales. Cada caja admite una sola sesión abierta simultáneamente, sin excepción por dispositivo; una nueva apertura requiere que la sesión anterior esté cerrada o resuelta mediante un procedimiento autorizado.
+- `sales`: documento interno de una sucursal, con cliente opcional, caja/sesión cuando corresponda, snapshots económicos, moneda, usuario, estado e idempotencia.
+- `sale_items`: producto/presentación, cantidad y unidad original/base, factor snapshot, precio/costo snapshot, descuentos e impuestos administrativos.
+- `sale_item_tax_snapshots` y `sale_discount_allocations`: snapshots por renglón de tasas/bases y distribución de descuentos generales por mayores restos.
+- Cada venta pertenece a una sucursal. Los precios y versiones de lista quedan fijados al confirmar; los cambios posteriores no reescriben documentos.
+- La confirmación genera, de forma atómica, obligación nominativa cuando corresponde, movimientos de inventario/costo, aplicaciones de cobros iniciales, efectos de caja y puntos del Club conforme a los dominios respectivos.
+- En v1 solo se emiten documentos internos no fiscales; no se implementa ARCA ni facturación electrónica.
 
-Cada venta pertenece a una sola sucursal. Los reportes consolidados suman operaciones de sucursales autorizadas, sin mover ni mezclar sus saldos.
+### Cuenta corriente de clientes
+- `receivables`: obligación/documento originado por venta, con sucursal de origen, importe original, vencimiento, plazo y gracia snapshot. La consulta y exposición se consolidan por cliente/comercio.
+- `receivable_payments`: hecho financiero independiente, recibido en una sucursal y distribuible entre una o varias obligaciones del mismo cliente/comercio.
+- `payment_components`: descomposición del cobro por medios habilitados en la sucursal receptora; la suma coincide exactamente con el cobro.
+- `receivable_applications`: aplicaciones parciales/totales entre cobros y obligaciones; conservan sucursal pagadora y sucursal de origen de la deuda.
+- `customer_credit_ledger`: anticipos, excedentes explícitos, créditos por devolución, aplicaciones y reversiones. El crédito solo puede usarse en futuras compras del mismo cliente/comercio; no es reembolsable ni transferible.
+- Los saldos son derivados de documentos, aplicaciones y ledgers confirmados. No se guardan como importes editables ni se duplica un mismo cobro por aplicarlo a varias ventas.
 
-### Cuentas corrientes
-Las cuentas por cobrar y por pagar se modelan con documentos de obligación, pagos/cobros, componentes por medio de pago, aplicaciones y ledgers separados para anticipos y créditos. Se admiten pagos parciales desde distintas sucursales y saldos compartidos por comercio/proveedor o comercio/cliente. Los saldos son derivados de movimientos confirmados y aplicaciones transaccionales; no se representan con un booleano editable. La operatoria offline de anticipos, pagos a proveedores y aplicaciones de créditos permanece fuera del alcance offline inicial.
+### Límites, vencimientos y promesas
+- `business_credit_policies` y `client_credit_settings`: límite general y override particular, plazo y período de gracia; el valor particular reemplaza al general y los snapshots existentes no cambian.
+- La deuda vencida en cualquier sucursal bloquea nuevas ventas financiadas en todo el comercio; contado no se bloquea. El plazo de gracia es en días corridos y el bloqueo comienza el día calendario posterior al último día de gracia.
+- Una venta que alcance o supere el límite efectivo exige autorización especial puntual; una venta con deuda vencida también requiere autorización especial. La excepción queda ligada a la venta y no cambia la política.
+- `payment_promises`: una promesa activa por cliente/comercio, con importe único y fecha prevista; no constituye pago ni reduce deuda. Puede asociarse a varios documentos del mismo cliente.
+- Modificar y cancelar promesas requieren permisos especiales independientes; registrar también requiere permiso explícito. Solo se considera cumplida con el 100 % de pagos reales aplicados a documentos asociados; si al finalizar el día previsto falta importe, pasa a incumplida sin alterar saldos ni generar alerta automática.
+
+### Devoluciones de ventas
+`sale_returns` y `sale_return_items` registran devoluciones parciales/totales vinculadas a la venta y sus renglones. El crédito reconocido se acredita al mismo cliente para futuras compras del mismo comercio; no se devuelve efectivo ni se transfiere a otra persona. La recepción física se registra separadamente en `sale_return_receipts`; solo la cantidad recibida y aceptada como utilizable incrementa el stock en la sucursal receptora. Las reversiones del Club se vinculan a los renglones devueltos y siguen el ledger específico de puntos.
+
+### Caja y cobros
+Las cajas y sesiones son independientes por sucursal. Un cobro afecta la caja/sesión de la sucursal receptora cuando corresponda; una aplicación de crédito no es un cobro nuevo ni genera entrada de caja. La sesión abierta debe haber sido confirmada por servidor para operar offline; no se permite abrir una caja offline.
+
+**Diseño físico:** el detalle de ventas, obligaciones, cobros, aplicaciones, créditos, devoluciones, límites, vencimientos, promesas y exportaciones se encuentra en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md). Esta referencia complementa el diccionario físico de inventario, costos y caja; no implica DDL ni implementación.
+
 
 ## 8. Combos y producción
 
@@ -307,6 +328,7 @@ Cada cobro conservará fecha/hora, usuario, comercio, sucursal receptora, import
 El saldo pendiente se derivará de la venta, cobros confirmados, anulaciones, devoluciones y aplicaciones de crédito válidas. Se admiten anticipos y saldos a favor mediante ledger explícito; no se admiten sobregiros ni doble aplicación. La operatoria offline de anticipos y créditos no está incluida en la primera versión.
 
 Los cobros confirmados serán inmutables; las correcciones se representarán mediante anulaciones o movimientos compensatorios auditados e idempotentes. El diseño físico de entidades, restricciones e índices se definirá durante la validación del modelo PostgreSQL.
+El diseño físico de cobros independientes, componentes y aplicaciones se desarrolla en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
 
 ## Anticipos y saldos a favor de clientes
 
@@ -321,6 +343,7 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - Los créditos originados por devoluciones permanecerán a favor del cliente para futuras compras; no se crearán movimientos de débito por reintegro de dinero.
 - Las reversiones serán nuevos movimientos compensatorios, auditados e idempotentes; no se borrarán asientos confirmados.
 - La operatoria offline de anticipos y aplicaciones de créditos no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.
+El diseño físico del ledger de anticipos/créditos y sus aplicaciones se desarrolla en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
 
 ## Pagos a proveedores y cuenta corriente
 
@@ -766,6 +789,7 @@ La confirmación de una venta que alcance o supere el límite requiere un permis
 
 A nivel relacional deberán modelarse la política/límite por cliente y comercio, los permisos de excepción y los eventos de autorización. La estructura física, las restricciones y el aislamiento transaccional se definirán en el diccionario físico; no se presupone DDL implementado.
 
+El diseño físico de políticas, exposición consolidada y autorizaciones puntuales se desarrolla en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
 
 ## Aclaración confirmada: límite general y límite particular por cliente
 
@@ -837,6 +861,7 @@ No se preparará un tercer recordatorio cuando termine el período de gracia y l
 
 El modelo deberá permitir registrar promesas de pago por cliente y comercio, con importe comprometido, fecha prevista, fecha/hora de registro, usuario que la registró, observaciones y estado. Deberá admitir la asociación opcional con uno o varios saldos/documentos pendientes y conservar el historial de cambios de estado. Una promesa no se contabiliza como pago, aplicación ni movimiento de caja y no reduce el saldo de la cuenta corriente. La semántica de promesas parciales, incumplidas y su efecto sobre reglas de crédito queda pendiente de decisión. No hay tabla implementada.
 
+El diseño físico de promesas, asociaciones y eventos se desarrolla en [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
 
 ## Aclaración confirmada: promesa incumplida sin alerta automática
 

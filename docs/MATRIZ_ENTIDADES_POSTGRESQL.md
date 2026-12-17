@@ -161,19 +161,27 @@ Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se alm
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `cash_registers` | B | `id`; UNIQUE(`business_id,branch_id,code`) | Caja pertenece a una sucursal |
-| `cash_sessions` | B/H | `id` | Una sesión abierta por caja mediante índice único parcial/constraint equivalente |
-| `cash_movements` | B/H | `id`; idempotencia única | Ingresos/retiros/cobros/pagos asociados a sesión cuando corresponda |
-| `cash_counts` | B/H | `id` | Arqueo por sesión y medio; declarado vs teórico |
-| `internal_cash_transfers` | B/H | `id` | Origen/destino; despacho y recepción, no movimiento instantáneo |
-| `payment_methods` | T | `id` | Catálogo configurado por comercio |
-| `branch_payment_methods` | B | UNIQUE(`business_id,branch_id,payment_method_id`) | Habilitación vigente por sucursal |
-| `fund_accounts` | T/B | `id` | Caja/banco/cuenta de operador; pertenencia explícita |
-| `settlements` | T/B | `id` | Liquidación de operador y fechas previstas/reales |
-| `settlement_items` | T/B | `id` | Cobros incluidos, sin duplicación en liquidaciones incompatibles |
-| `settlement_adjustments` | H/T | `id` | Comisión, retención, diferencia y ajuste independiente |
+| `cash_registers` | B | `id`; UNIQUE(`business_id,branch_id,code`) | Caja física de una sucursal; baja lógica, no borrado con historia |
+| `cash_sessions` | B/H | `id`; UNIQUE caja/número; índice único parcial sesión no finalizada | Apertura online; cierre pendiente bloquea otra sesión hasta procesar |
+| `cash_session_events` | H/T | `id`; idempotencia por evento | Eventos append-only de apertura, cierre, conflicto, reapertura y conciliación |
+| `cash_session_closures` | B/H | `id`; UNIQUE sesión/cierre | Snapshot inmutable del cierre, secuencia offline y corte de movimientos |
+| `cash_movements` | B/H | `id`; idempotencia y FK fuente únicas | Ledger de efectivo; componentes fuente concretos; saldo derivado |
+| `cash_counts` | B/H | `id`; UNIQUE sesión/número | Cabecera de arqueo intermedio, sorpresa o cierre |
+| `cash_count_items` | B/H | `id` | Detalle por medio/denominación; contado vs teórico al corte |
+| `internal_cash_transfers` | B/H | `id`; número único por comercio | Transferencia física entre cajas con despacho y recepción separados |
+| `internal_cash_transfer_events` | H/T | `id`; idempotencia por evento | Eventos append-only de despacho, recepción parcial y resolución |
+| `payment_methods` | T | `id` | Catálogo de medios con clasificación de efecto efectivo/fondos/liquidación |
+| `branch_payment_methods` | B | UNIQUE(`business_id,branch_id,payment_method_id`) | Habilitación e historial por sucursal |
+| `fund_accounts` | T/B | `id`; UNIQUE comercio/alcance/código | Cuentas bancarias, operadores, billeteras y clearing; alcance explícito |
+| `fund_movements` | B/H o T/H | `id`; idempotencia y FK fuente únicas | Ledger append-only de fondos no físicos y partidas pendientes |
+| `fund_transfers` | T/B | `id`; número único por comercio | Transferencias entre cuentas propias; débito/crédito vinculados |
+| `cash_fund_transfers` | B/H | `id`; número único por comercio | Depósito/retiro entre caja y cuenta; efectivo/fondo en tránsito |
+| `settlements` | T/B | `id`; referencia externa única por cuenta cuando exista | Liquidación de operador, bruto, comisiones, retenciones y neto |
+| `settlement_items` | T/B | `id`; UNIQUE componente/liquidación compatible | Componentes incluidos en liquidación sin duplicación |
+| `settlement_adjustments` | H/T | `id` | Comisión, retención, contracargo, diferencia y ajuste independiente |
+| `expense_payment_components` | B/H | `id`; UNIQUE pago/número de componente | Desglose multimedio del pago de gasto; FK a caja o fondos |
 
-La apertura requiere validación online y exclusividad server-side. Una sesión confirmada puede operar offline; cierre offline queda pendiente y bloquea nueva apertura hasta procesarse. Las diferencias no reescriben movimientos originales.
+La apertura requiere validación online y exclusividad server-side. Una sesión confirmada puede operar offline; cierre offline queda pendiente y bloquea nueva apertura hasta procesarse. Las diferencias no reescriben movimientos originales. El efectivo físico se mantiene en cash_movements; fondos bancarios/electrónicos en fund_movements; no se duplica el mismo efecto. Los depósitos y retiros entre ambos universos usan cash_fund_transfers. El detalle físico está en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
 
 ## 7. Club de beneficios
 

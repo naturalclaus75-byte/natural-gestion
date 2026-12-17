@@ -133,7 +133,9 @@ Restricciones:
 | `base_unit_id` | UUID | No | Unidad base comercial |
 | `sku` | TEXT | Sí | Código interno visible |
 | `sku_normalized` | TEXT | Sí | Valor normalizado por backend para unicidad |
-| `barcode` | TEXT | Sí | Código de barras visible |\n| `barcode_normalized` | TEXT | Sí | Valor normalizado por backend para unicidad/búsqueda |\n| `name` | TEXT | No | Nombre no vacío |
+| `barcode` | TEXT | Sí | Código de barras visible |
+| `barcode_normalized` | TEXT | Sí | Valor normalizado por backend para unicidad/búsqueda |
+| `name` | TEXT | No | Nombre no vacío |
 | `description` | TEXT | Sí | Descripción interna |
 | `tracks_stock` | BOOLEAN | No | Controla existencia |
 | `is_combo` | BOOLEAN | No | Producto compuesto; detalle de receta en dominio de producción |

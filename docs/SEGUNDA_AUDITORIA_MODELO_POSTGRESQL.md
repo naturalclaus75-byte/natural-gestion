@@ -1,5 +1,8 @@
 # Segunda auditoría cruzada — modelo PostgreSQL NaturalGestion
 
+> **Nota de vigencia:** esta segunda auditoría es un registro histórico de la revisión anterior. Fue complementada y supersedida en los hallazgos de coherencia por la [Auditoría cruzada integral del modelo PostgreSQL](AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md), que contiene el estado actual y las correcciones posteriores. No utilizar este documento aislado como dictamen vigente.
+
+
 **Estado:** revisión documental de la iteración posterior a `AUDITORIA_CRUZADA_MODELO_POSTGRESQL.md`.  
 **Resultado:** avance importante; todavía no se autoriza generar ni desplegar DDL definitivo.  
 **Alcance revisado:** modelo de datos, arquitectura, reglas operativas, relevamiento comercial, importaciones/informes/catálogo/backups y matriz maestra de entidades.

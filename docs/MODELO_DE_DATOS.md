@@ -1071,3 +1071,12 @@ La recepción tardía de la suspensión no modifica su fecha efectiva ni extiend
 El detalle de columnas, tipos, nulabilidad, claves primarias/foráneas, restricciones, relaciones y perfiles RLS de `users`, `businesses`, `branches`, `business_memberships`, `roles`, `permissions`, `role_permissions`, `membership_roles`, `membership_branch_scopes` y `membership_branches` se desarrolla en [DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md](DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md). El gobierno de titularidad, invitaciones, transferencias, recuperación excepcional, sesiones, dispositivos e historial de asignaciones se especifica en [DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md).
 
 Ese documento es una especificación preliminar, no DDL ejecutable. Las entidades de titularidad, invitaciones, transferencias, recuperación excepcional y sesiones requieren un cierre físico específico antes de aprobar las migraciones.
+
+
+## Referencia física del inventario y movimientos de stock
+
+El diseño físico de `inventory_balances`, `inventory_movements`, ajustes, inventarios físicos, transferencias entre sucursales, recepciones parciales, diferencias, tránsito y contratos de reservas/costos se desarrolla en [DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md).
+
+Ese diccionario complementa esta sección y prevalece para el detalle físico preliminar: el libro append-only de movimientos es la fuente histórica; los saldos por producto/sucursal son proyecciones reconciliables; la disponibilidad se deriva de stock físico menos reservas activas; la mercadería en tránsito no es stock disponible; y los movimientos de inventario y eventos de costo se confirman atómicamente. Los conteos no modifican stock hasta la conciliación autorizada. Las transferencias requieren despacho y recepción, admiten parciales y mantienen las diferencias abiertas auditadas.
+
+**Estado:** especificación física preliminar, no DDL ejecutable ni implementación. Las compras, ventas, devoluciones, producción y reservas conservarán sus propios documentos fuente y deberán usar los contratos de movimiento definidos allí.

@@ -66,6 +66,7 @@ Consultar:
 - [Diccionario físico de ventas, clientes, cobros y cuentas corrientes](docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md)
 - [Diccionario físico de cajas, fondos, arqueos y liquidaciones](docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md)
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
+- [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Segunda auditoría cruzada del modelo PostgreSQL](docs/SEGUNDA_AUDITORIA_MODELO_POSTGRESQL.md)
 - [Reglas operativas propuestas](docs/REGLAS_OPERATIVAS.md)
 - [Matriz de base de datos SQLite de referencia](docs/MATRIZ_BASE_DATOS_NATURAL_CLAUS.md)

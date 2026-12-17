@@ -195,18 +195,22 @@ Restricciones:
 
 | Columna | Tipo | Nulo | Regla |
 |---|---|---:|---|
+| `id` | UUID | No | PK propia de la asignación |
 | `business_id` | UUID | No | Tenant |
 | `membership_id` | UUID | No | Membresía del tenant |
 | `role_id` | UUID | No | Rol del mismo tenant |
 | `assigned_at` | TIMESTAMPTZ | No | Servidor |
 | `assigned_by_membership_id` | UUID | Sí | Actor administrativo |
 | `revoked_at` | TIMESTAMPTZ | Sí | Revocación lógica del vínculo |
+| `revoked_by_membership_id` | UUID | Sí | Actor revocante |
+| `reason` | TEXT | Sí | Motivo del cambio |
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; índice único parcial `(business_id,membership_id,role_id) WHERE revoked_at IS NULL`. Permite revocar y volver a asignar el mismo rol conservando cada período histórico.
 - FK compuestas a `business_memberships(business_id,id)` y `roles(business_id,id)`.
 - Un rol solo es efectivo si el vínculo está vigente, la membresía está activa y el rol está activo.
 - La concesión o revocación requiere permiso administrativo, validación de alcance y auditoría.
+- La revocación completa `revoked_at` y `revoked_by_membership_id`; no se elimina la fila.
 - No admite el rol Propietario como asignación ordinaria.
 
 ## 10. Tabla `membership_branch_scopes` — modo de alcance

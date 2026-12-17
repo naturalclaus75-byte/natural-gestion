@@ -1,0 +1,273 @@
+# Diccionario físico — Club de Beneficios
+
+**Estado:** especificación física preliminar.  
+**Ámbito:** un programa por comercio, compartido por todas sus sucursales.  
+**No implica:** DDL ejecutable, migraciones, API ni funcionalidades implementadas.
+
+## 1. Objetivo y principios
+
+El Club permite identificar clientes socios, acumular puntos por compras, consultar su saldo y canjear beneficios en cualquiera de las sucursales del mismo comercio.
+
+Principios obligatorios:
+
+- El programa, sus reglas y la membresía pertenecen al comercio; no se duplican por sucursal.
+- La ficha de cliente es única por comercio. Una membresía vincula a ese cliente con el Club.
+- El saldo es compartido entre sucursales y se deriva de un ledger inmutable.
+- Cada movimiento conserva el comercio, la sucursal de origen cuando exista, el actor, la fecha, el motivo y las referencias de negocio pertinentes.
+- Los movimientos confirmados no se editan ni eliminan. Los errores se corrigen con movimientos compensatorios.
+- La acumulación, los canjes, las expiraciones y las reversiones deben ser transaccionales e idempotentes.
+- Los puntos no son dinero, no se convierten en efectivo, no se transfieren entre clientes y no reemplazan créditos comerciales por devoluciones.
+- Las reglas comunes se configuran a nivel comercio; una sucursal no puede alterar unilateralmente el programa.
+
+## 2. Decisiones funcionales consolidadas
+
+1. Programa compartido entre todas las sucursales del comercio.
+2. Identificación del socio mediante el teléfono del cliente, sujeto a normalización y unicidad dentro del comercio. El teléfono no reemplaza la identidad interna del cliente.
+3. Un cliente puede ser socio o no socio. La membresía se activa/desactiva sin duplicar ni borrar la ficha del cliente.
+4. Categorías de socios automáticas conforme a las reglas del programa; no se incorpora clasificación manual en esta etapa.
+5. Acreditación automática conforme a reglas comunes, además de acreditación manual habilitada solo para usuarios con permiso especial.
+6. Los puntos vencen por lote. El plazo predeterminado es de 12 meses y puede configurarse por comercio; el plazo aplicado y la fecha de vencimiento quedan fijados en cada lote.
+7. Los canjes consumen primero los lotes con vencimiento más próximo (FEFO); ante igual vencimiento, se consume primero el lote más antiguo.
+8. Las ventas offline pueden producir puntos solo al ser aceptadas por el servidor durante la sincronización. No se concede saldo utilizable localmente ni se permite canjear offline en v1.
+9. En devoluciones y anulaciones se revierten los puntos correspondientes. Si ya fueron consumidos, la reversión puede dejar saldo negativo. Las futuras acreditaciones compensan primero ese saldo negativo.
+10. Promociones, campañas y reglas avanzadas quedan para una etapa posterior; la estructura no debe anticipar complejidad innecesaria.
+
+## 3. Modelo de entidades
+
+| Entidad propuesta | Ámbito | Función y restricciones principales |
+|---|---|---|
+| loyalty_programs | T | Configuración única vigente del programa por comercio; activación, reglas, expiración y parámetros generales. |
+| loyalty_program_events | H/T | Historial append-only de cambios relevantes de configuración, actor, vigencia y motivo. |
+| loyalty_memberships | T | Relación única entre comercio y cliente; alta, estado, identificador normalizado y fechas. UNIQUE(business_id, client_id). |
+| loyalty_membership_events | H/T | Alta, activación, suspensión y baja lógica de membresía; historial no destructivo. |
+| loyalty_point_lots | H/T | Lotes de puntos acreditados, con cantidad original, cantidad disponible derivada/conciliada, fecha y vencimiento fijado. |
+| loyalty_point_ledger | H/T | Libro inmutable de créditos, débitos, vencimientos, reversiones y ajustes autorizados. |
+| loyalty_lot_consumptions | H/T | Distribución de cada débito entre lotes consumidos en orden FEFO. |
+| loyalty_redemptions | B/H | Cabecera de canje online, sucursal, socio, recompensa o concepto, puntos, estado e idempotencia. |
+| loyalty_redemption_events | H/B | Confirmación, rechazo, reversión o cancelación autorizada del canje. |
+| loyalty_rewards | T | Catálogo común de recompensas, requisitos en puntos, vigencia y estado. |
+| loyalty_point_expiration_runs | X/T | Control de procesos de expiración, cursor/ventana procesada, resultado e idempotencia; evita ejecuciones duplicadas. |
+
+No se propone una tabla independiente de saldo autoritativo. Tampoco se crea una tabla separada de categorías automáticas en esta etapa: la categoría se calcula a partir de las reglas y datos válidos del programa, salvo que una necesidad posterior justifique materializar snapshots.
+
+## 4. Configuración del programa
+
+loyalty_programs deberá representar, como mínimo:
+
+- Comercio propietario y estado (activo/inactivo).
+- Regla de acumulación y su versión: base de cálculo, tasa o equivalencia, redondeo de puntos y condiciones de elegibilidad.
+- Regla de vencimiento y duración en meses, con valor predeterminado de 12 meses.
+- Reglas de canje: recompensas habilitadas, puntos requeridos y restricciones.
+- Regla de categorías automáticas, si el programa las utiliza.
+- Fecha de vigencia y actor que autorizó cada versión.
+
+Los cambios de configuración se versionan y auditan. Cada acreditación conserva snapshot de la regla aplicada, tasa, base elegible, redondeo y versión. Los cambios no recalculan movimientos históricos ni modifican lotes existentes.
+
+Una desactivación impide nuevas altas, acreditaciones y canjes ordinarios según política; no borra socios, lotes ni historial. La política de consulta del historial debe permitir atender consultas autorizadas aun con el programa inactivo.
+
+## 5. Membresías e identificación
+
+- Cada membresía referencia exactamente un cliente del mismo comercio.
+- La unicidad principal es UNIQUE(business_id, client_id); el identificador telefónico normalizado debe ser único entre membresías activas del mismo comercio, salvo que una política futura contemple explícitamente excepciones.
+- Normalización del teléfono debe conservar el valor original y el normalizado; no asumir que números visualmente distintos son personas diferentes sin validación.
+- Alta, activación, suspensión y baja lógica registran actor, fecha, motivo y sucursal cuando corresponda.
+- Desactivar una membresía no elimina puntos ni movimientos. El tratamiento de un saldo al suspender o dar de baja debe ser explícito y auditable; no se confiscan puntos silenciosamente.
+- Si se corrige el teléfono de un cliente, se registra el cambio en el historial de identidad/contacto del cliente y se actualiza la proyección de identificación del Club bajo controles de unicidad.
+- La consulta de ficha consolidada del socio requiere permiso de Club y alcance del comercio/sucursales correspondiente.
+
+## 6. Ledger de puntos y lotes
+
+### 6.1 loyalty_point_ledger
+
+Cada asiento debe contener:
+
+- Identificador, comercio, socio y membresía.
+- Tipo de movimiento: acreditación por compra, acreditación manual, débito por canje, expiración, reversión de acreditación, reversión de canje o ajuste compensatorio autorizado.
+- Cantidad firmada de puntos; unidad entera, no monetaria.
+- Fecha efectiva y fecha de registro del servidor.
+- Sucursal de origen cuando la operación se origina en una sucursal.
+- Usuario/actor, dispositivo/origen técnico cuando aplique y motivo.
+- Referencia concreta al origen: venta, devolución/anulación, canje, lote expirado o autorización de ajuste.
+- Clave idempotente y referencia a asiento revertido cuando corresponda.
+- Snapshot de la regla de acumulación para créditos automáticos.
+
+El ledger es append-only. No se permiten UPDATE ni DELETE ordinarios. Los saldos se derivan de los asientos válidos y de la relación con lotes/consumos. Si se mantiene una proyección para acelerar consultas, debe ser reconstruible desde el ledger y no constituir fuente de verdad.
+
+### 6.2 loyalty_point_lots
+
+Cada crédito que genere puntos disponibles crea un lote, vinculado al asiento de acreditación. Como mínimo conserva:
+
+- Comercio, socio, membresía y asiento de origen.
+- Cantidad acreditada originalmente.
+- Fecha de acreditación y fecha de vencimiento calculada al crear el lote.
+- Plazo aplicado y versión de configuración.
+- Cantidad consumida, revertida y expirada como resultados derivados de movimientos relacionados.
+- Estado derivado: disponible, parcialmente consumido, agotado, vencido o revertido.
+
+No se modifica la fecha de vencimiento de un lote existente cuando cambie la configuración. Un lote vencido no se reactiva. Las porciones consumidas y las porciones revertidas deben poder rastrearse sin sobrescribir la cantidad original.
+
+### 6.3 Consumos FEFO
+
+Cada débito por canje genera uno o varios registros en loyalty_lot_consumptions. La selección se ordena determinísticamente por:
+
+1. Fecha de vencimiento ascendente.
+2. Fecha de creación del lote ascendente.
+3. Identificador del lote ascendente como desempate estable.
+
+Solo se consumen lotes vigentes y con saldo disponible positivo. La suma de consumos debe coincidir exactamente con el débito del ledger. La operación bloquea los lotes seleccionados y el recurso de saldo del socio en una transacción; si el saldo disponible no alcanza, el canje completo se rechaza.
+
+## 7. Acreditación automática por ventas
+
+La acreditación se ejecuta como parte del flujo de confirmación de venta o como proceso posterior idempotente ligado al evento de venta confirmada, según el contrato técnico que se adopte. En ambos casos:
+
+- Solo participan ventas confirmadas y elegibles según la regla vigente.
+- La base de cálculo se determina con snapshots de la venta; no se recalcula usando precios o reglas actuales.
+- La política debe establecer si se acumula sobre importe efectivamente pagado o sobre importe elegible de la venta confirmada. La regla exacta debe quedar versionada antes del DDL; no se debe inferir del estado de cuenta.
+- Los cobros parciales, pagos posteriores y aplicaciones de crédito no deben generar acreditaciones duplicadas. La decisión sobre el momento de elegibilidad se implementará con un único evento de negocio y una clave idempotente.
+- El asiento de puntos referencia venta, sucursal, versión de regla y cálculo detallado.
+- La acreditación crea lote con el vencimiento fijado por la configuración vigente al momento del crédito.
+- Una venta sin cliente asociado o cuyo cliente no sea socio no genera puntos.
+- Si la venta se sincronizó desde Android, la fecha de aceptación del servidor gobierna la confirmación del efecto Club. La hora local del dispositivo no puede adelantar ni alterar la elegibilidad.
+
+La regla comercial exacta de cálculo (base, tasa, redondeo, exclusiones y relación con pagos parciales) debe quedar representada como configuración versionada y validada en los casos de aceptación, sin duplicar lógica distinta en Web y Android.
+
+## 8. Acreditaciones manuales
+
+La acreditación manual está permitida únicamente con permiso especial explícito. Debe exigir:
+
+- Socio activo y programa habilitado, salvo flujo administrativo excepcional documentado.
+- Cantidad positiva, motivo obligatorio y sucursal de origen.
+- Actor que solicita y, cuando la política de permisos lo requiera, autorizador distinto.
+- Clave idempotente, fecha del servidor y asiento compensable.
+- Creación de lote con vencimiento según regla vigente, excepto que una autorización excepcional permita una fecha distinta con motivo y auditoría reforzada.
+
+No se permite editar el saldo directamente ni acreditar sin motivo. La acreditación manual no debe simular una venta ni alterar ventas, caja, créditos comerciales o inventario.
+
+## 9. Canjes y recompensas
+
+- El canje es exclusivamente online en v1.
+- La solicitud identifica socio, sucursal, recompensa o concepto, puntos requeridos, actor y clave idempotente.
+- El servidor valida programa activo, membresía habilitada, recompensa vigente, permiso, saldo disponible y reglas de canje.
+- La reserva/consumo de puntos, el asiento de débito, la distribución FEFO y la confirmación del canje se ejecutan atómicamente.
+- Reintentar la misma clave idempotente devuelve el resultado original y nunca descuenta puntos nuevamente.
+- Dos canjes concurrentes del mismo socio se serializan o bloquean de forma equivalente; no pueden consumir los mismos puntos.
+- Un canje rechazado no deja débito ni consumos parciales.
+- Si la entrega de una recompensa falla después de confirmar el canje, se registra una reversión compensatoria autorizada y vinculada al canje; no se borra el asiento original.
+- No se permite canjear puntos por efectivo ni transferirlos a otro socio.
+- La recompensa se define a nivel comercio y puede entregarse en cualquier sucursal habilitada.
+
+## 10. Devoluciones, anulaciones y saldo negativo
+
+Las devoluciones parciales/totales y anulaciones de ventas deben revertir los puntos asociados a los renglones y cantidades efectivamente devueltos/anulados, usando los snapshots de la acreditación original. La reversión se vincula a la devolución, venta, asiento de acreditación y lotes afectados.
+
+Orden de tratamiento:
+
+1. Identificar la cantidad de puntos originalmente generada por la porción devuelta.
+2. Recuperar primero puntos todavía disponibles de los lotes originales, sin consumir puntos de otros lotes del socio.
+3. Si una parte ya fue consumida o no está disponible, registrar la porción no recuperable como débito compensatorio, que puede llevar el saldo total a negativo.
+4. No bloquear ni impedir la devolución comercial por falta de puntos disponibles.
+5. Las futuras acreditaciones compensan primero el saldo negativo pendiente. Solo el excedente genera un lote nuevo disponible con vencimiento calculado desde esa nueva acreditación.
+6. Los puntos que ya vencieron no se reactivan. La reversión de una devolución no debe borrar vencimientos ni reescribir lotes: se registra un movimiento compensatorio explícito conforme a la política de reversión.
+
+El saldo negativo es una deuda de puntos interna al Club, no una deuda monetaria ni una cuenta corriente comercial. No genera intereses, mora ni bloqueo de ventas por sí mismo.
+
+El crédito monetario reconocido por una devolución permanece exclusivamente en customer_credit_ledger. La reversión de puntos se registra exclusivamente en loyalty_point_ledger. Ningún movimiento de uno de esos ledgers debe duplicar ni sustituir al otro.
+
+## 11. Vencimientos
+
+- El vencimiento se procesa por lote, usando la fecha de vencimiento almacenada en el lote.
+- Cada expiración crea un débito append-only en loyalty_point_ledger vinculado al lote y al proceso de expiración.
+- Solo se expira el saldo remanente positivo; puntos consumidos o ya revertidos no se vuelven a expirar.
+- El procesamiento debe ser idempotente por lote y fecha/ventana de ejecución.
+- Los lotes vencidos permanecen disponibles para auditoría e historial, pero no para canje.
+- Un retraso del proceso no cambia la fecha real de vencimiento; al reanudarse, procesa los lotes vencidos pendientes una sola vez.
+- El historial del socio muestra puntos próximos a vencer, lote, cantidad y fecha, usando la zona horaria del comercio para presentación y las reglas temporales definidas por el servidor.
+
+## 12. Integración con ventas, devoluciones, caja e inventario
+
+- La venta confirmada conserva su sucursal de origen y puede generar el evento de acreditación Club.
+- Una devolución se registra en el dominio de ventas y genera su efecto compensatorio en el Club sin mezclar ambos ledgers.
+- Un canje no genera ingreso ni egreso de caja por los puntos. Si la recompensa tiene un costo o movimiento de inventario, ese efecto pertenece al flujo específico de entrega/inventario y debe referenciar el canje.
+- La aplicación de créditos monetarios de clientes no genera puntos por sí misma ni constituye un cobro nuevo.
+- Los puntos no se consideran medio de pago en v1.
+- Los informes consolidados pueden agrupar movimientos de todas las sucursales, pero cada asiento conserva la sucursal que originó el evento.
+
+## 13. Seguridad, permisos y RLS
+
+Todas las entidades deben incluir o heredar el identificador del comercio y validar relaciones compuestas para impedir referencias cruzadas entre tenants.
+
+Perfiles mínimos:
+
+- Configuración del programa: lectura/administración a nivel comercio, con permiso explícito.
+- Membresías: consultar, alta/activación y baja lógica según permisos.
+- Ledger y lotes: lectura según permiso y alcance; escritura solo mediante funciones/transacciones de dominio.
+- Acreditación manual: permiso especial independiente.
+- Canje: permiso de operar Club en la sucursal activa.
+- Reversión de canje y ajustes: permisos específicos y motivo obligatorio.
+- Historial/auditoría: permiso explícito de consulta; exportaciones también quedan auditadas.
+
+RLS debe impedir que un usuario de un comercio consulte socios, saldos o movimientos de otro comercio. Un usuario limitado a una sucursal no puede ejecutar canjes ni consultar movimientos de sucursales ajenas salvo que tenga permiso consolidado de Club. Como el saldo es compartido, la validación transaccional se realiza en servidor y no se concede acceso implícito al historial completo por el mero hecho de consultar un saldo.
+
+Los ledgers, lotes históricos, consumos y eventos confirmados son inmutables para operaciones ordinarias. Las políticas RLS no sustituyen las validaciones de negocio ni las restricciones de integridad.
+
+## 14. Concurrencia, idempotencia e integridad
+
+- Una clave idempotente única por operación y comercio evita duplicaciones por reintentos de Android, Web, API o workers.
+- La confirmación de un canje bloquea el saldo lógico del socio y los lotes FEFO elegidos hasta completar la transacción.
+- La confirmación de acreditación y la compensación de saldo negativo se serializan para evitar que dos procesos asignen simultáneamente el mismo excedente.
+- La expiración y el canje concurrentes se resuelven con bloqueo y validación de vigencia dentro de la misma transacción.
+- La reversión de venta/devolución y la acreditación original se vinculan mediante referencias únicas para impedir doble reversión.
+- Debe existir una sola contabilización del efecto Club por evento de venta elegible, incluso si el mensaje se procesa varias veces.
+- Los registros hijos deben validar que socio, membresía, cliente, venta, devolución, sucursal y comercio sean compatibles.
+- Las sumas de consumos por lote no pueden superar los puntos disponibles del lote; los débitos no pueden consumir lotes vencidos.
+- Los procesos masivos de expiración deben usar lotes de trabajo reanudables, con checkpoint y resultados auditables.
+
+## 15. Historial, consultas e informes
+
+La ficha del socio debe permitir consultar, conforme a permisos:
+
+- Identificación y estado de membresía.
+- Saldo total, saldo disponible para canje y saldo negativo, si lo hubiera.
+- Puntos próximos a vencer y detalle por lote.
+- Historial cronológico de acreditaciones, canjes, vencimientos, devoluciones, anulaciones, ajustes y reversiones.
+- Sucursal, fecha, usuario/actor, motivo y documento de origen.
+- Recompensas canjeadas y su estado.
+
+Los informes por sucursal se basan en la sucursal de origen del movimiento. Los informes consolidados agregan todas las sucursales del comercio sin duplicar saldos. Los saldos se calculan a una fecha de corte y deben poder conciliarse contra el ledger y los lotes.
+
+## 16. Auditoría y privacidad
+
+Registrar altas y cambios de membresía, cambios de reglas, acreditaciones manuales, canjes, reversiones, expiraciones, consultas sensibles y exportaciones. La auditoría debe identificar actor, comercio, sucursal, fecha del servidor, acción, entidad, referencia y motivo cuando corresponda.
+
+No almacenar datos sensibles innecesarios en metadatos. No registrar tokens, credenciales ni payloads completos de autenticación. La lectura masiva o exportación de información de socios requiere permiso y evento de auditoría.
+
+## 17. Casos de aceptación mínimos
+
+1. Un cliente del comercio puede ser socio una sola vez y utilizar el Club en distintas sucursales.
+2. Una venta elegible confirmada genera una sola acreditación, incluso con reintentos de sincronización.
+3. Una venta sin cliente socio no genera puntos.
+4. Dos canjes concurrentes no pueden consumir más puntos que los disponibles.
+5. El canje consume lotes en orden FEFO y deja trazabilidad de cada lote consumido.
+6. Un canje offline se rechaza en v1; una venta offline solo genera puntos cuando el servidor la acepta.
+7. Un lote vence según su propia fecha fijada, aunque después cambie la configuración del programa.
+8. Un vencimiento genera un asiento único y no elimina el lote.
+9. Una devolución parcial revierte solo los puntos correspondientes a la porción devuelta.
+10. Si los puntos de una venta ya fueron gastados, la devolución se confirma y puede generar saldo negativo de puntos.
+11. La próxima acreditación compensa primero el saldo negativo y solo el excedente crea un lote nuevo.
+12. El crédito monetario por devolución permanece separado del ledger Club.
+13. Un usuario sin permiso especial no puede acreditar puntos manualmente ni alterar el saldo.
+14. Un usuario de otro comercio no puede consultar ni modificar membresías, lotes o ledger.
+15. Un usuario limitado a una sucursal no obtiene acceso implícito al historial de todas las sucursales.
+16. Los ledgers y los lotes históricos no pueden editarse ni eliminarse mediante operaciones ordinarias.
+17. Los reportes por sucursal y consolidados concilian con el ledger sin duplicar puntos.
+
+## 18. Pendientes de cierre antes del DDL
+
+- Cerrar la fórmula comercial exacta de acumulación: base elegible, tratamiento de pagos parciales, exclusiones y redondeo.
+- Cerrar el catálogo inicial de recompensas y la semántica de entrega/cancelación.
+- Precisar la política de elegibilidad al desactivar o suspender una membresía con saldo.
+- Definir la zona horaria y el límite exacto de fecha/hora para el vencimiento, manteniendo una fecha efectiva inequívoca.
+- Definir índices, tipos, constraints, claves foráneas compuestas, funciones transaccionales y predicados RLS definitivos.
+- Diseñar pruebas automatizadas de concurrencia, reintentos, devoluciones parciales, expiración y sincronización offline.
+
+Estos pendientes no autorizan a inventar reglas en la implementación: deben resolverse o quedar parametrizados y aprobados antes de generar DDL. Esta especificación no representa código desplegado ni tablas existentes.

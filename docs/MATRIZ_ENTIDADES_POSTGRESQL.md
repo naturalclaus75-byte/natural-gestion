@@ -639,3 +639,9 @@ El cierre debe preservar el historial de la incidencia, ser idempotente y proteg
 Incorporar al modelo una alerta preventiva asociada al comercio, política y etapa de escalamiento para registrar el riesgo de pérdida de cobertura por vencimiento próximo de asignaciones o por cambios conocidos en usuarios, roles, grupos, permisos o alcances. La entidad deberá conservar causa/evento disparador, fecha prevista cuando exista, evaluación de destinatarios efectivos al detectar el riesgo, timestamp de detección y estado/resolución.
 
 Mantenerla diferenciada de la alerta crítica de auditoría y de la incidencia de configuración crítica por ausencia efectiva de destinatarios. Su generación y resolución deberán ser idempotentes y auditables. La validación de destinatarios al ejecutar el escalamiento seguirá siendo obligatoria y autoritativa. Reflejar relaciones, aislamiento por tenant e índices adecuados en el diseño previo al DDL. Esta definición es documental y no implica implementación.
+
+## Aclaración confirmada: resolución y recurrencia de alertas preventivas
+
+El modelo deberá permitir cerrar automáticamente una alerta preventiva cuando una reevaluación válida confirme que desapareció el riesgo y la etapa cuenta con destinatarios efectivos suficientes conforme a la política vigente. Conservar causa de resolución, versión de política, resultado de elegibilidad, destinatarios efectivos, timestamp de servidor y actor/origen de la corrección.
+
+La resolución debe ser idempotente y auditable. Si el riesgo reaparece, representar un nuevo episodio o reapertura con correlación a la alerta anterior, sin sobrescribir el historial. Mantener independencia respecto de alertas críticas e incidencias de configuración. Reflejar estados y relaciones en el diseño previo al DDL. Esta aclaración es documental y no implica implementación.

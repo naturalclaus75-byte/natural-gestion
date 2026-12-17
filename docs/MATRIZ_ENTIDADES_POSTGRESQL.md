@@ -188,17 +188,19 @@ La apertura requiere validación online y exclusividad server-side. Una sesión 
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `loyalty_programs` | T | `id`; una configuración activa | Reglas comunes a todas las sucursales |
-| `loyalty_memberships` | T | `id`; UNIQUE(`business_id,client_id`) | Socio vinculado a cliente común |
-| `loyalty_point_lots` | H/T | `id` | Acreditación, vencimiento fijado y saldo remanente |
-| `loyalty_point_ledger` | H/T | `id`; idempotencia única | Crédito/débito/vencimiento/reversión con sucursal origen |
-| `loyalty_lot_consumptions` | H/T | `id` | Relaciona débito con lotes consumidos FEFO |
-| `loyalty_rewards` | T | `id` | Recompensas comunes |
-| `loyalty_redemptions` | B/H | `id` | Canje online en sucursal; saldo bloqueado transaccionalmente |
-| `loyalty_promotions` | T | `id` | Vigencias y reglas del comercio |
+| `loyalty_programs` | T | `id`; una configuración vigente por comercio | Reglas versionadas comunes a todas las sucursales |
+| `loyalty_program_events` | H/T | `id`; idempotencia única | Historial append-only de cambios de configuración y vigencias |
+| `loyalty_memberships` | T | `id`; UNIQUE(`business_id,client_id`) | Socio vinculado a cliente común; teléfono normalizado único entre membresías activas |
+| `loyalty_membership_events` | H/T | `id`; idempotencia única | Alta, activación, suspensión y baja lógica auditables |
+| `loyalty_point_lots` | H/T | `id` | Lotes de acreditación; vencimiento fijado y saldo derivado |
+| `loyalty_point_ledger` | H/T | `id`; idempotencia única | Ledger append-only de créditos, débitos, vencimientos, reversiones y ajustes |
+| `loyalty_lot_consumptions` | H/T | `id`; idempotencia y vínculo lote/débito | Distribución FEFO de cada débito entre lotes |
+| `loyalty_rewards` | T | `id` | Catálogo común de recompensas |
+| `loyalty_redemptions` | B/H | `id`; idempotencia única | Canje online en sucursal; débito y consumos atómicos |
+| `loyalty_redemption_events` | H/B | `id`; idempotencia única | Confirmación, rechazo y reversión compensatoria |
+| `loyalty_point_expiration_runs` | X/T | `id`; clave de ventana única | Ejecuciones reanudables de vencimientos por lote |
 
-La reversión de puntos ya gastados puede producir saldo negativo; futuras acreditaciones compensan primero esa deuda. Lotes vencidos no se reactivan. Canjes offline fuera de v1.
-La regla también aplica a devoluciones parciales o totales de ventas: primero se recuperan puntos aún disponibles de los lotes originales; la parte ya consumida y no recuperable se registra como saldo negativo/deuda, sin bloquear la devolución. Las acreditaciones futuras cancelan primero la deuda y solo el excedente crea un lote disponible nuevo. Lotes vencidos no se reactivan. La reversión debe referenciar devolución, venta, acreditación y lotes afectados.
+La reversión de puntos ya gastados puede producir saldo negativo; futuras acreditaciones compensan primero esa deuda. La devolución comercial no se bloquea por falta de puntos. El crédito monetario por devolución permanece en `customer_credit_ledger`; el efecto de puntos se registra exclusivamente en `loyalty_point_ledger`. Canjes offline fuera de v1. El detalle físico se especifica en [DICCIONARIO_FISICO_CLUB_BENEFICIOS.md](DICCIONARIO_FISICO_CLUB_BENEFICIOS.md).
 
 ## 8. Pedidos, catálogo y entregas
 

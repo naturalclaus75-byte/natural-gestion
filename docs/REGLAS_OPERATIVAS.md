@@ -306,7 +306,7 @@ Los permisos, el tratamiento de costos según el método de valuación seleccion
 - El saldo pendiente de la venta se calculará a partir de su importe y los cobros confirmados, considerando las anulaciones y devoluciones que correspondan.
 - Los pagos podrán realizarse en fechas diferentes y en sucursales distintas de aquella donde se originó la venta. Se conservará la sucursal que recibió cada pago.
 - Cada cobro recibido afectará la caja de la sucursal receptora y la sesión de caja correspondiente, cuando el medio y la operación impliquen movimiento de caja.
-- No se permitirá cobrar un importe superior al saldo pendiente. Los anticipos o saldos a favor requerirán una política específica antes de habilitarse.
+- No se permitirá cobrar un importe superior al saldo pendiente salvo que el excedente se registre explícitamente como anticipo/crédito a favor del mismo cliente, con aplicación exclusiva a futuras compras del mismo comercio según la política confirmada en el apartado 6.2.
 - Los cobros confirmados no se eliminarán físicamente. Las anulaciones o correcciones se registrarán mediante movimientos compensatorios auditados e idempotentes.
 - El historial de la venta y la cuenta corriente del cliente mostrarán los pagos, saldos y sucursales intervinientes, respetando los permisos de consulta.
 

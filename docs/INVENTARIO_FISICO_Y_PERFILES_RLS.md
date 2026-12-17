@@ -50,6 +50,19 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `membership_roles` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `membership_branch_scopes` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `membership_branches` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
+| `business_ownership_periods` | T/H | T + H | SELECT con permiso de titularidad; escritura solo por servicio transaccional de onboarding/transferencia; períodos cerrados inmutables. |
+| `business_invitations` | T/X | T + X | Invitante/admin autorizado; destinatario solo por endpoint de canje autenticado, nunca SELECT público; token hash y transiciones controladas. |
+| `business_invitation_roles` | T | T | Lectura/escritura solo por servicio de invitaciones y administración autorizada; FK tenant-safe; sin rol Propietario. |
+| `business_invitation_branches` | B | B | Alcance de sucursal validado; solo sucursales del mismo tenant y por flujo de invitación. |
+| `ownership_transfer_requests` | T/H | T + H | Solo titular actual/entrante y servicio autorizado; aceptación y ejecución online; eventos auditados. |
+| `business_recovery_cases` | G/X | G/X plataforma | Fuera de RLS comercial; acceso exclusivo a revisores asignados y servicio de plataforma; cada lectura auditada. |
+| `business_recovery_case_evidence` | G/X | G/X plataforma | Objetos privados; acceso mínimo de revisores del expediente; sin URL pública; lectura auditada. |
+| `business_recovery_case_events` | G/H | G/H plataforma | Append-only; inserción por flujo de recuperación; UPDATE/DELETE denegados. |
+| `business_recovery_case_notifications` | G/X | G/X plataforma | Servicio de notificaciones; estados/reintentos acotados; datos de destinatario minimizados. |
+| `auth_sessions` | G/X | G/X usuario | SELECT solo sesiones propias; revocación por usuario/servicio de seguridad; sin tokens en claro. |
+| `registered_devices` | G/X | G/X usuario | SELECT y revocación solo dispositivos propios; no usar identificadores de hardware; invalidar sesiones asociadas. |
+| `role_permission_events` | H/T | H/T | Lectura con permiso de auditoría/administración; INSERT por transacción de dominio; UPDATE/DELETE denegados. |
+| `membership_scope_events` | H/T | H/T | Lectura con permiso de auditoría/administración; INSERT por transacción de dominio; UPDATE/DELETE denegados. |
 | `business_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `categories` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -219,7 +232,7 @@ Cada tabla deberá tener pruebas positivas y negativas bajo el rol real de runti
 
 ## 8. Pendientes para declarar cerrado el inventario físico
 
-La matriz maestra contiene entidades propuestas, pero todavía no define un esquema SQL final. Antes de DDL ejecutable se deben cerrar:
+La matriz maestra contiene ahora las entidades de gobierno de identidad, titularidad, invitaciones, recuperación, sesiones, dispositivos e historial de permisos/alcances. Este inventario debe considerarse actualizado como perfil inicial; todavía no define un esquema SQL final. Antes de DDL ejecutable se deben cerrar:
 - columnas completas, tipos, nulabilidad, defaults y PK/FK/UNIQUE/índices de cada entidad;
 - ámbito definitivo de entidades mixtas T/B, G/T y T/B/H;
 - tratamiento de entidades con sucursal origen y destino;
@@ -237,5 +250,5 @@ La matriz maestra contiene entidades propuestas, pero todavía no define un esqu
 - [Matriz de políticas RLS](MATRIZ_POLITICAS_RLS.md)
 - [Seguridad de autenticación, sesiones y aislamiento RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
-- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)\n- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Roadmap](ROADMAP.md)

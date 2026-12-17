@@ -263,11 +263,13 @@ El diseño físico de tablas, índices, retención de la cola, orden de aplicaci
 
 **Política funcional confirmada.** El modelo deberá representar devoluciones vinculadas a la venta original y a sus renglones, permitiendo devoluciones parciales o totales y controlando que la cantidad acumulada devuelta no supere la cantidad vendida.
 
-Cada devolución deberá conservar sucursal de recepción, usuario, fecha/hora, motivo, cantidades e importes devueltos, y referencias a la venta y renglones originales. El ingreso de mercadería al inventario se registrará únicamente al confirmar su recepción física, en la sucursal receptora. El reintegro, cuando corresponda, se representará mediante un movimiento financiero identificable por medio de devolución.
+Cada devolución deberá conservar sucursal de recepción, usuario, fecha/hora, motivo, cantidades e importes reconocidos, y referencias a la venta y renglones originales. El ingreso de mercadería al inventario se registrará únicamente al confirmar su recepción física, en la sucursal receptora.
+
+**El importe reconocido por la devolución se acreditará íntegramente como crédito a favor del mismo cliente para futuras compras dentro del mismo comercio. No se devolverá dinero en efectivo ni por el medio de pago original; el crédito no podrá transferirse a otro cliente ni convertirse en una salida de caja.** El crédito se registrará en el ledger del cliente con referencia a la devolución y venta originales. Su aplicación posterior respetará las restricciones generales de titularidad, comercio, importe máximo aplicable y conservación del remanente.
 
 Si la venta generó puntos del Club, la devolución deberá producir los ajustes correspondientes en el ledger, vinculados a la venta y a la devolución, sin borrar movimientos. El cálculo deberá considerar los puntos efectivamente acreditados, consumidos y vencidos; las reglas detalladas de saldo insuficiente se especificarán en los casos de uso.
 
-Los efectos del documento, inventario, finanzas y Club deberán confirmarse transaccionalmente. Las devoluciones confirmadas serán inmutables y cualquier corrección se realizará mediante reversión auditada e idempotente. El esquema físico, las restricciones e índices se definirán durante la validación del modelo PostgreSQL.
+Los efectos del documento, inventario, crédito del cliente y Club deberán confirmarse transaccionalmente. Las devoluciones confirmadas serán inmutables y cualquier corrección se realizará mediante reversión auditada e idempotente. El esquema físico, las restricciones e índices se definirán durante la validación del modelo PostgreSQL.
 
 ## Devoluciones a proveedores
 
@@ -294,12 +296,12 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 **Decisión funcional confirmada:** el modelo deberá representar anticipos y créditos de clientes como un ledger inmutable de movimientos, compartido por todas las sucursales del comercio.
 
 - Registrar créditos por anticipos previos a una venta y por importes cobrados que excedan el saldo exigible, siempre mediante una operación explícita y autorizada.
-- Registrar por separado las aplicaciones del crédito a ventas futuras y los reintegros al cliente.
+- Registrar por separado las aplicaciones del crédito a ventas futuras y las reversiones compensatorias autorizadas; no se admiten reintegros de dinero al cliente.
 - Cada movimiento conservará comercio, cliente, sucursal, usuario, fecha/hora, importe, tipo, estado, referencia al documento de origen y clave de idempotencia.
 - El saldo disponible será derivable de los movimientos confirmados o mantenerse como proyección reconciliable; nunca será un campo editable directamente.
 - Las aplicaciones deberán vincularse con la venta y el cobro que corresponda. El crédito podrá originarse en una sucursal y aplicarse en otra.
 - La reserva/consumo del crédito y la aplicación financiera deberán ejecutarse transaccionalmente, bloqueando o versionando el saldo para impedir sobregiros y doble aplicación concurrente.
-- Los reintegros serán movimientos de débito específicos, autorizados y vinculados al crédito original y al medio de devolución.
+- Los créditos originados por devoluciones permanecerán a favor del cliente para futuras compras; no se crearán movimientos de débito por reintegro de dinero.
 - Las reversiones serán nuevos movimientos compensatorios, auditados e idempotentes; no se borrarán asientos confirmados.
 - La operatoria offline de anticipos, aplicaciones y reintegros no forma parte del alcance aprobado hasta ahora y deberá definirse separadamente.
 

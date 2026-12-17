@@ -538,3 +538,6 @@ Reglas transversales:
 - Revisar con contabilidad el tratamiento de ajustes de valuación por regularización de stock negativo antes de producción.
 
 **Estado real:** diseño físico documental. No existen todavía estas tablas ni servicios implementados en NaturalGestion.
+
+
+**Contrato físico de ventas:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md) define los snapshots de precio, costo, presentación, descuentos e impuestos de cada renglón vendido. Los cambios posteriores del catálogo/listas no reescriben esos snapshots.

@@ -53,7 +53,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Completar y aprobar el modelo lógico de entidades y relaciones.
 - [ ] Cerrar el diccionario físico: columnas, tipos, nulabilidad, claves, restricciones, índices y reglas de borrado.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
-- [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (documento preliminar creado; faltan proveedor, políticas tabla por tabla y pruebas).
+- [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (documentos generales y matriz RLS por entidad creados; faltan diccionario físico completo, proveedor y pruebas).
 - [~] Definir identidad, titularidad, recuperación, sesiones y dispositivos (especificación inicial creada; faltan proveedor y parámetros operativos).
 - [ ] Formalizar invariantes financieros, de costos, inventario, Club y concurrencia.
 
@@ -74,7 +74,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
 - [ ] Especificar protocolo de sincronización: orden, idempotencia, respuestas, reintentos y resolución de conflictos por dominio.
 - [ ] Crear matriz de invariantes con pruebas positivas, negativas y de concurrencia.
-- [ ] Completar auditoría cruzada del modelo y aprobar el diseño antes de generar DDL.
+- [ ] Completar auditoría cruzada del modelo y aprobar el diseño antes de generar DDL.\n- [~] Definir políticas RLS por entidad y operación (matriz documental creada; falta mapear cada tabla física, implementar migraciones y ejecutar pruebas con el rol runtime).
 - [ ] Aprobar formalmente el alcance de la primera versión.
 
 ## Etapa 3 — Plataforma backend

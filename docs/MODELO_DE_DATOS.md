@@ -986,3 +986,9 @@ La resolución de esta incidencia es independiente del estado de la alerta crít
 El modelo deberá contemplar alertas preventivas vinculadas al comercio, política y etapa de escalamiento cuando una asignación esté próxima a vencer o cuando cambios conocidos de estado de usuario, roles, grupos, permisos o alcance puedan reducir los destinatarios efectivos hasta dejar la etapa sin cobertura. Registrar causa, fecha prevista si corresponde, evaluación de destinatarios actuales, momento de detección y estado/resolución.
 
 La alerta preventiva es distinta de la alerta crítica original y de la incidencia crítica por ausencia efectiva de destinatarios. No reemplaza la reevaluación obligatoria al ejecutar una etapa ni modifica sus reglas de avance y reiteración. La generación y resolución deberán ser idempotentes y auditables, respetando aislamiento por tenant y visibilidad administrativa. Esta decisión es documental y no implica implementación.
+
+## Aclaración confirmada: resolución automática de alertas preventivas
+
+Las alertas preventivas por riesgo de pérdida de destinatarios deberán cerrarse automáticamente cuando una reevaluación de la configuración vigente confirme que el riesgo desapareció y la etapa vuelve a contar con destinatarios efectivos suficientes. La resolución conservará causa, versión de política, resultado de elegibilidad, destinatarios efectivos y timestamp de servidor; identificará al usuario responsable si la corrección fue humana, o el origen automático cuando corresponda.
+
+La resolución será idempotente, auditable y segura ante concurrencia. Si el riesgo reaparece, deberá registrarse un nuevo episodio o reapertura trazable sin borrar el historial anterior. Este estado es independiente de la alerta crítica original y de cualquier incidencia de configuración crítica. Esta aclaración es documental y no implica implementación.

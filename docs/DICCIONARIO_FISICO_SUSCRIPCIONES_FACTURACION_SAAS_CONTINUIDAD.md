@@ -253,9 +253,9 @@ Las tablas tenant-scoped incluyen `business_id` y FK compuestas tenant-safe. Las
 | `subscription_notices` | G/X plataforma | Intención y planificación de avisos; la entrega efectiva reutiliza `notifications` y `notification_deliveries` tenant-scoped, sin duplicar canales/proveedor |
 | `subscription_access_grants` | G/X plataforma | Grant emitido/revocado por plano de control y entregado por API al dispositivo; no accesible como tabla por el tenant |
 | `subscription_retention_jobs` | G/X plataforma | Evaluación y ejecución de ventana de retención/cierre |
-| `subscription_retention_events` | H/G | Evidencia append-only de exportación, bloqueo, retención, anonimización o baja |
+| `subscription_retention_events` | G/H plataforma | Evidencia append-only de exportación, bloqueo, retención, anonimización o baja |
 | `subscription_adjustments` | G/H opcional | Créditos, descuentos, notas y compensaciones de plataforma, si se aprueban |
-| `subscription_backup_jobs` | X/G opcional | Inventario/estado de backup y restauración si no existe ya un catálogo común de jobs |
+| `subscription_backup_jobs` | G/X opcional | Inventario/estado de backup y restauración si no existe ya un catálogo común de jobs |
 
 **Clasificación definida para el diseño:** suscripción, períodos, facturas, pagos, aplicaciones, ajustes y eventos son G/H del plano de control de plataforma, asociados a un `business_id` contractual. Avisos, grants y jobs de retención/backup son G/X. El tenant no consulta ni modifica directamente esas tablas: usa una API/proyección que filtra el comercio y permisos. Los grants se entregan al dispositivo por API. La clasificación no sustituye el DDL, pero ya no queda abierta como decisión conceptual.
 

@@ -1002,3 +1002,7 @@ Cada etapa de la política de escalamiento podrá definir sus destinatarios de m
 ## Decisión confirmada: deduplicación de destinatarios por etapa y canal
 
 Si una misma persona resulta destinataria de una etapa por más de una vía (asignación individual, rol o grupo), recibirá una sola notificación por canal para esa ejecución de etapa. La deduplicación se realizará sobre la identidad efectiva del usuario, no sobre el tipo de asignación. Se conservarán las distintas vías por las que fue incluido para permitir auditoría y explicación de la resolución, sin generar mensajes duplicados. Los resultados y reintentos serán independientes por canal y usarán claves idempotentes. Esta decisión es documental y no implica implementación.
+
+## Decisión confirmada: destinatarios de respaldo por etapa
+
+Cada etapa de escalamiento podrá definir destinatarios principales y destinatarios de respaldo. Los respaldos serán configurables por etapa y podrán incluir usuarios individuales, roles y grupos, combinados entre sí. Su activación y el tratamiento de los casos que la disparan deberán quedar definidos en la política de escalamiento. Se aplicarán las mismas validaciones de pertenencia al comercio, vigencia, permisos, alcance de sucursales, deduplicación por usuario y canal, trazabilidad y auditoría que para los destinatarios principales. Esta decisión es documental y no implica implementación.

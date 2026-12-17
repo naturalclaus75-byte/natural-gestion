@@ -532,3 +532,12 @@ La detección preventiva no reemplaza la evaluación autoritativa de destinatari
 La arquitectura deberá reevaluar las condiciones que originaron una alerta preventiva cuando cambien asignaciones, usuarios, roles, grupos, permisos o alcances. Si la reevaluación confirma que el riesgo desapareció y la etapa conserva destinatarios efectivos suficientes, cerrará automáticamente la alerta preventiva. Se registrarán política/version, resultado, destinatarios efectivos, timestamp de servidor y origen/actor de la corrección.
 
 El cierre será idempotente y seguro ante concurrencia. Si el riesgo vuelve a presentarse, el sistema deberá registrar un nuevo episodio o reapertura correlacionada, conservando el historial. El cierre preventivo no alterará el ciclo de vida de alertas críticas ni incidencias de configuración. Esta definición es documental, no una implementación.
+
+
+## Validación de operaciones offline ante suspensión efectiva no recibida por el dispositivo
+
+Si un dispositivo permanece desconectado y no recibió la notificación de suspensión, puede generar operaciones locales únicamente dentro de la ventana offline aprobada de 72 horas desde la última confirmación válida. Cuando sincronice, el backend deberá evaluar cada operación contra el historial temporal de la suscripción, sin equiparar la hora local declarada con una prueba autoritativa.
+
+Las operaciones cuya fecha de origen validada sea anterior a la fecha/hora efectiva de suspensión podrán procesarse si superan las demás validaciones de negocio, permisos, integridad y concurrencia. Las operaciones con fecha de origen igual o posterior a la suspensión efectiva no podrán confirmarse como operaciones comerciales ordinarias; se rechazarán o enviarán a revisión autorizada si existe incertidumbre temporal o evidencia contradictoria. La fecha de recepción del servidor, la hora del dispositivo, la secuencia local, el estado de suscripción y la última confirmación emitida al dispositivo deberán conservarse para fundamentar la decisión.
+
+La notificación recibida tardíamente no posterga la suspensión. Una vez que el dispositivo recibe el estado suspendido, bloquea la creación de nuevas operaciones. La sincronización debe ser atómica, idempotente y auditable: ninguna operación se elimina silenciosamente ni produce efectos parciales mientras su aceptación está pendiente. Este control complementa, y no amplía, el límite offline de 72 horas.

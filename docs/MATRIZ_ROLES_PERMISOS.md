@@ -172,3 +172,23 @@ Los cambios de identidad, membresía, roles, alcance, sesiones, dispositivos y t
 
 
 **Especificación física de cajas y fondos:** [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
+
+
+## 7. Permisos de suscripción SaaS y separación de plataforma
+
+Se incorporan permisos atómicos, sujetos a la separación entre identidad/roles de plataforma y membresías comerciales:
+
+- Consultar estado, plan y períodos de la propia suscripción.
+- Consultar facturas y pagos SaaS propios.
+- Descargar documentos de facturación SaaS propios.
+- Solicitar cambio de plan cuando la política contractual lo permita.
+- Solicitar cancelación y retirar una solicitud antes de su fecha efectiva.
+- Administrar instrucciones/medios de pago SaaS propios, sin acceso a secretos del proveedor.
+- Exportar datos propios durante suspensión o cancelación, respetando alcance y permisos de lectura/exportación.
+- Consultar estado de retención y exportaciones propias.
+- Acceso excepcional de soporte a datos comerciales: permiso separado, temporal, just-in-time, motivo obligatorio y auditoría de cada lectura/acción.
+- En plataforma: administrar catálogo/versions de planes, contratos, facturas, conciliación, suspensión/reactivación y retención; permisos separados de solicitar, autorizar y ejecutar restauración de infraestructura.
+
+El propietario del comercio no puede cambiar su estado contractual, confirmar un pago ni asignarse privilegios de plataforma. Administrar la suscripción no concede acceso a datos comerciales. Los roles de plataforma no se representan como roles tenant ni heredan permisos comerciales. La consulta de facturación SaaS no concede exportación general del tenant, y el permiso de exportación no concede operación comercial durante suspensión/cancelación.
+
+La suspensión por impago tras siete días corridos de gracia y la cancelación al fin del período abonado se aplican en servidor. Durante suspensión y postcancelación solo se permiten lectura/exportación autorizadas y acciones contractuales necesarias. La retención postcancelación es de 90 días, sujeta a obligaciones legales. Detalle: [diccionario físico de suscripciones y continuidad](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md).

@@ -65,34 +65,46 @@ Cada membresía tiene un único alcance: `all_branches` o `selected_branches`. E
 
 Una autorización efectiva exige simultáneamente: usuario autenticado, membresía activa, permiso para la acción y alcance válido sobre la sucursal. No se confiará en el `business_id` o `branch_id` enviados por el cliente sin validación del servidor.
 
-## 4. Catálogo, unidades y precios
+## 4. Catálogo, unidades, presentaciones, precios y costos
 
-### `categories`
-Categorías comunes del comercio: `id`, `business_id`, `name`, `parent_id`, `sort_order`, `active`.
+El detalle físico de categorías, catálogo de unidades, productos, presentaciones, listas/versiones de precios, excepciones por sucursal y costeo se desarrolla en [DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md). Ese documento es una especificación preliminar, no DDL ni implementación.
 
-### `units_of_measure`
-Unidades y conversiones controladas (kg, g, unidad, litro, etc.). Se almacenarán cantidades en una unidad base definida por producto, con precisión decimal suficiente. No asumir que todos los artículos se venden por peso.
+### Categorías y productos
 
-### `products`
-Catálogo compartido del comercio:
-- `id`, `business_id`, `category_id`, `sku`, `barcode`.
-- `name`, `description`, `base_unit_id`.
-- `tracks_stock`, `is_combo`, `active`, `deleted_at`.
-- `image_file_id`, `created_at`, `updated_at`.
+- `categories`: jerarquía compartida por comercio, con padre opcional y sin ciclos.
+- `products`: maestro único por comercio, con SKU/barcode opcionales, categoría, unidad base, descripción, imagen y baja lógica.
+- El mismo producto se comparte entre sucursales; no se duplica para manejar stock, costos o habilitación diferentes.
+- `product_branch_settings`: habilitación, mínimo de stock, nivel de reposición y ubicación por sucursal. Los mínimos generan advertencias; no bloquean automáticamente una venta.
 
-El producto se crea una vez por comercio y se ofrece en las sucursales habilitadas. No se duplicará un producto por sucursal solo para llevar existencias distintas.
+### Unidades y presentaciones
 
-### `product_branch_settings`
-Disponibilidad y parámetros operativos por sucursal: `business_id`, `branch_id`, `product_id`, `enabled`, `minimum_stock`, `reorder_level`, opcionalmente ubicación física.
+- `unit_definitions`: catálogo canónico global administrado por plataforma.
+- `units_of_measure`: unidades instanciadas por comercio, estándar o personalizadas; la separación evita mezclar políticas RLS globales y tenant.
+- `unit_conversions`: conversiones positivas, versionadas y entre unidades compatibles.
+- `product_presentations`: presentaciones configurables (por ejemplo kg, 500 g, 100 g, unidad o envase), con factor a unidad base. No se codifican tres presentaciones fijas en la aplicación.
+- Cada documento conserva unidad y cantidad originales, factor aplicado y cantidad normalizada en unidad base.
 
-### `product_costs` y política de valuación
-Historial de costos con origen, fecha efectiva, costo unitario, moneda y referencia a compra. Cada comercio selecciona un único método: último costo o promedio ponderado móvil. La política se configura a nivel de comercio y se aplica uniformemente a todas sus sucursales; no hay selección independiente por sucursal. El costo y su historial siguen siendo propios de cada sucursal, porque las recepciones, cantidades y costos de compra pueden diferir. El método elegido no se cambia retroactivamente; todo cambio posterior requiere fecha de vigencia, autorización y procedimiento de transición.
+### Precios y listas
 
-### `price_lists`, `product_prices`, `price_history`
-**Decisión confirmada:** los precios son comunes a todo el comercio por defecto. Se admiten excepciones de precio por producto y sucursal, sin alterar el precio general ni el de otras sucursales. El precio efectivo se resuelve aplicando primero la excepción vigente del producto en esa sucursal y, si no existe, el precio general del comercio. Se conservarán alcance, vigencia, autoría, historial y snapshots de los precios aplicados. Precio sugerido, precio publicado y precio efectivamente vendido son conceptos separados.
+**Decisión confirmada:** el precio general se comparte entre sucursales. Se permiten excepciones por producto/presentación/sucursal, sin alterar el precio general ni el de otras sucursales.
 
-### `product_presentations`
-Presentaciones de venta (kg, 500 g, 100 g, unidad, envase), con factor de conversión a unidad base, precio manual opcional y reglas de recargo. Evita codificar en la aplicación solo tres presentaciones fijas.
+- `price_lists` identifica una lista; `price_list_versions` conserva versiones publicadas inmutables y sus vigencias.
+- `product_prices` contiene precios generales por versión/producto/presentación.
+- `branch_product_prices` contiene excepciones por sucursal.
+- Resolución del precio efectivo: excepción vigente de sucursal; si no existe, precio general de la misma versión.
+- `price_history` y `branch_price_history` conservan eventos de cambios y autoría. Publicar una nueva versión no altera ventas históricas.
+- Precio sugerido, precio manual, precio publicado y precio realmente aplicado son conceptos separados. La fórmula y el alcance de los porcentajes/recargos del precio sugerido quedan pendientes de definición específica.
+
+### Costos y política de valuación
+
+Cada comercio selecciona un único método: último costo o promedio ponderado móvil. La política es común a todas las sucursales, pero el costo y su historial son independientes por sucursal.
+
+- `costing_policies` y `costing_policy_history`: método vigente, cambios autorizados, vigencias y transición no retroactiva.
+- `product_branch_cost_state`: proyección de costo/valor por producto y sucursal, reconciliable con eventos.
+- `product_cost_events`: libro append-only de impactos de valuación.
+- `negative_stock_cost_layers` y `negative_stock_cost_regularizations`: costo provisional de salidas con stock negativo y regularización posterior por recepción.
+
+**Reglas confirmadas:** con promedio ponderado y stock negativo, las salidas usan el último promedio válido como costo provisional. Una recepción cubre primero el faltante negativo, regulariza la diferencia entre costo provisional y costo real sin reescribir ventas históricas, y el excedente ingresa al stock positivo participando del nuevo promedio. La misma política se aplica en todas las sucursales, aunque cada una conserva su propia valuación.
 
 ## 5. Inventario por sucursal
 

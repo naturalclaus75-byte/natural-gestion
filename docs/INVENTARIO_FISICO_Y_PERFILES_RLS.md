@@ -66,7 +66,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `business_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `categories` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `units_of_measure` | G/T | G/T | Separar filas globales y tenant; no mezclar ambas clases bajo una política permisiva. Tenant con membresía activa; global con acceso mínimo. |
+| `unit_definitions` | G | G | Catálogo canónico global; lectura mínima; escritura solo plataforma/migración. |\n| `units_of_measure` | T | T | Unidades estándar instanciadas o personalizadas por comercio; RLS tenant y permiso de catálogo. |
 | `unit_conversions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `products` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `product_branch_settings` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
@@ -74,10 +74,10 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `costing_policies` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `costing_policy_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `product_branch_cost_state` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
-| `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |\n| `negative_stock_cost_layers` | H/B | H/B | Capas provisionales append-only con saldo remanente consumido transaccionalmente; sin borrado. |\n| `negative_stock_cost_regularizations` | H/B | H/B | Regularizaciones idempotentes vinculadas a recepciones; escritura solo por servicio de costeo. |\n| `negative_stock_cost_regularization_items` | H/B | H/B | Detalle de consumo de capas; sin UPDATE/DELETE; límites bloqueados en transacción. |
 | `price_lists` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `product_prices` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
-| `price_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `price_list_versions` | H/T | H/T | Versiones publicadas inmutables; publicación transaccional con permiso especial. |\n| `product_prices` | T | T | Precio general por versión/producto/presentación; inmutable al publicar. |\n| `branch_product_prices` | B | B | Excepción por sucursal y versión; validar alcance y permiso específico. |
+| `price_history` | H/T | H/T | Eventos append-only de precios generales; lectura con permiso de historial y sin UPDATE/DELETE. |\n| `branch_price_history` | H/B | H/B | Eventos append-only de excepciones por sucursal; lectura con permiso y alcance de sucursal. |
 | `inventory_balances` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `inventory_movements` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_reservations` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
@@ -232,7 +232,7 @@ Cada tabla deberá tener pruebas positivas y negativas bajo el rol real de runti
 
 ## 8. Pendientes para declarar cerrado el inventario físico
 
-La matriz maestra contiene ahora las entidades de gobierno de identidad, titularidad, invitaciones, recuperación, sesiones, dispositivos e historial de permisos/alcances. Este inventario debe considerarse actualizado como perfil inicial; todavía no define un esquema SQL final. Antes de DDL ejecutable se deben cerrar:
+La matriz maestra contiene ahora las entidades de gobierno de identidad y el primer grupo de entidades físicas de catálogo, precios y costos. El perfil de seguridad distingue unidades globales de unidades por comercio y precios generales de excepciones por sucursal. Este inventario debe considerarse actualizado como perfil inicial; todavía no define un esquema SQL final. Antes de DDL ejecutable se deben cerrar:
 - columnas completas, tipos, nulabilidad, defaults y PK/FK/UNIQUE/índices de cada entidad;
 - ámbito definitivo de entidades mixtas T/B, G/T y T/B/H;
 - tratamiento de entidades con sucursal origen y destino;

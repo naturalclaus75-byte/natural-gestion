@@ -110,7 +110,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `purchase_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `purchase_receipts` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `purchase_receipt_items` | B/H | B + H | Detalle presentado/aceptado/rechazado; solo cantidades aceptadas generan stock/costo; confirmado inmutable. |
-| `purchase_receipt_discrepancies` | H/B | H + ámbito de sucursal | Diferencias abiertas sin efecto automático; resolución requiere permiso, responsable y auditoría. |
+| `purchase_receipt_discrepancies` | H/B | H + ámbito de sucursal | Fila base inmutable al confirmar; no altera stock/deuda por sí sola. |
+| `purchase_receipt_discrepancy_events` | H/B | H + ámbito de sucursal | Resoluciones append-only; transición autorizada; UPDATE/DELETE denegados. |
 | `purchase_item_closures` | H/B | H + ámbito de sucursal | Cierre append-only de saldo no recibido; permiso específico y motivo; no afecta stock/deuda. |
 | `purchase_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `purchase_return_items` | B/H | B + H | Devolución vinculada a recepción original; salida física, costo y existencia revalidados transaccionalmente. |

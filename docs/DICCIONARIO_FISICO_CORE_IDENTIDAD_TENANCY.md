@@ -310,9 +310,9 @@ Las estructuras auxiliares ya cuentan con una especificación física separada e
 ## 15. Pendientes de cierre antes del DDL
 
 1. Seleccionar proveedor de identidad y cerrar issuer/subject, vinculación y recuperación de múltiples proveedores.
-2. Definir estrategia de historial de roles y alcance: tablas vigentes más eventos append-only o intervalos de vigencia; evitar PK que impida reasignaciones históricas.
+2. Revisar que los eventos append-only de roles, permisos y alcance permitan reconstruir cambios y atribuirlos a actores; las estructuras base ya están especificadas en el diccionario complementario.
 3. Aprobar el mecanismo que garantiza una sucursal principal y un titular vigentes, incluidos onboarding y transferencia concurrentes.
-4. Incorporar entidades de titularidad, invitaciones, transferencias y expedientes excepcionales a la matriz maestra.
+4. Revisar la correspondencia entre el diccionario complementario y las políticas RLS específicas antes de generar DDL.
 5. Cerrar predicados SQL de RLS, funciones de contexto y permisos SQL reales.
 6. Crear migraciones y pruebas automatizadas con el rol runtime real.
 
@@ -323,7 +323,8 @@ Las estructuras auxiliares ya cuentan con una especificación física separada e
 - [Modelo de datos inicial](MODELO_DE_DATOS.md)
 - [Matriz maestra de entidades PostgreSQL](MATRIZ_ENTIDADES_POSTGRESQL.md)
 - [Identidad, titularidad y recuperación](IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
-- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)\n- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
+- [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
+- [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Seguridad, autenticación, sesiones y RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Inventario físico y perfiles RLS](INVENTARIO_FISICO_Y_PERFILES_RLS.md)
 - [Roadmap](ROADMAP.md)

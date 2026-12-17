@@ -498,3 +498,7 @@ La auditoría cruzada deberá comprobar que cada etapa pueda configurar destinat
 ## Decisión confirmada: auditoría de deduplicación de destinatarios
 
 La auditoría cruzada deberá verificar que un usuario incluido en una misma etapa por varias vías (asignación individual, roles o grupos) reciba una sola notificación por canal y ejecución de etapa. Deben conservarse todas las vías de inclusión como trazabilidad, aunque exista una única entrega efectiva. Comprobar que la deduplicación no suprima notificaciones de otras etapas o alertas, y que la clave idempotente evite duplicados ante concurrencia y reintentos. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: auditoría de destinatarios de respaldo
+
+La auditoría cruzada deberá verificar que cada etapa pueda configurar destinatarios principales y de respaldo, ambos con usuarios, roles y grupos. Debe conservarse la versión de política, el conjunto utilizado, las asignaciones de origen, los destinatarios efectivos, la deduplicación y los resultados por canal. Comprobar las mismas restricciones de tenant, membresía, vigencia, permisos y alcance que para destinatarios principales. La condición que activa los respaldos queda pendiente y no debe inferirse que cualquier fallo de entrega la activa. Esta decisión es documental y no implica DDL ni implementación.

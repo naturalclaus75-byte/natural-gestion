@@ -76,7 +76,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `costing_policy_history` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `product_branch_cost_state` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `product_cost_events` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `negative_stock_cost_layers` | H/B | H/B | Capas provisionales append-only con saldo remanente consumido transaccionalmente; sin borrado. |
+| `negative_stock_cost_layers` | H/B | H/B | Capas de origen inmutables; remanente derivado de regularizaciones confirmadas; sin UPDATE/DELETE. |
 | `negative_stock_cost_regularizations` | H/B | H/B | Regularizaciones idempotentes vinculadas a recepciones; escritura solo por servicio de costeo. |
 | `negative_stock_cost_regularization_items` | H/B | H/B | Detalle de consumo de capas; sin UPDATE/DELETE; límites bloqueados en transacción. |
 | `price_lists` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |

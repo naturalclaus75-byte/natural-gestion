@@ -119,7 +119,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `purchase_items` | B | `id` | Cantidad solicitada, recibida y pendiente |
 | `purchase_receipts` | B/H | `id`; idempotencia única | Recepciones parciales; afecta stock y costo atómicamente |
 | `purchase_receipt_items` | B/H | `id` | Cantidad presentada/aceptada/rechazada; solo aceptada genera stock y costo |
-| `purchase_receipt_discrepancies` | H/B | `id`; idempotencia única | Faltantes, sobrantes, daños y rechazos; resolución auditada |
+| `purchase_receipt_discrepancies` | H/B | `id`; idempotencia única | Faltantes, sobrantes, daños y rechazos; fila base inmutable al confirmar |
+| `purchase_receipt_discrepancy_events` | H/B | `id`; idempotencia única | Resolución append-only; estado actual derivado de eventos |
 | `purchase_item_closures` | H/B | `id`; idempotencia única | Cierre autorizado de cantidad no recibida; no altera stock ni deuda |
 | `purchase_returns` | B/H | `id` | Vinculada a compra y sucursal; parcial o total |
 | `purchase_return_items` | B/H | `id` | Salida física por cantidad aceptada y disponible; evento de costo vinculado |

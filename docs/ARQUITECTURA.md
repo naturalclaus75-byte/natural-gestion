@@ -473,3 +473,7 @@ El escalamiento de una alerta crítica podrá recorrer varias etapas sucesivas (
 ## Decisión confirmada: reiteración en la última etapa hasta la atención
 
 La arquitectura deberá mantener un proceso de reiteración para alertas críticas que permanezcan sin atención después de alcanzar la última etapa. El aviso se repetirá al responsable o grupo de máximo nivel con un intervalo configurable hasta que se registre atención autorizada. El planificador usará tiempo de servidor, con ejecución idempotente y segura ante concurrencia; los canales se procesarán independientemente y sus fallos no cerrarán la alerta ni detendrán indebidamente otros canales. La atención detendrá futuras reiteraciones. Es especificación, no implementación.
+
+## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
+
+La arquitectura deberá resolver la política de reiteración según el comercio y la severidad de cada alerta, utilizando el intervalo configurado para esa combinación. Las políticas serán versionadas y los cambios auditables; la planificación de avisos conservará la referencia a la versión aplicable para asegurar trazabilidad y comportamiento reproducible. El proceso continuará hasta la atención autorizada, con idempotencia, concurrencia segura y tiempo autoritativo del servidor. Especificación documental, no implementación.

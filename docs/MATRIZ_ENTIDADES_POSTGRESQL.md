@@ -115,12 +115,14 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
 | `suppliers` | T | `id`; claves externas normalizadas únicas cuando aplique | Agenda común |
-| `purchases` | B | `id`; UNIQUE(`business_id,branch_id,document_type,document_number`) cuando aplique | Proveedor tenant; sucursal receptora |
+| `purchases` | B | `id`; UNIQUE(`business_id,branch_id,purchase_number`); documento externo único parcial cuando aplique | Documento de compra; efecto financiero explícito; no genera stock |
 | `purchase_items` | B | `id` | Cantidad solicitada, recibida y pendiente |
 | `purchase_receipts` | B/H | `id`; idempotencia única | Recepciones parciales; afecta stock y costo atómicamente |
-| `purchase_receipt_items` | B/H | `id` | Cantidad recibida por renglón; no superar pendiente |
+| `purchase_receipt_items` | B/H | `id` | Cantidad presentada/aceptada/rechazada; solo aceptada genera stock y costo |
+| `purchase_receipt_discrepancies` | H/B | `id`; idempotencia única | Faltantes, sobrantes, daños y rechazos; resolución auditada |
+| `purchase_item_closures` | H/B | `id`; idempotencia única | Cierre autorizado de cantidad no recibida; no altera stock ni deuda |
 | `purchase_returns` | B/H | `id` | Vinculada a compra y sucursal; parcial o total |
-| `purchase_return_items` | B/H | `id` | No devolver más que cantidad recibida no devuelta |
+| `purchase_return_items` | B/H | `id` | Salida física por cantidad aceptada y disponible; evento de costo vinculado |
 | `clients` | T | `id` | Ficha única por comercio, no por sucursal |
 | `sales` | B/H | `id`; UNIQUE idempotencia | Una sucursal; snapshots de cliente, precio, moneda y totales |
 | `sale_items` | B/H | `id` | Snapshot de producto/presentación, cantidad, costo y precio |
@@ -131,16 +133,17 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `payment_components` | B/H | `id` | Suma de componentes = importe del cobro/pago |
 | `receivable_applications` | H/T | `id` | Aplicación a deuda; suma no supera saldo disponible ni obligación |
 | `customer_credit_ledger` | H/T | `id` | Anticipos, créditos, aplicaciones y reversiones compensatorias |
-| `payables` | T/B | `id` | Obligaciones a proveedor; cuenta corriente compartida por proveedor/comercio |
-| `supplier_payments` | B/H | `id` | Sucursal pagadora; pagos parciales/compuestos |
-| `payable_applications` | H/T | `id` | Aplicación de pagos a obligaciones; no sobregirar |
-| `supplier_credit_ledger` | H/T | `id` | Anticipos, notas de crédito, aplicaciones y reintegros |
+| `payables` | B | `id`; UNIQUE(`business_id,purchase_id`) | Obligación por documento financiero; cuenta corriente consolidada por proveedor/comercio |
+| `supplier_payments` | B/H | `id`; idempotencia única | Pago independiente; permite aplicar a varias obligaciones y generar crédito excedente |
+| `supplier_payment_components` | B/H | `id` | Medios de pago; suma igual al total; caja/fondos de sucursal pagadora |
+| `payable_applications` | H/T | `id`; idempotencia única | Aplicación de pago/crédito a obligación; conserva sucursal pagadora y de origen |
+| `supplier_credit_ledger` | H/T | `id`; idempotencia única | Anticipos, excedentes, notas de crédito, aplicaciones, reintegros y reversos |
 | `expenses` | T/B | `id` | Gasto de comercio o imputado a sucursal, con fuente única |
 | `expense_payments` | B/H | `id` | Pagos parciales y medios |
 | `expense_allocations` | H/T | `id` | Distribución de gasto entre sucursales o costos sin duplicar gasto |
 | `acquisition_cost_allocations` | H/B | `id` | Asignación de flete/otros costos a recepción y productos |
 
-Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se almacenan como un booleano editable. La operatoria offline inicial excluye pagos a proveedores, anticipos y aplicaciones de créditos.
+Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se almacenan como un booleano editable. La operatoria offline inicial excluye compras, recepciones, devoluciones, pagos a proveedores, anticipos y aplicaciones de créditos. El detalle físico de estos dominios se define en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md). La tabla `payment_components` corresponde al flujo de cobros de clientes; los pagos a proveedores usan `supplier_payment_components` para mantener FK concretas.
 
 ## 6. Cajas, fondos y conciliación
 

@@ -234,7 +234,7 @@ Consultar auditoría no permite modificar políticas ni atender alertas. Atender
 
 ### 7.2 RLS y alcance
 
-- `audit_events` es H/T; SELECT requiere permiso de auditoría y alcance tenant/sucursal. INSERT solo por servicio confiable. UPDATE/DELETE ordinarios prohibidos.
+- `audit_events` admite dos ámbitos explícitos: H/T para eventos de comercios y G/H para eventos globales/de plataforma. SELECT de eventos tenant requiere permiso de auditoría y alcance tenant/sucursal; SELECT de eventos de plataforma requiere rol específico de plataforma. INSERT solo por servicio confiable del ámbito correspondiente. UPDATE/DELETE ordinarios prohibidos.
 - `security_alerts`, políticas, asignaciones y grupos llevan `business_id`; las políticas son visibles a administradores autorizados. Los grupos y sus integrantes se consultan/administran dentro del tenant y no conceden permisos. Las alertas son visibles según permisos y alcance de sucursal/tenant.
 - Historiales, asignaciones, ejecuciones y destinatarios heredan tenant y validan FK compuestas. No se permite consultar un usuario/grupo de otro comercio mediante referencia tipada.
 - La incidencia por ausencia de destinatarios se restringe a propietario y administradores autorizados.

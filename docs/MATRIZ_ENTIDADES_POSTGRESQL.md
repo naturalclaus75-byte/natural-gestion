@@ -101,7 +101,7 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `receivable_payments` | B/H | `id` | Cobro con sucursal receptora, fecha y usuario |
 | `payment_components` | B/H | `id` | Suma de componentes = importe del cobro/pago |
 | `receivable_applications` | H/T | `id` | Aplicación a deuda; suma no supera saldo disponible ni obligación |
-| `customer_credit_ledger` | H/T | `id` | Anticipos, créditos, aplicaciones, reintegros y reversiones |
+| `customer_credit_ledger` | H/T | `id` | Anticipos, créditos, aplicaciones y reversiones compensatorias |
 | `payables` | T/B | `id` | Obligaciones a proveedor; cuenta corriente compartida por proveedor/comercio |
 | `supplier_payments` | B/H | `id` | Sucursal pagadora; pagos parciales/compuestos |
 | `payable_applications` | H/T | `id` | Aplicación de pagos a obligaciones; no sobregirar |

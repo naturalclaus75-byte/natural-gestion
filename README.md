@@ -50,7 +50,7 @@ Consultar:
 - [Roadmap](docs/ROADMAP.md)
 - [Matriz inicial de roles y permisos](docs/MATRIZ_ROLES_PERMISOS.md)
 - [Identidad, titularidad y recuperación](docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
-- [Seguridad, autenticación, sesiones y RLS](docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
+- [Seguridad, autenticación, sesiones y RLS](docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)\n- [Matriz de políticas RLS por entidad](docs/MATRIZ_POLITICAS_RLS.md)
 - [Arquitectura inicial](docs/ARQUITECTURA.md)
 - [Reglas de desarrollo](docs/REGLAS_DE_DESARROLLO.md)
 - [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)

@@ -541,3 +541,17 @@ Si un dispositivo permanece desconectado y no recibió la notificación de suspe
 Las operaciones cuya fecha de origen validada sea anterior a la fecha/hora efectiva de suspensión podrán procesarse si superan las demás validaciones de negocio, permisos, integridad y concurrencia. Las operaciones con fecha de origen igual o posterior a la suspensión efectiva no podrán confirmarse como operaciones comerciales ordinarias; se rechazarán o enviarán a revisión autorizada si existe incertidumbre temporal o evidencia contradictoria. La fecha de recepción del servidor, la hora del dispositivo, la secuencia local, el estado de suscripción y la última confirmación emitida al dispositivo deberán conservarse para fundamentar la decisión.
 
 La notificación recibida tardíamente no posterga la suspensión. Una vez que el dispositivo recibe el estado suspendido, bloquea la creación de nuevas operaciones. La sincronización debe ser atómica, idempotente y auditable: ninguna operación se elimina silenciosamente ni produce efectos parciales mientras su aceptación está pendiente. Este control complementa, y no amplía, el límite offline de 72 horas.
+
+
+## Seguridad de identidad y aislamiento
+
+La identidad global, las membresías, la titularidad y la recuperación se especifican en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`. La autenticación, las sesiones, los dispositivos, el contexto transaccional de tenant y los controles RLS se detallan en `docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md`.
+
+La arquitectura mantiene estas capas separadas:
+1. autenticación de identidad mediante proveedor externo;
+2. membresía activa por comercio;
+3. autorización de permisos y sucursal en backend;
+4. aislamiento adicional de filas mediante PostgreSQL RLS;
+5. auditoría de accesos, cambios administrativos y operaciones sensibles.
+
+El cliente web/Android no tendrá acceso directo con credenciales privilegiadas a PostgreSQL. El contexto de tenant se establece por transacción desde la API después de validar identidad y membresía. El detalle de las políticas RLS por tabla, el proveedor de identidad y la implementación siguen pendientes. Esta ampliación es documental y no implica servicios de autenticación o seguridad ya desplegados.

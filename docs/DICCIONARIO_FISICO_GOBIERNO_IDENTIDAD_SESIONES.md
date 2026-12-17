@@ -222,6 +222,31 @@ Restricciones:
 - Una clave pública, si se adopta, permite probar posesión de clave privada almacenada en Keystore; no se guarda clave privada en servidor.
 - La revocación se valida en servidor y se aplica a la próxima operación/sincronización; no borrar la cola offline pendiente.
 
+### 7.1 Vinculación del dispositivo con un comercio — `business_device_registrations`
+
+**Ámbito:** X/T. Separa la identidad global del dispositivo de su autorización para sincronizar datos de un comercio.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `device_id` | UUID | No | Dispositivo global |
+| `user_id` | UUID | No | Usuario propietario del dispositivo |
+| `membership_id` | UUID | No | Membresía del usuario en el tenant |
+| `status` | TEXT | No | `active`, `revoked`, `suspended` |
+| `registered_at` | TIMESTAMPTZ | No | Servidor |
+| `last_seen_at` | TIMESTAMPTZ | Sí | Servidor |
+| `revoked_at` | TIMESTAMPTZ | Sí | Revocación tenant |
+| `revoked_by_membership_id` | UUID | Sí | Actor revocante |
+
+Restricciones:
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,device_id)`.
+- FK compuestas a `registered_devices(id)` mediante UNIQUE global del identificador y a `business_memberships(business_id,id)`; FK a `users(id)`.
+- El usuario debe ser propietario del dispositivo global y coincidir con el usuario de la membresía. La membresía debe estar activa al registrar y usar el dispositivo.
+- Revocar el vínculo tenant no revoca automáticamente el dispositivo global en otros comercios. Revocar el dispositivo global invalida todos sus vínculos y sesiones asociadas.
+- La API valida el vínculo en cada sincronización y operación sensible. Los cursores y operaciones pendientes se relacionan con este registro tenant-scoped.
+- RLS T/X: el usuario accede a sus vínculos dentro del tenant; workers solo con contexto tenant y dispositivo validado. No permite cruzar comercios.
+
 ## 8. Historial de asignaciones de roles y permisos
 
 ### 8.1 Revisión de `membership_roles`

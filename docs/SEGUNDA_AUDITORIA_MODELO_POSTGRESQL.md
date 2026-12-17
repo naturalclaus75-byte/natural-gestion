@@ -490,3 +490,7 @@ La auditoría cruzada deberá comprobar que, alcanzada la última etapa sin aten
 ## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
 
 La auditoría cruzada deberá verificar que cada comercio pueda definir intervalos de reiteración distintos por nivel de severidad; que las políticas tengan versión/vigencia y cambios auditados; y que alertas y ejecuciones conserven la referencia a la política aplicable. Comprobar que los cambios no reescriban intentos anteriores, que la reiteración continúe hasta la atención autorizada y que el proceso mantenga idempotencia, integridad y trazabilidad temporal. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: auditoría de destinatarios por etapa de escalamiento
+
+La auditoría cruzada deberá comprobar que cada etapa pueda configurar destinatarios independientemente y combinar usuarios individuales, roles y grupos. Verificar que las asignaciones estén aisladas por comercio, que se validen membresía, vigencia, permisos y alcance de sucursales, y que cada ejecución conserve la instantánea de destinatarios efectivos y sus resultados por canal. Los cambios de asignación deberán versionarse y auditarse sin alterar ejecuciones históricas. Comprobar integridad referencial, idempotencia y reconstrucción de quién fue notificado en cada etapa. Esta decisión es documental y no implica DDL ni implementación.

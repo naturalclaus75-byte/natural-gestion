@@ -519,3 +519,9 @@ El proceso será idempotente y seguro ante concurrencia. El cierre de la inciden
 La arquitectura deberá detectar, antes de su efectividad cuando sea posible, eventos conocidos que puedan dejar una etapa de escalamiento sin cobertura: vencimientos próximos de asignaciones, bajas/desactivaciones de usuarios, modificaciones de roles o grupos y cambios/revocaciones de permisos o alcances. Ante riesgo detectado, generará una alerta preventiva dirigida a responsables administrativos autorizados del comercio, con causa, etapa, política y fecha prevista cuando exista.
 
 La detección preventiva no reemplaza la evaluación autoritativa de destinatarios en el momento de ejecutar el escalamiento. Si la etapa ya no tiene destinatarios efectivos, se aplicarán las reglas existentes de avance inmediato y, en la última etapa, generación de incidencia de configuración crítica y reiteración sin destinatarios inventados. El procesamiento deberá ser idempotente, auditable y aislado por tenant. Esta definición es documental, no una implementación.
+
+## Aclaración confirmada: cierre automático de alertas preventivas
+
+La arquitectura deberá reevaluar las condiciones que originaron una alerta preventiva cuando cambien asignaciones, usuarios, roles, grupos, permisos o alcances. Si la reevaluación confirma que el riesgo desapareció y la etapa conserva destinatarios efectivos suficientes, cerrará automáticamente la alerta preventiva. Se registrarán política/version, resultado, destinatarios efectivos, timestamp de servidor y origen/actor de la corrección.
+
+El cierre será idempotente y seguro ante concurrencia. Si el riesgo vuelve a presentarse, el sistema deberá registrar un nuevo episodio o reapertura correlacionada, conservando el historial. El cierre preventivo no alterará el ciclo de vida de alertas críticas ni incidencias de configuración. Esta definición es documental, no una implementación.

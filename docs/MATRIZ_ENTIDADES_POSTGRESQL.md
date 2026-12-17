@@ -260,8 +260,6 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `notification_preferences` | T | PK(`business_id,user_id,channel,event_type`) | Preferencias de usuario/canal |
 | `notification_groups` | T | `id`; UNIQUE(`business_id,code`) | Grupos tenant-scoped para destinatarios; no son roles ni conceden permisos |
 | `notification_group_memberships` | T/H | `id`; asignación vigente única por grupo/membresía | Integrantes con vigencia/revocación; FK compuestas tenant-safe; solo membresías activas elegibles |
-| `notification_groups` | T | `id`; UNIQUE(`business_id,code`) | Grupos de destinatarios definidos por comercio para alertas/notificaciones; no son roles ni amplían permisos |
-| `notification_group_memberships` | T/H | `id`; una asignación vigente por grupo/membresía | Integrantes de grupo con vigencia/revocación; FK tenant-safe a grupo y membresía; solo miembros activos elegibles |
 | `notification_deliveries` | X/T | `id`; idempotencia por evento/destinatario/canal | Entregas tenant-scoped; los avisos SaaS se materializan por servicio en el tenant destinatario, después de validar su membresía; no almacena secretos del proveedor |
 | `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |

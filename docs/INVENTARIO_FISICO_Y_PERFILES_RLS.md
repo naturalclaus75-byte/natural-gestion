@@ -109,9 +109,11 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `purchases` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `purchase_items` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `purchase_receipts` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `purchase_receipt_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `purchase_receipt_items` | B/H | B + H | Detalle presentado/aceptado/rechazado; solo cantidades aceptadas generan stock/costo; confirmado inmutable. |
+| `purchase_receipt_discrepancies` | H/B | H + ámbito de sucursal | Diferencias abiertas sin efecto automático; resolución requiere permiso, responsable y auditoría. |
+| `purchase_item_closures` | H/B | H + ámbito de sucursal | Cierre append-only de saldo no recibido; permiso específico y motivo; no afecta stock/deuda. |
 | `purchase_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `purchase_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `purchase_return_items` | B/H | B + H | Devolución vinculada a recepción original; salida física, costo y existencia revalidados transaccionalmente. |
 | `clients` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `sales` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
@@ -122,14 +124,15 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `payment_components` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `receivable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `customer_credit_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `payables` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
-| `supplier_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `payables` | B | B con consulta consolidada por proveedor/tenant | Obligación conserva sucursal de origen; cuenta corriente compartida; consulta cruzada requiere permiso consolidado explícito. |
+| `supplier_payments` | B/H | B + H | Pago solo online; permiso en sucursal pagadora; confirmado inmutable y reversible por evento compensatorio. |
+| `supplier_payment_components` | B/H | B + H | Medios habilitados por sucursal; suma igual al pago; vínculos a caja/fondos; inmutable al confirmar. |
 | `payable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `supplier_credit_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `supplier_credit_ledger` | H/T | H + ámbito indicado | Cuenta corriente consolidada por proveedor/comercio; aplicaciones y reintegros append-only; acceso consolidado con permiso. |
 | `expenses` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
 | `expense_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `expense_allocations` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `acquisition_cost_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `acquisition_cost_allocations` | H/B | H + ámbito indicado | Capitalización solo con política explícita; evitar doble asignación; append-only y reversible. |
 | `cash_registers` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `cash_sessions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `cash_movements` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
@@ -267,3 +270,6 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad y el pri
 - [Matriz de roles y permisos](MATRIZ_ROLES_PERMISOS.md)
 - [Diccionario físico de gobierno de identidad y sesiones](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Roadmap](ROADMAP.md)
+
+
+**Diccionario físico de compras y proveedores:** documentos de compra, recepciones, diferencias, devoluciones, obligaciones, pagos, créditos y costos de adquisición se detallan en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).

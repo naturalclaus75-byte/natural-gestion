@@ -120,11 +120,22 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `receivables` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
+| `sale_item_tax_snapshots` | B/H | B + H | Snapshots administrativos inmutables; no constituyen comprobantes fiscales. |
+| `sale_discount_allocations` | B/H | B + H | Asignación snapshot inmutable; suma debe conciliar con descuento general. |
+| `sale_return_receipts` | B/H | B + H | Recepción física por sucursal; solo cantidad aceptada/usada genera stock. |
+| `business_credit_policies` | T | T | Administración solo con permiso; una versión vigente; cambios auditados. |
+| `client_credit_settings` | T | T | Override por cliente; lectura/escritura con permiso; no altera snapshots previos. |
+| `credit_policy_events` | H/T | H + tenant | Historial append-only de políticas; UPDATE/DELETE denegados. |
+| `credit_authorizations` | B/H | B + H | Excepción puntual de venta; permiso especial y motivo obligatorio; inmutable. |
+| `payment_promises` | T | T | Una activa por cliente/comercio; gestión con permisos independientes. |
+| `payment_promise_receivables` | H/T | H + tenant y sucursal de cada obligación | Asociación de consulta; debe validar cliente/comercio y alcance de los documentos. |
+| `payment_promise_events` | H/T | H + tenant | Historial append-only; modificación/cancelación con permisos especiales separados. |
+| `account_statement_exports` | H/T | H + alcance de sucursales del snapshot | Exportar requiere permiso específico; registrar filtros, usuario y contenido/hash. |
+| `receivables` | B/H | B + H | Obligación conserva sucursal de origen; consulta consolidada por cliente requiere permiso y alcance explícito. |
 | `receivable_payments` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `payment_components` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `receivable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `customer_credit_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `receivable_applications` | B/H | B + H | Aplicación entre sucursales requiere autorización sobre origen y destino; append-only y reversible por compensación. |
+| `customer_credit_ledger` | H/B | H + alcance de origen/operación | Saldo consolidado por cliente; movimientos conservan sucursal; UPDATE/DELETE denegados. |
 | `payables` | B | B con consulta consolidada por proveedor/tenant | Obligación conserva sucursal de origen; cuenta corriente compartida; consulta cruzada requiere permiso consolidado explícito. |
 | `supplier_payments` | B/H | B + H | Pago solo online; permiso en sucursal pagadora; confirmado inmutable y reversible por evento compensatorio. |
 | `supplier_payment_components` | B/H | B + H | Medios habilitados por sucursal; suma igual al pago; vínculos a caja/fondos; inmutable al confirmar. |
@@ -274,3 +285,6 @@ La matriz maestra contiene ahora las entidades de gobierno de identidad y el pri
 
 
 **Diccionario físico de compras y proveedores:** documentos de compra, recepciones, diferencias, devoluciones, obligaciones, pagos, créditos y costos de adquisición se detallan en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).
+
+
+**Diccionario físico de ventas, clientes, cobros y cuentas corrientes:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).

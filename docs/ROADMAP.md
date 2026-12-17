@@ -58,6 +58,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Diccionario físico preliminar de ventas, clientes, cobros y cuentas corrientes creado en `docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md`; incluye ventas, obligaciones, cobros mixtos, aplicaciones, créditos, devoluciones, límites, mora, excepciones, promesas y estados de cuenta; faltan cierre de integración con caja/Club, RLS, DDL y pruebas.
 - [~] Diccionario físico preliminar de cajas, fondos, arqueos y liquidaciones creado en `docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md`; incluye sesiones, ledgers de efectivo/fondos, arqueos, diferencias, transferencias, gastos, pagos y liquidaciones; faltan cierre de integración, RLS detallado, DDL y pruebas.
 - [~] Diccionario físico preliminar del Club de Beneficios creado en `docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md`; incluye membresías, reglas versionadas, ledger append-only, lotes FEFO, canjes, expiraciones, reversión por devoluciones, saldo negativo, concurrencia e idempotencia. Pendientes fórmula exacta de acumulación, reglas de elegibilidad, RLS final, DDL y pruebas.
+- [~] Diccionario físico preliminar de informes, consultas y exportaciones creado en `docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md`; define catálogo versionado, filtros/cortes, agregaciones por sucursal y consolidadas, conciliación por dominio, ejecuciones, artefactos privados, permisos, RLS y auditoría. Pendientes catálogo final de informes/indicadores, umbrales de carga, retención de archivos, almacenamiento, DDL y pruebas.
 - [~] Inventariar las entidades propuestas y asignarles ámbito y perfil RLS inicial (inventario actualizado con gobierno de identidad, catálogo/precios/costos e inventario/movimientos en `docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md`); faltan predicados RLS, DDL, pruebas y cierre de permisos atómicos.
 - [~] Definir roles, permisos, membresías y alcance por sucursal (matriz inicial creada; falta cerrar permisos atómicos, asignaciones y gobierno del propietario).
 - [~] Especificar contexto seguro de tenant, RLS, autenticación y sesiones (reglas generales, matriz RLS y perfiles por entidad documentados; faltan DDL, proveedor y pruebas).
@@ -107,7 +108,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Ventas, pedidos, clientes, cobros y cuenta corriente.
 - [ ] Cajas, gastos, transferencias e inventario.
 - [ ] Club de Beneficios y promesas de pago.
-- [ ] Informes, importaciones, catálogo y exportaciones.
+- [ ] Informes, importaciones, catálogo y exportaciones (diccionario físico preliminar de informes ya creado; falta cerrar catálogo, indicadores, seguridad técnica y pruebas).
 - [ ] Auditoría, alertas y administración de suscripción.
 
 ## Etapa 5 — Aplicación Android offline-first

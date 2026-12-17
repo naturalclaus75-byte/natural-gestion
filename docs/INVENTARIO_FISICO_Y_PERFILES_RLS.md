@@ -165,14 +165,17 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `settlements` | T/B | T o B por fila | Cuenta de operador y alcance explícito; lectura por sucursal/permiso consolidado; conciliación con permiso específico. |
 | `settlement_items` | T/B | T o B por fila | Validar alcance de cuenta y componentes incluidos; unicidad para evitar doble liquidación. |
 | `settlement_adjustments` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `loyalty_programs` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `loyalty_memberships` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `loyalty_point_lots` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `loyalty_point_ledger` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `loyalty_lot_consumptions` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `loyalty_rewards` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
-| `loyalty_redemptions` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
-| `loyalty_promotions` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
+| `loyalty_programs` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso de configuración; historial de vigencias; DELETE físico denegado. |
+| `loyalty_program_events` | H/T | H + tenant | SELECT con permiso de auditoría; INSERT por operación validada; UPDATE/DELETE denegados. |
+| `loyalty_memberships` | T | T | SELECT/INSERT/UPDATE dentro del tenant y permiso Club; baja lógica; DELETE físico denegado. |
+| `loyalty_membership_events` | H/T | H + tenant | SELECT con permiso Club/auditoría; INSERT por transición validada; UPDATE/DELETE denegados. |
+| `loyalty_point_lots` | H/T | H + tenant y socio | SELECT según permiso y alcance; INSERT por acreditación validada; UPDATE/DELETE ordinarios denegados. |
+| `loyalty_point_ledger` | H/T | H + tenant y socio | SELECT según permiso y alcance; INSERT solo por transacción de dominio; UPDATE/DELETE denegados. |
+| `loyalty_lot_consumptions` | H/T | H + tenant y lote | SELECT según permiso y alcance; INSERT por canje/reversión validada; UPDATE/DELETE denegados. |
+| `loyalty_rewards` | T | T | SELECT/INSERT/UPDATE dentro del tenant con permiso; DELETE físico denegado. |
+| `loyalty_redemptions` | B/H | B + H | Lectura/escritura según sucursal y permiso de canje; confirmadas append-only, reversión compensatoria. |
+| `loyalty_redemption_events` | H/B | H + sucursal | SELECT según alcance y permiso; INSERT por transición autorizada; UPDATE/DELETE denegados. |
+| `loyalty_point_expiration_runs` | X/T | X + tenant | Solo worker autorizado; lectura de estado por permiso técnico/auditoría; idempotencia y checkpoints protegidos. |
 | `catalog_settings` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `catalog_products` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `catalog_product_media` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -231,7 +234,10 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 - Las cuentas corrientes compartidas por comercio pueden tener operaciones originadas en sucursales distintas; lectura consolidada requiere permiso y el alcance de sucursales correspondiente.
 
 ### Club, pedidos y producción
-- Club y clientes son comunes al comercio; cada canje, acreditación o reversión conserva sucursal de origen cuando exista. El ledger nunca se edita ni elimina.
+- Club y clientes son comunes al comercio; cada canje, acreditación o reversión conserva sucursal de origen cuando exista. El ledger, los lotes históricos, consumos y eventos confirmados son append-only.
+- La consulta de saldo compartido no concede acceso al historial completo: cada movimiento se filtra por tenant, permiso Club y alcance de sucursal; el acceso consolidado requiere permiso explícito.
+- Los canjes y las acreditaciones manuales requieren operación online autorizada. La acreditación automática originada en una venta offline se produce únicamente después de la aceptación del evento por el servidor y con idempotencia.
+- La expiración se ejecuta mediante worker controlado; cada lote genera como máximo un asiento de vencimiento. Los procesos y checkpoints no son editables por usuarios comerciales.
 - Pedidos del catálogo pueden nacer sin una sucursal final confirmada; su ámbito inicial T/B debe quedar resuelto al asignarse/aceptarse y antes de crear reservas, entregas o ventas.
 - Entregas y producción son B; sus hijos heredan sucursal y tenant del padre. La relación entrega-venta es única e idempotente.
 

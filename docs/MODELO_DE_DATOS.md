@@ -940,3 +940,7 @@ El escalamiento de una alerta crítica podrá recorrer varias etapas sucesivas (
 ## Decisión confirmada: reiteración en la última etapa hasta la atención
 
 El modelo deberá representar la política de reiteración de la última etapa, incluido el intervalo configurable, y las ejecuciones sucesivas vinculadas a la alerta y a la etapa final. Cada ejecución conservará fecha/hora de servidor, destinatarios, canales, resultado por canal, correlación e idempotencia. La reiteración no modificará el estado de atención ni cerrará la alerta. Los cambios de política serán auditables y no reescribirán el historial. No implica DDL ni implementación.
+
+## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
+
+El modelo deberá permitir configurar intervalos de reiteración por comercio y por nivel de severidad, conservando versiones y vigencias de las políticas. Cada alerta y ejecución de reiteración deberá poder vincularse a la política/versión aplicable, para reconstruir qué intervalo correspondía en cada momento. Los cambios no reescribirán ejecuciones históricas y quedarán auditados. La reiteración finalizará ante atención autorizada. No implica DDL ni implementación.

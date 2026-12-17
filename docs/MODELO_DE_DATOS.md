@@ -20,7 +20,7 @@
 - `id` UUID PK.
 - `legal_name`, `trade_name`.
 - `tax_id` (CUIT u otra identificación; opcional según jurisdicción).
-- `status` (trial, active, suspended, cancelled).
+- `status` (active, closed): ciclo de vida administrativo del registro. No duplica el estado contractual de la suscripción, que se administra en el plano de control SaaS.
 - `timezone`, `default_currency`, `locale`.
 - `logo_file_id`, `created_at`, `updated_at`, `deleted_at`.
 

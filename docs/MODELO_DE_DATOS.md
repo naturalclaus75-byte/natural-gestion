@@ -1131,3 +1131,14 @@ El diseño físico de proveedores, documentos de compra, renglones, recepciones 
 Este diccionario complementa las reglas funcionales de compras y cuenta corriente: separa la obligación financiera de la recepción física; la compra confirmada no mueve stock; la recepción aceptada genera movimiento y evento de costo atómicos; el pago es independiente y su excedente queda como crédito a favor del comercio; la devolución física no crea crédito hasta que el proveedor lo reconoce. La cuenta corriente es única por proveedor/comercio y conserva la sucursal de origen de cada obligación y la sucursal pagadora de cada pago.
 
 **Estado:** especificación física preliminar, no DDL ejecutable ni implementación. La tabla `payment_components` se reserva al flujo de cobros de clientes; los pagos a proveedores tienen `supplier_payment_components` con relaciones concretas.
+
+
+## 16. Suscripciones SaaS, facturación de plataforma y continuidad
+
+La suscripción corresponde al comercio y no a sus sucursales. El catálogo global `subscription_plans` formaliza el concepto previo `plans` sin duplicarlo. La especificación física completa de períodos, facturas, pagos, aplicaciones, avisos, grants offline, suspensión, cancelación, retención y recuperación se encuentra en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md).
+
+Reglas confirmadas: ciclo mensual; siete días corridos de gracia por impago con operación normal; luego suspensión de nuevas escrituras y conservación de lectura/exportación; reactivación solo tras pago confirmado y aplicado; cancelación efectiva al fin del período abonado; 90 días de retención postcancelación para exportación/recuperación, sujetos a obligaciones legales; tolerancia Android offline máxima de 72 horas desde última confirmación válida server-side.
+
+Los pagos SaaS pertenecen a la plataforma y no a cajas, fondos, cuentas corrientes ni ledgers del tenant. La facturación fiscal de la plataforma requiere análisis legal/contable independiente; el alcance de documentos internos no fiscales del comercio no resuelve esa obligación. El estado contractual se valida server-side y no puede ser modificado por el propietario del tenant. Backups diarios, PITR 7 días y retención de copias diarias 30 días permanecen como política base; restauración tenant-level aislada y auditada. RPO/RTO, proveedor, región, claves y detalles de infraestructura siguen pendientes.
+
+Estas reglas son especificación documental y no implican tablas SQL, servicios, pasarela, jobs ni aplicaciones implementadas.

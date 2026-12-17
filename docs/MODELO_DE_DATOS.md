@@ -296,6 +296,8 @@ El efecto económico se modelará según el documento y acuerdo con el proveedor
 
 La operación confirmada será inmutable; las correcciones se harán mediante reversión auditada e idempotente. El diseño físico de entidades, restricciones e índices queda sujeto a la validación del modelo PostgreSQL.
 
+El diseño físico de devoluciones, despacho de inventario y reconocimiento financiero separado se desarrolla en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).
+
 ## Cobros parciales y múltiples medios de pago
 
 **Política funcional confirmada.** El modelo deberá permitir que una venta tenga múltiples cobros parciales, registrados en fechas y sucursales diferentes. Cada cobro podrá distribuirse entre varios medios de pago, y la suma de sus componentes deberá coincidir con el importe total del cobro.
@@ -334,6 +336,8 @@ Los cobros confirmados serán inmutables; las correcciones se representarán med
 - Los movimientos que afecten caja identificarán la sucursal y caja correspondientes. Un pago realizado en una sucursal no trasladará ni mezclará saldos de caja de otra.
 - Anulaciones y correcciones generarán movimientos compensatorios auditados, vinculados a los asientos originales; nunca se borrarán pagos confirmados.
 - La operatoria offline de pagos a proveedores, anticipos y aplicación de créditos no está incluida en el alcance offline aprobado y requerirá una decisión específica.
+
+El diseño físico de obligaciones, pagos mixtos, aplicaciones, anticipos y créditos consolidados se desarrolla en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).
 
 ## Medios de pago y conciliación
 
@@ -400,6 +404,8 @@ Las cantidades recibidas acumuladas deberán controlarse contra las cantidades p
 Los documentos y recepciones confirmados serán inmutables en su historial. Las correcciones se registrarán mediante reversos o movimientos compensatorios auditables. Compras y recepciones quedan fuera del alcance offline de la primera versión Android.
 
 Las entidades, restricciones, estados y transacciones físicas se definirán al validar el modelo PostgreSQL; esta sección no constituye DDL ni implementación.
+
+El diseño físico de documentos, renglones, recepciones parciales, diferencias y cierre de cantidades pendientes se desarrolla en [DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md](DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md).
 
 ## Gastos del comercio
 

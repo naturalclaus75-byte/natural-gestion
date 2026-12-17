@@ -621,3 +621,9 @@ La ejecución debe persistir la versión de política, el motivo de uso del resp
 La matriz de entidades deberá soportar ejecuciones de etapa sin destinatarios efectivos y registrar su transición inmediata a la etapa siguiente, sin esperar el plazo configurado. Se conservarán la etapa, política/versionado, evaluación de principales y respaldos, causas de ausencia/inelegibilidad, timestamp de servidor y etapa destino. La operación debe ser idempotente y segura ante concurrencia.
 
 Para la última etapa no existe transición posterior: se registra la ausencia de destinatarios y se mantiene la alerta no atendida, bajo la política de reiteración del máximo nivel. No se generarán asignaciones ficticias ni se confundirá ausencia de destinatarios con entrega exitosa, atención o cierre.
+
+## Decisión confirmada: entidad de alerta de configuración por ausencia de destinatarios finales
+
+Incorporar al diseño de entidades una incidencia/alerta de configuración crítica asociada a la alerta crítica de origen cuando la última etapa no tenga destinatarios efectivos tras evaluar principales y respaldos. La entidad deberá permitir reconstruir tenant, alerta origen, etapa final, versión de política, instante de detección del servidor, causas de ausencia, estado de resolución y auditoría de correcciones.
+
+La consulta queda restringida al propietario y administradores autorizados del comercio. La creación debe ser idempotente y protegida ante concurrencia. La incidencia no cambia el estado de atención de la alerta crítica, no detiene la reiteración del máximo nivel y no habilita destinatarios inventados. Reflejar las relaciones, restricciones de integridad, índices de consulta por tenant/estado y pruebas de aislamiento antes del DDL. Esta definición es documental; no implica que exista esquema implementado.

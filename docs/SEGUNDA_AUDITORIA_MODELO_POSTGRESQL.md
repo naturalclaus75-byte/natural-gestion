@@ -486,3 +486,7 @@ El escalamiento de una alerta crítica podrá recorrer varias etapas sucesivas (
 ## Decisión confirmada: reiteración en la última etapa hasta la atención
 
 La auditoría cruzada deberá comprobar que, alcanzada la última etapa sin atención, se reiteren avisos al máximo nivel con intervalo configurable hasta la atención autorizada. Verificar trazabilidad individual de cada reiteración, idempotencia, concurrencia, resultados independientes por canal, uso de tiempo servidor y que ni la reiteración ni los fallos de entrega cierren o reconozcan la alerta. La atención debe detener futuras reiteraciones sin borrar el historial. Esta decisión es documental y no implica DDL ni implementación.
+
+## Decisión confirmada: intervalos de reiteración configurables por comercio y severidad
+
+La auditoría cruzada deberá verificar que cada comercio pueda definir intervalos de reiteración distintos por nivel de severidad; que las políticas tengan versión/vigencia y cambios auditados; y que alertas y ejecuciones conserven la referencia a la política aplicable. Comprobar que los cambios no reescriban intentos anteriores, que la reiteración continúe hasta la atención autorizada y que el proceso mantenga idempotencia, integridad y trazabilidad temporal. Esta decisión es documental y no implica DDL ni implementación.

@@ -152,3 +152,6 @@ Las invitaciones no conceden acceso hasta su aceptación autenticada. Utilizan t
 Las acciones de titularidad, recuperación excepcional y administración de roles requieren conexión y confirmación del servidor, autenticación reciente y MFA cuando esté disponible. Sesiones y dispositivos deben poder consultarse y revocarse. El soporte no puede leer datos comerciales ni cambiar titularidad fuera del procedimiento formal.
 
 Los cambios de identidad, membresía, roles, alcance, sesiones, dispositivos y titularidad se registran en auditoría append-only.
+
+
+**Especificación física de cajas y fondos:** [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).

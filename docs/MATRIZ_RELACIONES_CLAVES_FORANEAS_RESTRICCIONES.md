@@ -654,3 +654,10 @@ Se confirma igualdad exacta de 193 nombres de entidad entre matriz maestra e inv
 Las revisiones de inventario, costos y compras recibieron notas de reconciliación porque sus hallazgos iniciales de referencias polimórficas/componentes circulares ya estaban corregidos en los diccionarios vigentes. No deben tratarse como pendientes de diseño actuales. Continúan abiertos los cierres de tuplas FK, constraints agregadas/diferibles, reversos, RLS SQL y pruebas descritos en cada revisión específica y en la auditoría cruzada.
 
 Esta incorporación no agrega entidades ni autoriza DDL. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
+
+
+## 11. Contrato de reversión de devoluciones de ventas
+
+El diseño transversal de la reversión total/parcial de devoluciones se especifica en [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md). Se utiliza documento compensatorio en `sale_returns` y `sale_return_items`, con referencias al documento/renglón original; no se agrega entidad. El crédito monetario se compensa en `customer_credit_ledger` sin movimiento de caja, y los efectos de inventario/costo/Club se revierten únicamente cuando las validaciones de disponibilidad y trazabilidad lo permiten. La transacción es atómica y rechaza la reversión completa ante cualquier efecto no compensable.
+
+Este contrato debe ser referencia obligatoria para el DDL de ventas, inventario, costos y Club. Los campos, claves y constraints agregadas todavía deben incorporarse y probarse; la documentación no implica implementación.

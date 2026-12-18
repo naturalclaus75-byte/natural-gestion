@@ -637,3 +637,15 @@ Se añadió además una demostración de que las GUC personalizadas pueden ser s
 - [ ] Ejecutar T01–T32, concurrencia de dos sesiones, EXPLAIN y revisión independiente.
 
 Detalle: [Plan de adaptación del harness a las siete tablas físicas](PLAN_ADAPTACION_HARNESS_FISICO_RLS_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). El nuevo documento es un plan de pruebas pre-DDL; no se ejecutó PostgreSQL, no se generó SQL productivo y M06 continúa bloqueado.
+
+
+### Preflight de completitud física de la fixture RLS — 18/12/2026
+
+- [x] Revisar los diccionarios físicos de compras/recepciones, inventario y costos, inventario RLS, matriz de políticas y relaciones FK.
+- [x] Determinar que la documentación disponible aún no constituye siete definiciones SQL completas y uniformes.
+- [x] Enumerar cierres de columnas, constraints, índices, triggers, políticas RLS, ACL y dependencias antes de generar la fixture.
+- [ ] Consolidar manifiesto columna por columna y constraint por constraint, con estado y fuente documental.
+- [ ] Resolver discrepancias y completar definiciones canónicas en los diccionarios.
+- [ ] Construir fixture fiel en PostgreSQL descartable y ejecutar pruebas con evidencia reproducible.
+
+Dictamen: [Preflight de completitud física para la fixture RLS de siete tablas](PREFLIGHT_COMPLETITUD_FISICA_FIXTURE_RLS_7_TABLAS_2026-12-18.md). No se generó SQL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

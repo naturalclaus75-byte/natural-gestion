@@ -235,3 +235,28 @@ La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PROD
 Consultar pedidos no concede permiso para ver datos personales completos; consultar una entrega no concede convertirla en venta; administrar catálogo no concede producir; y el permiso de producción no concede modificar recetas ni costos. La conversión de entrega en venta requiere los permisos de entrega y venta que correspondan y se valida transaccionalmente. Las acciones de reserva/entrega no pueden superar la sucursal autorizada ni el estado del pedido.
 
 Los códigos definitivos, la asignación por rol plantilla y las excepciones autorizables siguen pendientes de cierre del catálogo atómico. No se implementaron permisos.
+
+
+## 11. Permisos atómicos — catálogo online, pedidos, reservas, entregas y producción
+
+La autorización debe separar, como mínimo, las siguientes acciones. La asignación a roles plantilla no es automática y siempre queda limitada por sucursal cuando corresponda.
+
+| Dominio | Permisos atómicos propuestos |
+|---|---|
+| Catálogo público | consultar configuración; administrar configuración; publicar/despublicar productos; administrar medios; habilitar/deshabilitar pedidos |
+| Pedidos | consultar pedidos; consultar contacto/domicilio; aceptar; rechazar; modificar borrador; proponer entrega parcial; cancelar; reasignar sucursal |
+| Propuestas | crear propuesta; consultar; aceptar/rechazar respuesta de cliente mediante canal público validado; expirar/sustituir por worker |
+| Reservas | consultar; crear; renovar; consumir; liberar; autorizar excepción de reserva; consultar eventos |
+| Entregas | consultar; preparar; despachar; confirmar entrega; cancelar borrador; registrar incidencia; convertir entrega confirmada en venta |
+| Envíos | consultar tarifas/cargos; administrar tarifas; confirmar cargo; consultar asignaciones; generar/conciliar asignación |
+| Recetas | consultar; crear; editar borrador; publicar versión; retirar versión |
+| Producción | consultar; crear orden; editar borrador; confirmar lote; revertir lote; consultar costos/mermas |
+| Combos | consultar; crear/editar borrador; publicar versión; retirar versión; administrar modo de stock |
+
+Controles:
+- Consultar datos de contacto/domicilio requiere permiso específico adicional a consultar pedidos.
+- Aceptar/rechazar pedido, aprobar propuesta, reservar, confirmar entrega y confirmar producción son acciones distintas.
+- Convertir una entrega en venta no permite omitir permisos de venta, crédito, inventario, caja o Club que correspondan.
+- La administración de tarifa no concede permiso para asignar o cobrar un cargo; consultar cargo no concede permiso de exportar datos sensibles.
+- La respuesta del cliente en el portal no equivale a una acción de usuario interno ni concede permisos de membresía.
+- El worker puede ejecutar solo transiciones técnicas predeterminadas y auditadas; no hereda permisos generales de administrador.

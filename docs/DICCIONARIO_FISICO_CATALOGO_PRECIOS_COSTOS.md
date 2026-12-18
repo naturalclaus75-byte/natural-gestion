@@ -405,20 +405,20 @@ Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
 - `event_type TEXT NOT NULL`: `purchase_receipt`, `sale_issue`, `adjustment`, `transfer_in`, `transfer_out`, `negative_stock_provisional`, `negative_stock_regularization`, `customer_return`, `supplier_return`, `reversal`, `policy_transition`.
 - `quantity_delta NUMERIC(24,9) NOT NULL`; `unit_cost NUMERIC(20,6) NULL`; `value_delta NUMERIC(24,6) NOT NULL`.
-- `purchase_receipt_item_id UUID NULL`, `sale_item_id UUID NULL`, `sale_return_receipt_id UUID NULL`, `purchase_return_item_id UUID NULL`, `inventory_adjustment_item_id UUID NULL`, `stock_transfer_dispatch_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`, `negative_stock_cost_regularization_item_id UUID NULL`, `costing_policy_history_id UUID NULL`.
+- `purchase_receipt_item_id UUID NULL`, `sale_item_id UUID NULL`, `sale_reversal_item_id UUID NULL`, `sale_return_receipt_id UUID NULL`, `purchase_return_item_id UUID NULL`, `inventory_adjustment_item_id UUID NULL`, `stock_transfer_dispatch_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`, `negative_stock_cost_regularization_item_id UUID NULL`, `costing_policy_history_id UUID NULL`.
 - `inventory_movement_id UUID NULL`: movimiento físico correlacionado cuando el evento afecta stock.
 - `idempotency_key TEXT NOT NULL`; `sequence_number BIGINT NOT NULL`; `occurred_at TIMESTAMPTZ NOT NULL`; `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`; `reason TEXT NULL`; `reversal_of_event_id UUID NULL`.
 
 Restricciones:
 - UNIQUE `(business_id,id)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,product_id,sequence_number)`.
-- FK compuestas a sucursal, producto y membresía; FK tipadas a la fuente compatible con `event_type`; FK a `inventory_movement_id` por comercio/sucursal/producto; FK autorreferente tenant-safe para reverso.
+- FK compuestas a sucursal, producto y membresía; FK tipadas a la fuente compatible con `event_type`; FK a `inventory_movement_id` por comercio/sucursal/producto; FK autorreferente tenant-safe para reverso. Para `event_type='reversal'` por cancelación de venta, exigir además `sale_reversal_item_id` y `reversal_of_event_id` del evento original del mismo producto/sucursal/venta.
 - CHECK `event_type`, fuente tipada exclusiva y reglas de signo validadas por tipo. No se admite `source_type/source_id/source_line_id` polimórfico.
 - No UPDATE/DELETE de eventos confirmados; corrección por evento compensatorio.
 - El servicio de dominio aplica evento, actualiza proyección y saldo de inventario dentro de una transacción idempotente.
 - Un evento de costo no sustituye el movimiento de inventario; ambos comparten la fuente tipada y se confirman atómicamente. La FK está en el evento de costo hacia el movimiento; el movimiento no guarda FK inversa al evento.
 
-- Mapeo de fuente: `purchase_receipt` → `purchase_receipt_item_id`; `sale_issue/negative_stock_provisional` → `sale_item_id`; `customer_return` → `sale_return_receipt_id`; `supplier_return` → `purchase_return_item_id`; `adjustment` → `inventory_adjustment_item_id`; `transfer_out/in` → detalle de despacho/recepción; `negative_stock_regularization` → `negative_stock_cost_regularization_item_id`; `policy_transition` → `costing_policy_history_id`; `reversal` → `reversal_of_event_id`. CHECK exige exactamente la referencia correspondiente.
+- Mapeo de fuente: `purchase_receipt` → `purchase_receipt_item_id`; `sale_issue/negative_stock_provisional` → `sale_item_id`; `customer_return` → `sale_return_receipt_id`; `supplier_return` → `purchase_return_item_id`; `adjustment` → `inventory_adjustment_item_id`; `transfer_out/in` → detalle de despacho/recepción; `negative_stock_regularization` → `negative_stock_cost_regularization_item_id`; `policy_transition` → `costing_policy_history_id`; `reversal` → `reversal_of_event_id` y, cuando proviene de cancelación de venta, `sale_reversal_item_id` como fuente tipada adicional. CHECK exige la combinación exacta de referencias correspondiente.
 
 ## 18. Capas de costo provisional por stock negativo — `negative_stock_cost_layers`
 
@@ -549,3 +549,8 @@ Reglas transversales:
 ## 22. Aprobación de cambios sensibles de costo
 
 Los `product_cost_events` ya conservan creador, motivo, fuente tipada, idempotencia y reversión. Para eventos de cambio sensible que activen segregación, incorporar aprobador/fecha y evidencia de versión/regla/hash/vencimiento/consumo conforme a [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Los eventos automáticos de compra, venta y transferencia no requieren una segunda aprobación por el mero hecho de generar un evento de costo; heredan la autorización del documento fuente cuando corresponda.
+
+
+### 17.1 Integración con cancelación integral de venta
+
+Cada renglón inventariable de `sale_reversal_items` produce como máximo un `product_cost_events` de `event_type='reversal'`, con FK `sale_reversal_item_id` y `reversal_of_event_id` al evento `sale_issue` original. El evento referencia mediante `inventory_movement_id` al movimiento positivo `sale_reversal` recién confirmado. Cantidad y valor compensan los snapshots del evento original, sin recalcular el costo histórico. La FK fuente es tenant/sucursal/producto-safe; índice UNIQUE parcial por `sale_reversal_item_id` impide duplicar el impacto. Renglones no inventariables no crean evento de costo. La actualización de proyección, evento y movimiento es atómica.

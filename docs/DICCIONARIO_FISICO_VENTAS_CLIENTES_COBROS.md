@@ -47,7 +47,7 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 - `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
 - `sale_reversals`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_sale_id,client_id)` y `(business_id,client_id,id)`.
 - `sale_reversal_items`: `(business_id,branch_id,id)`, `(business_id,sale_reversal_id,original_sale_item_id,id)` y `(business_id,branch_id,id,product_id)`.
-- `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,original_payment_component_id,id)`.
+- `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,original_payment_branch_id,original_payment_component_id,id)`.
 - `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.
 - `payment_promises`: `(business_id,client_id,id)`.
 - `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
@@ -613,7 +613,7 @@ Cada venta/cobro offline conserva dispositivo, usuario, membresía, sucursal, se
 
 ## 28. Contrato físico de reversión de devoluciones — 18 de diciembre de 2026
 
-El contrato complementario [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) cierra el diseño documental de la reversión total/parcial de devoluciones confirmadas. Se conservan las 193 entidades: la reversión se modela como documento compensatorio en `sale_returns` y renglones compensatorios en `sale_return_items`, con referencias al documento/renglón revertido. No se modifica el hecho original.
+El contrato complementario [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) cierra el diseño documental de la reversión total/parcial de devoluciones confirmadas. La reversión de devoluciones reutiliza `sale_returns` y `sale_return_items` como documentos/renglones compensatorios; no agrega entidades propias. El inventario global actualizado es de 199 entidades por otros dominios. No se modifica el hecho original.
 
 La devolución genera crédito para futuras compras; revertirla genera un asiento negativo `credit_reversed` en `customer_credit_ledger`, sin efectivo ni movimiento de caja. Solo se revierte crédito disponible; si fue aplicado, primero debe deshacerse la aplicación mediante el proceso permitido, o se rechaza la reversión. La recepción física se compensa únicamente si los bienes están físicamente disponibles en la sucursal receptora; inventario y costo se revierten con sus referencias autorreferentes existentes. El Club se compensa en su propio ledger, sin reactivar lotes vencidos ni duplicar puntos.
 
@@ -663,9 +663,9 @@ La especificación no es DDL ni implementación. La ausencia de evidencia de ent
 
 ### 32.1 Detalles de reversión
 
-`sale_reversal_items` contiene un detalle por cada renglón original de la venta, inventariable o no, para probar que la reversión cubre el documento completo. Claves candidatas y FK tenant/sucursal/venta/renglón/producto se establecen en §2.1. El detalle conserva cantidad/unidad/costo snapshot, el movimiento de salida y evento de costo originales. Solo los renglones inventariables generan movimientos y eventos de costo compensatorios; los servicios/conceptos no inventariables no los generan.
+`sale_reversal_items` contiene un detalle por cada renglón original de la venta, inventariable o no, para probar que la reversión cubre el documento completo. Claves candidatas y FK tenant/sucursal/venta/renglón/producto se establecen en §2.1. El detalle conserva cantidad/unidad/costo snapshot, el movimiento de salida y evento de costo originales; incluye `tracks_stock_snapshot` para no generar efectos de stock/costo en renglones no inventariables. Solo los renglones inventariables generan movimientos y eventos de costo compensatorios; los servicios/conceptos no inventariables no los generan.
 
-`sale_reversal_refund_components` distribuye el importe a reintegrar entre componentes de cobro originales. Solo se usa cuando la resolución de la cabecera es `refund_to_customer`; la suma debe coincidir con el importe efectivamente reintegrable y no superar el saldo no reintegrado de cada componente. El ledger de caja/fondos referencia el detalle mediante `sale_reversal_refund_component_id`, sin FK inversa.
+`sale_reversal_refund_components` distribuye el importe a reintegrar entre componentes de cobro originales. Incluye `original_payment_branch_id` separado de `branch_id` (sucursal de ejecución), porque el cobro puede haberse recibido en otra sucursal. En v1 el reintegro se ejecuta en la sucursal de la venta cancelada. Solo se usa cuando la resolución de la cabecera es `refund_to_customer`; la suma debe coincidir con el importe efectivamente reintegrable y no superar el saldo no reintegrado de cada componente. El ledger de caja/fondos referencia el detalle mediante `sale_reversal_refund_component_id`, sin FK inversa.
 
 ### 32.2 Aplicaciones compensatorias
 
@@ -674,3 +674,10 @@ La especificación no es DDL ni implementación. La ausencia de evidencia de ent
 ### 32.3 Crédito a favor o reintegro
 
 Si la resolución es `customer_credit`, se inserta un único `customer_credit_ledger` con `event_type='sale_cancellation_credit_issued'`, `source_sale_reversal_id` y cliente/moneda coincidentes. No hay movimiento de caja/fondos. Si la resolución es `refund_to_customer`, se generan componentes de reintegro y movimientos salientes reales; no se crea crédito. La restricción de exclusividad y conciliación impide otorgar crédito y reintegrar efectivo por la misma porción. El crédito monetario de cancelación no reutiliza `return_credit_issued`, que sigue reservado a devoluciones.
+
+
+### 32.4 Contrato de detalle y claves
+
+`sale_reversal_items` es B/H y contiene `id`, `business_id`, `branch_id`, `sale_reversal_id`, `original_sale_id`, `original_sale_item_id`, `product_id`, `tracks_stock_snapshot`, `quantity_base`, `base_unit_id`, `unit_cost_snapshot`, `original_inventory_movement_id`, `original_cost_event_id`, `created_at`, `idempotency_key` y `correlation_id`. UNIQUE por comercio/reversión/renglón original; FK compuestas aseguran que el renglón pertenece a la venta original y coincide en sucursal/producto. Una reversión integral debe incluir todos los renglones de la venta, también los no inventariables.
+
+`sale_reversal_refund_components` es B/H y contiene `id`, `business_id`, `branch_id` (ejecución), `sale_reversal_id`, `original_payment_branch_id`, `original_payment_component_id`, `payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id` y `created_at`. FK a componente original con `original_payment_branch_id`; FK a sesión/cuenta con sucursal de ejecución. UNIQUE por comercio/reversión/componente original e idempotencia. La suma reintegrada acumulada por componente no supera el importe cobrado y no reintegrado.

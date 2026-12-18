@@ -474,4 +474,4 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md](
 - [ ] Completar FK de recepción/venta/devolución/producción y atomicidad con costos.
 - [ ] Definir retención/particionado, reconstrucción y pruebas de concurrencia/RLS.
 
-Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md). Cobertura nominal 19/19; siguen pendientes el cierre de constraints y las pruebas. No se generó SQL ni se implementó backend.
+Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md). Cobertura nominal del lote 19/19. El inventario global de matriz maestra e inventario RLS queda actualizado en 202 entidades. Siguen pendientes el cierre de constraints y las pruebas. No se generó SQL ni se implementó backend.

@@ -42,21 +42,21 @@ Para `sale_issue`, el movimiento refleja la salida física total confirmada del 
 ### 3.2 Fracción provisional por venta
 
 Sea:
-- (Q_s): cantidad base positiva del renglón vendido.
-- (A): cantidad disponible inmediatamente antes de confirmar la venta, calculada según el contrato de inventario/reservas y bajo el mismo lock de saldo.
-- (C = min(Q_s, max(A,0))): porción cubierta por disponibilidad no negativa.
-- (P = Q_s - C): porción descubierta.
+- `Q_s`: cantidad base positiva del renglón vendido.
+- `A`: cantidad disponible inmediatamente antes de confirmar la venta, calculada según el contrato de inventario/reservas y bajo el mismo lock de saldo.
+- `C = min(Q_s, max(A, 0))`: porción cubierta por disponibilidad no negativa.
+- `P = Q_s - C`: porción descubierta.
 
 Invariantes propuestos:
-- (Q_s > 0), (C ge 0), (P ge 0).
-- (C + P = Q_s).
+- `Q_s > 0`, `C >= 0` y `P >= 0`.
+- `C + P = Q_s`.
 - `sale_issue.quantity_delta = -Q_s`.
-- `negative_stock_provisional.quantity_delta = -P), solo si (P>0); si (P=0), no se crea evento provisional.
-- (P le Q_s).
-- Ambos eventos, cuando existen, apuntan al mismo `sale_item_id) y al mismo movimiento físico de venta; el evento provisional no tiene movimiento propio.
-- La suma de capas originadas por la porción provisional coincide con (P), y cada capa nace una sola vez por evento provisional.
+- `negative_stock_provisional.quantity_delta = -P`, solo si `P > 0`; si `P = 0`, no se crea evento provisional.
+- `P <= Q_s`.
+- Ambos eventos, cuando existen, apuntan al mismo `sale_item_id` y al mismo movimiento físico de venta; el evento provisional no tiene movimiento propio.
+- La suma de capas originadas por la porción provisional coincide con `P`, y cada capa nace una sola vez por evento provisional.
 
-**Condición:** (A) debe ser la disponibilidad definida por el contrato de reservas y la política de venta, no una lectura aislada de `on_hand_quantity`. El servicio debe obtenerla bajo los locks de saldo ya especificados. La ecuación no decide si una reserva concreta se consume, libera o se excluye: eso debe respetar el flujo de fulfillment/reservas.
+**Condición:** `A` debe ser la disponibilidad definida por el contrato de reservas y la política de venta, no una lectura aislada de `on_hand_quantity`. El servicio debe obtenerla bajo los locks de saldo ya especificados. La ecuación no decide si una reserva concreta se consume, libera o se excluye: eso debe respetar el flujo de fulfillment/reservas.
 
 ### 3.3 Capas de stock negativo
 
@@ -74,28 +74,28 @@ La capa original es inmutable. Las regularizaciones consumen su remanente median
 ## 4. Recepción que cubre stock negativo
 
 Sea:
-- (R): cantidad base recibida y aceptada.
-- (N): cantidad aplicada a capas negativas.
-- (E): cantidad que ingresa a stock positivo.
+- `R`: cantidad base recibida y aceptada.
+- `N`: cantidad aplicada a capas negativas.
+- `E`: cantidad que ingresa a stock positivo.
 
 Invariantes ya compatibles con el contrato:
-- (R > 0), (N ge 0), (E ge 0).
-- (N + E = R).
-- (N) no supera la suma de remanentes elegibles de capas del mismo tenant/sucursal/producto.
-- La asignación de (N) sigue FIFO determinista.
+- `R > 0`, `N >= 0` y `E >= 0`.
+- `N + E = R`.
+- `N` no supera la suma de remanentes elegibles de capas del mismo tenant/sucursal/producto.
+- La asignación de `N` sigue FIFO determinista.
 - Solo (E) incrementa el stock positivo.
 - La recepción física genera su movimiento y evento de recepción una sola vez; la regularización no genera un segundo movimiento.
 - La recepción, el movimiento, el evento de recepción, las regularizaciones, las capas consumidas y las proyecciones se confirman atómicamente.
 - El reintento idempotente no duplica ninguno de esos efectos.
 
-La selección de capas y el cálculo de (N) deben ocurrir bajo locks de producto/sucursal, saldo, costo y capas en el orden global documentado.
+La selección de capas y el cálculo de `N` deben ocurrir bajo locks de producto/sucursal, saldo, costo y capas en el orden global documentado.
 
 ## 5. Regularización: fórmula de diferencia, no cierre monetario final
 
-Para cada porción (q_i) asignada a una capa:
-- (q_i = quantity_regularized > 0).
-- (c_{p,i} = provisional_unit_cost).
-- (c_{r,i} = receipt_unit_cost).
+Para cada porción `q_i` asignada a una capa:
+- `q_i = quantity_regularized > 0`.
+- `c_p,i = provisional_unit_cost`.
+- `c_r,i = receipt_unit_cost`.
 
 La diferencia algebraica candidata es:
 
@@ -115,7 +115,7 @@ Lectura económica propuesta:
 - La regularización es valuatoria: `quantity_delta = 0`; no representa entrada/salida física.
 - `cost_difference` y `total_cost_difference` deben reconciliarse con la suma de las diferencias por capa, sin duplicar el efecto de la recepción.
 
-**No se fija aún** si `D_i^{raw}` se redondea por capa o si se suman primero los valores de precisión completa y se redondea una sola vez al total; tampoco se aprueba el modo de empate, la moneda snapshot, ni la asignación contable exacta del `value_delta). Por eso esta ecuación es una base de revisión, no un CHECK productivo ni una decisión contable final.
+**No se fija aún** si `D_i^{raw}` se redondea por capa o si se suman primero los valores de precisión completa y se redondea una sola vez al total; tampoco se aprueba el modo de empate, la moneda snapshot, ni la asignación contable exacta del `value_delta`. Por eso esta ecuación es una base de revisión, no un CHECK productivo ni una decisión contable final.
 
 El contrato debe evitar diferencias residuales acumuladas por redondeo: la suma de importes asignados a capas debe reconciliar exactamente con el importe total contabilizado, usando una regla determinista que aún debe aprobarse.
 
@@ -174,8 +174,8 @@ Antes del DDL se requiere una estrategia determinista por estado inicial, fecha 
 |---|---|---|
 | Cantidad de venta cubierta/no cubierta | Propuesta algebraica completa | Confirmar semántica exacta de disponibilidad/reservas en el flujo de fulfillment |
 | Capas y FIFO | Invariantes de cantidad documentados | Definir secuencia/desempate exactos y pruebas concurrentes |
-| Cantidad de recepción repartida | Cerrada: (N+E=R) | Validación agregada con locks |
-| Diferencia de costo por capa | Fórmula candidata (q(c_r-c_p)) | Aprobar escala, punto de redondeo y moneda |
+| Cantidad de recepción repartida | Cerrada: `N + E = R` | Validación agregada con locks |
+| Diferencia de costo por capa | Fórmula candidata `q × (c_r - c_p)` | Aprobar escala, punto de redondeo y moneda |
 | `value_delta` por tipo | Abierto | Catálogo de ecuaciones y convención de signo por evento |
 | Devolución inventariable | Abierto | Aprobación contable de costo que vuelve/impacta |
 | Reversión parcial monetaria | Abierto | Prorrateo, residual y acumulado bajo lock |

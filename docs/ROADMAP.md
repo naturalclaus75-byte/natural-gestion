@@ -412,3 +412,18 @@ Detalle: [Auditoría integral pre-DDL](AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md)
 - [ ] Implementar y validar cada lote con pruebas de instalación limpia, actualización, aislamiento, concurrencia, idempotencia, rollback y recuperación.
 
 Detalle: [Plan de generación de migraciones PostgreSQL](PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md). El plan está documentado; **no se generaron migraciones SQL ni se crearon tablas**. NaturalGestion continúa en Etapa 2 hasta cerrar los bloqueantes y aprobar el inicio de DDL.
+
+## Auditoría de pendientes reales de diccionarios físicos — 18 de diciembre de 2026
+
+- [x] Diferenciar decisiones cerradas de pendientes verdaderos, sin repetir la conciliación ya realizada de 201 entidades y 202 permisos.
+- [x] Corregir la nota histórica de Club §20.13: la fórmula de acumulación está cerrada en §21.
+- [x] Marcar como cerrada la semántica de venta mostrador sin cliente conforme a §33 del diccionario de ventas.
+- [x] Registrar pendientes reales por dominio y transversales en [AUDITORIA_PENDIENTES_REALES_DICCIONARIOS_FISICOS_2026-12-18.md](AUDITORIA_PENDIENTES_REALES_DICCIONARIOS_FISICOS_2026-12-18.md).
+- [ ] Completar la matriz de cobertura columna por columna de las 201 entidades.
+- [ ] Cerrar cada tupla FK hija→padre y clave candidata, con tenant/sucursal y nulabilidad.
+- [ ] Cerrar matriz de invariantes agregadas y mecanismo de implementación (CHECK, UNIQUE, trigger diferible, lock o servicio).
+- [ ] Conciliar proyecciones/ledgers y contratos outbox entre dominios.
+- [ ] Convertir perfiles RLS documentales a políticas SQL y pruebas con rol runtime.
+- [ ] Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, aprobación, reversión y recuperación.
+
+La conciliación de conteos no equivale a una auditoría de columnas. No repetirla como si fuera el trabajo pendiente. No se generó SQL ni se implementó backend.

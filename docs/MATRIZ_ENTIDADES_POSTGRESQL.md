@@ -132,6 +132,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `sale_returns` | B/H | `id`; idempotencia única | Devolución parcial/total vinculada a venta; crédito del mismo cliente |
 | `sale_reversals` | B/H | `id`; UNIQUE por venta revertida e idempotencia | Cancelación integral de venta confirmada, solo antes de entrega/retirada; expediente compensatorio tipado |
 | `receivable_adjustments` | H/T | `id`; UNIQUE por reversión de venta e idempotencia | Asiento compensatorio append-only de obligación por cancelación integral; no mueve caja |
+| `sale_reversals` | B/H | `id`; UNIQUE por venta revertida e idempotencia | Cancelación integral de venta confirmada, solo antes de entrega/retirada; expediente compensatorio tipado |
+| `receivable_adjustments` | H/T | `id`; UNIQUE por reversión de venta e idempotencia | Asiento compensatorio append-only de obligación por cancelación integral; no mueve caja |
 | `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido; snapshots y disposición física |
 | `sale_item_tax_snapshots` | B/H | `id` | Snapshot administrativo de tasas/bases por renglón; no fiscal |
 | `sale_discount_allocations` | B/H | `id` | Asignación de descuentos por renglón mediante mayores restos |
@@ -152,6 +154,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `payables` | B | `id`; UNIQUE(`business_id,purchase_id`) | Obligación por documento financiero; cuenta corriente consolidada por proveedor/comercio |
 | `supplier_payments` | B/H | `id`; idempotencia única | Pago independiente; permite aplicar a varias obligaciones y generar crédito excedente |
 | `supplier_payment_components` | B/H | `id` | Medios de pago; suma igual al total; caja/fondos de sucursal pagadora |
+| `supplier_payment_reversals` | B/H | `id`; idempotencia única | Reversión total/parcial de pago confirmado; compensa aplicaciones, créditos y fondos |
+| `supplier_payment_reversal_components` | B/H | `id` | Importe revertido por componente original; fuente tipada de reintegro a caja/fondos |
 | `supplier_payment_reversals` | B/H | `id`; idempotencia única | Reversión total/parcial de pago confirmado; compensa aplicaciones, créditos y fondos |
 | `supplier_payment_reversal_components` | B/H | `id` | Importe revertido por componente original; fuente tipada de reintegro a caja/fondos |
 | `payable_applications` | H/T | `id`; idempotencia única | Aplicación de pago/crédito a obligación; conserva sucursal pagadora y de origen |

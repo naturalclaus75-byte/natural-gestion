@@ -632,3 +632,62 @@ Las FK a detalles históricos y al historial de política usan `ON DELETE RESTRI
 ### 21.5 Índice de soporte de FK para renglones de venta
 
 Como `sale_item_id` admite dos tipos de evento, los dos índices UNIQUE parciales por tipo no cubren por sí solos todas las filas que participan de la FK. Se agrega además un índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL` para soportar la FK completa y las búsquedas/restricciones referenciales. Los UNIQUE parciales separados siguen imponiendo cardinalidad máxima uno por `sale_issue` y uno por `negative_stock_provisional`; no se reemplazan entre sí.
+
+
+## 23. Matriz exhaustiva CHECK/XOR de `product_cost_events` — 18/12/2026
+
+Esta sección sustituye el mapeo abreviado de fuentes de §17 y consolida las ampliaciones de §21. El conjunto cerrado de fuentes nullable es: `purchase_receipt_item_id`, `sale_item_id`, `sale_reversal_item_id`, `sale_return_receipt_id`, `purchase_return_item_id`, `inventory_adjustment_item_id`, `stock_transfer_dispatch_item_id`, `stock_transfer_receipt_item_id`, `negative_stock_cost_regularization_item_id`, `costing_policy_history_id`, `production_consumption_id`, `production_output_id` y `reversal_of_event_id`. `inventory_movement_id` es una correlación física separada, no una fuente alternativa.
+
+### 23.1 Catálogo cerrado y tabla de verdad de fuentes
+
+| `event_type` | Fuente obligatoria | Fuentes restantes |
+|---|---|---|
+| `purchase_receipt` | `purchase_receipt_item_id` | NULL |
+| `sale_issue` | `sale_item_id` | NULL |
+| `negative_stock_provisional` | `sale_item_id` | NULL |
+| `adjustment` | `inventory_adjustment_item_id` | NULL |
+| `transfer_in` | `stock_transfer_receipt_item_id` | NULL |
+| `transfer_out` | `stock_transfer_dispatch_item_id` | NULL |
+| `negative_stock_regularization` | `negative_stock_cost_regularization_item_id` | NULL |
+| `customer_return` | `sale_return_receipt_id` | NULL |
+| `supplier_return` | `purchase_return_item_id` | NULL |
+| `policy_transition` | `costing_policy_history_id` | NULL |
+| `production_consumption` | `production_consumption_id` | NULL |
+| `production_output` | `production_output_id` | NULL |
+| `reversal` | `reversal_of_event_id` y, solo si revierte una cancelación integral de venta, `sale_reversal_item_id` | NULL en todas las demás fuentes |
+
+El dominio de `event_type` es exactamente el conjunto de trece valores de la tabla. Para cada tipo se exige la fuente obligatoria y NULL en todas las fuentes restantes. En `reversal`, `reversal_of_event_id` es obligatorio siempre; `sale_reversal_item_id` es obligatorio si y solo si el evento compensa una reversión de venta, y en ese caso debe apuntar al mismo renglón/cancelación que el evento original. Para una reversión no originada en cancelación de venta, `sale_reversal_item_id` debe ser NULL.
+
+### 23.2 Correlación con `inventory_movement_id`
+
+El movimiento no integra el XOR de fuentes, porque es el efecto físico correlacionado y no reemplaza al documento fuente.
+
+| `event_type` | Regla de `inventory_movement_id` |
+|---|---|
+| `purchase_receipt`, `sale_issue`, `customer_return`, `supplier_return`, `transfer_in`, `transfer_out`, `production_consumption`, `production_output` | Obligatorio; mismo tenant/sucursal/producto y fuente física que el evento. |
+| `negative_stock_provisional` | Obligatorio; referencia el mismo movimiento de venta que originó la porción provisional. |
+| `negative_stock_regularization` | NULL; la recepción que liquida la capa conserva su propio evento/movimiento de recepción. El evento de regularización es un ajuste de valuación, no un segundo movimiento físico. |
+| `policy_transition` | NULL; transición de política de alcance comercio, sin movimiento físico. |
+| `adjustment` | Obligatorio si el ajuste cambia cantidad física; NULL solo para ajuste puramente valuatorio documentado por el servicio. |
+| `reversal` | Obligatorio si el evento original tiene movimiento físico; NULL si el original fue puramente valuatorio. Si existe, debe referenciar el movimiento que compensa al original, mismo tenant/sucursal/producto. |
+
+Para todo evento con movimiento, la FK compuesta es `(business_id,branch_id,product_id,inventory_movement_id)` → `inventory_movements(business_id,branch_id,product_id,id)`. El índice hijo es no único, ya que más de un evento de costo puede compartir un movimiento físico (por ejemplo, el evento de salida y el evento provisional asociado). El trigger diferible verifica que fuente, cantidad física y movimiento sean coherentes y que el movimiento tenga el tipo de dominio esperado.
+
+### 23.3 Signos y cardinalidad de los eventos
+
+- `purchase_receipt`, `customer_return`, `transfer_in` y `production_output`: `quantity_delta > 0`.
+- `sale_issue`, `supplier_return`, `transfer_out` y `production_consumption`: `quantity_delta < 0`.
+- `adjustment`: cantidad positiva o negativa cuando tiene efecto físico; si es ajuste exclusivamente valuatorio, `quantity_delta = 0`.
+- `reversal`: signo opuesto y magnitud vinculada al evento original; compensaciones parciales se permiten y su suma no puede superar el efecto original.
+- `negative_stock_provisional`: representa únicamente la porción de la salida que quedó descubierta por stock disponible; su cantidad es negativa y no puede exceder en magnitud la cantidad del `sale_issue` correlacionado. No se presupone que sea igual a toda la venta.
+- `negative_stock_regularization`: la cantidad aplicada es positiva en el detalle de regularización, pero el evento es valuatorio y no representa una nueva entrada/salida física. Su `quantity_delta` debe quedar en cero; el ajuste monetario se conserva en `value_delta`.
+- `policy_transition`: `quantity_delta = 0`; el cambio de método/estrategia no representa cantidad física.
+- El evento `reversal` por cancelación de venta usa `sale_reversal_item_id` y `reversal_of_event_id` al `sale_issue` original, y correlaciona el movimiento `sale_reversal`. El costo histórico se compensa con snapshots, no se recalcula.
+
+La cardinalidad máxima por fuente se fija mediante índices UNIQUE parciales, salvo `costing_policy_history_id`, que usa índice no único. Para `sale_item_id` se mantiene un índice de soporte no único que cubre todas las filas no nulas y dos índices UNIQUE parciales separados: uno para `event_type='sale_issue'` y otro para `event_type='negative_stock_provisional'`. Así ambos eventos pueden coexistir una vez cada uno por renglón.
+
+### 23.4 Reglas monetarias y límites aún no cerrados
+
+No se fija aquí una ecuación general de `value_delta`: no se infiere `quantity_delta * unit_cost`. La fórmula de valuación para devoluciones inventariables continúa pendiente. El valor de regularización se contrasta con la diferencia de costo real de recepción y costo provisional atribuido, con precisión NUMERIC y regla de redondeo aún pendiente de cierre contable.
+
+Las ramas de exclusividad de fuentes y las condiciones de presencia/ausencia de `inventory_movement_id` quedan cerradas documentalmente. Los signos y ceros de §23.3 son el contrato de dominio propuesto, sujeto a revisar especialmente ajustes puramente valuatorios y reversos parciales al traducirlo a constraints/trigger. No se genera SQL ni se afirma que PostgreSQL lo haya validado.

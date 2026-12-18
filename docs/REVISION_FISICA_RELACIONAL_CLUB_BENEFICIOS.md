@@ -119,15 +119,17 @@ La transacción registra asientos separados o un desglose explícito que permita
 - Una devolución parcial solo revierte puntos de la cantidad/renglón devuelto.
 - La misma devolución/renglón no puede revertir dos veces el mismo crédito de puntos.
 
-### 4.4 Reversión de canje: pendiente crítico
+### 4.4 Reversión de canje: contrato cerrado documentalmente
 
-El diccionario actual exige reversión compensatoria si falla la entrega de una recompensa, pero no determina la distribución de puntos a restaurar ni el tratamiento de lotes vencidos durante el intervalo. Antes del DDL debe definirse:
-- restaurar consumos a los mismos lotes o crear un nuevo lote;
-- conservar fecha original de vencimiento;
-- tratamiento de porciones ya vencidas al momento de revertir;
-- cómo representar el consumo revertido sin UPDATE/DELETE de `loyalty_lot_consumptions`.
+La política queda definida en [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CANJES_CLUB.md):
+- La porción elegible se restaura exclusivamente al lote consumido originalmente, si ese lote sigue vigente al confirmar la reversión, conservando su vencimiento.
+- La porción cuyo lote venció no se restaura como saldo disponible; no se reactiva, no se extiende y no se sustituye con puntos de acreditaciones posteriores.
+- La cantidad restaurada/no restaurable se limita al consumo original menos reversiones previas. Los consumos originales permanecen inmutables; la compensación se registra con filas/eventos append-only vinculados al consumo original.
+- Solo se revierte la parte del beneficio no entregada/cancelable o físicamente recuperada y aceptada. Beneficios digitales emitidos, activados o consumidos son irreversibles por el flujo ordinario.
+- La operación es online, autorizada, idempotente y atómica con el efecto de inventario cuando corresponda. No genera caja, efectivo ni crédito monetario.
+- Se reutilizan `loyalty_redemptions`, `loyalty_redemption_events`, `loyalty_point_ledger` y `loyalty_lot_consumptions`; no se agrega entidad.
 
-No se debe reactivar silenciosamente un lote vencido ni cambiar su vencimiento. Hasta cerrar esta regla, la reversión de canje no está físicamente completa.
+La política funcional queda cerrada; la definición de columnas exactas, tipos/CHECK, constraints agregadas, estados definitivos y predicados RLS permanece pendiente antes del DDL.
 
 ## 5. Constraints e invariantes
 

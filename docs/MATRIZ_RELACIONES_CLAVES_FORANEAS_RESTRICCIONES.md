@@ -206,6 +206,8 @@ Las diferencias se separan en dos niveles: `stock_transfer_discrepancies` es el 
 
 Compra, recepción física, obligación, pago, aplicación y crédito son hechos distintos. Compra no aumenta stock; solo cantidad aceptada en recepción. Devolución reduce stock y genera tratamiento financiero sin borrar compra original. FK a proveedor/producto/compra conservan business_id; documentos B conservan sucursal.
 
+**Auditoría de segundo nivel — 18/12/2026:** `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md` detectó que `supplier_payments` debe declarar UNIQUE `(business_id,branch_id,id)` para respaldar la FK de sus componentes; `purchase_return_items` debe declarar UNIQUE `(business_id,return_id,id)` para que `supplier_credit_ledger` pruebe la pertenencia de un detalle a su devolución; y la igualdad de moneda del componente con el pago requiere FK compuesta adicional o constraint trigger diferible. La coincidencia de sucursal/producto entre detalles de recepción/devolución y los ledgers de inventario/costo debe resolverse explícitamente mediante claves redundantes controladas o triggers diferibles, no con una FK incompleta. La misma auditoría exige un inventario de índices del lado hijo para cada FK; PostgreSQL no los crea automáticamente. Estas correcciones son documentales y no habilitan DDL.
+
 **Transaccionales:** recibido + cerrado no supera solicitado; devolución no supera aceptado y disponible; pago/componentes atómicos; suma exacta; aplicación no supera pago/crédito ni obligación; excedente explícito en ledger; costos de adquisición asignados una sola vez.
 
 ### 3.5 Ventas, clientes, cobros y crédito
@@ -288,6 +290,8 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 cash_movements y fund_movements son libros distintos. Cada efecto económico tiene una única fuente de efectivo o fondos; aplicar un pago a cuenta corriente no vuelve a registrar ingreso. Transferencias requieren débito/crédito vinculados y etapas explícitas cuando hay tránsito.
 
 **Transaccionales:** apertura exclusiva online; índice único parcial para sesión abierta/no finalizada; cierre offline pendiente bloquea otra apertura; arqueo no cambia saldo; ajuste aprobado crea movimiento único; sumas exactas; transferencias no crean ni destruyen saldo; liquidación no equivale a acreditación bancaria.
+
+**Control de índices y claves candidatas:** las claves únicas del padre deben coincidir exactamente en columnas y orden con cada FK. Los índices de la tabla hija se especifican por separado y se justifican con consultas/EXPLAIN; una UNIQUE del padre no cubre la búsqueda por FK del hijo. El detalle de los faltantes del lote 4 se encuentra en `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md`.
 
 ### 3.7 Costos, capas y regularizaciones
 

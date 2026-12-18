@@ -13,6 +13,7 @@ CREATE ROLE ng_rls_harness_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE N
 CREATE ROLE ng_rls_harness_validator NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
 CREATE SCHEMA ng_rls_harness;
 GRANT USAGE ON SCHEMA ng_rls_harness TO ng_rls_harness_runtime, ng_rls_harness_validator;
+GRANT CREATE ON SCHEMA ng_rls_harness TO ng_rls_harness_validator;
 
 CREATE TABLE ng_rls_harness.products (
   business_id uuid NOT NULL, id uuid NOT NULL, base_unit_id uuid NOT NULL,
@@ -92,6 +93,7 @@ BEGIN
 END
 $function$;
 ALTER FUNCTION ng_rls_harness.guard_product_base_unit() OWNER TO ng_rls_harness_validator;
+REVOKE CREATE ON SCHEMA ng_rls_harness FROM ng_rls_harness_validator;
 CREATE CONSTRAINT TRIGGER ng_test_product_base_unit_guard
 AFTER UPDATE ON ng_rls_harness.products
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW

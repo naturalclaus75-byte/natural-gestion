@@ -209,3 +209,13 @@ Este orden es un contrato inicial para reducir deadlocks; las transacciones que 
 ## 12. Criterio de salida
 
 Este contrato reduce ambigüedades de integridad agregada, pero no cierra el dominio para DDL. Antes de migrar se requiere cerrar las decisiones de §11, cotejar las claves candidatas reales y ejecutar la matriz de pruebas con PostgreSQL. No se generó SQL ni se implementó backend.
+
+
+
+## 13. Integridad atómica de recepción/devolución con inventario y costos — 18/12/2026
+
+La cadena completa se define en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Se establece como contrato agregado que una recepción aceptada o devolución físicamente despachada produce exactamente un movimiento y un evento de costo vinculados, con coincidencia de comercio, sucursal, producto, unidad base, signo y cantidad. El evento de costo referencia al movimiento; los detalles fuente no mantienen enlaces inversos.
+
+La igualdad derivada de cabeceras y la magnitud/cambio de signo se comprueban mediante constraint trigger diferible al COMMIT. La transacción incluye documento, movimiento, evento, saldos/proyecciones e idempotencia. La ausencia o divergencia de cualquiera de los efectos revierte todo. La devolución física no crea crédito financiero por sí misma.
+
+No se declara implementado el trigger ni se resuelve aquí la política contable de valuación de devoluciones.

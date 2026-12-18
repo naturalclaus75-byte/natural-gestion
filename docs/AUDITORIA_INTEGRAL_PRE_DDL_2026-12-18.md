@@ -18,7 +18,7 @@
 
 - Matriz maestra: **201 entidades únicas**.
 - Inventario físico/RLS: **201 entidades únicas**.
-- Diferencias entre conjuntos: **cero faltantes, cero adicionales y cero duplicados**.
+- Diferencias entre conjuntos: **cero faltantes, cero adicionales y cero duplicados**. La última pasada también normalizó dos filas que no eran entidades: un alias duplicado de `subscription_plans` y el campo `business_settings.functional_currency_code`, que quedó descrito dentro de `business_settings`.
 - Las ocho incorporaciones recientes aparecen en ambos inventarios:
   - `sale_payment_components`
   - `sale_fulfillment_events`

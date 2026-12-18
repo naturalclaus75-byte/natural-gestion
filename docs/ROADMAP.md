@@ -458,3 +458,20 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md](AUDITORIA_COBE
 - [ ] Ejecutar pruebas de índices, exclusiones, concurrencia, costeo y RLS.
 
 Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md). Cobertura nominal 20/20; cierre físico y pruebas aún parciales. No se generó SQL ni se implementó backend.
+
+### Lote 3 — cobertura de columnas de inventario, conteos, reservas y transferencias
+
+- [x] Cotejar las 19 entidades del dominio entre matriz maestra, diccionarios físicos e inventario RLS.
+- [x] Incorporar la FK compuesta de `inventory_balances.last_movement_id` al ledger de movimientos.
+- [x] Cerrar clave candidata de movimientos y sucursal/producto en renglones de ajuste.
+- [x] Completar evidencia versionada de aprobación en ajustes y transferencias.
+- [x] Precisar claves candidatas duales de origen/destino y claves tenant/sucursal/producto/unidad de despachos y recepciones.
+- [x] Separar el hecho inmutable de discrepancia de su ledger append-only de resoluciones.
+- [x] Alinear la unicidad de reservas con el renglón de pedido y el acceso RLS por sucursal de transferencia.
+- [ ] Cerrar catálogos de motivos, condiciones, discrepancias y resoluciones.
+- [ ] Definir política operativa de congelamiento/corte de conteos y esquema versionado de alcance.
+- [ ] Cerrar constraints agregadas de tránsito, recepciones parciales y resoluciones.
+- [ ] Completar FK de recepción/venta/devolución/producción y atomicidad con costos.
+- [ ] Definir retención/particionado, reconstrucción y pruebas de concurrencia/RLS.
+
+Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md). Cobertura nominal 19/19; siguen pendientes el cierre de constraints y las pruebas. No se generó SQL ni se implementó backend.

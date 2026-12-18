@@ -124,3 +124,11 @@ Al superar la ventana sin conexión, se bloquean nuevas operaciones offline, pre
 Tras siete días corridos de gracia por impago, se bloquean nuevas escrituras comerciales y se mantiene lectura/exportación autorizada. La cancelación conserva operación normal hasta fin del período abonado; luego solo lectura/exportación durante 90 días, sujeta a obligaciones legales. Restaurar una copia no reactiva una suscripción ni permisos revocados: el estado contractual se reconcilia desde el plano de control de plataforma.
 
 Los detalles de entidades, grants, estados y pruebas se encuentran en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Esta ampliación no implementa autenticación, grants ni políticas RLS.
+
+## 10. Auditoría, alertas y notificaciones: controles de seguridad
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) complementa este documento. La auditoría de lecturas sensibles se instrumenta en backend e incluye accesos permitidos y denegados relevantes, sin valores sensibles. Los actores de servicio deben estar registrados y limitados por propósito; el cliente no puede fijar tenant, actor, sucursal ni destinatarios.
+
+Los eventos tenant y plataforma tienen ámbitos separados. Los permisos de auditoría no abren el dato consultado. Los grupos son listas de distribución, no roles. La atención de alerta crítica es una acción independiente y explícita. Workers y adaptadores de correo/WhatsApp no reciben credenciales privilegiadas ni acceso directo a tablas; procesan trabajos idempotentes con contexto recuperado desde registros confiables.
+
+La implementación de FK, RLS, outbox/claim, proveedores, claves y pruebas sigue pendiente. No se afirma que exista un motor operativo.

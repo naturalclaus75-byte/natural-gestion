@@ -628,3 +628,10 @@ Quedan adoptados como parte del contrato físico de las entidades existentes:
 - `customer_credit_ledger.event_type = credit_reversed`, `reversal_of_entry_id` al crédito original y signo negativo; solo crédito disponible, sin salida de caja.
 
 Los movimientos físicos y eventos de costo usan sus referencias autorreferentes ya definidas; el ledger del Club utiliza `reversal_of_ledger_entry_id` y sus fuentes tipadas. No se incorporan nuevas entidades. Los detalles de elegibilidad física, vencimientos, compensación y atomicidad se rigen por el contrato complementario enlazado en la sección 28.
+
+
+## 30. Base elegible de puntos en el snapshot de devolución — integración Club
+
+Se incorpora a `sale_return_items` el campo `eligible_base_reversed NUMERIC(24,6) NOT NULL DEFAULT 0`. Es el importe neto de descuentos y antes de impuestos que representa la porción del renglón original devuelta para el cálculo del Club. Se calcula exclusivamente con snapshots de `sale_items.taxable_base`, cantidades y descuentos originales. En devoluciones parciales se prorratea por cantidad; el último tramo que completa el renglón absorbe el residuo para que la suma de devoluciones alcance exactamente la base elegible original. En renglones excluidos del Club el valor es cero. CHECK no negativo y validación agregada para que las devoluciones netas no superen la base elegible original.
+
+La regla de puntos y la reversión proporcional acumulada se definen en §21 del diccionario físico del Club. Este campo evita recalcular con catálogo/precios/reglas actuales y permite que múltiples devoluciones parciales reviertan exactamente el total original sin diferencias de redondeo.

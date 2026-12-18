@@ -579,3 +579,14 @@ Manifiesto: [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_CO
 - [ ] Validar RLS, rollback, idempotencia, EXPLAIN y criterios de rendimiento antes de habilitar M06.
 
 Diseño: [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Avance exclusivamente documental; M06 permanece bloqueado.
+
+
+### Cierre de dependencias del trigger diferible — 18/12/2026
+
+- [x] Definir tratamiento de productos tracks_stock=false: conservar recepción/snapshot sin movimiento, evento de costo ni proyecciones de inventario; excluir devolución física v1.
+- [x] Fijar catálogo y semántica de purchase_returns: draft, dispatched y cancelled; despacho irreversible con actor/fecha y aprobación previa condicional.
+- [x] Fijar claves de lock: inventory_balances (business_id,branch_id,product_id) y product_branch_cost_state (business_id,branch_id,product_id), con bloqueo previo de products y orden global estable.
+- [ ] Aprobar política monetaria de valuación de devoluciones inventariables; no se deduce del trigger de integridad física.
+- [ ] Generar DDL y ejecutar pruebas PostgreSQL, RLS, rollback, concurrencia, idempotencia y EXPLAIN. M06 permanece bloqueado.
+
+Detalle: DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md.

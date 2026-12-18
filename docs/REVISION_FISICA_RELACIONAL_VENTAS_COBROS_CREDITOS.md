@@ -216,3 +216,12 @@ El hallazgo V-04 queda **resuelto en el plano de diseño documental** mediante [
 La reversión no devuelve efectivo: el crédito de la devolución es para futuras compras y solo se revierte si está disponible o si sus aplicaciones pueden deshacerse válidamente. No se revierte stock si el bien no está físicamente disponible; no se reactivan lotes de puntos vencidos. Si no pueden compensarse todos los efectos requeridos, la transacción se rechaza íntegramente.
 
 Quedan pendientes la incorporación formal de columnas a los diccionarios/matrices, el catálogo de estados/permisos, DDL, triggers/constraints agregadas y pruebas PostgreSQL de concurrencia/idempotencia. Por ello V-04 no está implementado ni habilita DDL.
+
+
+## 12. Integración de base elegible de Club en devoluciones — 18-12-2026
+
+Se incorpora a `sale_return_items` el snapshot `eligible_base_reversed NUMERIC(24,6) NOT NULL DEFAULT 0`. FK existentes a venta y renglón original permiten validar pertenencia; CHECK no negativo y restricción agregada bajo lock impiden que la suma neta de bases elegibles devueltas supere `sale_items.taxable_base`. El último tramo de devolución de un renglón absorbe residuo de precisión y deja la suma exactamente igual a la base original.
+
+El ledger Club registra un `sale_return_reversal` por renglón devuelto con `source_sale_id`, `source_sale_return_item_id`, `reversal_of_ledger_entry_id` al único asiento `sale_earn` original y `eligible_base_snapshot` igual al snapshot de base elegible devuelta. La clave idempotente es única por comercio/renglón de devolución/efecto Club. Los puntos a revertir se determinan por diferencia entre objetivo acumulado HALF_UP y reversión previa, bajo lock del asiento original. No se crea asiento Club si la venta no generó puntos.
+
+Cobros, aplicaciones de pago y aplicaciones de crédito no son fuentes de puntos; solo venta confirmada y devolución confirmada generan los efectos definidos. El resto de ventas/cobros no cambia.

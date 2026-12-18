@@ -403,7 +403,14 @@ Restricciones:
 | `reference` | TEXT | Sí | Referencia externa |
 | `notes` | TEXT | Sí | Observaciones |
 | `created_by_membership_id` | UUID | No | Creador |
-| `confirmed_by_membership_id` | UUID | Sí | Confirmador |
+| `confirmed_by_membership_id` | UUID | Sí | Ejecutor/confirmador, no aprobador |
+| `approved_by_membership_id` | UUID | Sí | Aprobador previo cuando la política lo exige |
+| `approved_at` | TIMESTAMPTZ | Sí | Instante server-side de aprobación previa |
+| `approval_policy_version_id` | UUID | Sí | Versión publicada de política aplicada |
+| `approval_policy_rule_id` | UUID | Sí | Regla exacta de la versión |
+| `approval_payload_hash` | CHAR(64) | Sí | SHA-256 hexadecimal minúsculo del payload canónico |
+| `approval_expires_at` | TIMESTAMPTZ | Sí | Vencimiento server-side, si la regla lo define |
+| `approval_consumed_at` | TIMESTAMPTZ | Sí | Consumo atómico con la confirmación |
 | `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
 | `idempotency_key` | TEXT | No | Idempotencia |
 | `correlation_id` | UUID | No | Correlación |

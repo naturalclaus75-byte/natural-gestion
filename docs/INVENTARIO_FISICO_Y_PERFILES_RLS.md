@@ -121,6 +121,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `sales` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `sale_reversals` | B/H | B + H | Expediente integral de cancelación; solo antes de entrega/retirada acreditada; aprobación y ejecución por servicio; append-only al confirmar. |
+| `receivable_adjustments` | H/T | H + tenant/cliente | Asiento compensatorio de obligación; lectura consolidada con permiso; INSERT por servicio; UPDATE/DELETE denegados. |
 | `sale_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_item_tax_snapshots` | B/H | B + H | Snapshots administrativos inmutables; no constituyen comprobantes fiscales. |
 | `sale_discount_allocations` | B/H | B + H | Asignación snapshot inmutable; suma debe conciliar con descuento general. |
@@ -141,6 +143,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `payables` | B | B con consulta consolidada por proveedor/tenant | Obligación conserva sucursal de origen; cuenta corriente compartida; consulta cruzada requiere permiso consolidado explícito. |
 | `supplier_payments` | B/H | B + H | Pago solo online; permiso en sucursal pagadora; confirmado inmutable y reversible por evento compensatorio. |
 | `supplier_payment_components` | B/H | B + H | Medios habilitados por sucursal; suma igual al pago; vínculos a caja/fondos; inmutable al confirmar. |
+| `supplier_payment_reversals` | B/H | B + H | Expediente de reversión total/parcial; sucursal pagadora, proveedor y permiso específico; append-only al confirmar. |
+| `supplier_payment_reversal_components` | B/H | B + H | Detalle por componente original; movimiento entrante de reintegro solo al confirmarse efectivamente. |
 | `payable_applications` | H/T | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `supplier_credit_ledger` | H/T | H + ámbito indicado | Cuenta corriente consolidada por proveedor/comercio; aplicaciones y reintegros append-only; acceso consolidado con permiso. |
 | `expenses` | T/B | T o B por fila | Debe definirse explícitamente por fila; tenant siempre obligatorio y branch_id solo cuando el registro sea de sucursal. |
@@ -463,7 +467,7 @@ Las escrituras del Club mantienen append-only y RLS por comercio/sucursal. `loya
 
 ## Club de Beneficios — perfil físico y permisos de escritura (cierre documental 18-12-2026)
 
-El inventario continúa en 193 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
+El inventario contiene 197 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
 
 - `loyalty_programs`: T; SELECT con permiso de configuración/consulta Club; INSERT/UPDATE solo administración autorizada; DELETE físico denegado.
 - `loyalty_program_events`: H/T; SELECT con permiso de auditoría/configuración; INSERT solo por transición de programa validada; UPDATE/DELETE denegados.
@@ -498,3 +502,8 @@ La especificación [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSI
 ## 18. Cotejo de metadatos de aprobación y RLS
 
 La extensión de metadatos de aprobación no cambia la clasificación T/B/H/X ni concede acceso por sí misma. Los campos de política, regla, hash, aprobador, vencimiento y consumo permanecen protegidos por el mismo tenant/sucursal y permisos que el expediente de dominio. Las FK compuestas deben impedir referencias cruzadas entre comercios; las filas históricas y ledgers conservan su política append-only. La matriz de entidades que requieren estas extensiones y los índices/FK propuestos está en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).
+
+
+### RLS de cancelaciones y reversiones de documentos financieros
+
+El inventario incorpora cuatro entidades: `sale_reversals` (B/H), `receivable_adjustments` (H/T), `supplier_payment_reversals` (B/H) y `supplier_payment_reversal_components` (B/H). Todas quedan bajo RLS habilitado/forzado, FK tenant-safe y alcance de sucursal; lectura consolidada exige permiso explícito. Las escrituras se realizan exclusivamente mediante servicios de dominio; las filas confirmadas son append-only y UPDATE/DELETE runtime están denegados. La reversión de venta requiere evidencia autoritativa de no entrega/retirada; la reversión de pago conserva sucursal pagadora y proveedor, y no acredita fondos hasta el movimiento real. Aprobación, consumo y efectos se ejecutan atómicamente. Predicados SQL, grants y pruebas PostgreSQL siguen pendientes.

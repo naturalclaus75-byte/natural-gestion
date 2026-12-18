@@ -6,7 +6,7 @@
 
 ## 1. Decisiones de modelado
 
-Se incorporan siete entidades tenant-scoped: `sale_reversals`, `sale_reversal_items`, `sale_reversal_refund_components`, `receivable_adjustments`, `supplier_payment_reversals`, `supplier_payment_reversal_components` y `sale_payment_components`. El total pasa de 193 a 200 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
+Se incorporan siete entidades tenant-scoped: `sale_reversals`, `sale_reversal_items`, `sale_reversal_refund_components`, `receivable_adjustments`, `supplier_payment_reversals`, `supplier_payment_reversal_components` y `sale_payment_components`. El total pasa de 193 a 201 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
 
 Las nuevas entidades son expedientes tipados y append-only al confirmar. Las tablas originales (`sales`, `receivables`, `supplier_payments`, componentes, aplicaciones y ledgers) conservan sus valores originales; el estado visible se deriva de los documentos originales y compensatorios válidos.
 
@@ -31,7 +31,7 @@ Claves y relaciones:
 - FK compuesta `(business_id,branch_id,original_sale_id)` a la venta y FK a membresías del mismo comercio.
 - Solo una reversión confirmada por venta. Una solicitud rechazada/caducada no consume la unicidad de reversión efectiva; se conserva como expediente histórico.
 - La reversión es integral: comprende el total de la venta y todos sus renglones. Correcciones parciales de mercadería o importe siguen el flujo de devolución/ajuste específico, no este documento.
-- No se admite revertir una venta que ya tenga devolución confirmada, entrega/retirada acreditada, consumo/beneficio irreversible, ni efectos posteriores incompatibles. Si la mercadería ya fue entregada al cliente, corresponde `sale_returns`, no cancelación.
+- No se admite revertir una venta que ya tenga devolución confirmada, entrega/retirada acreditada, consumo/beneficio irreversible, ni efectos posteriores incompatibles. Si la mercadería ya fue entregada al cliente, corresponde `sale_returns`, no cancelación. Para ventas directas, la elegibilidad exige eventos `handover_not_completed` con evidencia para la totalidad de cada renglón y cero eventos `handover_confirmed`; la ausencia de eventos es estado desconocido y bloquea. Una venta vinculada a `delivery_sales` se considera entregada y no admite esta cancelación.
 - La elegibilidad física debe derivarse de evidencia autoritativa de entrega/retirada y no de un checkbox libre. Si el flujo de venta no puede demostrar que la mercadería sigue bajo custodia del comercio, la reversión queda bloqueada para revisión y no se presume que el producto volvió al stock.
 
 ### 2.2 Efectos compensatorios
@@ -134,7 +134,7 @@ El hash cubre tenant, sucursal, proveedor, pago original, importe y moneda, comp
 
 ## 6. Límites y pendientes previos al DDL
 
-- El estado de entrega/retirada de ventas debe ser fuente autoritativa y enlazarse con el expediente; si no existe, la cancelación queda bloqueada para esas ventas hasta completar esa relación.
+- El estado de entrega/retirada queda anclado en `sale_fulfillment_events` para ventas directas y en `order_deliveries` + `delivery_sales` para pedidos web; las condiciones de prueba y FK se detallan en §7.7. Sin evidencia autoritativa la cancelación permanece bloqueada.
 - Deben cotejarse los nombres exactos de FK de `inventory_movements`, `product_cost_events`, `cash_movements`, `fund_movements`, `customer_credit_ledger`, `receivable_applications`, `payable_applications` y `loyalty_point_ledger` antes de escribir DDL.
 - La matriz de permisos y sus 200 códigos requiere una revisión formal para incorporar las acciones específicas; esta etapa no altera todavía el catálogo ni las 200 clasificaciones.
 - Los umbrales monetarios, reglas anti-fraccionamiento y vencimientos continúan sujetos a la definición comercial ya pendiente.
@@ -175,7 +175,7 @@ Detalle de reintegros monetarios de una cancelación cuyo `settlement_resolution
 
 ### 7.5 Estado del cotejo
 
-Queda definido el contrato de relaciones para los ledgers enumerados. Antes de DDL todavía deben formalizarse las claves candidatas y columnas exactas en cada diccionario, los códigos de permisos específicos y la fuente autoritativa de evidencia de entrega/retirada. El total documental de entidades es **200**, con matriz maestra e inventario físico a conciliar. No se ha ejecutado SQL ni creado tabla alguna.
+Queda definido el contrato de relaciones para los ledgers enumerados. Antes de DDL todavía deben formalizarse las claves candidatas y columnas exactas en cada diccionario, los códigos de permisos específicos y la fuente autoritativa de evidencia de entrega/retirada. El total documental de entidades es **201**, con matriz maestra e inventario físico a conciliar. No se ha ejecutado SQL ni creado tabla alguna.
 
 
 **Restricción de sucursal del reintegro al cliente:** en v1 el reintegro se ejecuta en la sucursal de la venta cancelada, con autorización de alcance sobre la sucursal original. El componente de cobro original conserva `original_payment_branch_id` y puede provenir de otra sucursal del mismo comercio; la cuenta/sesión de salida pertenece a la sucursal de ejecución. No se presume que la sucursal de cobro y la de reintegro sean iguales.
@@ -193,3 +193,20 @@ Se incorpora la entidad `sale_payment_components` (B/H), detalle de cada medio r
 `cash_movements` y `fund_movements` incorporan `sale_payment_component_id` como fuente tipada de entrada; el componente no guarda FK inversa. Para una venta nominativa, `receivable_applications` incorpora `application_source_type='sale_payment_component'`, `sale_payment_component_id` y `sale_id`; CHECK/XOR separa esta fuente de `payment_id` de cobro posterior. Cada componente inicial se aplica una vez a la obligación de la misma venta. Para cobros posteriores se mantiene `application_source_type='receivable_payment'` con `payment_id`.
 
 `sale_reversal_refund_components` admite exactamente una fuente de origen: `original_sale_payment_component_id` para el cobro inicial de la venta, o `original_payment_id` + `original_application_id` + `original_payment_branch_id` para un cobro posterior aplicado a la obligación de esa venta. El importe no supera el componente inicial no reintegrado o la aplicación compensada correspondiente. El medio de salida se selecciona explícitamente; caja/fondos referencian al detalle como fuente saliente. Así se soporta el reintegro de ventas anónimas sin cliente ficticio y de ventas nominativas con pagos iniciales o posteriores, sin ambigüedad de atribución. Si el movimiento de fondos de origen sigue `pending`, la cancelación queda bloqueada hasta que se confirme o se acredite su anulación externa; no se genera una salida de fondos por un ingreso aún no recibido.
+
+
+### 7.7 Evidencia autoritativa de entrega y retiro
+
+Se incorpora `sale_fulfillment_events` (H/B), historial append-only de hechos de cumplimiento por renglón de venta directa. No reemplaza `order_deliveries`: las ventas creadas desde pedidos web se vinculan por `delivery_sales` a una entrega que solo puede convertirse en venta cuando está confirmada como entregada.
+
+Campos: `id`, `business_id`, `branch_id`, `sale_id`, `sale_item_id`, `event_sequence`, `event_type` (`handover_confirmed`/`handover_not_completed`), `fulfillment_mode` (`counter`/`pickup`/`delivery`), `quantity_base`, `evidence_method`, `evidence_file_id`, `evidence_sha256`, `verification_challenge_id`, `external_reference`, `recipient_name_snapshot`, `confirmed_by_membership_id`, `witness_membership_id`, `reason_code`, `reason`, `confirmed_at`, `idempotency_key`, `correlation_id`, `created_at`.
+
+FK compuestas: `(business_id,branch_id,sale_id)` a `sales`; `(business_id,branch_id,sale_id,sale_item_id)` a `sale_items`; membresías del mismo comercio; archivo privado y challenge verificado cuando apliquen. UNIQUE `(business_id,idempotency_key)` y `(business_id,branch_id,sale_id,sale_item_id,event_sequence)`. Índices por venta/renglón/tipo/fecha y soportes de FK. Cantidad positiva; la suma de cantidades de eventos por renglón no puede superar `sale_items.quantity_base`.
+
+Evidencia permitida:
+- `handover_confirmed`: `recipient_otp` (challenge verificado por servidor, nunca almacenar OTP crudo), `recipient_signature` (archivo privado + SHA-256) o `carrier_proof` (referencia externa o archivo privado + SHA-256). Un simple checkbox o la hora de venta no acreditan entrega.
+- `handover_not_completed`: `recipient_cancelled_before_handover` (challenge de cancelación verificado), `carrier_returned_undelivered` (referencia/archivo del transportista), o `two_staff_custody_confirmation` (dos membresías distintas, sucursal y timestamp servidor; no es autoatestación de una sola persona). Siempre requiere motivo controlado y evidencia correlacionable.
+
+La confirmación de un evento es inmutable. Si luego se entrega, se agrega un evento `handover_confirmed`; no se edita el evento anterior. Para cancelar una venta directa, cada renglón debe tener eventos `handover_not_completed` que cubran exactamente su cantidad y no debe existir evento `handover_confirmed`. Cualquier cantidad entregada, aunque sea parcial, bloquea la cancelación integral y dirige al flujo de devolución; el tratamiento de cancelación parcial de remanentes queda fuera de v1. Si falta cobertura probatoria, el estado es desconocido y la reversión se bloquea.
+
+Para pedidos web, `order_deliveries.status='delivered'` exige `delivered_at`, `confirmed_by_membership_id`, `delivery_confirmation_method` y evidencia verificable. Métodos: `recipient_otp`, `recipient_signature` o `carrier_proof`, con los mismos requisitos de challenge/archivo/hash/referencia. `delivery_sales` vincula esa entrega con la venta. La existencia del vínculo implica que la entrega fue confirmada; la cancelación integral por `sale_reversals` queda prohibida. Si una entrega web no llegó a despacharse, aún no existe venta y se resuelve en el ciclo del pedido/entrega.

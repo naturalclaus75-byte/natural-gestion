@@ -197,3 +197,10 @@ RLS debe definir SELECT/INSERT/UPDATE/DELETE y probarse con rol runtime real sin
 - No se crea una cola paralela ni se modifica el plano de control SaaS.
 
 La revisión queda completada documentalmente, con hallazgos bloqueantes previos al DDL. No se creó SQL ejecutable, migración, backend, API, worker, integración de correo/WhatsApp ni funcionalidad web/Android. No se ejecutaron pruebas PostgreSQL. No se modificó Natural Claus.
+
+
+## 9. Aprobación de accesos sensibles, exportaciones y mensajes
+
+Los disparadores de acceso sensible, exportación, impresión, descarga, cambios de seguridad y notificaciones se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). La lectura rutinaria autorizada requiere evento de acceso, no doble aprobación indiscriminada; el segundo actor se activa solo por el disparador de riesgo/volumen definido. El permiso de auditoría nunca concede acceso al recurso subyacente.
+
+Cada envío comercial de WhatsApp que requiera autorización conserva aprobación individual previa sobre el contenido y destinatario exactos, con vista previa/hash, autorizador, fecha, resultado e idempotencia. Cambiar texto o destinatario invalida la aprobación. Activar un canal, plantilla o grupo no autoriza envíos futuros ni automáticos. Los reintentos del mismo mensaje aprobado conservan la misma clave y contenido.

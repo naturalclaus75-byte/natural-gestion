@@ -347,3 +347,7 @@ No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el
 - `sync_conflicts`: lectura por permiso y sucursal; resolución por permiso atómico, con actor y decisión auditados. Ningún usuario puede modificar diagnóstico original ni borrar conflicto.
 - Los workers recuperan tenant, dispositivo, actor y alcance desde registros confiables, reclaman trabajo con lease y operan en transacciones con RLS. No BYPASSRLS ni contexto heredado.
 - Las políticas RLS SQL y pruebas negativas con rol runtime siguen pendientes.
+
+
+### Reversión de canjes del Club
+La reversión de canje usa las entidades Club existentes y conserva tenant/sucursal. Requiere permiso específico de reversión y escritura solo mediante función transaccional autorizada; no se concede UPDATE/DELETE a canjes confirmados, eventos, ledger, lotes ni consumos. La lectura de historial respeta alcance de sucursal y permiso consolidado. El efecto compensatorio solo puede restaurar puntos al lote original vigente; los vencidos no vuelven al saldo. La recepción física de recompensas requiere autorización sobre sucursal receptora. Los predicados SQL y pruebas con roles runtime quedan pendientes.

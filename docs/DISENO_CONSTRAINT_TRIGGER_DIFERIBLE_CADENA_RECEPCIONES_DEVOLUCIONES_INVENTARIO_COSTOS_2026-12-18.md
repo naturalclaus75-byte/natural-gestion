@@ -310,3 +310,11 @@ El trigger de esta cadena valida la fuente, movimiento, signo, magnitud, sucursa
 | T32 | Dos transacciones actualizan el mismo inventory_balances o product_branch_cost_state | Serialización por PK exacta; secuencias y proyecciones no divergen |
 
 Con este cierre quedan concretados los tres puntos señalados: elegibilidad de productos no inventariables, estados de devolución y claves de bloqueo. La valuación monetaria específica de devoluciones permanece como pendiente independiente ya registrada en el diccionario de costos; no se presenta como resuelta.
+
+## 13. Algoritmo detallado de la función PL/pgSQL — 18/12/2026
+
+El recorrido operativo de OLD/NEW, la resolución tenant-safe de fuentes afectadas, el fan-out por cabecera/producto, la validación de recepción y devolución, la comprobación inversa desde movimientos/eventos y el tratamiento de borrados dentro de la misma transacción se especifican en [ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md).
+
+El algoritmo no introduce DML correctivo ni locks tardíos: consulta el estado final, valida ambas direcciones y aborta ante cualquier divergencia. Se explicitan además los puntos que deben cotejarse antes del SQL ejecutable: campo/estado exacto de recepción confirmada, columna monetaria real del evento y precisión de comparación. La fórmula monetaria de devolución continúa fuera de alcance.
+
+Este agregado es especificación algorítmica pre-DDL. No existe función PL/pgSQL, trigger, migración ni prueba PostgreSQL implementada; M06 permanece bloqueado.

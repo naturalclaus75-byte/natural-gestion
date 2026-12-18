@@ -566,3 +566,9 @@ Se mantiene una frontera estricta: el plano de control de plataforma es la autor
 La evidencia de una operación Android offline no se considera prueba temporal absoluta por el solo hecho de estar firmada o secuenciada. Si no puede demostrarse que fue creada antes de la suspensión efectiva, debe quedar en revisión. La tolerancia offline sigue limitada a 72 horas desde la última confirmación válida del servidor.
 
 Esta precisión es especificación de arquitectura y no implica implementación.
+
+## Revisión física de auditoría, alertas y notificaciones
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) cierra documentalmente las fronteras entre libro de auditoría, alertas derivadas, atención, escalamiento y entregas multicanal. Se reutiliza el motor general de notificaciones y exportaciones; los grupos no otorgan permisos. Los actores de servicio, ámbitos globales y tenant, workers y proveedores externos quedan segregados. La revisión mantiene 193 entidades y no agrega tablas.
+
+Los contratos físicos, RLS SQL, outbox/claim, proveedores, secuencia verificable y pruebas siguen pendientes. Esta precisión es arquitectura documental, no implementación.

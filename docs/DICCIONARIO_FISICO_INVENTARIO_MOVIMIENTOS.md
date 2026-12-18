@@ -657,3 +657,18 @@ La cancelación confirmada no usa el tipo genérico `reversal` sin anclaje. Cada
 ### 4.4 Claves candidatas para FK de compensación de venta
 
 Además de `(business_id,id)`, `inventory_movements` debe declarar UNIQUE `(business_id,branch_id,product_id,id)` para soportar la FK autorreferente y las referencias de reversión con tenant/sucursal/producto. `sale_reversal_items` declara UNIQUE `(business_id,branch_id,id,product_id)`. La FK del movimiento compensatorio `(business_id,branch_id,sale_reversal_item_id,product_id)` referencia ese detalle; `reversal_of_movement_id` referencia `(business_id,branch_id,product_id,id)` del movimiento `sale_issue` original. El servicio valida que el movimiento original pertenezca al `original_sale_item_id` guardado en el detalle y que la cantidad acumulada compensada no supere su salida. UNIQUE parcial por `sale_reversal_item_id` impide una segunda restitución.
+
+
+
+## 17. Integración tipada de recepciones y devoluciones de proveedor — 18/12/2026
+
+La decisión vigente está detallada en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md) y prevalece sobre la nota de §14 que dejaba abierta la elección de mecanismo.
+
+- purchase_receipt_item_id y purchase_return_item_id siguen siendo las FK fuente tipadas de inventory_movements; no se agrega movement_id al documento fuente ni referencia polimórfica.
+- Se requieren claves candidatas UNIQUE (business_id,id) en ambos detalles fuente para FK tenant-safe directas, sin retirar sus claves de pertenencia a cabecera.
+- Un constraint trigger diferible resuelve sucursal desde purchase_receipts/purchase_returns y compara tenant, sucursal, producto, unidad base, signo y magnitud con el detalle. La magnitud de la devolución se compara con quantity_returned_base; la recepción con quantity_accepted_base.
+- La cantidad se valida por trigger, no se incorpora a una UNIQUE artificial ni se intenta expresar con FK sobre una cantidad firmada.
+- Un detalle de recepción aceptado o devolución despachada requiere exactamente un movimiento y su evento de costo correlacionado al COMMIT. Los índices parciales impiden duplicar cada fuente.
+- Se conserva la atomicidad con saldos y proyecciones. Los movimientos siguen append-only; toda corrección es compensatoria.
+
+Este contrato no constituye DDL ni implementación. Las pruebas PostgreSQL, el manifiesto definitivo de índices y RLS siguen pendientes.

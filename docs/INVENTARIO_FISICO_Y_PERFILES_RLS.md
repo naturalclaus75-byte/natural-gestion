@@ -446,3 +446,8 @@ El detalle de columnas y constraints se encuentra en [DICCIONARIO_FISICO_SINCRON
 - `sync_conflicts`: X/T; lectura por usuarios con permiso de revisión y alcance de sucursal; resolución solo por permiso específico, actor tenant-safe y decisión auditada. El conflicto original no se elimina.
 - El cliente nunca elige `business_id`, `membership_id`, actor, branch autorizada ni estado SaaS. La API los deriva de identidad y registro de dispositivo.
 - RLS tenant no sustituye el alcance de sucursal ni la autorización de cada comando. No hay BYPASSRLS para workers.
+
+
+### Reglas RLS y permisos para reversión de devoluciones
+
+La reversión se ejecuta sobre las mismas entidades existentes `sale_returns`, `sale_return_items`, `customer_credit_ledger`, `inventory_movements`, `product_cost_events` y `loyalty_point_ledger`; no se agrega tabla. RLS conserva el aislamiento por comercio y alcance de sucursal de origen/ejecución. La operación requiere permiso atómico específico de reversión, distinto del permiso de crear/confirmar devolución, y aprobación adicional cuando lo exija el umbral/segregación de funciones. Los asientos históricos permanecen append-only; no se concede UPDATE/DELETE para simular una reversión. Los detalles de elegibilidad, atomicidad y validaciones están en `CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md`. Los predicados SQL, grants y pruebas de rol continúan pendientes.

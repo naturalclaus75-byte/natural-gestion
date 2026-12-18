@@ -196,7 +196,7 @@ La reversión de canje usa `redemption_restoration` solo para lote original vige
 
 ## 8. Pendientes antes del DDL
 
-1. Cerrar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
+1. [x] Cerrar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo (diccionario físico §21).
 2. [x] Columnas/tipos/nulabilidad y tuplas FK de las 11 entidades cerradas documentalmente en el diccionario §20.
 3. [x] Política de membresía suspendida/inactiva cerrada: conserva saldo e historial, bloquea acumulación/canje y mantiene vencimientos normales.
 4. [x] Estados de canje/entrega y reversibilidad física/digital definidos en diccionario §20.12; integración de movimientos físicos usa entidades de inventario existentes.
@@ -210,7 +210,7 @@ Las reglas de desglose de saldo negativo y restauración/no restauración de can
 
 El Club tiene definido documentalmente el desglose del ledger: los créditos ordinarios se separan entre deuda compensada y puntos asignados a nuevos lotes; las reversiones de ventas se separan entre puntos recuperados del lote original y deuda creada; las reversiones de canje restauran solo puntos de lotes originales vigentes y registran aparte las porciones vencidas no restaurables. La disponibilidad se deriva de lotes y movimientos tipados; la deuda se deriva de los componentes del ledger. No se agregan entidades.
 
-Antes del DDL permanecen la fórmula comercial de acumulación, SQL/grants RLS, constraints agregadas/procedimientos transaccionales ejecutables y pruebas PostgreSQL.
+Antes del DDL permanecen SQL/grants RLS, constraints agregadas/procedimientos transaccionales ejecutables y pruebas PostgreSQL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
 
@@ -251,7 +251,7 @@ Se mantienen como invariantes transaccionales: compensación de deuda sin doble 
 
 ### 10.4 Pendientes que permanecen abiertos
 
-La definición de columnas, tipos, nulabilidad, claves, estados de membresía/entrega e índices queda cerrada documentalmente. Permanecen pendientes: fórmula comercial de acumulación (base elegible, pagos parciales, exclusiones y redondeo), predicados SQL y grants RLS, implementación de constraints agregadas/procedimientos, DDL y pruebas PostgreSQL reales. No se habilita el DDL por el mero cierre de esta especificación.
+La definición de columnas, tipos, nulabilidad, claves, estados de membresía/entrega e índices queda cerrada documentalmente. Permanecen pendientes: predicados SQL y grants RLS, implementación de constraints agregadas/procedimientos, DDL y pruebas PostgreSQL reales. La fórmula comercial se cerró en §21 del diccionario. No se habilita el DDL por el mero cierre de esta especificación.
 
 
 
@@ -264,3 +264,12 @@ La venta requiere cliente con membresía activa y programa activo. Ventas sin cl
 Una venta elegible produce un asiento `sale_earn` único por venta/membresía, `source_sale_id` informado y `source_sale_item_id NULL`; conserva base, regla y versión. El débito de devolución se calcula contra la base elegible neta devuelta acumulada, con redondeo HALF_UP y ajuste final exacto; cada renglón de devolución guarda `eligible_base_reversed`. La recuperación sale de los lotes originales y el faltante crea deuda de puntos.
 
 La fórmula queda cerrada documentalmente. Resta implementar los predicados, la unicidad, el cálculo y la transacción atómica; no existe código SQL ni prueba ejecutada.
+
+
+## 12. Cierre documental de seguridad y transacciones — 18 de diciembre de 2026
+
+Se consolidó el contrato de autorización y ejecución atómica en [CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md](CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md). El documento define alcance de lectura por tenant/sucursal, separación entre saldo y movimientos, permisos por comando, transacciones de acreditación/canje/devolución/reversión/expiración, orden de locks, idempotencia, rollback, restricciones agregadas y pruebas de aceptación.
+
+La revisión confirma que RLS no sustituye las validaciones de saldo, FEFO, vencimiento efectivo, límites acumulados ni elegibilidad. Se mantienen las 11 entidades del Club y el inventario global de 193 entidades.
+
+Quedan pendientes el catálogo definitivo de permisos, DDL, grants y políticas SQL, procedimientos/triggers agregados, configuración de roles PostgreSQL y ejecución de pruebas reales de aislamiento, concurrencia, idempotencia y rollback. Este cierre es documental: no hay código ni funcionalidades implementadas.

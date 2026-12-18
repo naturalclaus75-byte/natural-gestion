@@ -154,7 +154,7 @@ Quedan cerradas documentalmente las decisiones 1, 2, 4, 5 y 7: en v1 no hay perm
 Continúan pendientes antes del DDL:
 1. Completar el mapeo de códigos a filas de `permissions`, incluyendo `is_special`, `is_delegable`, ámbito y segregación requerida.
 2. Implementar el servicio transaccional de asignación/delegación/revocación y sus controles de autoridad.
-3. Definir y aprobar la asignación inicial de permisos de las plantillas Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta; no se infiere por el nombre del rol.
+3. Implementar y validar la asignación inicial de permisos de las plantillas Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta según `MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`; no se infiere por el nombre del rol.
 4. Especificar políticas/grants SQL y pruebas RLS/anti-escalamiento por tenant y sucursal.
 5. Ejecutar pruebas de roles múltiples, revocación, delegación, autoelevación, concurrencia y rollback.
 
@@ -312,3 +312,10 @@ Se permiten roles personalizados tenant-scoped. Un actor solo puede conceder cap
 Las excepciones comerciales se registran por operación, con motivo, actor, autorizador distinto cuando corresponda, caducidad/uso único e idempotencia. No constituyen grants permanentes ni omiten controles no relacionados.
 
 La matriz no asigna automáticamente permisos a las plantillas no propietarias. Esa distribución se aprobará expresamente antes de la configuración inicial. La implementación del catálogo, servicio de autorización, RLS y pruebas sigue pendiente.
+
+
+## 15. Distribución inicial concreta de permisos por plantilla
+
+La distribución documental de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta queda especificada en [MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md](MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md). Esta matriz complementa la presente referencia funcional y el catálogo atómico; no reemplaza sus códigos ni las restricciones de sucursal, delegación, segregación, suscripción y RLS.
+
+Los conjuntos propuestos son de privilegio mínimo, no se asignan automáticamente y no incluyen permisos especiales, de seguridad, restauración o plataforma. El Propietario continúa derivándose de titularidad y se materializa mediante el rol reservado de sistema `titular_operativo`.

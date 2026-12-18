@@ -932,3 +932,11 @@ El manifiesto exacto vigente es [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLU
 - purchase_return_items(business_id,id).
 
 Las FK fuente desde inventory_movements y product_cost_events usan exactamente (business_id,purchase_receipt_item_id) o (business_id,purchase_return_item_id), según tipo, hacia (business_id,id) del detalle correspondiente. Los índices UNIQUE parciales hijos y sus predicados se enumeran en el manifiesto. La igualdad de sucursal/producto/unidad/cantidad no se atribuye a estas FK: se valida con trigger diferible, resolviendo sucursal desde la cabecera.
+
+## 34. Cierre de elegibilidad de stock, estado de devolución y locks — 18/12/2026
+
+Se adopta el cierre del diseño diferible: products.tracks_stock=false permite registrar recepción y snapshot de costo, pero no genera inventory_movements, product_cost_events ni actualiza saldos/proyección de inventario/costo. En v1 no se admite devolución física a proveedor para esos productos porque no existe saldo controlado para validar despacho. Cantidad aceptada cero tampoco genera ledgers.
+
+El catálogo de purchase_returns.status queda concretado como draft, dispatched y cancelled. dispatched es el estado físico final e irreversible; requiere dispatched_at y dispatched_by_membership_id. La aprobación previa se exige condicionalmente por la política, no como estado adicional. cancelled solo puede originarse desde draft. Los efectos despachados no se editan ni borran; se compensan mediante documentos correctivos.
+
+Los detalles completos de las reglas, pruebas y claves de lock están en DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md. La valuación monetaria de la devolución sigue pendiente por separado.

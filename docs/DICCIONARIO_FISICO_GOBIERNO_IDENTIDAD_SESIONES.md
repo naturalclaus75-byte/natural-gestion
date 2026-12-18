@@ -33,7 +33,7 @@
 
 Restricciones e invariantes:
 - PK `(id)`; UNIQUE `(business_id,id)`.
-- FK `(business_id,owner_membership_id)` a `business_memberships(business_id,id)`; FK global a `users(id)`.
+- FK compuesta `(business_id,owner_membership_id,owner_user_id)` a `business_memberships(business_id,id,user_id)`, además de FK global de `owner_user_id` a `users(id)` si se conserva explícitamente como referencia directa. La FK triple es la que demuestra que la identidad titular coincide con la identidad de la membresía; dos FK independientes no sustituyen esa garantía.
 - FK a la solicitud de transferencia se incorpora después de crear ambas tablas, o se agrega como restricción diferida en migración.
 - CHECK `valid_to IS NULL OR valid_to > valid_from`.
 - Índice único parcial `UNIQUE(business_id) WHERE valid_to IS NULL`: como máximo un titular vigente.

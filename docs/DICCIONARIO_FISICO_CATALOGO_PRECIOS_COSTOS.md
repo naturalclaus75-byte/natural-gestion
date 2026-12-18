@@ -696,7 +696,7 @@ Las ramas de exclusividad de fuentes y las condiciones de presencia/ausencia de 
 
 La auditoría de invariantes cuantitativos está en [AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md). Complementa §§17–19 y §23 sin sustituirlos.
 
-Se explicita que `sale_issue` refleja toda la salida física y `negative_stock_provisional` solo la fracción descubierta; ambos pueden compartir el mismo movimiento. La cantidad provisional se calcula contra la disponibilidad válida previa a la venta bajo lock, respetando el flujo de reservas. La regularización conserva `quantity_delta=0), mientras la recepción física conserva su único movimiento y evento.
+Se explicita que `sale_issue` refleja toda la salida física y `negative_stock_provisional` solo la fracción descubierta; ambos pueden compartir el mismo movimiento. La cantidad provisional se calcula contra la disponibilidad válida previa a la venta bajo lock, respetando el flujo de reservas. La regularización conserva `quantity_delta = 0`, mientras la recepción física conserva su único movimiento y evento.
 
 Se formalizan las igualdades de cantidad de recepción (`quantity_applied_to_negative + quantity_entering_positive_stock = received_quantity`), consumo acumulado de capas y correlación fuente/movimiento/evento. Se incorpora como fórmula algebraica candidata de diferencia por capa `quantity_regularized × (receipt_unit_cost - provisional_unit_cost)`, pero no se aprueba aún su redondeo, moneda ni asignación definitiva a `value_delta`.
 

@@ -16,8 +16,8 @@
 
 ### 2.1 Entidades y RLS
 
-- Matriz maestra: **201 entidades únicas**.
-- Inventario físico/RLS: **201 entidades únicas**.
+- Matriz maestra: **202 entidades únicas** (actualización posterior al cotejo inicial: se incorpora `stock_transfer_discrepancy_events`).
+- Inventario físico/RLS: **202 entidades únicas**.
 - Diferencias entre conjuntos: **cero faltantes, cero adicionales y cero duplicados**. La última pasada también normalizó dos filas que no eran entidades: un alias duplicado de `subscription_plans` y el campo `business_settings.functional_currency_code`, que quedó descrito dentro de `business_settings`.
 - Las ocho incorporaciones recientes aparecen en ambos inventarios:
   - `sale_payment_components`
@@ -66,7 +66,7 @@ La regla quedó separada:
 
 ### 3.3 Coherencia documental
 
-- Se corrigieron referencias históricas a 200 permisos y se aclaró el conteo histórico de 200 entidades en el diccionario de ventas: el total vigente es 201.
+- Se corrigieron referencias históricas a 200 permisos y se aclaró el conteo histórico de 200 entidades en el diccionario de ventas: el total vigente en esta actualización es 202.
 - Se actualizaron tareas del Roadmap que seguían marcando como pendientes el catálogo de 202 permisos y la evidencia autoritativa de entrega.
 - En los documentos de reversión y cumplimiento revisados no quedan referencias a `recipient_otp` ni `verification_challenge`.
 
@@ -88,6 +88,6 @@ La regla quedó separada:
 
 ## 6. Resultado
 
-**Aprobado el cotejo documental de 201 entidades y 202 permisos.** Los hallazgos de consistencia detectados en los contratos de reversión y entrega quedaron corregidos en los diccionarios y en la matriz relacional.
+**El cotejo documental vigente comprende 202 entidades y 202 permisos.** Los hallazgos de consistencia detectados en los contratos de reversión y entrega quedaron corregidos en los diccionarios y en la matriz relacional.
 
 **No se autoriza ni se afirma la existencia de migraciones SQL, tablas, API, backend o pantallas.** La siguiente etapa técnica, cuando corresponda, será convertir el modelo ya cotejado en DDL y pruebas automatizadas, manteniendo explícitos los límites y pendientes anteriores.

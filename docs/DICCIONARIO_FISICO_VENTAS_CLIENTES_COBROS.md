@@ -33,6 +33,33 @@
 - Las tablas H no admiten UPDATE/DELETE desde runtime. Las cabeceras editables solo pueden modificarse antes de confirmar, con control de versión y auditoría.
 - Los servicios derivan tenant, usuario, membresía y sucursal del contexto autenticado; no confían en identificadores de autorización enviados por el cliente.
 
+### 2.1 Claves candidatas y FK compuestas obligatorias
+
+Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dominio; no reemplazan la PK `id`:
+
+- `sales`: `(business_id,branch_id,id)` y `(business_id,branch_id,client_id,id)`.
+- `sale_items`: `(business_id,branch_id,sale_id,id)`.
+- `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
+- `receivable_payments`: `(business_id,branch_id,id,client_id)`.
+- `payment_components`: `(business_id,branch_id,id)`.
+- `receivable_applications`: `(business_id,client_id,id)`.
+- `customer_credit_ledger`: `(business_id,client_id,id)`.
+- `sale_returns`: `(business_id,branch_id,id)` y `(business_id,id,original_sale_id)`.
+- `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.
+- `payment_promises`: `(business_id,client_id,id)`.
+- `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
+
+FK de compatibilidad obligatorias:
+- Obligación → venta: `(business_id,branch_id,sale_id,client_id)` referencia la misma tupla en `sales`.
+- Componente → cobro: `(business_id,branch_id,payment_id)` referencia `receivable_payments(business_id,branch_id,id)`.
+- Aplicación → cobro y obligación: cada FK incluye `business_id`, la sucursal correspondiente y `client_id`; ambas deben resolver al mismo cliente.
+- Ledger de crédito → cliente, cobro, devolución, venta, obligación y asientos fuente: las FK incluyen `business_id,client_id`.
+- Promesa → cliente y asociación promesa/obligación: las FK incluyen `business_id,client_id`.
+- Detalle de devolución → cabecera, venta original y renglón original: las FK compuestas aseguran que el renglón pertenece a la venta de la cabecera.
+- Snapshot de impuestos/descuentos → renglón de la misma venta y sucursal.
+
+Cuando una FK involucre columnas nullable (por ejemplo, cliente de venta mostrador), no se confiará en el comportamiento por defecto de NULL para probar igualdad. La devolución debe validar que el cliente coincide exactamente con el original, incluso cuando ambos son NULL, mediante constraint trigger diferible o validación transaccional obligatoria.
+
 ## 3. Clientes — entidad existente `clients`
 
 **Ámbito:** T. La ficha del cliente es compartida por todas las sucursales del comercio y ya está inventariada en la matriz principal; este documento no crea una segunda entidad de clientes.
@@ -59,7 +86,7 @@ Campos:
 - `sale_number BIGINT NOT NULL`: identificador visible, secuenciado por servidor dentro del ámbito definido para la sucursal.
 - `document_type TEXT NOT NULL`: tipo interno controlado; nunca se presenta como comprobante fiscal.
 - `client_id UUID NULL`: cliente opcional; venta mostrador sin cliente permitido.
-- `cash_register_id UUID NULL`, `cash_session_id UUID NULL`: caja/sesión si corresponde al flujo.
+- `cash_register_id UUID NULL`, `cash_session_id UUID NULL`: caja/sesión si corresponde al flujo. Ambos son NULL juntos o NOT NULL juntos; si existen, identifican una sesión de esa caja, sucursal y comercio.
 - `status TEXT NOT NULL`: estados de borrador y confirmación definidos por backend; una venta confirmada no vuelve a borrador.
 - `currency_code TEXT NOT NULL`, `currency_scale SMALLINT NOT NULL`.
 - `subtotal_amount NUMERIC(24,6) NOT NULL`, `line_discount_total NUMERIC(24,6) NOT NULL`, `general_discount_total NUMERIC(24,6) NOT NULL`, `tax_total NUMERIC(24,6) NOT NULL`, `total_amount NUMERIC(24,6) NOT NULL`.
@@ -73,7 +100,7 @@ Campos:
 Restricciones y reglas:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,sale_number)`; UNIQUE `(business_id,idempotency_key)`.
 - FK tenant-safe a sucursal, cliente, caja/sesión y membresías; cliente, si existe, debe pertenecer al mismo comercio.
-- FK caja/sesión debe asegurar misma sucursal y comercio.
+- FK compuesta a `cash_sessions(business_id,branch_id,cash_register_id,id)` asegura que caja y sesión corresponden a la misma sucursal/comercio. CHECK exige nulidad conjunta de caja/sesión; la sesión debe estar abierta/confirmada al momento del efecto financiero.
 - CHECK importes no negativos donde corresponda; totales y consistencia de componentes se validan en servicio transaccional.
 - `sale_number` lo asigna el servidor al confirmar; borradores no consumen numeración definitiva.
 - La venta confirmada es inmutable en sus datos económicos. Una corrección requiere anulación/reversión autorizada o devolución vinculada.
@@ -170,19 +197,19 @@ Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `payment_id UUID NOT NULL`.
 - `payment_method_id UUID NOT NULL`, `method_name_snapshot TEXT NOT NULL`, `method_type_snapshot TEXT NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `external_reference TEXT NULL`.
-- `cash_movement_id UUID NULL`, `fund_movement_id UUID NULL`, `fund_account_id UUID NULL`: referencia al asiento físico o de fondos y a la cuenta elegida, según el medio.
+- No almacena FK inversas a `cash_movements` ni `fund_movements`. El ledger correspondiente referencia este componente como fuente; el movimiento de fondos conserva la cuenta seleccionada.
 - `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a cobro, medio de pago y sucursal habilitada.
+- FK compuesta `(business_id,branch_id,payment_id)` a `receivable_payments(business_id,branch_id,id)`; FK a `branch_payment_methods` por comercio, sucursal y medio habilitado.
 - CHECK `amount > 0`.
 - La suma de componentes debe ser exactamente igual al total del cobro, validada dentro de la misma transacción.
 - Cada componente conserva snapshot del medio y condiciones aplicadas aunque luego se deshabilite o modifique el catálogo.
-- Exactamente uno de `cash_movement_id` o `fund_movement_id` se completa cuando el medio afecta fondos; el efectivo referencia cash_movement y los medios bancarios/electrónicos fund_movement. `fund_account_id` debe coincidir con la cuenta del movimiento cuando aplique.
+- El medio determina si el componente produce movimiento de efectivo, movimiento de fondos/clearing o queda pendiente sin movimiento confirmado inmediato. Si produce efecto inmediato, se genera exactamente un movimiento fuente; no puede producir ambos.
 - Si el medio no produce movimiento inmediato (p. ej. partida pendiente de liquidación), se conserva estado/partida pendiente según el contrato de caja; no se inventa acreditación bancaria.
 - No se crean movimientos duplicados a nivel de cabecera y componente.
 - Los medios deben estar habilitados para la sucursal receptora al confirmar, salvo excepción autorizada explícita.
-- La tabla se reserva a cobros de clientes. Pagos a proveedores utilizan `supplier_payment_components`; no se reutiliza una tabla polimórfica.
+- La tabla se reserva a cobros de clientes. Pagos a proveedores utilizan `supplier_payment_components`; no se reutiliza una tabla polimórfica. `cash_movements`/`fund_movements` guardan la referencia canónica al componente, con unicidad parcial por fuente. La exclusión entre ambos ledgers se verifica dentro de la misma transacción.
 
 ## 10. Aplicaciones de cobros — `receivable_applications`
 
@@ -197,10 +224,10 @@ Campos:
 - `created_by_membership_id UUID NOT NULL`, `reversal_of_application_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a cobro, obligación, cliente, ambas sucursales y membresía; cobro y obligación deben pertenecer al mismo cliente/comercio/moneda.
-- UNIQUE `(business_id,idempotency_key)`; FK autorreferente tenant-safe para reversión.
+- FK compuestas: `(business_id,payment_branch_id,payment_id,client_id)` al cobro y `(business_id,receivable_branch_id,receivable_id,client_id)` a la obligación; ambas sucursales y la membresía se validan en el mismo comercio. Esto hace declarativa la coincidencia de cliente.
+- UNIQUE `(business_id,idempotency_key)`; FK autorreferente `(business_id,client_id,reversal_of_application_id)` a la aplicación original. La aplicación debe tener clave candidata `(business_id,client_id,id)`.
 - CHECK `amount > 0`; las reversiones usan registros compensatorios con referencia al asiento original y no editan su importe.
-- La suma aplicada no puede superar el importe disponible del cobro ni el saldo pendiente de la obligación.
+- La suma aplicada neta y las reversiones acumuladas no pueden superar el importe disponible del cobro ni el saldo pendiente de la obligación. Se validan bajo locks de ambos extremos.
 - Un cobro puede aplicarse a varias obligaciones; una obligación puede recibir varios cobros y aplicaciones.
 - La aplicación puede cruzar sucursales dentro del mismo comercio, siempre que el usuario tenga permiso y alcance sobre ambas sucursales involucradas o permiso consolidado específico.
 - Las aplicaciones y actualizaciones de proyecciones se ejecutan en transacción con bloqueos/versiones para impedir doble aplicación y sobregiro.
@@ -223,8 +250,8 @@ Campos:
 
 Restricciones y reglas:
 - UNIQUE `(business_id,id)`, UNIQUE `(business_id,idempotency_key)`.
-- FK tenant-safe a cliente, sucursales, pago, devolución, venta, obligación y membresía; validación de coherencia de cliente y comercio en cada referencia.
-- Signo controlado por tipo de evento; creación de crédito aumenta saldo disponible y aplicación lo reduce. Reversiones son eventos opuestos enlazados al asiento original.
+- FK compuestas a cliente, sucursales y membresía. Las referencias `source_payment_id`, `source_return_id`, `source_sale_id`, `target_receivable_id`, `source_credit_entry_id` y `reversal_of_entry_id` incluyen `(business_id,client_id)` para impedir que un asiento cruce titular. La devolución y la venta origen deben coincidir además entre sí.
+- Signo controlado por tipo de evento mediante CHECK; cada `event_type` admite una combinación definida de referencias de origen/destino. La coherencia entre devolución y venta original, y que `source_credit_entry_id` apunte a un crédito elegible, requiere constraint trigger/servicio transaccional. Reversiones son eventos opuestos enlazados al asiento original.
 - Los créditos solo pertenecen al mismo cliente y comercio; no se transfieren, no se reembolsan en efectivo ni generan salida de caja.
 - El crédito originado por una devolución se utiliza exclusivamente en compras futuras del mismo cliente/comercio.
 - Un excedente de cobro se registra como crédito explícito después de aplicar el importe elegido a obligaciones; no debe quedar simultáneamente como importe disponible del pago y como crédito.
@@ -249,7 +276,7 @@ Campos:
 
 Restricciones y reglas:
 - UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,return_number)`.
-- FK tenant-safe a sucursal, venta, cliente y membresías. El cliente debe coincidir con el cliente de la venta; una venta sin cliente solo admite devolución sin crédito nominativo hasta que se defina un flujo específico, no se inventa un titular.
+- FK tenant-safe a sucursal, venta y membresías. El `client_id` de la devolución debe coincidir exactamente con el de la venta, incluyendo NULL; implementar comparación NULL-safe mediante constraint trigger diferible/validación transaccional, porque una FK compuesta ordinaria no prueba igualdad cuando una de las columnas es NULL. Una venta sin cliente solo admite devolución sin crédito nominativo.
 - La sucursal receptora puede ser distinta de la sucursal de venta; ambas quedan registradas.
 - El importe reconocido se acredita íntegramente al cliente como crédito para futuras compras dentro del mismo comercio. No se devuelve dinero en efectivo ni por el medio original.
 - La devolución comercial y la recepción física de mercadería son eventos separados. El crédito puede reconocerse según la devolución aprobada, mientras el ingreso de stock ocurre solo cuando la mercadería es recibida físicamente.
@@ -269,7 +296,7 @@ Campos:
 - `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a devolución, venta y renglón original; la relación asegura que el renglón pertenece a la venta indicada.
+- FK compuestas a la devolución y al renglón original; además, la venta indicada en el detalle debe coincidir con `original_sale_id` de la cabecera. No basta validar por separado que existen una devolución, una venta y un renglón.
 - CHECK cantidades positivas e importes no negativos.
 - La suma de cantidad devuelta confirmada, incluida la nueva operación, nunca puede superar cantidad vendida menos devoluciones previas netas de reversiones.
 - La devolución puede ser parcial por documento y por renglón.
@@ -282,7 +309,7 @@ Restricciones y reglas:
 
 El registro de devolución no es prueba de que la mercadería volvió al local. Se requiere un evento de recepción física vinculado a cada renglón que retorna:
 - `sale_return_receipts` — ámbito B/H: `id`, `business_id`, `branch_id`, `sale_return_id`, `sale_return_item_id`, `quantity_received_base`, `condition_code`, `accepted_into_stock`, `received_by_membership_id`, `received_at`, `idempotency_key`, `correlation_id`.
-- UNIQUE por comercio/clave idempotente; FK compuestas a devolución, detalle y sucursal receptora.
+- UNIQUE por comercio/clave idempotente; FK compuestas a devolución y al par `(sale_return_id,sale_return_item_id)` para demostrar que el detalle pertenece a esa devolución; FK a sucursal receptora.
 - La cantidad acumulada recibida no puede superar la cantidad devuelta pendiente de recepción.
 - Solo cantidad aceptada como utilizable genera movimiento positivo de inventario y evento de costo en la misma transacción. No reingresa stock si está dañada, vencida o descartada.
 - Recepciones parciales se admiten. La sucursal de recepción puede diferir de la sucursal de venta.

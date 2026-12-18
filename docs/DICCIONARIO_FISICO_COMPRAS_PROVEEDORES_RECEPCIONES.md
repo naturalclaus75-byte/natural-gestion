@@ -921,3 +921,14 @@ La decisión de diseño vigente se desarrolla en [CIERRE_CADENA_RECEPCIONES_DEVO
 - La devolución despachada genera salida física y evento de costo atómicos; su efecto financiero continúa separado.
 
 La decisión es documental. No existen aún constraints, triggers ni índices desplegados; M06 continúa bloqueado.
+
+
+
+## 33. Tuplas FK exactas hacia inventario/costos y soporte — 18/12/2026
+
+El manifiesto exacto vigente es [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Se ratifica que los detalles requieren claves candidatas adicionales UNIQUE (business_id,id), sin sustituir sus UNIQUE actuales de pertenencia:
+
+- purchase_receipt_items(business_id,id).
+- purchase_return_items(business_id,id).
+
+Las FK fuente desde inventory_movements y product_cost_events usan exactamente (business_id,purchase_receipt_item_id) o (business_id,purchase_return_item_id), según tipo, hacia (business_id,id) del detalle correspondiente. Los índices UNIQUE parciales hijos y sus predicados se enumeran en el manifiesto. La igualdad de sucursal/producto/unidad/cantidad no se atribuye a estas FK: se valida con trigger diferible, resolviendo sucursal desde la cabecera.

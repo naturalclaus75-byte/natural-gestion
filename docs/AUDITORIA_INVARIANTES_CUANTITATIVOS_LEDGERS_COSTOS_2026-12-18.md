@@ -37,7 +37,7 @@ Para cada movimiento:
 - La cantidad del movimiento debe coincidir exactamente con la cantidad base efectiva del detalle fuente.
 - La secuencia y los snapshots los calcula el servidor bajo lock; no se aceptan del cliente.
 
-Para `sale_issue`, el movimiento refleja la salida física total confirmada del renglón. El evento provisional de costo no crea una segunda salida física.
+Para `sale_issue`, el movimiento refleja la salida física total confirmada del renglón. Los eventos de costo particionan la cantidad vendida entre la porción cubierta y la descubierta; su suma debe reconciliar con el movimiento.
 
 ### 3.2 Fracción provisional por venta
 
@@ -50,11 +50,13 @@ Sea:
 Invariantes propuestos:
 - `Q_s > 0`, `C >= 0` y `P >= 0`.
 - `C + P = Q_s`.
-- `sale_issue.quantity_delta = -Q_s`.
+- `sale_issue.quantity_delta = -C`, solo si `C > 0`; si `C = 0`, no se crea evento `sale_issue`.
 - `negative_stock_provisional.quantity_delta = -P`, solo si `P > 0`; si `P = 0`, no se crea evento provisional.
+- `ABS(sale_issue.quantity_delta) + ABS(negative_stock_provisional.quantity_delta) = Q_s`, considerando ausente como cero.
 - `P <= Q_s`.
 - Ambos eventos, cuando existen, apuntan al mismo `sale_item_id` y al mismo movimiento físico de venta; el evento provisional no tiene movimiento propio.
 - La suma de capas originadas por la porción provisional coincide con `P`, y cada capa nace una sola vez por evento provisional.
+- Ambos eventos, si coexisten, apuntan al mismo movimiento físico negativo; la suma de sus cantidades absolutas coincide con la magnitud del movimiento, pero ningún evento individual tiene que igualarla.
 
 **Condición:** `A` debe ser la disponibilidad definida por el contrato de reservas y la política de venta, no una lectura aislada de `on_hand_quantity`. El servicio debe obtenerla bajo los locks de saldo ya especificados. La ecuación no decide si una reserva concreta se consume, libera o se excluye: eso debe respetar el flujo de fulfillment/reservas.
 
@@ -114,6 +116,44 @@ Lectura económica propuesta:
 **No se fija aún** si `D_i^{raw}` se redondea por capa o si se suman primero los valores de precisión completa y se redondea una sola vez al total; tampoco se aprueba el modo de empate, la moneda snapshot, ni la asignación contable exacta del `value_delta`. Por eso esta ecuación es una base de revisión, no un CHECK productivo ni una decisión contable final.
 
 El contrato debe evitar diferencias residuales acumuladas por redondeo: la suma de importes asignados a capas debe reconciliar exactamente con el importe total contabilizado, usando una regla determinista que aún debe aprobarse.
+
+### 5.1 Propuesta coherente de ecuaciones para los cuatro eventos prioritarios
+
+La siguiente partición es la propuesta de dominio que evita duplicar cantidades y permite reconciliar el valor del stock negativo. Es una **propuesta técnica explícita**, todavía sujeta a aprobación de moneda snapshot y redondeo; no se declara implementada.
+
+Definiciones:
+- `R`: cantidad base aceptada en la recepción.
+- `Q_s`: cantidad base vendida.
+- `C`: parte de la venta cubierta por disponibilidad no negativa.
+- `P`: parte descubierta, con `C + P = Q_s`.
+- `c_r`: costo unitario snapshot de recepción.
+- `c_s`: costo unitario vigente aplicable a la porción cubierta de la venta.
+- `c_p`: costo unitario provisional congelado en la capa negativa.
+- `N`: cantidad de la recepción aplicada a capas negativas.
+- `E`: excedente que ingresa a stock positivo, con `N + E = R`.
+
+| event_type | quantity_delta propuesto | unit_cost propuesto | value_delta propuesto |
+|---|---:|---:|---:|
+| `purchase_receipt` | `+R` | `c_r` | `+R × c_r` |
+| `sale_issue` | `-C`, solo si `C > 0` | `c_s` | `-C × c_s` |
+| `negative_stock_provisional` | `-P`, solo si `P > 0` | `c_p` | `-P × c_p` |
+| `negative_stock_regularization` | `0` | NULL (no es un costo unitario nuevo) | `-SUM(q_i × (c_r,i - c_p,i))` |
+
+Interpretación:
+- El movimiento de inventario de venta sigue siendo `-Q_s`. Los eventos `sale_issue` y `negative_stock_provisional` particionan esa cantidad; no deben duplicarla. Un movimiento se correlaciona con ambos eventos cuando `C > 0` y `P > 0`; la suma de sus cantidades absolutas debe ser `Q_s`.
+- La recepción registra su cantidad aceptada completa `R` y su valor snapshot completo `R × c_r`. La distribución entre `N` y `E` no crea otra recepción ni otro movimiento.
+- La capa provisional conserva el valor original `P × c_p`. Al liquidar una porción `q_i`, la diferencia de costo real contra provisional es `D_i = q_i × (c_r,i - c_p,i)`. Como el valor provisional se registró como magnitud negativa, el evento de regularización propuesto usa `-D_i`: si la recepción cuesta más, reduce el valor neto del inventario negativo; si cuesta menos, lo aumenta.
+- La regularización no cambia cantidad física. La recepción ya aporta el único movimiento positivo; el evento de regularización solo corrige la valuación de la capa.
+- La suma de `value_delta` de los cuatro eventos debe reconciliar con la variación de `inventory_value_positive` y `provisional_negative_value` según sus convenciones de signo y sus saldos separados. No se deben sumar esas proyecciones como si fueran una única cantidad física.
+
+**Ejemplo de control algebraico (sin redondeo):** stock disponible 7 unidades a costo 5; venta de 10; recepción posterior de 5 unidades a costo 6. La venta se divide en `C = 7`, `P = 3`: eventos de venta `-7` y `-3`, con valores `-35` y `-15`. La recepción registra `+5` y `+30`. Se regularizan 3 unidades: `D = 3 × (6 - 5) = +3`, por lo que el evento de regularización aporta `-3`. El saldo neto de valor resultante es `35 - 35 - 15 + 30 - 3 = 12`, correspondiente a las 2 unidades positivas remanentes a costo 6. El ejemplo valida la coherencia algebraica, no fija el redondeo ni sustituye pruebas del algoritmo de costeo.
+
+**Condiciones pendientes antes de aprobar estas ecuaciones:**
+1. Confirmar que `value_delta` representa delta firmado de valor de inventario y que `provisional_negative_value` se almacena como magnitud no negativa.
+2. Persistir `currency_code` (o referencia histórica inmutable equivalente) en eventos y capas.
+3. Aprobar precisión intermedia, redondeo por capa vs. total, modo de empate y asignación del residuo de última capa.
+4. Confirmar el costo unitario `c_s` que se congela en venta para cada método, especialmente cuando `C > 0` y coexisten capas negativas previas.
+5. Validar con secuencias concurrentes y reconstrucción completa de la proyección desde los ledgers.
 
 ## 6. Correlación movimiento ↔ evento de costo
 

@@ -161,7 +161,7 @@ Para todo evento de costo que tenga efecto físico:
 - mismo `business_id`, `branch_id` y `product_id`;
 - misma fuente tipada de dominio;
 - `inventory_movement_id` apunta al movimiento correspondiente;
-- cantidad del evento y cantidad del movimiento coinciden cuando ambos representan el mismo efecto físico;
+- para venta, las cantidades valuadas de `sale_issue` y `negative_stock_provisional` se particionan y su suma absoluta coincide con el movimiento físico; para otros eventos, se compara la cantidad según el efecto de dominio;
 - la excepción `negative_stock_provisional` comparte el movimiento de `sale_issue`, pero su cantidad es solo la fracción descubierta;
 - `negative_stock_regularization` y `policy_transition` no tienen movimiento físico;
 - `adjustment` y `reversal` pueden carecer de movimiento solo cuando sean puramente valuatorios y el evento fuente/servicio lo demuestre.

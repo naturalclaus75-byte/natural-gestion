@@ -193,4 +193,10 @@ Los diccionarios maestros incorporan ahora matrices exhaustivas de tipos y fuent
 
 No se inventa fórmula global de `value_delta`, fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
 
+### 12. Partición cuantitativa de la venta y propuesta monetaria inicial — 18/12/2026
+
+La auditoría cuantitativa posterior precisa que el movimiento físico de venta conserva la cantidad total `Q_s`, mientras los eventos de costo particionan la cantidad valuada: `sale_issue = -C` para la parte cubierta y `negative_stock_provisional = -P` para la parte descubierta, con `C + P = Q_s`. Si una parte es cero, no se crea el evento correspondiente. Cuando ambos existen, comparten el mismo `inventory_movement_id`; no son movimientos independientes. Esta precisión sustituye cualquier lectura anterior que atribuyera toda la cantidad vendida a `sale_issue` y agregara nuevamente `P` al evento provisional.
+
+Se registra además una propuesta de ecuaciones candidatas para `purchase_receipt`, `sale_issue`, `negative_stock_provisional` y `negative_stock_regularization`, con el signo de regularización opuesto a la diferencia `q × (c_receipt - c_provisional)` para ajustar el valor provisional negativo. La propuesta no se considera decisión contable aprobada: siguen pendientes moneda snapshot, semántica formal de `value_delta`, redondeo, costo unitario congelado en venta y pruebas de reconstrucción/concurrencia.
+
 La matriz de fuentes/XOR queda cerrada en documentación; no equivale a constraints creados ni a pruebas ejecutadas. M06 permanece bloqueado.

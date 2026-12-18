@@ -374,3 +374,16 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Notificaciones/entregas: tenant y destinatario validados; preferencias propias; consulta de entregas según relación con notificación/alerta; proveedores sin acceso a tablas.
 
 RLS filtra tenant; la API debe validar sucursal, permiso y elegibilidad individual. Los workers recuperan el contexto desde registros confiables. Las políticas SQL y pruebas con rol runtime siguen pendientes. No se agregan entidades al inventario de 193.
+
+## 16. Cierre de perfiles RLS para archivos, informes y exportaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) concreta los perfiles sin agregar entidades:
+
+- `stored_files`: SELECT de metadatos solo por tenant y relación/propósito autorizado; el acceso al binario se resuelve por servicio que valida propietario, permiso, sucursal y vigencia. INSERT/UPDATE por API/worker confiable; DELETE físico solo por retención aislada y después de verificar referencias.
+- `report_runs`: SELECT por tenant y actor solicitante o permiso administrativo específico; INSERT por API tras validar informe, actor, filtros y alcance; UPDATE solo para transiciones controladas por servicio; DELETE ordinario denegado.
+- `report_exports`: SELECT/descarga por tenant, vínculo a ejecución y permiso vigente de exportación/columnas sensibles; generación y transiciones por worker autorizado; archivo privado.
+- `account_statement_exports`: SELECT por tenant, cliente, alcance de sucursales y permiso sensible de cuenta corriente; snapshot inmutable; no permite apuntar a un artefacto de otra ejecución.
+- Workers reclaman trabajos con lease y recuperan tenant/actor/scope desde filas confiables. No usan payload como autoridad ni rol BYPASSRLS.
+- RLS no sustituye la autorización de sucursal, informe, columna, impresión o descarga en API.
+
+La URL/object key no es autorización. La revocación vuelve a bloquear nuevos accesos; una URL firmada ya emitida conserva validez hasta expirar si el proveedor no ofrece revocación inmediata. Los predicados SQL y pruebas con rol runtime siguen pendientes.

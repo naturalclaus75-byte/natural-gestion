@@ -663,3 +663,17 @@ Dictamen: [Preflight de completitud física para la fixture RLS de siete tablas]
 - [ ] Construir fixture física completa y ejecutar pruebas en PostgreSQL descartable.
 
 Manifiesto: [Columnas, claves y brechas RLS de siete tablas](MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md). Este avance es documental; no hay fixture física ni ejecución PostgreSQL. M06 permanece bloqueado.
+
+
+### Cotejo residual de FK e índices de las siete tablas — 18/12/2026
+
+- [x] Contrastar los siete diccionarios/tablas con la matriz relacional, matriz de índices y manifiesto específico de recepciones/devoluciones.
+- [x] Enumerar por tabla las FK explícitas, relaciones solo descritas y dependencias sin tupla física completa.
+- [x] Identificar los cinco índices hijos ya especificados en la cadena de recepción/devolución y separar los índices requeridos aún no cotejados.
+- [x] Registrar reglas documentales de ON DELETE/ON UPDATE sin presentarlas como constraints desplegadas.
+- [ ] Completar las tuplas compuestas de sucursal/producto/unidad/membresía/dispositivo para ambos ledgers.
+- [ ] Cerrar las fuentes restantes de inventario y costo, las FK de políticas y archivos y las claves de reversión.
+- [ ] Completar CHECK/XOR por movement_type/event_type y el manifiesto final de índices hijos.
+- [ ] Cerrar RLS SQL/ACL, construir fixture fiel y ejecutar pruebas PostgreSQL.
+
+Evidencia: [Cotejo residual de FK e índices — siete tablas](COTEJO_FK_INDICES_RESIDUALES_7_TABLAS_2026-12-18.md). El documento no cierra todavía el inventario total de FK ni habilita M06. No se generó DDL ni se ejecutó PostgreSQL.

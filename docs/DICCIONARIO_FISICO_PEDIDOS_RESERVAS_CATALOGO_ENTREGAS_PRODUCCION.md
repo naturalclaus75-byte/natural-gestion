@@ -344,8 +344,8 @@ Restricciones:
 
 Restricciones:
 - UNIQUE `(business_id,id)`, UNIQUE `(business_id,idempotency_key)`, UNIQUE `(business_id,web_order_id,delivery_number)`.
-- FK compuestas a pedido, sucursal y membresías. Sucursal igual a la sucursal asignada al pedido y a la reserva consumida/venta.
-- CHECK de modalidad y estados/timestamps coherentes. Si `status='delivered'`, `delivered_at`, `confirmed_by_membership_id` y `delivery_confirmation_method` son obligatorios. `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. No almacenar códigos OTP ni tratar una marca libre como evidencia.
+- FK compuestas a pedido, sucursal y membresías; `evidence_file_id` referencia `stored_files(business_id,id)` con clasificación privada y acceso controlado. Sucursal igual a la sucursal asignada al pedido y a la reserva consumida/venta.
+- CHECK de modalidad y estados/timestamps coherentes. Si `status='delivered'`, `delivered_at`, `confirmed_by_membership_id` y `delivery_confirmation_method` son obligatorios. `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. `evidence_sha256` debe ser hexadecimal minúsculo de 64 caracteres. No tratar una marca libre como evidencia.
 - Una entrega confirmada es inmutable. Corrección mediante reversión/compensación. `delivery_sales` solo se crea después de esta confirmación probatoria; su vínculo a una venta es evidencia de que la mercadería fue entregada y bloquea la cancelación integral por `sale_reversals`.
 - Pedido queda `delivered` solo cuando todos los renglones aceptados están entregados o cancelados expresamente.
 

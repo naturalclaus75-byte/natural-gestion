@@ -189,3 +189,12 @@ Quedan pendientes para el cierre físico previo al DDL: columnas/tipos exactos y
 Se cerró documentalmente la representación de deuda y lotes en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` y `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`, y se incorporaron sus FK/constraints a la matriz relacional. Los créditos ordinarios se desglosan entre deuda cancelada y puntos que crean lotes; las reversiones de ventas, entre disponibilidad recuperada del lote original y deuda creada; las reversiones de canje, entre puntos restaurados al lote original vigente y puntos vencidos no restaurables. La porción vencida queda en eventos/detalle sin asiento positivo de ledger. La conciliación de deuda y disponibilidad se deriva; no se agrega entidad y el modelo permanece en 193.
 
 Quedan pendientes cierre de columnas/FK de las demás entidades del Club, estados definitivos de entrega, política de membresía suspendida, fórmula comercial de acumulación, predicados RLS SQL, constraints agregadas ejecutables y pruebas PostgreSQL. La documentación no implica DDL ni implementación.
+
+
+## Cierre físico del Club de Beneficios — 18 de diciembre de 2026
+
+Se contrastaron las once entidades del Club entre diccionario físico, revisión relacional, matriz FK, inventario RLS, matriz de permisos y matriz RLS. Se cerraron documentalmente columnas/tipos/nulabilidad, claves, relaciones compuestas tenant-safe, índices, estados de membresía y entrega, y permisos atómicos. No se incorporaron entidades: la matriz maestra y el inventario permanecen en 193.
+
+Decisiones añadidas: membresía suspendida/inactiva conserva puntos e historial y bloquea acumulación/canje; vencimientos siguen por lote; entrega física se revierte solo por porción no entregada/cancelable o físicamente recuperada; digital emitido/activado/consumido no admite reversión ordinaria. El acceso consolidado requiere permiso específico. Ledger/lotes/consumos/eventos confirmados son append-only y su escritura queda en transacciones de dominio.
+
+Pendiente antes del DDL: aprobar fórmula comercial de acumulación (base elegible, pagos parciales, exclusiones y redondeo); traducir predicados RLS/grants a SQL; implementar constraints agregadas/procedimientos y ejecutar pruebas PostgreSQL de aislamiento, concurrencia, expiración, idempotencia y rollback. La documentación no acredita implementación ni pruebas ejecutadas.

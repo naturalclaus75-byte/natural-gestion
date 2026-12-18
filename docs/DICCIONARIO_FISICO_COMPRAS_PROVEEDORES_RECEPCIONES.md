@@ -32,6 +32,24 @@
 - Las tablas H confirmadas son append-only. Las tablas B operativas permiten edición solo antes de confirmar.
 - Las fechas de negocio declaradas se conservan separadas de las fechas de confirmación del servidor.
 
+### 2.1 Claves candidatas y relaciones compuestas
+
+Claves UNIQUE adicionales necesarias para las FK de cadena:
+- `purchases`: `(business_id,branch_id,id)`, `(business_id,supplier_id,id)` y `(business_id,branch_id,supplier_id,id)`.
+- `purchase_items`: `(business_id,purchase_id,id,product_id)`.
+- `purchase_receipts`: `(business_id,id,purchase_id)`.
+- `purchase_receipt_items`: `(business_id,receipt_id,id,purchase_item_id,product_id)`.
+- `purchase_receipt_discrepancies`: `(business_id,receipt_id,id,receipt_item_id,purchase_item_id)`.
+- `purchase_returns`: `(business_id,branch_id,id,purchase_id,supplier_id)`.
+- `purchase_return_items`: `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`.
+- `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
+- `supplier_payments`: `(business_id,branch_id,id,supplier_id,currency_code)`.
+- `supplier_payment_components`: `(business_id,branch_id,id)`.
+- `supplier_credit_ledger`: `(business_id,supplier_id,id,currency_code)`.
+- `payable_applications`: `(business_id,supplier_id,id)`.
+
+Las FK de compra/proveedor, devolución/compra/proveedor, payable/compra/proveedor y aplicación/fuente/obligación deben incluir las columnas de titular correspondientes; no basta con FK independientes a cada entidad.
+
 ## 3. Proveedor — `suppliers`
 
 **Ámbito:** T. Agenda única por comercio, compartida por sucursales.
@@ -394,20 +412,23 @@ Restricciones:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_id UUID NOT NULL`.
-- `payment_method_id UUID NOT NULL`, `fund_account_id UUID NULL`, `cash_session_id UUID NULL`, `cash_movement_id UUID NULL`, `fund_movement_id UUID NULL`.
+- `payment_method_id UUID NOT NULL`, `fund_account_id UUID NULL`, `cash_session_id UUID NULL`. No se almacenan `cash_movement_id` ni `fund_movement_id`: los ledgers de caja/fondos apuntan al componente como fuente.
 - `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
 - `external_reference TEXT NULL`, `component_sequence INTEGER NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK tenant-safe a pago, medio de pago, cuenta de fondos y sesión de caja.
+- FK compuestas a pago por `(business_id,branch_id,supplier_payment_id)`; a `branch_payment_methods` por comercio/sucursal/medio; a cuenta de fondos y sesión de caja del mismo comercio/sucursal.
 - UNIQUE `(business_id,supplier_payment_id,component_sequence)`.
 - CHECK `amount > 0`; moneda igual a la del pago.
 - El medio debe estar habilitado para la sucursal pagadora en `branch_payment_methods`.
-- Exactamente uno de `cash_movement_id` o `fund_movement_id` se completa cuando el medio genera un movimiento financiero; el efectivo exige sesión/caja pagadora y referencia cash_movement; los medios bancarios/electrónicos vinculan fund_movement y fund_account.
+- Efectivo exige `cash_session_id` de la sucursal pagadora y `fund_account_id` NULL. Medio bancario/electrónico exige `fund_account_id` válido y `cash_session_id` NULL. Un medio pendiente puede no producir movimiento confirmado inmediato, pero debe quedar en estado pendiente explícito. La transacción impide que un componente produzca ambos efectos.
 - Los medios con liquidación diferida conservan el estado pendiente y se concilian según el módulo de caja/fondos; no se consideran acreditados por el mero pago.
 - La suma de componentes es igual al total del pago, validada bajo transacción al confirmar.
 - Los componentes confirmados son inmutables y se corrigen con reversión del pago completo o evento compensatorio aprobado.
 - Se mantiene separado de `payment_components` del flujo de cobros de clientes para evitar una relación polimórfica sin FK concreta.
+
+
+**Dirección canónica de caja/fondos:** `cash_movements` y `fund_movements` referencian `supplier_payment_components` mediante FK fuente; el componente no almacena una FK inversa al movimiento. La unicidad por componente y la transacción impiden duplicación entre ambos ledgers.
 
 ## 15. Aplicaciones a obligaciones — `payable_applications`
 
@@ -441,9 +462,9 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `supplier_id UUID NOT NULL`.
 - `origin_branch_id UUID NULL`, `related_branch_id UUID NULL`.
-- `entry_type TEXT NOT NULL`: `advance_created`, `payment_excess_created`, `credit_note_received`, `return_credit_confirmed`, `credit_applied`, `refund_received`, `reversal`, `adjustment`.
+- `entry_type TEXT NOT NULL`: `advance_created`, `payment_excess_created`, `credit_note_received`, `return_credit_confirmed`, `refund_received`, `reversal`, `adjustment`. La aplicación a obligaciones se registra exclusivamente en `payable_applications`, no como un segundo asiento `credit_applied`.
 - `amount_delta NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
-- `source_type TEXT NOT NULL`, `source_id UUID NOT NULL`, `source_line_id UUID NULL`.
+- `source_supplier_payment_id UUID NULL`, `source_purchase_return_id UUID NULL`, `source_purchase_return_item_id UUID NULL`, `external_document_reference TEXT NULL`. Las fuentes internas son FK tipadas; la referencia externa identifica un documento del proveedor fuera del sistema.
 - `idempotency_key TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
@@ -455,7 +476,7 @@ Restricciones y reglas:
 - Anticipos y excedentes de pago crean crédito a favor del comercio. El crédito puede aplicarse a compras futuras del mismo proveedor/comercio, incluso en otra sucursal.
 - Notas de crédito y reconocimientos de devolución crean crédito solo cuando el proveedor los confirma/documenta; la devolución física sola no lo crea.
 - Un reintegro recibido reduce el crédito disponible y se vincula a su movimiento de fondos. No se permite que el saldo de crédito quede negativo por una aplicación o reintegro.
-- El uso de crédito se registra también en `payable_applications`; el ledger y la aplicación se insertan atómicamente para evitar doble contabilización.
+- La aplicación del crédito se registra una sola vez en `payable_applications`, que referencia el asiento fuente. El saldo disponible se deriva de créditos reconocidos menos aplicaciones, reintegros y reversiones válidas; no se duplica con un evento `credit_applied` en este ledger.
 - Cada movimiento es append-only. Correcciones mediante evento compensatorio.
 
 ## 17. Costos de adquisición — `acquisition_cost_allocations`
@@ -473,7 +494,7 @@ Campos:
 
 Restricciones y reglas:
 - FK tenant-safe a recepción, renglón, gasto, proveedor y membresía.
-- `expense_id` identifica el gasto fuente si fue registrado; el mismo gasto no puede capitalizarse dos veces.
+- `expense_id` identifica el gasto fuente si fue registrado; el mismo gasto no puede capitalizarse dos veces. UNIQUE `(business_id,idempotency_key)` y FK autorreferente tenant-safe para reversión.
 - `allocation_method` limitado a criterios aprobados, por ejemplo importe, cantidad o peso; la base usada se conserva en snapshot.
 - CHECK importes no negativos; la suma asignada no supera el importe capitalizable fuente.
 - Solo se capitaliza cuando una política explícita del comercio lo autoriza. Por defecto, flete y otros gastos permanecen como gasto y no modifican costo de inventario.

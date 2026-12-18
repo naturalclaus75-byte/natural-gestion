@@ -715,3 +715,31 @@ Evidencia y reglas:
 - Los eventos confirmados son inmutables; un evento posterior agrega un hecho nuevo, nunca modifica el anterior. La aprobación de cancelación conserva en el hash la evaluación de todos los eventos de cumplimiento y su evidencia.
 
 Para pedidos web, `order_deliveries` debe conservar método/evidencia de confirmación y `delivery_sales` enlaza esa entrega con la venta. Toda venta con puente `delivery_sales` se considera entregada y no admite cancelación integral.
+
+
+## 32. Claves candidatas e integridad de la recepción física de devoluciones — 18/12/2026
+
+Esta sección concreta las claves del renglón de venta y de la recepción física para su uso por los ledgers. Prevalece sobre cualquier mención anterior que dejara estas relaciones como parciales.
+
+### 32.1 `sale_items`
+
+Además de las claves ya declaradas en §2.1, declarar UNIQUE `(business_id,branch_id,product_id,id)`. La tupla permite que `inventory_movements` y `product_cost_events` referencien el renglón por tenant, sucursal y producto sin duplicar `sale_id` en el ledger. La fila fuente ya conserva su FK compuesta a `sales`, que demuestra que la sucursal pertenece a la venta; la FK de producto demuestra pertenencia al tenant.
+
+- FK ledger: `(business_id,branch_id,product_id,sale_item_id)` → `sale_items(business_id,branch_id,product_id,id)`.
+- Índice hijo de `inventory_movements`: UNIQUE parcial `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL); el CHECK de `movement_type` exige esta fuente para `sale_issue`.
+- Índices hijos de `product_cost_events`: UNIQUE parcial separado para `event_type='sale_issue'` y `event_type='negative_stock_provisional'`, ambos sobre `(business_id,branch_id,product_id,sale_item_id)` y con `sale_item_id IS NOT NULL`. Un renglón puede originar ambos hechos distintos, pero como máximo uno de cada tipo. No crear UNIQUE global por `sale_item_id`.
+- Las FK son `ON DELETE RESTRICT ON UPDATE RESTRICT`. La historia confirmada no se elimina ni cambia de tenant/sucursal/producto.
+
+### 32.2 `sale_return_receipts`
+
+La recepción física no expone `product_id` ni unidad base: ambos se resuelven por `sale_return_item_id` → `sale_return_items.original_sale_item_id` → `sale_items.product_id`, y por `products.base_unit_id`. No se agregan columnas redundantes al registro de recepción.
+
+- Declarar UNIQUE `(business_id,id)` en `sale_return_receipts`.
+- FK ledger: `(business_id,sale_return_receipt_id)` → `sale_return_receipts(business_id,id)`.
+- Índice hijo UNIQUE parcial `(business_id,sale_return_receipt_id) WHERE sale_return_receipt_id IS NOT NULL` en ambos ledgers: una recepción física utilizable origina como máximo un movimiento `customer_return_receipt` y un evento de costo `customer_return`. Las recepciones no aceptadas no generan esos efectos.
+- Un constraint trigger diferible al COMMIT valida la cadena completa: tenant de recepción/devolución/detalle/venta/producto; sucursal receptora del movimiento/evento igual a `sale_return_receipts.branch_id`; producto igual al del renglón de venta original; `accepted_into_stock=true`; condición apta para stock; cantidad del ledger igual a `quantity_received_base`; signo positivo; unidad del movimiento igual a `products.base_unit_id`. La cantidad acumulada recibida continúa limitada por la cantidad devuelta pendiente según §13.
+- El evento de costo debe referenciar el mismo `sale_return_receipt_id` y el movimiento positivo correlacionado; el trigger valida que ambos ledgers compartan esa fuente y coincidan en tenant/sucursal/producto/cantidad.
+- FK y trigger usan `ON DELETE RESTRICT ON UPDATE RESTRICT`; no se crea FK inversa desde la recepción al ledger.
+
+La FK simple tenant-safe identifica la recepción; el trigger diferible aporta las invariantes derivadas que no pueden expresarse con sus columnas actuales. Esta definición es documental, no DDL ni implementación.
+

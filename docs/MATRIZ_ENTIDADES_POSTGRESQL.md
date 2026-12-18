@@ -131,6 +131,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `sale_items` | B/H | `id`; UNIQUE(`business_id,sale_id,line_number`) | Snapshot de producto/presentación, unidad, cantidad, costo, precio, descuentos e impuestos |
 | `sale_returns` | B/H | `id`; idempotencia única | Devolución parcial/total vinculada a venta; crédito del mismo cliente |
 | `sale_reversals` | B/H | `id`; UNIQUE por venta revertida e idempotencia | Cancelación integral de venta confirmada, solo antes de entrega/retirada; expediente compensatorio tipado |
+| `sale_reversal_items` | B/H | `id`; UNIQUE reversión/renglón original | Detalle completo de renglones de venta; fuente tipada de inventario/costo compensatorio |
+| `sale_reversal_refund_components` | B/H | `id`; UNIQUE reversión/componente original | Distribución de reintegros al cliente; fuente tipada de salida de caja/fondos |
 | `receivable_adjustments` | H/T | `id`; UNIQUE por reversión de venta e idempotencia | Asiento compensatorio append-only de obligación por cancelación integral; no mueve caja |
 | `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido; snapshots y disposición física |
 | `sale_item_tax_snapshots` | B/H | `id` | Snapshot administrativo de tasas/bases por renglón; no fiscal |
@@ -841,7 +843,7 @@ La revisión exige ámbitos excluyentes tenant/plataforma, actores y destinos ti
 
 ## 16. Revisión física de archivos, informes y exportaciones
 
-La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) confirma que las entidades existentes son suficientes; el total se mantiene en **193**, sin altas. Antes del DDL se deben cerrar: UNIQUE tenant-safe de `stored_files`, `report_runs`, `report_exports` y `account_statement_exports); FK compuestas archivo-ejecución-exportación-snapshot; idempotencia de solicitudes y artefactos; actor/membresía tenant-safe; vínculo propietario de archivo; snapshot inmutable de sucursales; watermarks/snapshot consistente para cortes multifuente; claim/lease de workers; y ciclo de vida/retención de objetos.
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) confirma que las entidades existentes son suficientes; el total se mantiene en **199**, con las seis altas tipadas formalizadas en el contrato de reversión. Antes del DDL se deben cerrar: UNIQUE tenant-safe de `stored_files`, `report_runs`, `report_exports` y `account_statement_exports); FK compuestas archivo-ejecución-exportación-snapshot; idempotencia de solicitudes y artefactos; actor/membresía tenant-safe; vínculo propietario de archivo; snapshot inmutable de sucursales; watermarks/snapshot consistente para cortes multifuente; claim/lease de workers; y ciclo de vida/retención de objetos.
 
 Se reutilizan `stored_files` para importaciones, medios, adjuntos y exportaciones; `report_runs` y `report_exports` para ejecución y artefactos; `account_statement_exports` para snapshot de estado de cuenta; y `audit_events` para trazabilidad. No se agregan tablas de eventos de exportación, programación recurrente, referencias genéricas ni colas paralelas. Las columnas y constraints exactas, RLS SQL, proveedor de storage, cifrado, antimalware y pruebas siguen pendientes. Esta matriz sigue siendo especificación, no DDL.
 

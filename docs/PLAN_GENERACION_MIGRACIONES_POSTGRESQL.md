@@ -243,3 +243,11 @@ Antes de escribir SQL deben cerrarse el modelo de privilegios/RLS de la función
 ## Decisión documental de seguridad del constraint trigger — 18/12/2026
 
 El modelo objetivo es una función SECURITY DEFINER estrictamente de solo lectura, propiedad de un rol técnico NOLOGIN sin BYPASSRLS ni ownership de tablas protegidas. El rol recibe SELECT mínimo y una política RLS exclusiva tenant-only, sin filtro de sucursal, para comprobar historia entre sucursales del mismo comercio. Runtime conserva RLS y alcance de sucursal; no recibe grants transversales ni DML sobre ledgers. La función usa search_path cerrado, referencias calificadas, sin SQL dinámico ni API/RPC. La decisión es condicional a pruebas PostgreSQL reales; si invoker resulta suficiente, se prefiere invoker. No se genera SQL ni se habilita M06. Detalle: `docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md`.
+
+## 8. Harness de validación RLS/trigger
+
+Se agregó `tests/postgresql/rls_integrity_harness/` con una fixture PostgreSQL sintética para verificar roles, RLS/FORCE RLS, combinación de políticas, lectura transversal del validador, límites runtime, DML y rechazo diferido. El harness no representa el esquema físico de producción ni autoriza migración.
+
+Punto de seguridad: una GUC personalizada puede cambiarse desde SQL arbitrario. `SET LOCAL` limpia el contexto al finalizar la transacción, pero no autentica su valor. El modelo exige conexión SQL exclusiva de la API autenticada; si se requiere resistencia a runtime comprometido/inyección SQL, hay que reemplazar el contexto GUC por un mecanismo autenticado antes del DDL.
+
+Scripts preparados, no ejecutados. Ver `tests/postgresql/rls_integrity_harness/README.md`. M06 sigue bloqueado.

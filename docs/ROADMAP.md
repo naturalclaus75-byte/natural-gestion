@@ -468,6 +468,7 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md](
 - [x] Precisar claves candidatas duales de origen/destino y claves tenant/sucursal/producto/unidad de despachos y recepciones.
 - [x] Separar el hecho inmutable de discrepancia de su ledger append-only de resoluciones.
 - [x] Alinear la unicidad de reservas con el renglón de pedido y el acceso RLS por sucursal de transferencia.
+- [ ] Completar diccionario físico columna por columna de `stock_transfer_charges` y `stock_transfer_charge_allocations`.
 - [ ] Cerrar catálogos de motivos, condiciones, discrepancias y resoluciones.
 - [ ] Definir política operativa de congelamiento/corte de conteos y esquema versionado de alcance.
 - [ ] Cerrar constraints agregadas de tránsito, recepciones parciales y resoluciones.

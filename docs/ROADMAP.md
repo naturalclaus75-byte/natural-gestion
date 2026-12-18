@@ -388,3 +388,13 @@ Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVE
 Detalle: `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13 y `docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md` §7. Avance documental, no implementación.
 
 - [ ] Completar pruebas de conciliación de pagos iniciales vs. aplicaciones y movimientos de caja/fondos, incluidas ventas sin cliente y reintegros parciales.
+
+### Auditoría integral pre-DDL — 18 de diciembre de 2026
+- [x] Conciliar 201 entidades únicas entre matriz maestra e inventario RLS, sin diferencias.
+- [x] Conciliar 202 permisos únicos entre catálogo, matriz técnica y matriz de segregación.
+- [x] Corregir el destino de reversos de pagos a proveedor: reintegro en dinero, crédito para futuras compras o pago no liquidado.
+- [x] Corregir la regla de cantidades de eventos de entrega/no entrega para preservar historial append-only sin bloquear entregas posteriores.
+- [x] Separar cancelación integral pre-entrega de devolución de mercadería entregada.
+- [ ] Convertir el modelo documental en DDL, RLS SQL, servicios transaccionales y pruebas PostgreSQL; no iniciar hasta aprobar el diseño técnico y los pendientes de §5 del informe.
+
+Detalle: [Auditoría integral pre-DDL](AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md). Esta etapa fue documental; no hay migraciones ni backend implementados.

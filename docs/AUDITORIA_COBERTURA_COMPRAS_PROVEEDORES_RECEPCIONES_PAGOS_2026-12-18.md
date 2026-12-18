@@ -128,3 +128,19 @@ Se amplió el diccionario físico con una subsección de tuplas hija → padre p
 El cierre no se declara total: siguen condicionadas las claves exactas de catálogos de producto/unidad/presentación y membresías; la relación de diferencia a detalle necesita elegir una única forma no redundante; falta declarar/confirmar algunas claves candidatas extendidas; y la coincidencia de sucursal entre recepción, diferencia y sus eventos exige FK extendida o constraint trigger diferible. La sucursal alternativa de recepción está permitida bajo autorización y no debe forzarse como igualdad con la sucursal de compra.
 
 El nuevo apartado distingue FK declarativas de reglas de autorización, saldo físico, cantidades agregadas y contexto que debe validarse transaccionalmente. No se generó DDL ni se afirma que existan constraints desplegadas.
+
+## 7. Cotejo de claves candidatas maestras — 18/12/2026
+
+Se cotejaron las claves de catálogo y tenancy citadas por las FK de compras contra los diccionarios físicos fuente. Quedan confirmadas documentalmente:
+- branches(business_id,id) mediante UNIQUE (business_id,id).
+- business_memberships(business_id,id) mediante UNIQUE (business_id,id).
+- suppliers(business_id,id) mediante UNIQUE (business_id,id).
+- products(business_id,id) mediante UNIQUE (business_id,id).
+- units_of_measure(business_id,id) mediante UNIQUE (business_id,id).
+- product_presentations(business_id,product_id,id) mediante UNIQUE (business_id,product_id,id).
+
+**Hallazgo:** la tupla de presentación que aparecía en §24.1 estaba invertida respecto de la UNIQUE maestra. La FK correcta es (business_id,product_id,presentation_id) → product_presentations(business_id,product_id,id). La tupla (business_id,presentation_id,product_id) no está respaldada por la clave candidata declarada.
+
+Para diferencias de recepción se recomienda una única FK directa al detalle (business_id,receipt_id,receipt_item_id) → purchase_receipt_items(business_id,receipt_id,id). El renglón/producto se deriva del detalle; si se conserva purchase_item_id redundante, su igualdad se valida por trigger diferible/servicio transaccional, no por una FK no respaldada.
+
+**Estado:** claves maestras cotejadas; no equivale a cierre de todas las FK de cadena. Siguen pendientes la coincidencia de sucursal entre diferencia y recepción, la clave padre (business_id,branch_id,id) de diferencias para eventos, la decisión final sobre columnas redundantes, el inventario definitivo de índices hijos y las invariantes agregadas. No se autoriza DDL ni se afirma implementación PostgreSQL.

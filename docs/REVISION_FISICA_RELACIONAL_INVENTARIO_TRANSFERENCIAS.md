@@ -190,3 +190,17 @@ Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API
 Al contrastar esta revisión con el diccionario físico vigente en `main`, se constata que el hallazgo inicial sobre `inventory_movements.source_domain/source_id/source_line_id` quedó resuelto documentalmente: el diccionario actual no define esas columnas y establece FK tipadas por fuente, CHECK según `movement_type`, unicidad parcial por detalle de origen y referencia unidireccional desde el movimiento hacia el detalle. Por tanto, el hallazgo de referencia polimórfica se considera **resuelto en la especificación del diccionario**, no en PostgreSQL.
 
 También se mantiene la eliminación de FK inversas `movement_id/inventory_movement_id` en detalles fuente. Continúan pendientes la aprobación del catálogo completo de fuentes, las tuplas FK definitivas, las restricciones diferibles/trigger necesarias, la granularidad de efectos por etapa y las pruebas de concurrencia/RLS. Esta nota actualiza el estado documental sin borrar el registro histórico del hallazgo.
+
+## 13. Reconciliación con el diccionario físico vigente — lote 3, 18 de diciembre de 2026
+
+Esta sección posterior prevalece sobre cualquier requisito de las secciones anteriores que contradiga el diccionario físico actualizado y la auditoría de cobertura del lote.
+
+1. **Fuentes de movimientos:** la referencia polimórfica `source_domain/source_id/source_line_id` quedó sustituida por columnas FK tipadas y CHECK por `movement_type` en `DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md`. Se conserva la dirección única: el movimiento referencia el detalle fuente; los detalles no guardan FK inversa al movimiento.
+2. **Saldos:** `inventory_balances.last_movement_id` referencia la clave candidata `inventory_movements(business_id,branch_id,product_id,id)`.
+3. **Ajustes:** `inventory_adjustments` declara clave candidata tenant/id/sucursal; `inventory_adjustment_items` conserva `branch_id` snapshot y clave candidata tenant/sucursal/id/producto. La aprobación usa la evidencia común versionada.
+4. **Transferencias:** la cabecera mantiene claves candidatas para origen y destino; despachos y recepciones conservan la sucursal efectiva. Sus detalles contienen transferencia, renglón, producto, unidad y sucursal para las FK exactas hacia movimientos y eventos de costo. Se admiten claves candidatas adicionales para enlazar detalle y ledger, sin reemplazar las claves compuestas de tenant.
+5. **Diferencias:** `stock_transfer_discrepancies` es el hecho inmutable de detección. La resolución ya no actualiza ese hecho: se registra en la nueva entidad `stock_transfer_discrepancy_events`, append-only, con secuencia, idempotencia, actor, compensación y fuentes tipadas. Su estado actual es una proyección derivada.
+6. **Reservas:** la unicidad vigente de `stock_reservation_items` es `(business_id,stock_reservation_id,web_order_item_id)`, no reserva+producto, porque un pedido puede contener varias líneas del mismo producto.
+7. **RLS:** el acceso a transferencias valida cada extremo. Despacho exige alcance de origen; recepción, de destino; la resolución valida el alcance de la sucursal/efecto correspondiente. Los eventos de discrepancia son inmutables.
+
+La auditoría [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md) contiene el cotejo entidad por entidad y las brechas que permanecen abiertas. Esta reconciliación no genera DDL ni afirma que las FK, triggers, políticas RLS o pruebas estén implementados.

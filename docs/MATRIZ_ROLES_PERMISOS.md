@@ -288,7 +288,7 @@ La revocación de dispositivo, la resolución de conflicto comercial y el reinte
 
 La categoría funcional Club de Beneficios se descompone en permisos independientes, asignables por membresía y alcance:
 
-- `club.read`: consultar ficha, saldo y movimientos dentro del alcance autorizado.
+- `club.read`: consultar ficha, saldo e historial de movimientos dentro del alcance autorizado.
 - `club.read_consolidated`: consultar movimientos/saldos consolidados de todas las sucursales autorizadas del comercio.
 - `club.membership.manage`: alta, activación, suspensión, reactivación y baja lógica.
 - `club.program.manage`: configurar y activar/desactivar el programa y sus reglas.

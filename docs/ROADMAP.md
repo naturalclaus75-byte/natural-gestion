@@ -677,3 +677,19 @@ Manifiesto: [Columnas, claves y brechas RLS de siete tablas](MANIFIESTO_COLUMNAS
 - [ ] Cerrar RLS SQL/ACL, construir fixture fiel y ejecutar pruebas PostgreSQL.
 
 Evidencia: [Cotejo residual de FK e índices — siete tablas](COTEJO_FK_INDICES_RESIDUALES_7_TABLAS_2026-12-18.md). El documento no cierra todavía el inventario total de FK ni habilita M06. No se generó DDL ni se ejecutó PostgreSQL.
+
+
+### Fuentes tipadas de inventory_movements y product_cost_events — 18/12/2026
+
+- [x] Contrastar cada `movement_type` con ventas/reversiones, devoluciones de clientes, ajustes, transferencias, producción y compras.
+- [x] Contrastar cada `event_type` con ventas, devoluciones, ajustes, transferencias, regularizaciones de stock negativo, políticas de costo y reversos.
+- [x] Identificar claves compuestas ya publicadas para ajustes, transferencias y reversos de venta.
+- [x] Precisar la FK tenant-safe del dispositivo y distinguirla de la relación de membresía/actor.
+- [x] Separar fuentes cerradas documentalmente de las que requieren claves candidatas, redundancia controlada o trigger diferible.
+- [ ] Formalizar claves candidatas tenant-safe de `sale_items` y `sale_return_receipts`.
+- [ ] Formalizar claves compuestas ledger-safe de `production_consumptions` y `production_outputs`.
+- [ ] Cerrar la ruta de regularización de stock negativo y el alcance por producto/sucursal de `costing_policy_history`.
+- [ ] Resolver cardinalidad por fuente para índices UNIQUE parciales, CHECK/XOR exhaustivos y ON DELETE/UPDATE constraint por constraint.
+- [ ] Cerrar predicados RLS SQL/ACL, fixture fiel y pruebas PostgreSQL reproducibles.
+
+Evidencia: [Registro de fuentes tipadas de los ledgers](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md). Es un cotejo documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

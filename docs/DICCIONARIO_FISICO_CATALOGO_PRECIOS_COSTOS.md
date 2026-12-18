@@ -334,6 +334,7 @@ En `branch_price_history` se agrega `branch_id UUID NOT NULL`.
 Restricciones:
 - FK tenant-safe a versión, producto, presentación y membresía; en historial de sucursal también a sucursal.
 - CHECK de `change_type`; importes no negativos cuando no sean NULL.
+- `currency_code` referencia `currency_definitions(code)`; conserva la moneda del cambio histórico aunque posteriormente cambie la moneda funcional del comercio.
 - No UPDATE/DELETE desde runtime. El cambio de lista registra un evento por precio afectado y el resumen de versión permite identificar productos modificados.
 - La lectura y exportación del historial requieren permiso específico y se auditan.
 - El historial conserva cambios de precio, no sustituye la versión completa de lista.

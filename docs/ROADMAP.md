@@ -486,11 +486,14 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md
 - [x] Incorporar aprobador, fecha y evidencia versionada en devoluciones a proveedor y pagos; distinguir aprobador de ejecutor/confirmador.
 - [x] Precisar la política RLS documental para sucursal receptora, sucursal pagadora, cuenta corriente consolidada, aplicaciones intersucursal, crédito de proveedor y reversión.
 - [x] Documentar la auditoría de cobertura nominal y los contratos relacionales ya definidos.
+- [x] Formalizar ecuaciones de acumulados, locks, conciliación de pagos/reversiones y límite agregado de capitalización en `docs/CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md`.
+- [x] Corregir la ambigüedad que prohibía distribuir un gasto entre varias recepciones por una posible UNIQUE simple sobre `expense_id`; el límite es agregado y transaccional.
 - [ ] Cerrar catálogo de tipos de documento de compra y efecto financiero; decidir si v1 incluye pedido de compra separado.
 - [ ] Cerrar motivos/resoluciones de diferencias y tratamiento de mercadería dañada/rechazada en sucursal.
-- [ ] Aprobar valuación de devoluciones a proveedor y política de gastos capitalizables/prorrateo.
-- [ ] Cerrar constraints agregadas de recepciones, cierres, devoluciones, pagos mixtos, aplicaciones, créditos y reversos.
+- [ ] Aprobar valuación de devoluciones a proveedor, gastos elegibles, momento y método de capitalización/prorrateo.
+- [ ] Definir fuente externa tipada para costos de adquisición cuando no exista `expense_id`; no usar FK polimórfica.
+- [ ] Implementar FK/índices/constraints locales y triggers diferibles o servicios transaccionales con locks para recepciones, cierres, devoluciones, pagos mixtos, aplicaciones, créditos, reversos y asignaciones de costos.
 - [ ] Completar correspondencia de componentes con caja/fondos, índices de soporte y reconstrucción/conciliación de proyecciones.
 - [ ] Ejecutar pruebas de concurrencia, idempotencia, rollback, RLS y permisos consolidados con PostgreSQL real.
 
-Evidencia: [AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md](AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md). Cobertura nominal 18/18; el total global permanece en 202 entidades. El lote queda revisado documentalmente, no habilitado para DDL ni implementación.
+Evidencia: [AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md](AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md) y [CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md](CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md). Cobertura nominal 18/18; el total global permanece en 202 entidades. El lote queda revisado documentalmente, no habilitado para DDL ni implementación.

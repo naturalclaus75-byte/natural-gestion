@@ -139,3 +139,8 @@ Pendiente antes de DDL: cotejo de las FK concretas de ledgers afectados, incorpo
 La aprobación se conserva en las cabeceras `sale_reversals` y `supplier_payment_reversals`; `sale_reversal_items`, `sale_reversal_refund_components` y `supplier_payment_reversal_components` no duplican aprobador ni evidencia: son detalles fuente subordinados al expediente aprobado. La ejecución valida que el hash de cabecera y detalles siga coincidiendo con el payload aprobado, y consume la autorización en la misma transacción que los asientos.
 
 Las FK concretas a inventario, costos, aplicaciones, créditos, caja/fondos y Club quedan en `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13. El total vigente de matriz maestra e inventario RLS es 200 entidades. Siguen pendientes los permisos específicos, evidencia autoritativa de entrega/retirada y DDL/RLS SQL/pruebas; este cierre no implementa funcionalidad.
+
+
+## 8. Permisos de aprobación separados
+
+La cancelación de venta usa `sales.cancel` para solicitar/ejecutar y `sales.cancel.approve` para aprobar cuando la política exige segundo actor. La reversión de pago a proveedor usa `supplier_payments.reverse` para solicitar/ejecutar y `supplier_payments.reverse.approve` para aprobar. Los permisos de aprobación son especiales, delegables solo con autoridad especial explícita, de alcance `branch` y clasificados `second_actor_conditional`; no están en plantillas iniciales. El aprobador debe ser distinto del solicitante y ejecutor. La matriz técnica y de segregación cubre 202 códigos sin faltantes ni duplicados. No se conceden grants por esta actualización.

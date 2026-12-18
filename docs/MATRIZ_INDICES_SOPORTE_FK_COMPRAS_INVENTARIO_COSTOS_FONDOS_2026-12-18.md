@@ -189,7 +189,7 @@ La sección anterior queda precisada por [MANIFIESTO_FK_INDICES_CADENA_RECEPCION
 - inventory_movements UNIQUE (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL.
 - product_cost_events UNIQUE (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL.
 - product_cost_events UNIQUE (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL.
-- product_cost_events UNIQUE (business_id,branch_id,product_id,inventory_movement_id) WHERE inventory_movement_id IS NOT NULL.
+- product_cost_events INDEX (business_id,branch_id,product_id,inventory_movement_id) WHERE inventory_movement_id IS NOT NULL (no único; soporte de FK-PCE-IM).
 
 Cada índice tiene las columnas de su FK en idéntico orden; al ser UNIQUE parcial también impide doble efecto por fuente o doble evento por movimiento. Claves candidatas padre requeridas: purchase_receipt_items(business_id,id) y purchase_return_items(business_id,id). No agregar base_unit_id a product_cost_events: su unidad es la unidad base del producto y se contrasta con detalle y movimiento mediante trigger diferible.
 

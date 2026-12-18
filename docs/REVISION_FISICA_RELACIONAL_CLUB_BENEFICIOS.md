@@ -160,7 +160,7 @@ La reversión de canje usa `redemption_restoration` solo para lote original vige
 - **CL-03:** el teléfono normalizado único debe residir en un campo identificable de membresía o en una proyección controlada; no se puede aplicar UNIQUE parcial a un valor que no existe como columna.
 - **CL-04:** resuelto documentalmente: desglose obligatorio de créditos entre deuda y nuevos lotes, y de reversiones de ventas entre recuperación del lote original y deuda creada. La ecuación de conciliación queda definida en el diccionario.
 - **CL-07:** resuelto documentalmente: representación append-only de consumos, recuperaciones, restauraciones de canje y porciones vencidas no restaurables mediante `record_kind` en `loyalty_lot_consumptions`; la porción no restaurable no tiene asiento positivo de ledger.
-- **CL-05:** contrato funcional de reversión de canje cerrado en `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`; quedan pendientes columnas exactas, CHECK/FK, constraints agregadas, RLS SQL y pruebas.
+- **CL-05:** contrato y representación física de reversión de canje cerrados en `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`, diccionario y matriz relacional: asiento positivo solo por restauración vigente y detalle sin ledger para puntos vencidos. Pendientes: implementación de constraints agregadas, RLS SQL y pruebas PostgreSQL.
 - **CL-06:** consumos, expiraciones y reversiones necesitan claves únicas por fuente y por lote para evitar dobles efectos concurrentes.
 
 ## 7. Casos de aceptación

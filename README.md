@@ -196,7 +196,7 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 
 ### Diseño del constraint trigger diferible — 18/12/2026
 
-- [Diseño del constraint trigger diferible para recepciones, devoluciones, inventario y costos](docs/DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): define cobertura INSERT/UPDATE/DELETE, validación al COMMIT, política de inmutabilidad, serialización mediante locks previos, límites de PostgreSQL, compensaciones y 25 pruebas transaccionales/concurrentes. Es diseño pre-DDL: no hay funciones, triggers ni locks implementados; M06 continúa bloqueado.
+- [Diseño del constraint trigger diferible para recepciones, devoluciones, inventario y costos](docs/DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): define cobertura INSERT/UPDATE/DELETE, validación al COMMIT, política de inmutabilidad, serialización mediante locks previos, límites de PostgreSQL, compensaciones y 32 pruebas transaccionales/concurrentes. Es diseño pre-DDL: no hay funciones, triggers ni locks implementados; M06 continúa bloqueado.
 
 
 ### Cierre de pendientes del trigger — 18/12/2026

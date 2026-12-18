@@ -182,6 +182,9 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 
 ### 3.5 Ventas, clientes, cobros y crédito
 
+**Cierre relacional de primera pasada:** consultar `REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md`. Ese documento especifica claves candidatas y tuplas FK para venta/obligación, cobro/componente, aplicación de cobro, ledger de crédito, devoluciones, promesas y autorizaciones. En particular, las aplicaciones validan comercio, cliente y ambas sucursales; el ledger de crédito conserva un titular y sus fuentes se validan con FK compuestas y CHECK por tipo de evento.
+
+
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
 | clients | comercio | ficha única T |
@@ -218,6 +221,9 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 - Promesa no crea cobro ni reduce deuda; cumplimiento depende de pagos reales aplicados a obligaciones asociadas. UNIQUE parcial para promesa activa.
 
 ### 3.6 Cajas, fondos, arqueos y liquidaciones
+
+**Regla de integración con componentes:** los ledgers de efectivo/fondos contienen la FK fuente hacia el componente financiero. No duplicar la relación con FK inversa en la tabla componente. Cada fuente debe tener unicidad parcial por ledger y una validación transaccional común que impida que el mismo componente produzca ambos efectos. Ver la revisión relacional de ventas y el diccionario físico de cajas.
+
 
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
@@ -347,6 +353,10 @@ Pedido web/WhatsApp no es venta automática. Entrega parcial puede originar su v
 | Puentes vigentes (roles, sucursales, grupos) | revocación lógica y evento histórico |
 
 PK no se actualizan. business_id/branch_id de hechos confirmados son inmutables. No propagar ON UPDATE CASCADE en identificadores de negocio.
+
+## 4.1 Cierre relacional de ventas y cobros
+
+La primera revisión de dominio queda documentada en `REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md`. Sus claves candidatas y FK compuestas complementan las reglas generales de esta matriz. Se debe conservar la distinción entre constraints declarativas (pertenencia tenant/cliente/sucursal) e invariantes agregadas (sumas, sobreaplicación, acumulados de devolución y doble efecto caja/fondos).
 
 ## 5. Invariantes transaccionales y concurrencia
 

@@ -55,7 +55,7 @@ Restricciones:
 | `tax_id` | TEXT | Sí | Identificación fiscal normalizada; unicidad por jurisdicción si se define |
 | `status` | TEXT | No | `active`, `closed` — ciclo de vida administrativo del registro, no estado de suscripción |
 | `timezone` | TEXT | No | Zona IANA válida; no usar offset fijo |
-| `default_currency` | CHAR(3) | No | Código ISO 4217; ARS predeterminado según configuración inicial |
+
 | `locale` | TEXT | No | Locale de presentación |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 | `updated_at` | TIMESTAMPTZ | No | Servidor |
@@ -262,7 +262,7 @@ Orden lógico de onboarding:
 4. Crear `business_memberships` activa del titular.
 5. Crear el alcance `membership_branch_scopes` en `all_branches`.
 6. Provisionar roles plantilla del comercio y sus `role_permissions`.
-7. Registrar titularidad vigente en la entidad de titularidad que se aprobará en la siguiente fase.
+7. Registrar el período inicial de titularidad vigente en `business_ownership_periods`, vinculando usuario y membresía mediante la FK compuesta tenant-safe definida en el diccionario de gobierno.
 8. Confirmar el onboarding como una operación lógica atómica; ante fallo no debe quedar un comercio operativo sin titular ni sucursal principal.
 
 Relaciones:

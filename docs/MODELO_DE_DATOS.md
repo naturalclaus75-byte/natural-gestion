@@ -506,6 +506,8 @@ Para retiro, el pedido identificará la sucursal seleccionada. Para envío, cons
 
 Al aceptar el pedido, el comercio confirma modalidad y condiciones de entrega/retiro. La aceptación no crea por sí sola venta ni cobro. La reserva es opcional y explícita, con vencimiento predeterminado de 48 horas configurable por comercio; la expiración libera cantidades remanentes sin cancelar automáticamente el pedido. Las entregas parciales y su conversión idempotente en ventas independientes se describen en las reglas de pedidos. Esta sección documenta reglas funcionales; no constituye un esquema físico implementado.
 
+La revisión física relacional [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) precisa los contratos tenant-safe y por sucursal para publicaciones, pedidos, propuestas parciales, reservas, entregas, ventas derivadas, cargos de envío, recetas, producción y combos. No agrega entidades: se mantienen las 193 de la matriz maestra. Antes del DDL siguen bloqueados el criterio de asignación del cargo de envío entre entregas parciales y el tratamiento de inventario de los combos. La revisión es documental y no constituye implementación.
+
 ## Importaciones de productos, clientes y proveedores
 
 El sistema deberá admitir procesos de importación desde archivos XLSX y CSV para productos, clientes y proveedores. Cada proceso conservará el comercio propietario, usuario ejecutor, fecha/hora, archivo de origen o su huella de identificación, configuración de mapeo de columnas, estado y resumen de resultados.

@@ -350,7 +350,7 @@ Campos:
 - `created_at TIMESTAMPTZ NOT NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus respectivas FK tipadas; el detalle no guarda FK inversa a los ledgers.
 
 Restricciones y reglas:
-- FK `(business_id,purchase_id,return_id)` a `purchase_returns(business_id,purchase_id,id)`; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a `purchase_receipt_items(business_id,purchase_id,id,purchase_item_id,product_id)`; FK a producto, unidad, movimiento y evento de costo. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.
+- FK `(business_id,purchase_id,return_id)` a `purchase_returns(business_id,purchase_id,id)`; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a `purchase_receipt_items(business_id,purchase_id,id,purchase_item_id,product_id)`; FK a producto y unidad. UNIQUE `(business_id,return_id,id)` soporta además la FK desde `supplier_credit_ledger` que comprueba que el detalle pertenece a la devolución indicada. La FK tipada de movimiento/evento conserva su dirección desde el ledger; la coincidencia de sucursal/producto derivada de la cabecera requiere la solución FK redundante o constraint trigger diferible definida en la auditoría de segundo nivel. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.
 - CHECK `quantity_returned_base > 0`.
 - La cantidad acumulada devuelta desde un detalle de recepción no puede superar su cantidad aceptada menos devoluciones anteriores confirmadas.
 - La cantidad también debe estar disponible físicamente en la sucursal, descontando reservas. Se bloquea la fila de saldo antes de confirmar.
@@ -418,7 +418,7 @@ Restricciones:
 | `correlation_id` | UUID | No | Correlación |
 
 Restricciones:
-- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,payment_number)`; UNIQUE `(business_id,idempotency_key)`.
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,id)` para la FK de componentes; UNIQUE `(business_id,branch_id,payment_number)`; UNIQUE `(business_id,idempotency_key)`.
 - FK compuestas a sucursal, proveedor y membresías.
 - Solo pagos confirmados producen salida de fondos y pueden aplicarse a obligaciones.
 - Un pago puede aplicarse a una o más obligaciones del mismo proveedor y comercio, incluso originadas en sucursales distintas.

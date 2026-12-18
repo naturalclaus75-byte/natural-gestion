@@ -399,3 +399,16 @@ Detalle: `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13 y `docs/
 - [ ] Convertir el modelo documental en DDL, RLS SQL, servicios transaccionales y pruebas PostgreSQL; no iniciar hasta aprobar el diseño técnico y los pendientes de §5 del informe.
 
 Detalle: [Auditoría integral pre-DDL](AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md). Esta etapa fue documental; no hay migraciones ni backend implementados.
+
+## Plan de generación de migraciones PostgreSQL — 18 de diciembre de 2026
+
+- [x] Definir estrategia de migraciones versionadas, checksum, lock de despliegue, inmutabilidad y manifiesto de trazabilidad.
+- [x] Definir principios de tenant safety, separación de privilegios, RLS fail-closed, append-only, atomicidad e idempotencia.
+- [x] Ordenar los dominios por dependencias en lotes M00–M15, incluyendo identidad, permisos, catálogo, inventario, compras, ventas, caja/fondos, reversos, Club, pedidos, archivos, auditoría, SaaS y sincronización.
+- [x] Establecer controles estructurales, de seguridad, concurrencia, recuperación y pruebas mínimas por lote.
+- [x] Identificar bloqueantes previos al primer DDL: alcance v1, umbrales, permisos parametrizados de informes, proveedor de identidad, cadenas documentales, transferencias caja/fondos, invariantes agregadas del Club e inventario, decisiones SaaS/infraestructura, RLS ejecutable y cierre columna por columna.
+- [ ] Cerrar o diferir formalmente los bloqueantes, aprobar alcance v1 y aprobar entorno PostgreSQL, esquemas, roles y extensiones.
+- [ ] Crear rama de trabajo y Pull Request para el esqueleto de migraciones y entorno de pruebas.
+- [ ] Implementar y validar cada lote con pruebas de instalación limpia, actualización, aislamiento, concurrencia, idempotencia, rollback y recuperación.
+
+Detalle: [Plan de generación de migraciones PostgreSQL](PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md). El plan está documentado; **no se generaron migraciones SQL ni se crearon tablas**. NaturalGestion continúa en Etapa 2 hasta cerrar los bloqueantes y aprobar el inicio de DDL.

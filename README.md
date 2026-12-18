@@ -120,3 +120,12 @@ Consultar:
 - [Conciliación física del catálogo de permisos y rol reservado](docs/CONCILIACION_FISICA_CATALOGO_PERMISOS.md)
 
 La conciliación evita duplicar columnas existentes, distingue sensibilidad de datos y clasificación especial, separa estructuralmente permisos de plataforma de los roles tenant y define la protección documental de `titular_operativo`. La política de segregación versionada, los permisos parametrizados de informes y el DDL/RLS ejecutable siguen pendientes.
+
+
+### Gobierno técnico de permisos
+
+- [Catálogo atómico de permisos](docs/CATALOGO_ATOMICO_PERMISOS.md)
+- [Matriz técnica de clasificación de permisos](docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md)
+- [Conciliación física del catálogo de permisos y rol reservado](docs/CONCILIACION_FISICA_CATALOGO_PERMISOS.md)
+
+La conciliación evita duplicar columnas existentes, distingue sensibilidad de datos y clasificación especial, separa estructuralmente permisos de plataforma de los roles tenant y define la protección documental de `titular_operativo`. La política de segregación versionada, los permisos parametrizados de informes y el DDL/RLS ejecutable siguen pendientes.

@@ -91,6 +91,7 @@ Tipos: opening_float, customer_collection, supplier_payment, expense_payment, ma
 
 Reglas:
 - amount > 0; direction debe ser coherente con tipo.
+- CHECK por `movement_type` exige la fuente tipada correspondiente; fuentes mutuamente excluyentes. UNIQUE parcial por fuente y etapa impide doble contabilización. Transferencias parciales se identifican por evento/etapa, no solo por cabecera.
 - Cada componente de cobro/pago en efectivo genera exactamente un movimiento. No se genera otro movimiento por la cabecera del documento.
 - La referencia canónica es unidireccional: `cash_movements` referencia al componente fuente (`payment_component_id`, `supplier_payment_component_id` o `expense_payment_component_id`). Los componentes no almacenan una FK inversa al movimiento.
 - FK fuente única: un componente no puede crear dos movimientos para el mismo efecto.
@@ -227,6 +228,7 @@ Campos: id, business_id, source_fund_account_id, destination_fund_account_id, so
 Reglas:
 - Origen y destino son cuentas distintas del mismo comercio y moneda funcional.
 - Transferencia propia no es ingreso ni gasto.
+- UNIQUE parcial por `(business_id,fund_transfer_id,direction)` permite un débito y un crédito, pero impide duplicar el mismo lado.
 - Genera movimientos vinculados de débito y crédito; comisión se registra separadamente.
 - Si transferencia externa está pendiente, no se muestra como acreditada en destino.
 - Confirmación exige referencia/evidencia según política.
@@ -246,6 +248,8 @@ Reglas:
 - No se registra ingreso/retiro manual por el mismo depósito/retiro.
 - Importe confirmado no supera el despachado pendiente.
 - No altera ventas, cobros, pagos ni gastos.
+- CHECK exige `cash_register_id`, `cash_session_id` y `fund_account_id` válidos para la sucursal/comercio; caja/sesión son NULL juntas o NOT NULL juntas. La dirección define qué extremo es origen/destino; la sesión debe corresponder a la caja y sucursal.
+- Cada etapa genera como máximo un movimiento por ledger y tipo; si se habilitan recepciones parciales se requiere detalle/evento tipado antes del DDL.
 
 ## 15. Medios de pago — payment_methods y branch_payment_methods
 

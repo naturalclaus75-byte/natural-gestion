@@ -756,3 +756,14 @@ La sección 20 de `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` y la sección 10 de `R
 Índices mínimos y no redundantes: membresía por comercio/cliente y teléfono activo; ledger por comercio/membresía/fecha y referencias de origen; lotes por comercio/membresía/vencimiento/fecha/id para FEFO; consumos por lote, asiento, consumo revertido y membresía/fecha; canjes por sucursal/estado/fecha y socio/fecha; eventos por canje/fecha; recompensas por estado/vigencia; runs por estado/heartbeat y corte. Cada FK hija debe tener índice de soporte; si un índice existente cubre el prefijo, no se crea otro equivalente.
 
 No se agregan entidades. Las restricciones de sumas y límites acumulados se implementan con locks y validación transaccional/constraint trigger diferible o procedimiento equivalente; no se simulan como CHECK por fila.
+
+
+## Contrato de acumulación Club y snapshot de devolución — 18-12-2026
+
+- `sale_items.taxable_base` es la base por renglón elegible: neta de descuentos de línea y descuento general asignado, antes de impuestos.
+- `sale_return_items.eligible_base_reversed NUMERIC(24,6) NOT NULL DEFAULT 0` conserva la porción de esa base revertida; FK a renglón original y restricción agregada garantizan que no supere la base elegible vendida.
+- Un asiento `sale_earn` por venta/membresía, con `source_sale_id`, `source_sale_item_id NULL`, snapshot de base y regla; unicidad parcial por venta y tipo.
+- Cada `sale_return_reversal` referencia el asiento original y el renglón de devolución, conserva `eligible_base_snapshot` devuelta y tiene unicidad idempotente por efecto/renglón.
+- La cantidad de puntos revertidos se calcula por diferencia del objetivo acumulado `ROUND_HALF_UP(puntos_originales × base_elegible_devuelta_acumulada / base_elegible_original)`; el total nunca excede puntos originales.
+- Aplicaciones de cobro/crédito, anticipos, pagos parciales y medios mixtos no generan ledger Club. La confirmación de venta es el único evento de acumulación.
+- Locks del asiento original y de los renglones fuente serializan devoluciones concurrentes; el cálculo acumulado y el ledger se confirman atómicamente.

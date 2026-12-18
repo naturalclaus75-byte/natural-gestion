@@ -353,7 +353,7 @@ Detalle: `docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`. La especifica
 - [x] Reutilizar expedientes existentes y evitar tabla universal polimórfica; separar aprobador de ejecutor/confirmador.
 - [x] Definir los anclajes tipados de cancelación integral de venta confirmada y reversión total/parcial de pago a proveedor; ocho entidades documentadas, sin DDL.
 - [x] Cotejar FK concretas de inventario, costos, cobros/créditos, pagos/aplicaciones de proveedor, caja/fondos y Club; incorporar dos detalles fuente tipados para renglones y reintegros.
-- [ ] Incorporar permisos específicos al catálogo/clasificación y cerrar evidencia autoritativa de entrega/retirada antes del DDL.
+- [x] Incorporar permisos específicos al catálogo/clasificación (202 códigos conciliados) y cerrar evidencia autoritativa de entrega/retirada antes del DDL.
 - [ ] Cotejar nombres/claves definitivas de report_exports, notification_deliveries, restauraciones e import jobs; cerrar constraints/FK/índices/RLS y pruebas.
 Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md` y `docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`. Sigue pendiente DDL e implementación.
 
@@ -364,7 +364,7 @@ Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md` y `docs/CONTRATOS
 - [x] Especificar compensación de inventario/costo, obligaciones, aplicaciones, créditos, caja/fondos y Club; aprobación, hash, consumo, idempotencia, índices y RLS.
 - [x] Conciliar matriz maestra e inventario físico: 201 entidades.
 - [x] Cotejar FK exactas con los ledgers de inventario, costo, cobros/créditos, pagos/proveedor, caja/fondos y Club; incorporar detalles fuente para los movimientos por renglón y reintegros.
-- [ ] Incorporar permisos específicos al catálogo y clasificación; cerrar evidencia autoritativa de entrega/retirada de ventas.
+- [x] Incorporar permisos específicos al catálogo y clasificación (202 códigos); cerrar evidencia autoritativa de entrega/retirada de ventas.
 - [ ] Completar DDL, RLS ejecutable, servicios transaccionales y pruebas de concurrencia/rollback.
 
 Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md). Especificación documental; no hay tablas ni funciones implementadas.
@@ -382,7 +382,7 @@ Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVE
 - [x] Incorporar `sales.cancel.approve` y `supplier_payments.reverse.approve` al catálogo y clasificación de segregación; 202 códigos, sin asignarlos por defecto a plantillas.
 - [x] Cerrar evidencia autoritativa de entrega/retirada de ventas y su relación tipada con los documentos.
 - [ ] Completar pruebas de integridad y estados de cumplimiento, incluidas entregas parciales y ventas directas sin evidencia.
-- [ ] Definir evidencia autoritativa de entrega/retirada y sus relaciones con ventas antes de permitir cancelación física.
+- [x] Definir evidencia autoritativa de entrega/retirada y sus relaciones con ventas antes de permitir cancelación física.
 - [ ] Generar DDL, RLS SQL, servicios transaccionales y pruebas PostgreSQL después de cerrar los bloqueantes.
 
 Detalle: `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13 y `docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md` §7. Avance documental, no implementación.

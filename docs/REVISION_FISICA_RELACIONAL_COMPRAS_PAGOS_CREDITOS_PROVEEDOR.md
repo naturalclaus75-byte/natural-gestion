@@ -55,7 +55,7 @@ Las claves con `branch_id` nullable requieren diseño específico: una FK compue
 ### 3.2 Recepciones y diferencias
 
 Una recepción puede ejecutarse en sucursal distinta de la sucursal asignada a la compra, siempre dentro del mismo comercio y con permiso para esa sucursal. Por ello:
-- `purchase_receipts(business_id,purchase_id)` → compra.
+- `purchase_receipts(business_id,purchase_id)` → compra; clave candidata `(business_id,purchase_id,id)` para sus detalles.
 - `purchase_receipts(business_id,branch_id)` → sucursal receptora.
 - El detalle debe demostrar que su `purchase_item_id` pertenece a la misma compra de su `receipt_id`, y que `product_id` coincide con el producto del renglón. El detalle actual no contiene `purchase_id`; se recomienda añadir `purchase_id UUID NOT NULL` como columna redundante de integridad, con FK compuestas a recepción y renglón. Alternativamente, constraint trigger diferible. No dejarlo solo a la API.
 - `accepted_movement_id` y `cost_event_id` deben ser ambos NULL en borrador/no aceptado y ambos NOT NULL al confirmar cantidad aceptada positiva. Cada detalle aceptado debe tener exactamente un movimiento de inventario y evento de costo correlacionado.
@@ -65,7 +65,7 @@ Una recepción puede ejecutarse en sucursal distinta de la sucursal asignada a l
 ### 3.3 Devolución a proveedor
 
 - `purchase_returns(business_id,branch_id)` → sucursal desde la que se entrega la mercadería.
-- `purchase_returns(business_id,purchase_id,supplier_id)` → compra y proveedor coincidentes. FK separadas a compra y proveedor no garantizan que sean el mismo proveedor.
+- `purchase_returns(business_id,supplier_id,purchase_id)` → `purchases(business_id,supplier_id,id)`; proveedor y compra coinciden. FK separadas a compra y proveedor no garantizan que sean el mismo proveedor.
 - El detalle debe referenciar un renglón físico de recepción aceptada y el renglón de compra que le dio origen. La cadena debe demostrar que la recepción pertenece a la compra de la devolución, y que producto/proveedor coinciden.
 - La sucursal de devolución puede diferir de la sucursal de compra/recepción si la mercadería fue trasladada; el movimiento de salida debe validar saldo físico disponible en la sucursal de despacho.
 - La suma devuelta por detalle de recepción no supera lo aceptado, menos devoluciones previas netas de reversos. Requiere bloqueo por detalle y producto/sucursal.
@@ -73,7 +73,7 @@ Una recepción puede ejecutarse en sucursal distinta de la sucursal asignada a l
 
 ### 3.4 Obligaciones y pagos
 
-- `payables(business_id,origin_branch_id,purchase_id,supplier_id)` → misma compra, sucursal original y proveedor. Solo si compra tiene efecto financiero.
+- `payables(business_id,origin_branch_id,supplier_id,purchase_id)` → `purchases(business_id,branch_id,supplier_id,id)`; misma compra, sucursal original y proveedor. Solo si compra tiene efecto financiero.
 - `supplier_payments(business_id,branch_id,supplier_id)` → proveedor y sucursal pagadora.
 - Una obligación por compra: UNIQUE `(business_id,purchase_id)`; el documento no financiero no crea obligación.
 - El pago puede aplicarse a obligaciones del mismo proveedor en distintas sucursales; conservar sucursal pagadora y sucursal de origen de cada obligación.

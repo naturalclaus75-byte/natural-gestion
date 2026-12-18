@@ -294,40 +294,46 @@ Esta sección concreta las claves y relaciones que deberán materializarse en el
 
 ### 19.2 Campos de relación y fuentes tipadas
 
-- `loyalty_memberships`: `business_id`, `client_id`, `identifier_normalized`, `status`; FK `(business_id,client_id)` a clients. La identificación normalizada corresponde al teléfono del cliente y se actualiza transaccionalmente al corregirlo.
-- `loyalty_point_ledger`: `business_id`, `membership_id`, `client_id`, `branch_id NULL`, `entry_type`, `points_delta BIGINT`, `occurred_at`, `recorded_at`, `created_by_membership_id`, `reason`, `idempotency_key`, `correlation_id`, snapshot de regla y estas referencias tipadas opcionales: `source_sale_id`, `source_sale_item_id`, `source_sale_return_id`, `source_sale_return_item_id`, `source_redemption_id`, `source_expiration_run_id`, `source_point_lot_id`, `reversal_of_ledger_entry_id`.
-- CHECK por `entry_type` permite solo la combinación de fuentes correspondiente. No usar `source_type/source_id` polimórfico. Las FK internas incluyen `business_id` y, cuando corresponda, `membership_id/client_id`.
-- `loyalty_point_lots`: `business_id`, `membership_id`, `client_id`, `source_ledger_entry_id`, `points_original`, `credited_at`, `expires_at`, `expiry_months_snapshot`, `rule_version_snapshot`. FK al asiento de acreditación del mismo socio; un asiento no crea dos lotes duplicados.
-- `loyalty_lot_consumptions`: `business_id`, `membership_id`, `client_id`, `point_lot_id`, `ledger_entry_id`, `points_consumed`, `consumed_at`. FK compuestas aseguran que lote y asiento pertenecen al mismo socio; UNIQUE por asiento/lote.
-- `loyalty_redemptions`: `business_id`, `branch_id`, `membership_id`, `client_id`, `reward_id NULL`, `points_required`, `status`, `idempotency_key`, actor y timestamps. FK a sucursal, socio, cliente y recompensa del mismo comercio.
-- `loyalty_redemption_events`: FK a canje y actor del mismo comercio; append-only.
+- `loyalty_memberships`: `business_id`, `client_id`, `identifier_normalized`, `status`; FK `(business_id,client_id)` a clients.
+- `loyalty_point_ledger`: `business_id`, `membership_id`, `client_id`, `branch_id NULL`, `entry_type`, `points_delta BIGINT`, `points_applied_to_debt BIGINT NOT NULL DEFAULT 0`, `points_allocated_to_new_lots BIGINT NOT NULL DEFAULT 0`, `points_recovered_from_lots BIGINT NOT NULL DEFAULT 0`, `points_debt_created BIGINT NOT NULL DEFAULT 0`, `points_restored_to_existing_lots BIGINT NOT NULL DEFAULT 0`, `occurred_at`, `recorded_at`, actor, `reason`, `idempotency_key`, `correlation_id`, snapshot de regla y referencias tipadas opcionales: `source_sale_id`, `source_sale_item_id`, `source_sale_return_id`, `source_sale_return_item_id`, `source_redemption_id`, `source_expiration_run_id`, `source_point_lot_id`, `reversal_of_ledger_entry_id`.
+- `reversal_of_ledger_entry_id` referencia un asiento anterior del mismo comercio y membresía; no se permite revertir una reversión. En `redemption_reversal`, `source_redemption_id` coincide con el canje del débito original.
+- `loyalty_point_lots`: `business_id`, `membership_id`, `client_id`, `source_ledger_entry_id`, `points_original`, `credited_at`, `expires_at`, `expiry_months_snapshot`, `rule_version_snapshot`. Solo se crea cuando `points_allocated_to_new_lots > 0`; `points_original` coincide exactamente con ese valor.
+- `loyalty_lot_consumptions`: `business_id`, `membership_id`, `client_id`, `point_lot_id`, `ledger_entry_id NULL` solo para porción no restaurable, `redemption_event_id NULL`, `record_kind`, `reverses_consumption_id NULL`, `points_consumed BIGINT`, `reason_code NULL`, `occurred_at`, `recorded_at`. `record_kind`: `redemption_consumption`, `return_recovery`, `redemption_restoration` o `redemption_nonrestorable`. La magnitud siempre es positiva. Las filas de restauración/no restaurable referencian el consumo original y el mismo lote. `redemption_nonrestorable` no tiene asiento de ledger, pero referencia el evento de reversión.
+- `loyalty_redemptions`: `business_id`, `branch_id`, `membership_id`, `client_id`, `reward_id NULL`, `points_required`, `status`, `idempotency_key`, actor y timestamps. Una sola cabecera por canje; la reversión se representa en eventos, no mediante otra cabecera.
+- `loyalty_redemption_events`: `business_id`, `redemption_id`, `event_type`, `reversal_of_event_id NULL`, `benefit_quantity_affected`, `points_affected`, `points_restored`, `points_not_restored`, `reason_code`, `reason`, `idempotency_key`, `created_by_membership_id`, `authorized_by_membership_id NULL`, `occurred_at`, `recorded_at`.
 - `loyalty_point_expiration_runs`: `business_id`, ventana/corte, cursor, estado, idempotencia y resultado. Los asientos de expiración apuntan al run y lote correspondientes.
 - `loyalty_program_events` y `loyalty_membership_events`: FK al programa/membresía del mismo comercio, actor, evento, snapshots, fecha servidor e idempotencia.
 
 ### 19.3 Constraints de consistencia
 
-- `loyalty_memberships(business_id,client_id)` UNIQUE; identificador normalizado único solo para socios activos.
-- Ledger: puntos enteros, no cero; CHECK de signo y tipo de movimiento; UNIQUE idempotency key por comercio.
-- Lote: puntos originales positivos; vencimiento posterior a acreditación; fecha y regla snapshot inmutables.
-- Consumo: puntos positivos; un asiento de canje no consume dos veces el mismo lote.
-- Canje: puntos requeridos positivos; un solo débito y una sola confirmación efectiva por idempotency key.
+- Todas las cantidades son `BIGINT`; `points_delta <> 0`; componentes de desglose no negativos.
+- `sale_earn`, `manual_earn`, `manual_adjustment_credit`: `points_delta = points_applied_to_debt + points_allocated_to_new_lots`; los otros componentes son cero.
+- `sale_return_reversal`, `manual_adjustment_debit`: `-points_delta = points_recovered_from_lots + points_debt_created`; aplicación a deuda, lote nuevo y restauración son cero.
+- `redemption_reversal`: `points_delta = points_restored_to_existing_lots`; todos los otros componentes son cero. No crea lote ni compensa deuda.
+- `redemption_debit`: `points_delta < 0`; suma de filas `redemption_consumption` asociadas coincide con `-points_delta`.
+- `expiration_debit`: `points_delta < 0`; referencia lote y proceso; el débito no supera el remanente positivo.
+- Lote: `points_original > 0); vencimiento posterior a acreditación; fuente debe ser asiento positivo ordinario con `points_allocated_to_new_lots = points_original); UNIQUE por asiento fuente.
+- Consumo: `points_consumed > 0). `redemption_consumption` exige asiento `redemption_debit`; `return_recovery` exige `sale_return_reversal` o `manual_adjustment_debit`; `redemption_restoration` exige `redemption_reversal`, evento y consumo original; `redemption_nonrestorable` exige evento, consumo original, `reason_code='original_lot_expired'` y `ledger_entry_id IS NULL`.
+- En restauración/no restaurable, consumo original y fila compensatoria pertenecen al mismo lote, comercio y membresía. La suma de ambas porciones no supera el consumo original.
+- Canje: puntos requeridos positivos; un solo débito de confirmación e idempotencia única por comercio.
 - Expiración: un lote no se expira dos veces; el débito no supera remanente positivo.
-- Reversión: referencia asiento original del mismo comercio/socio; no se revierte una reversión ni se supera el importe de puntos original.
-- Las sumas de consumos, expiraciones y reversiones son invariantes agregadas, verificadas bajo lock de socio/lotes.
-- El saldo no es una columna editable. Si se materializa, debe reconstruirse y conciliarse con ledger/lotes/consumos.
+- FK compuestas son tenant/socio-safe; no usar `source_type/source_id` polimórfico.
 
-### 19.4 Acreditación con saldo negativo
+### 19.4 Conciliación de saldo, deuda y vencimientos
 
-La transacción de acreditación bloquea la membresía/saldo lógico del socio y serializa toda otra operación de puntos de esa membresía. Para cada asiento positivo ordinario (`sale_earn`, `manual_earn` o `manual_adjustment_credit`) se registran en el mismo renglón:
+- Deuda pendiente = `SUM(points_debt_created) - SUM(points_applied_to_debt)` por comercio/membresía; nunca puede ser negativa.
+- Disponibilidad contable de lote = `points_original - redemption_consumption - return_recovery - expiration_debit + redemption_restoration`.
+- Puntos disponibles para canje suman solo saldos positivos de lotes cuya vigencia no terminó. Las filas `redemption_nonrestorable` no modifican disponibilidad.
+- Saldo neto = puntos disponibles menos deuda pendiente. Para conciliarlo con `SUM(points_delta)`, se descuenta la expiración efectiva aún no contabilizada por el worker: `SUM(points_delta) - expiración_pendiente_no_contabilizada = puntos_disponibles - deuda_pendiente`. Cuando se registra `expiration_debit`, esa expiración pendiente pasa a cero y no se descuenta dos veces.
+- La acreditación ordinaria positiva compensa deuda primero y solo el excedente crea lote. La reversión de canje solo restaura el lote original vigente; no crea lote nuevo.
+- El saldo y la deuda no son columnas editables. Toda proyección debe ser reconstruible desde ledger, lotes, consumos y expiraciones.
 
-- `points_delta > 0`: total de puntos de la acreditación.
-- `points_applied_to_debt`: porción aplicada a cancelar deuda previa.
-- `points_allocated_to_new_lots`: excedente que genera un lote.
+### 19.5 Reglas de reversión de canje y devolución
 
-Debe cumplirse `points_delta = points_applied_to_debt + points_allocated_to_new_lots`. El primer componente reduce la deuda y no crea lote; el segundo crea exactamente un lote en la misma transacción, con `points_original = points_allocated_to_new_lots` y vencimiento calculado según la regla snapshot vigente. Si el excedente es cero, no se crea lote. No se admite saldo de deuda negativo ni asignación superior a la deuda pendiente al tomar el lock.
+La reversión de canje se rige por `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`: `redemption_restoration` crea asiento positivo solo por puntos restaurados al lote original vigente. Si el lote venció, se registra `redemption_nonrestorable` en evento/detalle, sin asiento positivo de ledger.
 
-La reversión de una acreditación por devolución/anulación registra un asiento negativo `sale_return_reversal` o `manual_adjustment_debit`. Se recupera primero disponibilidad del lote original asociado, registrando filas `record_kind=return_recovery`; el remanente que ya no está disponible se registra como `points_debt_created`. Debe cumplirse `-points_delta = points_recovered_from_lots + points_debt_created`. La devolución comercial no se bloquea. Si parte de la acreditación original se aplicó a deuda y por ello nunca creó lote, esa parte también integra `points_debt_created` al revertirse; no se inventa un lote ni se consume un lote posterior.
+La reversión de acreditación por devolución crea débito por el total de puntos que se revierten. Primero retira disponibilidad del lote original mediante `return_recovery`; el remanente crea deuda mediante `points_debt_created`. No se usan lotes posteriores. La devolución monetaria permanece separada.
 
-### 19.5 Pendiente específico de reversión de canje
+### 19.6 Integridad agregada y concurrencia
 
-El diccionario sigue necesitando decisión funcional sobre cómo restaurar consumos a los lotes originales cuando se revierte un canje y qué hacer si esos lotes vencieron entretanto. No se modifica el vencimiento original ni se reactiva silenciosamente un lote vencido. Este punto permanece bloqueante para el DDL de canjes/reversiones.
+Las sumas por lote, consumo original, evento de reversión y deuda no se garantizan con CHECK por fila. Cada operación bloquea membresía y lotes/consumos afectados en orden determinista, calcula remanentes y registra asientos y filas en una única transacción. Se requiere constraint trigger diferible o procedimiento transaccional equivalente para impedir asignación superior a deuda, consumo/recuperación/expiración/restauración excesivos, doble reversión y divergencia de conciliación. Idempotencia y rollback integral son obligatorios.

@@ -169,7 +169,7 @@ No se almacenan secretos ni copias completas de datos comerciales. El evento ref
 
 ## 10. Pendientes explícitos antes del DDL
 
-1. Validar el inventario final de operaciones/permiso que requiere cada clase de control, conciliándolo fila por fila con los 200 códigos.
+1. [x] Conciliar los 200 códigos con su clase mínima en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Esta asignación es documental; falta validar las reglas concretas por dominio y sus disparadores.
 2. Definir umbrales iniciales por operación, moneda y unidad con criterios comerciales aprobados; no inventar valores.
 3. Cerrar el contrato de aprobaciones persistidas por cada dominio y sus FK concretas, sin referencias polimórficas sin integridad.
 4. Definir si las aprobaciones de configuración de políticas tendrán segundo autorizador obligatorio en todos los comercios o excepción formal para comercios unipersonales.
@@ -177,3 +177,5 @@ No se almacenan secretos ni copias completas de datos comerciales. El evento ref
 6. Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, no autoaprobación, no debilitamiento y revocación concurrente.
 
 **Límite:** esta entrega no crea tablas, SQL, triggers, políticas RLS, endpoints ni motor de aprobación. Es una especificación para revisión física y aprobación antes de implementar.
+
+La asignación explícita de clase mínima a cada permiso se encuentra en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Las clases `second_actor_always` y `two_approvers` permanecen disponibles, pero no se asignan a códigos actuales sin fundamento funcional que justifique imponerlas universalmente.

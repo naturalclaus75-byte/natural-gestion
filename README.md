@@ -60,6 +60,7 @@ Consultar:
 - [Relevamiento funcional y técnico de referencia](docs/RELEVAMIENTO_FUNCIONAL.md)
 - [Modelo de datos multiempresa y multisucursal](docs/MODELO_DE_DATOS.md)
 - [Matriz maestra de entidades, relaciones e invariantes PostgreSQL](docs/MATRIZ_ENTIDADES_POSTGRESQL.md)
+- [Matriz integral de relaciones, claves foráneas y restricciones](docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md)
 - [Diccionario físico de catálogo, precios y costos](docs/DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md)
 - [Diccionario físico de inventario y movimientos de stock](docs/DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md)
 - [Diccionario físico de compras, proveedores y recepciones](docs/DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md)

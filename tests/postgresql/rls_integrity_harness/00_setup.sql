@@ -44,6 +44,10 @@ CREATE POLICY products_runtime_guard ON ng_rls_harness.products
   AS RESTRICTIVE FOR ALL TO ng_rls_harness_runtime
   USING (business_id = NULLIF(pg_catalog.current_setting('ng_test.business_id', true),'')::uuid)
   WITH CHECK (business_id = NULLIF(pg_catalog.current_setting('ng_test.business_id', true),'')::uuid);
+CREATE POLICY products_runtime_update_allow ON ng_rls_harness.products
+  AS PERMISSIVE FOR UPDATE TO ng_rls_harness_runtime
+  USING (business_id = NULLIF(pg_catalog.current_setting('ng_test.business_id', true),'')::uuid)
+  WITH CHECK (business_id = NULLIF(pg_catalog.current_setting('ng_test.business_id', true),'')::uuid);
 
 CREATE POLICY history_runtime_branch_allow ON ng_rls_harness.inventory_history
   AS PERMISSIVE FOR SELECT TO ng_rls_harness_runtime

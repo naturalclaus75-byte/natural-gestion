@@ -123,3 +123,5 @@ La definición documental y la asignación de clase mínima a los 200 permisos e
 
 
 La asignación de clase mínima para cada código está documentada en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md).
+
+La clase mínima por permiso y su activación concreta se documentan en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md) y [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Los umbrales comerciales y el cotejo final de campos de aprobación permanecen pendientes.

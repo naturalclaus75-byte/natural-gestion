@@ -409,3 +409,22 @@ La revisión [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION
 **Regla de ciclo de vida:** se mantiene una sola fila business_memberships por comercio/usuario; el reingreso después de revocación requiere transición auditada y revisión desde cero de roles y alcance. No se crean filas duplicadas que contradigan UNIQUE (business_id,user_id).
 
 **Estado:** especificación complementaria. No se implementaron tablas, autenticación, sesiones, invitaciones, recuperación ni RLS.
+
+
+## 13. Metadatos globales y restricciones de `permissions`
+
+El catálogo `permissions` es global (G), con `UNIQUE(code)`; `role_permissions` es tenant-scoped y referencia `permissions(id)`. La matriz [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md) define la clasificación normativa de cada código.
+
+Antes del DDL, la definición física de `permissions` debe incluir o referenciar los metadatos `is_special`, `is_delegable`, `scope_type` y `segregation_policy`, además de descripción/estado y timestamps según el patrón global. No se debe crear una segunda entidad de permisos por comercio.
+
+Restricciones obligatorias:
+
+- Solo migraciones/proceso de plataforma pueden crear, modificar o desactivar códigos del catálogo global.
+- `role_permissions` solo puede vincular permisos activos habilitados para roles comerciales; `scope_type='platform'` debe quedar excluido por constraint/trigger y por el servicio.
+- `is_delegable=false` bloquea concesión mediante roles tenant personalizados y ordinarios.
+- La única excepción de sistema es la proyección controlada del conjunto comercial del titular en `titular_operativo`; no puede configurarse por usuario tenant ni incluir `platform.*` o permisos `security.*`.
+- La autoridad del Propietario sobre gobierno de seguridad se deriva de `business_ownership_periods` y se valida por el servicio de seguridad, no por permisos comerciales insertados en `role_permissions`.
+- La sucursal no se almacena como concesión del rol: se valida contra `membership_branch_scopes` y `membership_branches`.
+- Los permisos `self` requieren predicado de propiedad del sujeto autenticado; los `contextual` resuelven recurso/código y permisos subyacentes del lado servidor.
+
+No se agrega entidad. Los tipos exactos, constraints y FK deben conciliarse con el diccionario completo antes de escribir DDL.

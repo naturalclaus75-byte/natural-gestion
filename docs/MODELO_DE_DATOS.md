@@ -3,6 +3,8 @@
 **Estado:** propuesta de diseño para revisión; no es todavía un esquema SQL ejecutable.  
 **Alcance obligatorio desde la primera versión:** multiempresa y multisucursal.
 
+La especificación de relaciones tenant-safe, claves foráneas, restricciones y concurrencia se complementa con [MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md](MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md).
+
 ## 1. Decisiones estructurales
 
 1. Un **comercio** es el tenant y propietario lógico de sus datos, suscripción, usuarios, catálogo y sucursales.

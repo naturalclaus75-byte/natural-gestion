@@ -286,3 +286,21 @@ No se afirma que estos campos ya existan. Antes del DDL se debe comparar esta pr
 7. Implementar evaluación y delegación transaccional; probar no escalamiento, autoelevación, roles múltiples, sucursales, revocación concurrente y rollback.
 
 **Estado final de esta matriz:** clasificación documental propuesta y exhaustiva para los códigos concretos del catálogo. No es seed SQL, DDL, grants, RLS ejecutable ni autorización desplegada.
+
+
+## 7. Conciliación con el modelo físico existente
+
+El modelo ya define `permissions` como catálogo global con `UNIQUE(code)`, mientras que `roles` y `role_permissions` son tenant-scoped. Por tanto, los flags y el ámbito de esta matriz son metadatos globales de cada código; no crean una concesión global a usuarios.
+
+Reglas de integridad que deben materializarse antes de DDL:
+
+1. `permissions` conserva una identidad global por código. La escritura del catálogo corresponde a migraciones/proceso de plataforma, no a usuarios tenant.
+2. `role_permissions` puede asociar únicamente permisos activos que sean asignables a roles comerciales. Un permiso con `scope_type='platform'` queda excluido por constraint y validación de servicio.
+3. Un permiso con `is_delegable=false` no puede ser agregado a un rol personalizado ni a un rol comercial ordinario mediante la API de delegación.
+4. La única excepción de sistema prevista es la proyección de capacidades comerciales del titular en el rol reservado `titular_operativo`. Su composición la controla una migración/servicio de sistema, nunca un actor tenant. No habilita `platform.*` ni convierte permisos `security.*` en permisos operativos del rol.
+5. La autoridad de gobierno del Propietario se deriva de `business_ownership_periods` y se valida como condición independiente en los servicios de seguridad. No debe simularse agregando permisos `security.*` al rol comercial.
+6. La asignación de un permiso `branch` a un rol no define sucursales. La membresía debe conservar su alcance independiente y cada operación valida la sucursal objetivo.
+7. `contextual` no autoriza alcance libre: el recurso y su código/tipo deben resolverse a partir de datos confiables del servidor.
+8. El catálogo puede incluir códigos de plataforma en el registro global si se mantiene separación lógica estricta; alternativamente puede existir un catálogo de plataforma separado. En cualquiera de las opciones, es obligatorio impedir toda FK/asociación desde `role_permissions` tenant a un permiso de plataforma.
+
+La matriz técnica propone los metadatos `is_special`, `is_delegable`, `scope_type` y `segregation_policy`. Antes del DDL debe cotejarse si alguno ya existe en el diccionario; no se agregará una entidad para alojar estos atributos.

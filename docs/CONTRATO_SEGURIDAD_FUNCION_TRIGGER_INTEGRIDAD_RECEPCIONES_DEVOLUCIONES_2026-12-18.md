@@ -32,11 +32,11 @@ Nombre lógico propuesto: `ng_integrity_validator`. El nombre físico definitivo
 
 Requisitos obligatorios:
 - `NOLOGIN`, sin contraseña ni credenciales de conexión.
-- No `SUPERUSER), no `BYPASSRLS), no propietario de ninguna tabla protegida.
+- No `SUPERUSER`, no `BYPASSRLS`, no propietario de ninguna tabla protegida.
 - No ser miembro heredable de roles de migración, administración, runtime comercial ni roles con DML.
 - No conceder membresía del rol a runtime, workers comerciales ni usuarios.
-- Recibir solo `USAGE) sobre el esquema estrictamente necesario y `SELECT) sobre las siete tablas consultadas por el algoritmo: `purchase_receipt_items`, `purchase_return_items`, `purchase_receipts`, `purchase_returns`, `inventory_movements`, `product_cost_events` y `products`.
-- No recibir `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES), propiedad de tablas ni privilegios para alterar políticas, triggers o funciones.
+- Recibir solo `USAGE` sobre el esquema estrictamente necesario y `SELECT` sobre las siete tablas consultadas por el algoritmo: `purchase_receipt_items`, `purchase_return_items`, `purchase_receipts`, `purchase_returns`, `inventory_movements`, `product_cost_events` y `products`.
+- No recibir `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES`, propiedad de tablas ni privilegios para alterar políticas, triggers o funciones.
 - Ser propietario únicamente de la función de trigger de validación y, si se separan por razones técnicas, de sus auxiliares estrictamente internos.
 
 La identidad de migración conserva la propiedad de tablas y la capacidad de crear/alterar políticas, índices, constraints y triggers. No se usa como propietario de la función en runtime.
@@ -62,7 +62,7 @@ El contexto PostgreSQL no es una credencial criptográfica. Su confiabilidad dep
 - Fijar un `search_path` cerrado: catálogo del sistema y esquema interno autorizado; `pg_temp` al final si se incluye. No incluir esquemas escribibles por roles no confiables.
 - Calificar con esquema todos los objetos referenciados, incluso tablas, tipos, funciones y operadores cuando corresponda.
 - No usar SQL dinámico, nombres de tabla/columna recibidos del cliente ni argumentos de tenant seleccionables por el invocador.
-- No marcar la función `LEAKPROOF) ni paralela segura.
+- No marcar la función `LEAKPROOF` ni paralela segura.
 - No leer secretos, archivos, tablas de autenticación ni información comercial ajena al conjunto necesario para la integridad.
 - No insertar, actualizar ni borrar filas; no recalcular proyecciones; no emitir efectos secundarios.
 - No capturar y ocultar errores de permisos, RLS o contexto. Fallar cerrado con una excepción de integridad/seguridad que aborte la transacción.

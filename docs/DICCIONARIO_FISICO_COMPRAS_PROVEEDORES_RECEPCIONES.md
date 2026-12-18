@@ -204,7 +204,7 @@ Restricciones:
 - La sucursal receptora debe ser la asignada a la compra o una sucursal alternativa autorizada. Si cambia, se registra explícitamente y el backend valida el permiso de recepción en esa sucursal.
 - La recepción puede contener uno o varios renglones de la compra; admite entregas parciales en documentos separados.
 - Solo una recepción borrador puede editarse o cancelarse. Confirmada es inmutable.
-- Confirmar requiere permiso de recepción y autorización de sucursal. La confirmación inserta movimientos de inventario y eventos de costo para cantidades aceptadas, actualiza proyecciones y confirma detalles en una única transacción.
+- Confirmar requiere permiso de recepción y autorización de sucursal. La confirmación conserva todos los detalles y snapshots aceptados. Solo para productos con tracks_stock=true inserta movimientos de inventario y eventos de costo y actualiza sus proyecciones; para tracks_stock=false no genera esos ledgers ni proyecciones. Todo se confirma en una única transacción.
 - Recepción confirmada no crea ni modifica la obligación financiera de la compra. La obligación proviene del documento de compra con efecto financiero.
 - Una recepción no puede confirmarse si contiene renglones ajenos a la compra, productos no coincidentes, cantidades inválidas o excedentes no autorizados.
 
@@ -233,7 +233,7 @@ Restricciones:
 - FK `(business_id,purchase_id,receipt_id)` a `purchase_receipts(business_id,purchase_id,id)` y `(business_id,purchase_id,purchase_item_id,product_id)` a renglón de compra; requieren claves candidatas equivalentes en padres.
 - FK tenant-safe a producto y unidad. `product_cost_events` referencia este detalle mediante `purchase_receipt_item_id`, y `inventory_movements` mediante su propia FK tipada; el detalle no guarda FK inversa a ninguno de los dos ledgers. La compra redundante hace declarativa la coincidencia recepción/renglón/producto.
 - CHECK cantidades no negativas, factor mayor que cero y `quantity_accepted_base + quantity_rejected_base = quantity_presented * conversion_factor_snapshot` luego de conversión/precisión del servidor.
-- La cantidad aceptada es la única que genera movimiento positivo y evento de costo. Lo rechazado no ingresa al stock disponible.
+- La cantidad aceptada de productos tracks_stock=true genera movimiento positivo y evento de costo; lo rechazado no ingresa al stock disponible. Para tracks_stock=false se conserva el detalle aceptado y el costo snapshot, sin movimiento, evento ni proyección de inventario.
 - La recepción puede aceptar parcialmente una entrega. Si la cantidad rechazada se acepta posteriormente, se registra un evento/recepción correctiva separado; no se modifica el detalle confirmado.
 - El costo snapshot deriva del renglón/documento y de los cargos capitalizables aprobados. No se permite alterar el costo en el cliente.
 - UNIQUE de origen para impedir que un renglón de recepción genere más de un movimiento aceptado por efecto. Una recepción con líneas múltiples puede tener un movimiento por línea.
@@ -538,14 +538,14 @@ Restricciones y reglas:
 
 En una sola transacción:
 1. Bloquear compra y renglones afectados.
-2. Bloquear saldos de inventario y estado de costo por producto/sucursal en orden determinista.
+2. Para productos tracks_stock=true, bloquear inventory_balances y product_branch_cost_state por (business_id,branch_id,product_id), en ese orden y con claves ordenadas; bloquear antes la fila products para verificar base_unit_id y tracks_stock.
 3. Revalidar estado de compra, sucursal, producto, factor de unidad, cantidad pendiente, autorizaciones y clave idempotente.
 4. Insertar recepción y detalles confirmados.
-5. Por cada cantidad aceptada, insertar movimiento positivo en `inventory_movements` con origen `purchase_receipt` y renglón de recepción.
-6. Insertar evento `product_cost_events.event_type='purchase_receipt'` con mismo origen, producto, sucursal, cantidad, costo snapshot e idempotencia correlacionada.
-7. Aplicar la política de costo única del comercio (`last_cost` o `weighted_average`) a la proyección de esa sucursal.
+5. Por cada cantidad aceptada de un producto tracks_stock=true, insertar movimiento positivo en `inventory_movements` con origen `purchase_receipt` y renglón de recepción. Para tracks_stock=false no insertar movimiento.
+6. Para ese mismo producto inventariable, insertar evento `product_cost_events.event_type='purchase_receipt'` con mismo origen, producto, sucursal, cantidad, costo snapshot e idempotencia correlacionada. Para tracks_stock=false no insertar evento de valuación de inventario.
+7. Aplicar la política de costo única del comercio (`last_cost` o `weighted_average`) a product_branch_cost_state de esa sucursal, solo para tracks_stock=true.
 8. Procesar regularizaciones de capas de stock negativo en el orden FIFO definido por el diccionario de costos.
-9. Actualizar proyecciones de inventario/costo y confirmar la recepción.
+9. Actualizar proyecciones de inventario/costo para productos inventariables y confirmar la recepción. En productos no inventariables se confirma el detalle/snapshot sin crear esas proyecciones.
 10. Confirmar todo junto. Si falla cualquier paso, no se confirma ningún efecto.
 
 ### 18.2 Pago y aplicación
@@ -561,7 +561,7 @@ En una sola transacción:
 
 ### 18.3 Devolución física y reconocimiento financiero
 
-- Despacho físico: movimiento negativo de inventario y evento de costo correspondiente, sin crear crédito financiero automáticamente.
+- Despacho físico de productos tracks_stock=true: movimiento negativo de inventario y evento de costo correspondiente, sin crear crédito financiero automáticamente. En v1 no se admite devolución física de productos tracks_stock=false.
 - Nota de crédito/reconocimiento del proveedor: entrada positiva en ledger de crédito, vinculada a la devolución y al documento del proveedor.
 - Reintegro de dinero: movimiento financiero/fondos y reducción del crédito disponible; no se confunde con una nueva compra ni con un pago saliente.
 - Si se compensa con una obligación existente, se aplica el crédito mediante `payable_applications`; la deuda se reduce solo una vez.

@@ -63,7 +63,7 @@ Estos puntos deben cerrarse documentalmente o mediante una decisión técnica ap
 1. **Alcance v1 y decisiones comerciales:** aprobar alcance inicial y completar los umbrales monetarios, cantidades, ventanas anti-fraccionamiento y vencimientos por operación que activen aprobaciones. No asignar valores arbitrarios.
 2. **Catálogo de informes:** cerrar la representación física de permisos parametrizados por recurso/indicador, evitando comodines y acceso indirecto.
 3. **Identidad y proveedor de autenticación:** cerrar issuer/subject, proveedor, unicidad, recuperación y actores tipados que aún figuran como pendientes en la revisión relacional.
-4. **Cadenas documentales de compras y recepciones:** resolver columnas redundantes, FK y/o constraint triggers que aseguren coherencia entre compra, recepción, detalle, obligación, pago y crédito.
+4. **Cadenas documentales de compras y recepciones:** la FK redundante `purchase_receipt_items.purchase_id` ya quedó especificada con claves compuestas; siguen pendientes las FK/constraints agregadas y triggers que aseguren coherencia completa entre compra, recepción, detalle, obligación, pago, reversión y crédito. Ver `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`.
 5. **Transferencias caja/fondos:** cerrar eventos y estados intermedios, referencias de origen/destino, conciliación y reversión.
 6. **Club:** confirmar todas las reglas agregadas de disponibilidad, lotes, vencimientos, consumo y reversión que requieren locks y constraints diferibles.
 7. **Reservas e inventario:** cerrar las invariantes agregadas de reservas, stock disponible, transferencias y movimientos concurrentes.

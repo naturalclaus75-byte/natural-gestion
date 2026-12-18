@@ -361,3 +361,16 @@ Se incorpora [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.m
 - Jobs de retención/restauración deben ser idempotentes y usar claim/lease; no se debe duplicar el motor general de jobs.
 
 No se implementan políticas RLS SQL, workers, pasarelas, grants ni procesos de backup/restauración.
+
+## 15. Cierre de perfiles RLS para auditoría, alertas y notificaciones
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) concreta los perfiles:
+
+- `audit_events` H/T: lectura por permiso de auditoría y alcance tenant/sucursal; inserción por servicio confiable; UPDATE/DELETE prohibidos. Eventos G/H: servicios y roles de plataforma específicos, sin tenant ficticio ni política tenant genérica.
+- `security_alerts`: lectura según permiso y alcance; revisión/atención mediante permisos distintos y servicio transaccional; historial append-only.
+- Políticas/versiones/etapas/asignaciones: administración separada, versionado inmutable y tenant exacto.
+- Grupos/membresías: administración específica; solo listas de distribución, nunca permisos ni alcance.
+- Ejecuciones/destinatarios: worker con contexto confiable; consulta según relación/permiso; no admitir tenant/actor/destinatario arbitrario desde payload.
+- Notificaciones/entregas: tenant y destinatario validados; preferencias propias; consulta de entregas según relación con notificación/alerta; proveedores sin acceso a tablas.
+
+RLS filtra tenant; la API debe validar sucursal, permiso y elegibilidad individual. Los workers recuperan el contexto desde registros confiables. Las políticas SQL y pruebas con rol runtime siguen pendientes. No se agregan entidades al inventario de 193.

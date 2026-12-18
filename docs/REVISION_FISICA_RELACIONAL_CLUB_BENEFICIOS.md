@@ -8,10 +8,7 @@
 
 El Club tiene decisiones funcionales consistentes: un programa por comercio, socio asociado a cliente, puntos compartidos, ledger append-only, lotes con vencimiento fijado, FEFO, canjes online e idempotentes, saldo negativo por reversión y compensación con acreditaciones futuras.
 
-El diccionario describe bien los procesos, pero aún no declara columnas concretas, PK/FK y restricciones para las 11 entidades. La revisión establece el contrato relacional mínimo y detecta dos decisiones que deben quedar resueltas antes del DDL:
-
-1. La acreditación de puntos cuando el socio tiene saldo negativo debe separar la porción que compensa deuda de puntos de la porción que crea un lote disponible.
-2. La reversión de un canje debe especificar si restaura los lotes originales y cómo trata puntos cuyo lote venció mientras el canje estuvo vigente.
+El diccionario describe bien los procesos, pero aún no declara columnas concretas, PK/FK y restricciones para las 11 entidades. La revisión establece el contrato relacional mínimo. La acreditación de puntos con saldo negativo debe separar la porción que compensa deuda de puntos de la porción que crea un lote disponible. La reversión de canje ya quedó definida documentalmente en `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`; faltan incorporar sus columnas exactas y restricciones al cierre previo al DDL.
 
 No se incorporan entidades nuevas. Se usan las 11 ya incluidas en la matriz.
 
@@ -143,7 +140,7 @@ La política funcional queda cerrada; la definición de columnas exactas, tipos/
 | Canje | FK socio/recompensa/sucursal, idempotencia | locks FEFO; saldo suficiente; efecto único |
 | Expiración | FK lote/run, UNIQUE lote/ventana | expirar solo remanente una vez |
 | Devolución | FK venta/renglón/devolución | reversión proporcional y saldo negativo |
-| Reversión canje | FK al asiento original | restauración de lotes y vencimientos por definir |
+| Reversión canje | FK al débito y consumo original, mismo lote | restaurar solo porción vigente; vencida no disponible; límite acumulado e idempotencia |
 
 ## 6. Hallazgos
 
@@ -151,7 +148,7 @@ La política funcional queda cerrada; la definición de columnas exactas, tipos/
 - **CL-02:** referencias de origen descritas genéricamente como venta/devolución/canje/lote deben ser FK tipadas, no un par polimórfico.
 - **CL-03:** el teléfono normalizado único debe residir en un campo identificable de membresía o en una proyección controlada; no se puede aplicar UNIQUE parcial a un valor que no existe como columna.
 - **CL-04:** el ledger y los lotes deben permitir conciliar la porción de acreditación que compensa saldo negativo versus la porción que crea lote disponible.
-- **CL-05:** la reversión de canje no define restauración de lotes ni vencimientos; pendiente bloqueante.
+- **CL-05:** contrato funcional de reversión de canje cerrado en `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`; quedan pendientes columnas exactas, CHECK/FK, constraints agregadas, RLS SQL y pruebas.
 - **CL-06:** consumos, expiraciones y reversiones necesitan claves únicas por fuente y por lote para evitar dobles efectos concurrentes.
 
 ## 7. Casos de aceptación
@@ -187,6 +184,6 @@ La política funcional queda cerrada; la definición de columnas exactas, tipos/
 
 ## 9. Conclusión
 
-El Club puede integrarse con seguridad mediante FK compuestas por comercio, membresía, cliente, sucursal y fuentes tipadas. El ledger es autoritativo; lotes y consumos explican disponibilidad y FEFO. Sin embargo, la restauración de lotes al revertir un canje y el desglose de acreditaciones que compensan saldo negativo deben cerrarse antes de escribir DDL.
+El Club puede integrarse con seguridad mediante FK compuestas por comercio, membresía, cliente, sucursal y fuentes tipadas. El ledger es autoritativo; lotes y consumos explican disponibilidad y FEFO. La política funcional de reversión de canjes está cerrada documentalmente; siguen pendientes el desglose físico exacto de acreditaciones que compensan saldo negativo, las columnas/constraints definitivas, RLS SQL y pruebas antes del DDL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.

@@ -567,3 +567,15 @@ Especificación: [Cierre documental de la cadena recepción/devolución → inve
 - [ ] Implementar y probar constraint trigger diferible, RLS, rollback, concurrencia y EXPLAIN.
 
 Manifiesto: [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). M06 sigue bloqueado.
+
+
+### Diseño del constraint trigger diferible — 18/12/2026
+
+- [x] Documentar eventos INSERT/UPDATE/DELETE, resolución OLD/NEW y validación final al COMMIT.
+- [x] Separar validación diferida de serialización concurrente; definir locks previos, orden determinístico, append-only y guardas de mutabilidad.
+- [x] Especificar compensaciones y 25 pruebas transaccionales, de concurrencia, rollback, RLS e índices.
+- [ ] Cotejar política de costos para productos no inventariables, estados definitivos de devolución y claves de bloqueo de proyección de costos.
+- [ ] Generar DDL, implementar funciones/guardas/constraint triggers y ejecutar pruebas PostgreSQL con dos sesiones.
+- [ ] Validar RLS, rollback, idempotencia, EXPLAIN y criterios de rendimiento antes de habilitar M06.
+
+Diseño: [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Avance exclusivamente documental; M06 permanece bloqueado.

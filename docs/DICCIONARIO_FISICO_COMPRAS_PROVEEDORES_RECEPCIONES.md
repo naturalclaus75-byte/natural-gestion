@@ -112,7 +112,7 @@ Restricciones:
 | `due_date` | DATE | Sí | Vencimiento de la obligación si corresponde |
 | `notes` | TEXT | Sí | Observaciones |
 | `created_by_membership_id` | UUID | No | Autor |
-| `confirmed_by_membership_id` | UUID | Sí | Confirmador |
+| `confirmed_by_membership_id` | UUID | Sí | Ejecutor/confirmador, no aprobador |
 | `confirmed_at` | TIMESTAMPTZ | Sí | Hora de servidor |
 | `cancelled_by_membership_id` | UUID | Sí | Actor de cancelación |
 | `cancelled_at` | TIMESTAMPTZ | Sí | Hora de servidor |
@@ -187,6 +187,13 @@ Restricciones:
 | `received_by_membership_id` | UUID | No | Responsable |
 | `confirmed_by_membership_id` | UUID | Sí | Confirmador |
 | `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `approved_by_membership_id` | UUID | Sí | Aprobador previo cuando la política lo exige |
+| `approved_at` | TIMESTAMPTZ | Sí | Instante server-side de aprobación previa |
+| `approval_policy_version_id` | UUID | Sí | Versión publicada de política aplicada |
+| `approval_policy_rule_id` | UUID | Sí | Regla exacta de la versión |
+| `approval_payload_hash` | CHAR(64) | Sí | SHA-256 hexadecimal minúsculo del payload canónico |
+| `approval_expires_at` | TIMESTAMPTZ | Sí | Vencimiento server-side, si la regla lo define |
+| `approval_consumed_at` | TIMESTAMPTZ | Sí | Consumo atómico con la confirmación |
 | `notes` | TEXT | Sí | Observaciones |
 | `idempotency_key` | TEXT | No | Idempotencia de confirmación |
 | `correlation_id` | UUID | No | Correlación |
@@ -263,6 +270,7 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `discrepancy_id UUID NOT NULL`.
 - `event_type TEXT NOT NULL`: `accepted`, `supplier_credit_expected`, `replacement_expected`, `returned`, `closed_without_credit`, `cancelled`, `reopened_by_reversal`.
+- `approved_at TIMESTAMPTZ NULL`: fecha de aprobación previa, distinta de `occurred_at` y `recorded_at`.
 - `resolution_code TEXT NULL`, `notes TEXT NULL`, `evidence_reference TEXT NULL`.
 - `actor_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`.
 - `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
@@ -283,7 +291,7 @@ Se incorpora `purchase_item_closures` como registro append-only de cierre de sal
 
 - `id UUID PK`, `business_id UUID NOT NULL`, `purchase_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`.
 - `quantity_closed_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `reason TEXT NULL`.
-- `closed_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `closed_at TIMESTAMPTZ NOT NULL`.
+- `closed_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `approved_at TIMESTAMPTZ NULL`, `closed_at TIMESTAMPTZ NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - FK tenant-safe a compra, renglón y membresías; CHECK cantidad positiva.
 - La suma recibida más la suma cerrada no puede superar cantidad ordenada. La validación se hace bajo bloqueo del renglón.
@@ -308,7 +316,14 @@ Se incorpora `purchase_item_closures` como registro append-only de cierre de sal
 | `reason` | TEXT | Sí | Descripción |
 | `supplier_reference` | TEXT | Sí | Autorización/referencia del proveedor |
 | `created_by_membership_id` | UUID | No | Creador |
-| `dispatched_by_membership_id` | UUID | Sí | Responsable de despacho |
+| `dispatched_by_membership_id` | UUID | Sí | Ejecutor del despacho, no aprobador |
+| `approved_by_membership_id` | UUID | Sí | Aprobador previo cuando la política lo exige |
+| `approved_at` | TIMESTAMPTZ | Sí | Instante server-side de aprobación previa |
+| `approval_policy_version_id` | UUID | Sí | Versión publicada de política aplicada |
+| `approval_policy_rule_id` | UUID | Sí | Regla exacta de la versión |
+| `approval_payload_hash` | CHAR(64) | Sí | SHA-256 hexadecimal minúsculo del payload canónico |
+| `approval_expires_at` | TIMESTAMPTZ | Sí | Vencimiento server-side, si la regla lo define |
+| `approval_consumed_at` | TIMESTAMPTZ | Sí | Consumo atómico con el despacho |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 | `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
 | `idempotency_key` | TEXT | No | Idempotencia de despacho |
@@ -611,7 +626,8 @@ Conciliaciones obligatorias:
 - `purchase_items(business_id,purchase_id,product_id)`.
 - `purchase_receipts(business_id,purchase_id,recorded_at)`; UNIQUE por sucursal/número e idempotencia.
 - `purchase_receipt_items(business_id,purchase_item_id)`.
-- `purchase_receipt_discrepancies(business_id,branch_id,resolution_status,detected_at)`, índice parcial para abiertas.
+- `purchase_receipt_discrepancies(business_id,branch_id,detected_at)`.
+- `purchase_receipt_discrepancy_events(business_id,branch_id,discrepancy_id,recorded_at)` y `(business_id,branch_id,event_type,recorded_at)`. El estado vigente se deriva de eventos: no se indexa una columna `resolution_status` inexistente ni se declara un índice parcial sobre un estado no almacenado.
 - `purchase_item_closures(business_id,purchase_item_id,closed_at)`.
 - `purchase_returns(business_id,branch_id,supplier_id,dispatched_at)`; índice parcial para borradores.
 - `purchase_return_items(business_id,purchase_receipt_item_id)`.
@@ -675,7 +691,7 @@ Conciliaciones obligatorias:
 La extensión de `purchase_receipt_discrepancy_events`, `purchase_item_closures`, `purchase_returns` y `supplier_payments` se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan los actores existentes como solicitantes y aprobadores donde su semántica coincide; `dispatched_by_membership_id` y `confirmed_by_membership_id` son ejecutores, no aprobadores. Incorporar fecha de aprobación cuando falte y la referencia a versión/regla/hash/vencimiento/consumo. La reversión de pago a proveedor ya tiene cabecera y detalle tipados; el cotejo de esta etapa formaliza sus FK hacia aplicaciones, crédito y caja/fondos.
 
 
-## 25. Reversión tipada de pagos a proveedores
+## 27. Reversión tipada de pagos a proveedores
 
 Se incorporan `supplier_payment_reversals` (B/H) como expediente de reversión total/parcial y `supplier_payment_reversal_components` (B/H) como detalle de importes devueltos por componente original. El pago confirmado y sus componentes permanecen inmutables. El diseño completo de columnas, claves, aprobación, conciliación de aplicaciones/créditos, caja/fondos, RLS, índices y pruebas está en [CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md).
 
@@ -689,37 +705,54 @@ Reglas obligatorias:
 La especificación es documental; no hay tablas, columnas ni servicios desplegados.
 
 
-## 25. Relaciones físicas de reversión de pagos a proveedores
+## 28. Relaciones físicas de reversión de pagos a proveedores
 
-### 25.1 Aplicaciones compensatorias
+### 28.1 Aplicaciones compensatorias
 
 `payable_applications` conserva `amount > 0` y agrega `application_kind` (`apply`/`reverse`) más `supplier_payment_reversal_id`. Una fila `reverse` referencia mediante `reversal_of_application_id` la aplicación original, y mediante `supplier_payment_reversal_id` el expediente que la compensa. No informa una segunda fuente de pago/crédito; proveedor, obligación, moneda y sucursales deben coincidir con el original. El saldo neto se calcula aplicando el signo del tipo; las filas originales no se editan. La reversión acumulada no puede superar el importe original menos compensaciones previas.
 
-### 25.2 Crédito del proveedor
+### 28.2 Crédito del proveedor
 
 `supplier_credit_ledger` agrega `source_supplier_payment_reversal_id` como FK tipada. Para revertir crédito excedente/anticipo creado por el pago, se inserta `entry_type='reversal'`, con importe compensatorio y `reversal_of_entry_id` al asiento positivo original. Ambos asientos deben coincidir en comercio, proveedor y moneda. Si el pago se había aplicado a obligaciones, se compensa la aplicación mediante `payable_applications`; no se crea un segundo asiento de crédito por la misma porción. La conciliación del expediente exige que aplicaciones compensadas + crédito revertido + parte no aplicada equivalgan exactamente al importe revertido.
 
-### 25.3 Componentes y ledgers de fondos
+### 28.3 Componentes y ledgers de fondos
 
 `supplier_payment_reversal_components` referencia un componente original de `supplier_payment_components` del mismo pago, proveedor, moneda y sucursal pagadora. El importe acumulado revertido por componente no supera su saldo original no revertido. `cash_movements` o `fund_movements` referencian este detalle mediante `supplier_payment_reversal_component_id` y registran entrada solo cuando el reintegro se acredita realmente. El componente no guarda FK inversa; caja y fondos son mutuamente excluyentes por fuente. Si el proveedor reconoce un crédito contable sin reintegrar dinero, se refleja en `supplier_credit_ledger`, no en el ledger de fondos.
 
 Las FK compuestas, índices de soporte, CHECK de exclusividad, RLS y locks de concurrencia se detallan en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`. El cierre sigue siendo documental; no hay DDL ni servicios implementados.
 
 
-## 26. Expediente y detalle de reversión de pagos
+## 29. Expediente y detalle de reversión de pagos
 
-### 26.1 `supplier_payment_reversals` — B/H
+### 29.1 `supplier_payment_reversals` — B/H
 
 Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_id UUID NOT NULL`, `original_supplier_payment_id UUID NOT NULL`, `reversal_number BIGINT NOT NULL`, `status TEXT NOT NULL`, `reason_code TEXT NOT NULL`, `reason TEXT NOT NULL`, `evidence_file_id UUID NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `reversal_date DATE NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`, `requested_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `approved_at TIMESTAMPTZ NULL`, `executed_by_membership_id UUID NULL`, `executed_at TIMESTAMPTZ NULL`, campos comunes de aprobación (`approval_policy_version_id`, `approval_policy_rule_id`, `approval_payload_hash`, `approval_expires_at`, `approval_consumed_at`), `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `confirmed_at TIMESTAMPTZ NULL`.
 
 Claves: UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,branch_id,id,supplier_id,currency_code)`, `(business_id,idempotency_key)` y `(business_id,branch_id,reversal_number)`. FK compuesta al pago original por comercio/sucursal/proveedor/moneda y a membresías del mismo comercio. La sucursal de reversión es la pagadora original en v1. `amount > 0`; la suma confirmada no supera el total del pago. Solicitud/aprobación/ejecución se separan; la aprobación se consume una sola vez. El documento original es inmutable.
 
-### 26.2 `supplier_payment_reversal_components` — B/H
+### 29.2 `supplier_payment_reversal_components` — B/H
 
 Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_reversal_id UUID NOT NULL`, `original_supplier_payment_id UUID NOT NULL`, `original_supplier_payment_component_id UUID NOT NULL`, `supplier_id UUID NOT NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `settlement_type TEXT NOT NULL` (`cash_refund` / `supplier_account_credit` / `payment_not_settled`), `returned_fund_account_id UUID NULL`, `returned_cash_session_id UUID NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Claves: UNIQUE `(business_id,branch_id,id)`, `(business_id,idempotency_key)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id,settlement_type)`; clave candidata `(business_id,branch_id,id,supplier_payment_reversal_id,supplier_id,currency_code)` para el ledger. FK compuestas a la reversión y al componente original; ambos deben coincidir en pago original, proveedor, moneda y sucursal. `amount > 0`; el acumulado de todas las filas de reversión por componente original no supera su importe original. `settlement_type='cash_refund'` exige exactamente uno entre `returned_fund_account_id` y `returned_cash_session_id`, y crea entrada en el ledger de fondos/caja solo al recibir efectivamente el dinero. `settlement_type='supplier_account_credit'` exige ambos campos NULL y crea un asiento positivo `payment_reversal_credit_issued` para futuras compras. `settlement_type='payment_not_settled'` exige ambos campos NULL, evidencia verificable de rechazo/no liquidación y un componente electrónico cuyo movimiento de salida no esté confirmado; el movimiento pendiente se cierra como `reversed`, sin entrada de fondos ni crédito de proveedor. CHECK valida la nulabilidad de los destinos según `settlement_type`; la exclusión entre el crédito del ledger y los movimientos de caja/fondos, que cruza tablas, se garantiza bajo bloqueo del componente en el servicio transaccional y mediante trigger diferible o validación equivalente. No se presume recepción por registrar la solicitud.
 
-### 26.3 Integridad con aplicaciones y crédito
+### 29.3 Integridad con aplicaciones y crédito
 
 Las aplicaciones compensatorias se registran en `payable_applications` con `application_kind='reverse'`, `reversal_of_application_id` y `supplier_payment_reversal_id`; `amount` es positivo y el signo se deriva del tipo. El crédito excedente/anticipo original se compensa en `supplier_credit_ledger` con `entry_type='reversal'`, `source_supplier_payment_reversal_id` y `reversal_of_entry_id` al asiento original. Si el proveedor conserva el importe como crédito para compras futuras, se registra además el nuevo asiento positivo `payment_reversal_credit_issued`, ligado al componente y a la misma reversión; este nuevo crédito no es una segunda aplicación ni un reintegro en efectivo. Si el importe vuelve en dinero, se registra solo el movimiento entrante de caja/fondos. La conciliación separa la compensación de aplicaciones/créditos originales de la disposición del reintegro (dinero o crédito de proveedor); ninguna porción puede recibir ambos destinos.
+
+
+## 30. Reglas físicas comunes de aprobación para compras y proveedores
+
+La evidencia se almacena en el expediente tipado que produce el efecto, nunca en una tabla universal ni únicamente en `audit_events`. Se aplican las cinco columnas comunes `approval_policy_version_id UUID NULL`, `approval_policy_rule_id UUID NULL`, `approval_payload_hash CHAR(64) NULL`, `approval_expires_at TIMESTAMPTZ NULL` y `approval_consumed_at TIMESTAMPTZ NULL`, más actor y fecha de aprobación donde se indica:
+
+| Entidad | Solicitante | Aprobador y fecha | Momento de consumo |
+|---|---|---|---|
+| `purchase_receipt_discrepancy_events` | `actor_membership_id` | `approved_by_membership_id`, `approved_at` | Al confirmar la resolución que requiera aprobación |
+| `purchase_item_closures` | `closed_by_membership_id` | `approved_by_membership_id`, `approved_at` | Al cerrar el saldo pendiente |
+| `purchase_returns` | `created_by_membership_id` | `approved_by_membership_id`, `approved_at` | Al despachar la devolución |
+| `supplier_payments` | `created_by_membership_id` | `approved_by_membership_id`, `approved_at` | Al confirmar el pago |
+| `supplier_payment_reversals` | `requested_by_membership_id` | `approved_by_membership_id`, `approved_at` | Al confirmar la reversión |
+
+`dispatched_by_membership_id`, `confirmed_by_membership_id`, `executed_by_membership_id` y sus timestamps siguen identificando ejecución; nunca sustituyen al aprobador ni a `approved_at`. Si no se requiere aprobación, todos los campos de evidencia y aprobación permanecen NULL. Si se requiere, la versión, regla, hash, aprobador y fecha deben estar presentes; el vencimiento solo se informa cuando la regla lo establece. La aprobación se revalida contra el hash canónico y se consume una sola vez en la misma transacción que el efecto.
+
+Las FK a versiones/reglas deben ser tenant-safe y garantizar que la regla pertenece a la versión. Las FK de solicitante/aprobador/ejecutor apuntan a membresías del mismo comercio. Los umbrales no se fijan aquí: siguen pendientes de aprobación comercial y no se deben inferir.

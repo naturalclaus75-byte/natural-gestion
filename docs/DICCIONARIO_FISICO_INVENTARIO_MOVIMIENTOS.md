@@ -453,6 +453,7 @@ Restricciones y reglas:
 | `quantity_resolved` | NUMERIC(24,9) | No | Cantidad de la diferencia afectada por el evento |
 | `stock_transfer_receipt_item_id` | UUID | Sí | Recepción tardía que resuelve cantidad por ingreso físico |
 | `inventory_adjustment_item_id` | UUID | Sí | Ajuste autorizado que reconoce merma/pérdida cuando corresponda |
+| `stock_transfer_dispatch_item_id` | UUID | Sí | Despacho de una transferencia inversa para devolución física a origen |
 | `actor_membership_id` | UUID | No | Actor que registra/autoriza la transición según permiso |
 | `occurred_at` | TIMESTAMPTZ | No | Fecha de negocio validada |
 | `recorded_at` | TIMESTAMPTZ | No | Fecha server-side |
@@ -463,8 +464,8 @@ Restricciones y reglas:
 Restricciones:
 - UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)` y `(business_id,idempotency_key)`.
 - FK compuestas a discrepancia `(business_id,transfer_id,discrepancy_id)`, renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`, sucursal y actor/membresía.
-- FK compuesta a recepción `(business_id,branch_id,product_id,stock_transfer_receipt_item_id)` o ajuste `(business_id,branch_id,product_id,inventory_adjustment_item_id)` según la fuente; cada una se activa solo para el tipo de resolución correspondiente.
-- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code`; `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
+- FK compuesta a recepción `(business_id,branch_id,product_id,stock_transfer_receipt_item_id)`, ajuste `(business_id,branch_id,product_id,inventory_adjustment_item_id)` o despacho `(business_id,branch_id,product_id,stock_transfer_dispatch_item_id)` según la fuente; cada una se activa solo para el tipo de resolución correspondiente.
+- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una de las tres fuentes tipadas compatible con `resolution_code` (`late_receipt`, `recognized_loss` o `return_to_origin`); `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
 - La suma neta de eventos confirmados no supera la cantidad detectada ni la cantidad despachada pendiente del renglón. Se valida con lock de discrepancia y renglón.
 - Una resolución confirmada actualiza la proyección de estado de la discrepancia y el tránsito en la misma transacción que sus efectos físicos/contables. No edita la fila de detección.
 - No UPDATE/DELETE desde runtime; correcciones mediante evento compensatorio.

@@ -190,3 +190,7 @@ Se podrá comenzar a escribir migraciones solo cuando:
 - Exista una rama de trabajo y un Pull Request para revisión.
 
 **Resultado esperado:** una secuencia de migraciones determinista, segura, auditable y reproducible. Hasta que se cumplan estas condiciones, el estado del proyecto sigue siendo diseño documental y no hay DDL ni backend implementados.
+
+## Cierre explícito de FK de compras y recepciones
+
+El diccionario físico de compras §24 ya enumera las tuplas de la cadena compra/renglón/recepción/detalle/diferencia/cierre/devolución y prefijos candidatos de índices hijos. Este avance es documental, parcial y no desbloquea M06. Antes de migrar siguen pendientes las claves exactas de catálogos y membresías, la FK no redundante de diferencias, las claves candidatas extendidas, la coincidencia de sucursal y la integridad de movimientos de inventario/costo.

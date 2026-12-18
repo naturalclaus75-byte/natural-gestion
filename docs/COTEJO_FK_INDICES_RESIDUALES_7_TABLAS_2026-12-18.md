@@ -161,3 +161,30 @@ No se generó DDL, migración, función ni trigger. No se consultó ni modificó
 ## Actualización de fuentes tipadas — 18/12/2026
 
 El análisis de relaciones fuente de los dos ledgers se amplió en [REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md). Ese registro tiene mayor detalle por `movement_type` y `event_type`, incorpora las claves candidatas compuestas de ajustes y transferencias, precisa la relación con dispositivos y separa las brechas de ventas, devoluciones de clientes, producción, regularización de stock negativo y políticas de costo. Debe leerse junto con este cotejo; no convierte las relaciones parciales en FK desplegadas.
+
+
+## Actualización de brechas de fuentes tipadas — 18/12/2026
+
+Los diccionarios maestros ahora fijan las claves candidatas y tuplas que estaban parciales para venta, devolución de cliente, producción, regularización de stock negativo y política de costos. El detalle está en [REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md) §9 y en las secciones nuevas de los diccionarios de ventas, producción, inventario y costos.
+
+### Tuplas cerradas documentalmente en esta actualización
+
+- `inventory_movements.sale_item_id` → `sale_items` por `(business_id,branch_id,product_id,id)); UNIQUE parcial hijo por la misma tupla.
+- `inventory_movements.sale_return_receipt_id` → `sale_return_receipts` por `(business_id,id)); UNIQUE parcial hijo y trigger diferible para derivar producto/unidad y validar sucursal receptora/cantidad/condición.
+- Fuentes `production_consumption_id` y `production_output_id` en ambos ledgers por `(business_id,branch_id,product_id,id)), UNIQUE parcial hijo por cada detalle.
+- `product_cost_events.negative_stock_cost_regularization_item_id` → detalle por `(business_id,id)), UNIQUE parcial hijo y trigger diferible por la ruta cabecera/capa/recepción.
+- `product_cost_events.costing_policy_history_id` → historial por `(business_id,id)), índice hijo no único por tenant/historial/sucursal/producto y validación del alcance efectivo.
+
+La cardinalidad de eventos de venta se separa por tipo: `sale_issue` y `negative_stock_provisional` pueden coexistir para el mismo `sale_item_id`, pero no duplicarse dentro de su propio tipo. Las FK históricas usan `ON DELETE RESTRICT ON UPDATE RESTRICT`.
+
+### Bloqueantes que permanecen
+
+1. Cerrar todas las FK e índices hijos de sucursal, producto, unidad, membresía y dispositivo en ambos ledgers y tablas maestras.
+2. Cerrar la FK de imagen de producto a `stored_files`, incluyendo propietario tipado.
+3. Cerrar las FK de `approval_policy_version_id` y `approval_policy_rule_id` en recepciones/devoluciones.
+4. Completar CHECK/XOR exhaustivos por cada `movement_type` y `event_type`, incluyendo nuevas fuentes de producción y combinaciones de reversión.
+5. Cotejar índices hijos restantes, acciones referenciales constraint por constraint, defaults, constraints nombradas, grants/ACL y predicados RLS SQL.
+6. Resolver dependencias monetarias pendientes y ejecutar fixture fiel/pruebas PostgreSQL.
+
+Esta actualización cierra las brechas de fuentes enumeradas en el registro anterior, no el manifiesto físico total de las siete tablas. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+

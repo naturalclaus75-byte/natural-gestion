@@ -905,3 +905,28 @@ El manifiesto físico completo y los predicados de nullability están en [MANIFI
 Claves candidatas padre nuevas: UNIQUE (business_id,id) en purchase_receipt_items y purchase_return_items. Índices hijos UNIQUE parciales por cada fuente tipada, con predicados IS NOT NULL; y UNIQUE parcial en product_cost_events para la tupla al movimiento. El manifiesto enumera el orden completo y el predicado de cada uno.
 
 product_cost_events no declara base_unit_id. La unidad se valida por products.base_unit_id = detalle.base_unit_id = inventory_movements.base_unit_id. Sucursal/producto/unidad/cantidad/signo y existencia coordinada se validan con constraint trigger diferible; las FK por sí solas no prueban esas invariantes.
+
+
+## 15. Fuentes tipadas de ventas, devoluciones, producción y costos — 18/12/2026
+
+Se incorporan las siguientes claves candidatas y relaciones compuestas al modelo relacional maestro. La definición detallada y los índices hijos constan en los diccionarios de ventas, pedidos/producción, inventario y costos, y en el registro de fuentes tipadas.
+
+| Hija | Padre | Tupla / regla |
+|---|---|---|
+| `inventory_movements.sale_item_id` | `sale_items` | `(business_id,branch_id,product_id,sale_item_id)` → `(business_id,branch_id,product_id,id)` |
+| `inventory_movements.sale_return_receipt_id` | `sale_return_receipts` | `(business_id,sale_return_receipt_id)` → `(business_id,id)`; trigger diferible deriva producto/unidad por la devolución y renglón original. |
+| `inventory_movements.production_consumption_id` | `production_consumptions` | `(business_id,branch_id,product_id,production_consumption_id)` → `(business_id,branch_id,product_id,id)` |
+| `inventory_movements.production_output_id` | `production_outputs` | `(business_id,branch_id,product_id,production_output_id)` → `(business_id,branch_id,product_id,id)` |
+| `product_cost_events.sale_item_id` | `sale_items` | Tupla tenant/sucursal/producto anterior; UNIQUE parcial independiente por `event_type='sale_issue'` y `'negative_stock_provisional'`. |
+| `product_cost_events.sale_return_receipt_id` | `sale_return_receipts` | `(business_id,sale_return_receipt_id)` → `(business_id,id)`; trigger diferible para datos derivados. |
+| `product_cost_events.production_consumption_id` | `production_consumptions` | Tupla tenant/sucursal/producto anterior; UNIQUE parcial por fuente. |
+| `product_cost_events.production_output_id` | `production_outputs` | Tupla tenant/sucursal/producto anterior; UNIQUE parcial por fuente. |
+| `product_cost_events.negative_stock_cost_regularization_item_id` | `negative_stock_cost_regularization_items` | `(business_id,negative_stock_cost_regularization_item_id)` → `(business_id,id)`; trigger diferible recorre cabecera y capa. |
+| `product_cost_events.costing_policy_history_id` | `costing_policy_history` | `(business_id,costing_policy_history_id)` → `(business_id,id)`; historial tenant-wide, relación no única y validación de alcance por servicio. |
+
+Claves candidatas padre: `sale_items(business_id,branch_id,product_id,id)`, `sale_return_receipts(business_id,id)`, `production_consumptions(business_id,branch_id,product_id,id)`, `production_outputs(business_id,branch_id,product_id,id)`, `negative_stock_cost_regularization_items(business_id,id)` y `costing_policy_history(business_id,id)), todas UNIQUE.
+
+Índices hijos: UNIQUE parciales con el orden exacto de cada FK fuente cuando la cardinalidad es uno a uno; para `costing_policy_history_id`, índice no único. Las fuentes históricas usan RESTRICT en DELETE y UPDATE. No se agregan FK inversas ni redundancias de branch/product a detalles que se resuelven por trigger diferible.
+
+Los CHECK/XOR exhaustivos, los índices de las FK no listadas aquí, RLS/ACL y el catálogo físico de constraints siguen pendientes. Esta matriz describe el contrato requerido, no una base ya desplegada.
+

@@ -433,3 +433,14 @@ La especificación física del dominio está en `DICCIONARIO_FISICO_COMPRAS_PROV
 - Los expedientes que requieren aprobación conservan solicitante, aprobador, fecha, versión/regla/hash/vencimiento/consumo. El ejecutor/confirmador no sustituye al aprobador. La aprobación se valida y consume atómicamente con el efecto.
 
 RLS filtra tenant y, cuando corresponde, sucursal. La API/servicio transaccional sigue siendo responsable de comprobar saldos, acumulados, moneda, coincidencia de proveedor, idempotencia, locks y permisos consolidados. Este apartado es especificación: no existen aún políticas SQL, grants ni pruebas PostgreSQL desplegadas.
+
+
+## 18. Política RLS técnica para validación diferida de integridad
+
+Se agrega un perfil técnico excepcional y no interactivo para el constraint trigger de recepciones/devoluciones. El rol lógico `ng_integrity_validator` podrá consultar todas las sucursales **del tenant confiable de la transacción** en las siete tablas de la cadena, porque debe detectar historia que el usuario runtime no tiene permiso de leer por su alcance de sucursal.
+
+La política especial se dirige solo a ese rol y solo para SELECT. No se amplía la política ni los grants del runtime; sus consultas directas siguen filtradas por sucursal. El rol validador será NOLOGIN, sin BYPASSRLS, no propietario de tablas y sin DML. La función SECURITY DEFINER que lo usa será de solo lectura, con search_path cerrado y sin acceso directo desde API/RPC.
+
+La política debe verificar el contexto tenant local confiable y la igualdad de business_id con OLD/NEW. No basta añadir una política sin evaluar la composición con políticas permisivas y restrictivas existentes. RLS queda habilitado y forzado. La excepción no autoriza lectura cross-tenant ni acceso comercial consolidado.
+
+El detalle de roles, privilegios, algoritmo, ACL y pruebas está en [contrato de seguridad de la función constraint trigger](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). Es una especificación documental; no existen roles, políticas SQL ni funciones implementadas.

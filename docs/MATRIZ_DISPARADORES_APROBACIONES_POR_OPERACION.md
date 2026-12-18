@@ -55,7 +55,7 @@ Para crédito a clientes se conserva la regla vigente: no habilitar nuevas venta
 
 | Operación/permisos | Disparador | Resultado |
 |---|---|---|
-| Crear/confirmar compra (`purchases.create/confirm`) | `amount` total final o `risk_level` si la compra se aparta de proveedor/condiciones aprobadas | Aprobación solo si regla configurada lo exige; sin regla activada, flujo ordinario con permiso y auditoría. |
+| Crear/confirmar compra (`purchases.create` y `purchases.confirm`) | `amount` total final o `risk_level` si la compra se aparta de proveedor/condiciones aprobadas | Aprobación solo si regla configurada lo exige; sin regla activada, flujo ordinario con permiso y auditoría. |
 | Recepción de compra (`purchases.receive`) | Diferencia entre cantidad/documento y cantidad aceptada; `quantity` e `inventory_value` de la discrepancia | Aprobación condicional para aceptar diferencias; nunca forzar la cantidad recibida ni sobrepasar el saldo pendiente. |
 | Devolver a proveedor (`purchases.return`) | `amount`, `quantity` y estado de recepción/despacho | Aprobación condicional; la salida física y el reconocimiento del crédito del proveedor son hechos separados. |
 | Cancelar compra confirmada (`purchases.cancel`) | Importe/recepción/obligación ya generada y efectos de inventario | Aprobación previa si existe efecto financiero o físico; cancelación de borrador sin efectos es ordinaria. |
@@ -83,7 +83,7 @@ Las aplicaciones a obligaciones deben seguir el contrato de `payable_application
 | Movimiento manual de caja (`cash.manual_movement`) | `amount` absoluto, tipo ingreso/retiro y motivo | Aprobación separada cuando umbral/riesgo lo active; no autoaprobación. |
 | Ajuste por diferencia de arqueo (`cash.adjust.approve`) | Diferencia absoluta, acumulado por sesión y `risk_level` | Aprobación previa por actor distinto según umbral; diferencia original permanece en historial. |
 | Reapertura de caja (`cash.reopen`) | `state_transition` | Aprobación independiente siempre. Es una transición excepcional; no se resuelve por importe cero. |
-| Transferencia entre cajas (`cash.transfer.dispatch/receive`) | Diferencia entre despachado/recibido, `amount`, sucursales y retraso/incidencia | La autorización de despacho y recepción se evalúa separadamente; discrepancia requiere revisión. La recepción no puede superar lo despachado. |
+| Transferencia entre cajas (`cash.transfer.dispatch` y `cash.transfer.receive`) | Diferencia entre despachado/recibido, `amount`, sucursales y retraso/incidencia | La autorización de despacho y recepción se evalúa separadamente; discrepancia requiere revisión. La recepción no puede superar lo despachado. |
 | Transferencia de fondos (`funds.transfer`) | `amount`, origen/destino, beneficiario y `scope_change` | Aprobación condicional por umbral o destino/riesgo. Cuentas y moneda deben ser compatibles. |
 | Alta/cambio/cierre de cuenta (`funds.accounts.manage`) | Cambio de titular/CBU/alias/destino, cuenta de alcance comercio/sucursal o cierre con partidas pendientes | Revisión independiente para cambios de destino y cierre con saldo/conciliaciones pendientes. |
 | Depósito/liquidación/conciliación | Diferencia absoluta y partidas no conciliadas | Registrar discrepancia; solo el ajuste económico requiere autorización según umbral. No alterar el movimiento original. |
@@ -98,7 +98,7 @@ La política de transferencias entre sucursales se define por valor/cantidad y r
 | Conciliación de conteo | Diferencia aceptada contra saldo teórico, `quantity`, `inventory_value`, recuento discrepante | Aprobación/recuento según regla; sin base temporal consistente, queda en revisión y no afecta stock. |
 | Transferencia de inventario | `quantity`, `inventory_value`, destino y discrepancias previas | Aprobación condicional; origen y destino validan permisos y sucursales; recepción parcial no supera despacho. |
 | Cambio sensible de costo (`costs.sensitive.approve`) | `amount_delta` y porcentaje de variación respecto del costo anterior, además de impacto sobre stock valorizado | Revisión independiente cuando se active umbral/riesgo; se conserva snapshot de costo y motivo. |
-| Confirmar/revertir producción (`production.confirm/reverse`) | Cantidades de componentes/producto terminado, `inventory_value`, rendimiento anómalo o reversión | Confirmación según regla de lote/valor/riesgo; reversión siempre compensatoria, nunca editar producción confirmada. |
+| Confirmar/revertir producción (`production.confirm` y `production.reverse`) | Cantidades de componentes/producto terminado, `inventory_value`, rendimiento anómalo o reversión | Confirmación según regla de lote/valor/riesgo; reversión siempre compensatoria, nunca editar producción confirmada. |
 | Publicar receta/combo (`recipes.publish`, `combos.publish`) | Cambio de composición, rendimiento, costo o disponibilidad | Permiso + auditoría; aprobación condicional si altera costos/stock de forma material o publica una versión con riesgo definido. |
 
 Las advertencias de stock mínimo/insuficiente no sustituyen autorización. La política de stock insuficiente y su eventual excepción se valida en servidor al confirmar; el snapshot de costo/unidad/cantidad se conserva.

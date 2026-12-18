@@ -606,3 +606,12 @@ Cada venta/cobro offline conserva dispositivo, usuario, membresía, sucursal, se
 **Integración con el Club de Beneficios:** los puntos y sus reversiones pertenecen al ledger específico del Club; el crédito monetario de una devolución permanece en `customer_credit_ledger`. El diseño físico de membresías, lotes, FEFO, canjes, expiraciones, saldo negativo e idempotencia se desarrolla en [DICCIONARIO_FISICO_CLUB_BENEFICIOS.md](DICCIONARIO_FISICO_CLUB_BENEFICIOS.md).
 
 **Nota de alcance:** este archivo es una especificación física preliminar. No crea tablas, migraciones, API, lógica de negocio ni pantallas en NaturalGestion.
+
+
+## 28. Contrato físico de reversión de devoluciones — 18 de diciembre de 2026
+
+El contrato complementario [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) cierra el diseño documental de la reversión total/parcial de devoluciones confirmadas. Se conservan las 193 entidades: la reversión se modela como documento compensatorio en `sale_returns` y renglones compensatorios en `sale_return_items`, con referencias al documento/renglón revertido. No se modifica el hecho original.
+
+La devolución genera crédito para futuras compras; revertirla genera un asiento negativo `credit_reversed` en `customer_credit_ledger`, sin efectivo ni movimiento de caja. Solo se revierte crédito disponible; si fue aplicado, primero debe deshacerse la aplicación mediante el proceso permitido, o se rechaza la reversión. La recepción física se compensa únicamente si los bienes están físicamente disponibles en la sucursal receptora; inventario y costo se revierten con sus referencias autorreferentes existentes. El Club se compensa en su propio ledger, sin reactivar lotes vencidos ni duplicar puntos.
+
+La reversión integral es atómica: si algún efecto requerido no puede compensarse, no se confirma ninguna parte. El contrato define campos a incorporar, claves, restricciones agregadas, locks y casos de aceptación. Es una especificación documental, no SQL ejecutable.

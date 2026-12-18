@@ -64,6 +64,7 @@ Consultar:
 - [Diccionario físico de catálogo, precios y costos](docs/DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md)
 - [Diccionario físico de inventario y movimientos de stock](docs/DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md)
 - [Diccionario físico de compras, proveedores y recepciones](docs/DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md)
+- [Revisión física relacional de compras, pagos y créditos de proveedor](docs/REVISION_FISICA_RELACIONAL_COMPRAS_PAGOS_CREDITOS_PROVEEDOR.md)
 - [Diccionario físico de ventas, clientes, cobros y cuentas corrientes](docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md)
 - [Revisión física relacional de ventas, cobros, aplicaciones y créditos](docs/REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md)
 - [Diccionario físico de cajas, fondos, arqueos y liquidaciones](docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md)

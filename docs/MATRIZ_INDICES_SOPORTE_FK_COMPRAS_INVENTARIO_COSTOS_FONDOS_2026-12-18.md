@@ -144,3 +144,11 @@ Pendientes:
 7. Ejecutar pruebas PostgreSQL de concurrencia, doble fuente caja/fondos, idempotencia, rollback y RLS.
 
 **Conclusión:** mejora la especificación documental, pero M06 sigue bloqueado. No se genera DDL, backend ni funcionalidades. El inventario permanece en 202 entidades.
+
+## 9. Cotejo de precisión de tuplas FK
+
+La matriz se complementa con `COTEJO_TUPLAS_FK_INDICES_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`. Ese documento separa las tuplas efectivamente enumeradas de las relaciones que siguen descritas en forma abreviada. No tratar las filas «tupla exacta» o «índices parciales separados» como manifiesto ejecutable hasta completar columnas, orden, nullability y CHECK/XOR en cada diccionario.
+
+Confirmadas documentalmente, entre otras: `inventory_balances.last_movement_id`, `inventory_movements.reversal_of_movement_id`, `product_branch_cost_state.last_cost_event_id`, `product_cost_events.inventory_movement_id`, `supplier_payment_components.supplier_payment_id` y `supplier_credit_ledger.source_purchase_return_item_id`, según el cotejo citado. Las relaciones recepción/devolución hacia inventario/costo siguen necesitando validar sucursal/producto/unidad/cantidad mediante FK completa o constraint trigger diferible.
+
+La matriz inicial es una guía de cobertura, no un manifiesto final de índices. M06 continúa bloqueado.

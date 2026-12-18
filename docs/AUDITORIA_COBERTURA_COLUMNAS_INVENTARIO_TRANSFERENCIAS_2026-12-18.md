@@ -15,7 +15,7 @@ Se cotejaron:
 - `COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md`
 - `MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`
 
-Cobertura nominal del dominio: **19/19 entidades** presentes en la matriz maestra y el inventario RLS; las 16 entidades con definición física directa están en el diccionario de inventario y las 3 entidades de reservas están detalladas en el diccionario de pedidos/reservas. Esto acredita presencia y cotejo documental, no cierre de cada restricción ejecutable ni prueba en PostgreSQL.
+Cobertura nominal del dominio: **19/19 entidades** presentes en la matriz maestra y el inventario RLS. De ellas, 14 tienen definición física directa en el diccionario de inventario; las 3 entidades de reservas están detalladas en el diccionario de pedidos/reservas; y las 2 entidades de cargos/asignaciones de transferencia aparecen en matriz y relaciones, pero todavía no tienen diccionario columna por columna en este lote. Por eso el 19/19 acredita presencia nominal, no cobertura física completa de las 19 entidades ni cierre de restricciones ejecutables o pruebas PostgreSQL.
 
 El inventario global de la matriz maestra y el inventario RLS queda en **202 entidades** tras incorporar `stock_transfer_discrepancy_events`; el lote revisado representa 19 de esas entidades.
 

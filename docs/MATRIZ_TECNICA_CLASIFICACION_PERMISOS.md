@@ -279,7 +279,7 @@ No se afirma que estos campos ya existan. Antes del DDL se debe comparar esta pr
 
 1. Revisar el conjunto de 200 códigos contra el diccionario físico de identidad/gobierno y la matriz de roles.
 2. Confirmar que el catálogo global tenant y el catálogo de plataforma sean físicamente separados o que exista una separación equivalente por constraints y RLS.
-3. Cerrar el registro versionado de políticas de segregación y sus umbrales por operación.
+3. Registro versionado de políticas especificado; la asignación de clase mínima a los 200 permisos se detalla en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Pendientes: umbrales por operación y reglas completas por dominio.
 4. Determinar el mecanismo técnico que protege `titular_operativo` y evita asociar permisos no delegables a roles tenant ordinarios.
 5. Definir si los permisos parametrizados de informes se representan como códigos concretos por reporte o mediante una relación permiso-recurso cerrada, sin comodines.
 6. Incorporar los flags y ámbitos al diccionario físico, FK/constraints y matriz RLS sin agregar entidades salvo necesidad justificada.
@@ -309,3 +309,8 @@ La matriz técnica propone los metadatos `is_special`, `is_delegable`, `scope_ty
 ## 8. Correspondencia con el catálogo físico
 
 La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz no cambia los 200 códigos ni su clasificación y no constituye seed SQL.
+
+
+## 9. Matriz explícita de clases de segregación
+
+La columna general «Segregación / control» se traduce a una clase mínima estable para cada uno de los 200 códigos en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Esa matriz es la referencia para poblar conceptualmente `permissions.segregation_policy`; no constituye seed ni DDL. La política del comercio puede endurecer el mínimo global, nunca rebajarlo.

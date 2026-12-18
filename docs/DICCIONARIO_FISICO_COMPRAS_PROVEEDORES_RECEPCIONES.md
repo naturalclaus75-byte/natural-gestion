@@ -653,6 +653,8 @@ Conciliaciones obligatorias:
 
 ### 23.1 Cotejo de índices del lado hijo
 
+La matriz desglosada por tabla hija, relación FK, tupla mínima, predicado parcial y reutilización de índices existentes está en [MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md](MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md). Las tuplas señaladas para cotejo deben confirmarse contra la FK completa antes de generar DDL; no son una autorización para inventar columnas.
+
 La auditoría de segundo nivel detectó que la lista anterior mezcla índices de consulta con una regla general de soporte FK. Antes del DDL se debe materializar un inventario por FK, sin asumir que PostgreSQL crea índices en la tabla hija. Como mínimo, revisar índices compuestos compatibles con las tuplas reales de: `purchase_receipt_items` hacia recepción y renglón de compra; diferencias/eventos hacia recepción/detalle; `purchase_return_items` hacia devolución y detalle recibido; `supplier_payment_components` hacia pago, medio, cuenta de fondos y sesión; `payable_applications` hacia obligación, pago, crédito y reversión; `supplier_credit_ledger` hacia proveedor, pago, devolución, detalle de devolución y reversión; y `acquisition_cost_allocations` hacia recepción, renglón, gasto y reversión. Los índices UNIQUE parciales por fuente deben cotejarse con su predicado y con la FK que pretenden soportar. Ver `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md`.
 
 ## 24. Pruebas de aceptación obligatorias

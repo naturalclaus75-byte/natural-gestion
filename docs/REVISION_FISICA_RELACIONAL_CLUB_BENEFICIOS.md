@@ -99,13 +99,13 @@ Una acreditación positiva crea un asiento de ledger en la misma transacción. E
 
 ### 4.2 Acreditación con saldo negativo
 
-La regla funcional exige compensar primero saldo negativo. La operación debe calcular bajo lock:
-- deuda de puntos pendiente;
-- puntos nuevos elegibles;
-- porción que compensa saldo negativo;
-- excedente que queda disponible.
+La regla queda representada en un único asiento positivo por evento de acreditación, con desglose obligatorio:
 
-La transacción registra asientos separados o un desglose explícito que permita demostrar ambos efectos. Solo el excedente crea un lote nuevo con vencimiento desde la nueva acreditación. No se crea lote por la porción que cancela deuda de puntos.
+- `points_delta`: total de puntos acreditados.
+- `points_applied_to_debt`: porción que cancela deuda previa.
+- `points_allocated_to_new_lots`: excedente disponible.
+
+CHECK: `points_delta = points_applied_to_debt + points_allocated_to_new_lots`; ambos componentes son no negativos. Bajo lock de membresía, `points_applied_to_debt` no puede superar la deuda pendiente. Solo `points_allocated_to_new_lots > 0` crea un lote en la misma transacción, con `points_original` exactamente igual. Si toda la acreditación compensa deuda, no se crea lote. La deuda se deriva como `SUM(points_debt_created) - SUM(points_applied_to_debt)` y nunca se almacena como saldo editable.
 
 ### 4.3 Devolución/anulación de venta
 
@@ -114,9 +114,7 @@ La transacción registra asientos separados o un desglose explícito que permita
 - `points_debt_created` registra el remanente que ya no está disponible, incluidos los puntos de la acreditación original que se aplicaron a deuda y nunca generaron lote. CHECK: `-points_delta = points_recovered_from_lots + points_debt_created`.
 - No se recuperan puntos de lotes posteriores. La reversión no supera el crédito original menos reversiones previas.
 - La devolución comercial no se bloquea por deuda de puntos.
-- El crédito monetario de devolución permanece en customer_credit_ledger y no se mezcla con puntos.
-- Una devolución parcial solo revierte puntos de la cantidad/renglón devuelto.
-- La misma devolución/renglón no puede revertir dos veces el mismo crédito de puntos.
+- El crédito monetario de devolución permanece en `customer_credit_ledger` y no se mezcla con el ledger Club.
 
 ### 4.4 Reversión de canje: contrato cerrado documentalmente
 

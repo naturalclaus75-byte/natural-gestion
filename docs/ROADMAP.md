@@ -649,3 +649,17 @@ Detalle: [Plan de adaptación del harness a las siete tablas físicas](PLAN_ADAP
 - [ ] Construir fixture fiel en PostgreSQL descartable y ejecutar pruebas con evidencia reproducible.
 
 Dictamen: [Preflight de completitud física para la fixture RLS de siete tablas](PREFLIGHT_COMPLETITUD_FISICA_FIXTURE_RLS_7_TABLAS_2026-12-18.md). No se generó SQL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+### Manifiesto de columnas y constraints de las siete tablas — 18/12/2026
+
+- [x] Transcribir el inventario de columnas y tipos publicados para products, purchase_receipts, purchase_receipt_items, purchase_returns, purchase_return_items, inventory_movements y product_cost_events.
+- [x] Separar claves candidatas, FK exactas, CHECK/XOR, índices hijos y reglas de dominio según su grado de cierre documental.
+- [x] Identificar brechas por tabla en FK completas, índices de soporte, expresiones CHECK/XOR, defaults/acciones referenciales y RLS SQL/ACL.
+- [ ] Completar todas las tuplas FK de cada tabla, incluidas sucursal, producto, unidad, membresía, dispositivo, política y reversión.
+- [ ] Completar índices hijos de todas las FK y expresiones CHECK/XOR exhaustivas de los ledgers.
+- [ ] Cerrar predicados RLS SQL y ACL del rol validador/función SECURITY DEFINER.
+- [ ] Resolver decisiones monetarias pendientes y dependencias de catálogo.
+- [ ] Construir fixture física completa y ejecutar pruebas en PostgreSQL descartable.
+
+Manifiesto: [Columnas, claves y brechas RLS de siete tablas](MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md). Este avance es documental; no hay fixture física ni ejecución PostgreSQL. M06 permanece bloqueado.

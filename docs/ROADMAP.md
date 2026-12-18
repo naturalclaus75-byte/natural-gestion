@@ -67,7 +67,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [~] Formalizar invariantes de costeo, precisión, precios por sucursal, regularización del stock negativo, inventario físico/transferencias, recepciones de compra, ventas y devoluciones; falta cerrar integración contable, caja/Club, transiciones y pruebas de concurrencia.
 - [~] Formalizar invariantes centrales de inventario (ledger, saldos derivados, reservas, conteos, tránsito, transferencias e idempotencia); faltan pruebas integrales y contratos físicos con compras/ventas.
 - [~] Formalizar invariantes de obligaciones y cuenta corriente de proveedores, pagos mixtos, aplicaciones, créditos y devoluciones físicas; falta cerrar integración contable, caja/fondos y pruebas de concurrencia.
-- [~] Formalizar invariantes del Club de Beneficios: reglas versionadas, acreditación tras aceptación server-side, canjes online, vencimientos por lote, FEFO y reversión compensatoria; faltan cerrar cálculo comercial, contratos transaccionales, RLS y pruebas.
+- [~] Formalizar invariantes del Club de Beneficios: reglas versionadas, fórmula comercial, acreditación server-side, canjes online, vencimientos FEFO y reversión compensatoria; contrato transaccional/RLS documentado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md`; faltan catálogo final de permisos, SQL/grants, constraints agregadas y pruebas PostgreSQL.
 
 ### 2.3 Plataforma y operación SaaS
 
@@ -88,7 +88,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 
 ## 2.4 Cierre de especificación y aprobación técnica
 
-- [ ] Resolver los pendientes funcionales y contradicciones detectadas en la documentación.
+- [ ] Resolver los pendientes funcionales y contradicciones detectadas en la documentación. El Club tiene cerrados fórmula comercial y contrato documental transaccional/RLS; aún faltan traducción ejecutable y pruebas.
 - [ ] Completar casos de uso y criterios de aceptación por módulo.
 - [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
 - [x] Especificar documentalmente el protocolo de sincronización: pull/push/ACK, cursor opaco, secuencia por dispositivo, idempotencia por tenant+dispositivo+clave, respuestas persistidas, dependencias, reintentos y conflictos por dominio en `docs/DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md`; faltan implementación y pruebas.
@@ -101,7 +101,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Revisar inventario, transferencias, costos y stock negativo en `docs/REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md` y `docs/REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; se tipificaron fuentes de ledger y eventos de costo, y se eliminaron FK inversas a movimientos. Pendiente cerrar detalles redundantes/constraint triggers, reservas, RLS y pruebas.
 - [x] Revisar identidad, tenancy y gobierno de acceso en `docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md`; se identificaron y documentaron FK de coincidencia usuario-membresía, vínculo sesión-dispositivo, ciclo de vida de membresías, restricciones de alcance, actores de recuperación e idempotencia. Pendientes proveedor/vínculo issuer+subject, parámetros operativos, cierre de constraints, RLS SQL y pruebas.
 - [x] Revisar físicamente suscripciones SaaS, facturación, pagos/aplicaciones, avisos, grants offline, retención y restauración en `docs/REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md`; quedan pendientes de arquitectura/contrato el proveedor de pagos, numeración fiscal, zona/anclaje mensual, moneda cruzada, evidencia temporal offline, RPO/RTO e infraestructura. No se creó DDL ni código.
-- [x] Revisar el Club de Beneficios en `docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`; se precisaron claves candidatas, FK tenant-safe, fuentes tipadas, lotes, consumos y expiraciones. Pendientes implementación de restauración de lotes, compensación de saldo negativo, RLS SQL y pruebas; fórmula de acumulación cerrada.
+- [x] Revisar el Club de Beneficios en `docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`; se precisaron claves candidatas, FK tenant-safe, fuentes tipadas, lotes, consumos, expiraciones, fórmula comercial y reversión. Pendientes DDL, RLS SQL/grants, constraints agregadas y pruebas.
 - [~] Definir políticas RLS por entidad y operación (inventario de entidades y perfiles iniciales actualizado, incluidas las estructuras de gobierno de identidad; faltan predicados SQL, migraciones y pruebas con el rol runtime).
 - [ ] Aprobar formalmente el alcance de la primera versión.
 
@@ -235,3 +235,16 @@ El cierre es documental y no autoriza todavía el DDL. Se mantiene el inventario
 - [ ] Ejecutar pruebas PostgreSQL de cobros repetidos, devolución parcial fragmentada, devolución total, concurrencia e idempotencia.
 
 La fórmula comercial ya no es un pendiente de definición. El Club sigue sin DDL/implementación; la siguiente etapa requiere traducir el contrato a SQL y probarlo, después de cerrar el resto de predicados RLS y controles transaccionales.
+
+
+### Cierre documental de seguridad y transacciones del Club — 18 de diciembre de 2026
+
+- [x] Consolidar permisos por comando, lectura por tenant/sucursal y separación entre saldo compartido e historial consolidado.
+- [x] Especificar atomicidad de acreditaciones, canjes, devoluciones, reversiones y expiraciones.
+- [x] Definir orden determinista de locks, revalidación bajo bloqueo, claves idempotentes y recuperación post-commit.
+- [x] Precisar invariantes declarativos y agregados, rollback integral y casos de aceptación.
+- [ ] Cerrar catálogo definitivo de permisos y autoridades de concesión.
+- [ ] Implementar políticas SQL/grants, DDL y procedimientos/triggers de validación agregada.
+- [ ] Ejecutar pruebas PostgreSQL con rol runtime real y concurrencia.
+
+El contrato documental está cerrado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md`; no se han implementado SQL ni funciones.

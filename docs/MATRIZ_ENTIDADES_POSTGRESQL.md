@@ -248,6 +248,7 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
 | `subscription_plans` (formaliza `plans`) | G | `id`; código/versionado único | Catálogo global de prestaciones, límites, precio y vigencia; no duplicar `plans` |
+| `subscription_plans` | G plataforma | `id`; código/versión única | Catálogo versionado de planes SaaS, lectura de campos publicables y escritura exclusiva de plataforma |
 | `subscriptions` | G/H plataforma (asociada a tenant) | `id`; una vigente por comercio | Estado contractual autoritativo en plano de control; `business_id` identifica el comercio pero no concede escritura/RLS tenant directa; proyección de consulta tenant-safe |
 | `subscription_periods` | G/H plataforma | `id`; no solapamiento por suscripción | Períodos mensuales, plan/precio/moneda/beneficios snapshot y vencimiento; acceso tenant mediante servicio/proyección |
 | `subscription_invoices` | G/H plataforma | `id`; referencia documental única | Cargos SaaS emitidos por la plataforma; no son documentos del tenant |

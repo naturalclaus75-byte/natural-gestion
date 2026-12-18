@@ -41,9 +41,9 @@ Claves UNIQUE adicionales necesarias para las FK de cadena:
 - `purchase_receipt_items`: `(business_id,receipt_id,id,purchase_item_id)` y `(business_id,purchase_id,id,purchase_item_id,product_id)`.
 - `purchase_receipt_discrepancies`: `(business_id,receipt_id,id,receipt_item_id,purchase_item_id)`.
 - `purchase_returns`: `(business_id,branch_id,id,purchase_id,supplier_id)`, `(business_id,purchase_id,id)` y `(business_id,supplier_id,id)`.
-- `purchase_return_items`: `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`.
+- `purchase_return_items`: `(business_id,return_id,id)` y `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`. La primera permite demostrar que un detalle de devolución pertenece a la devolución referenciada por el ledger de crédito.
 - `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
-- `supplier_payments`: `(business_id,branch_id,id,supplier_id,currency_code)`.
+- `supplier_payments`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,supplier_id,currency_code)`. La primera clave soporta la FK de los componentes; la segunda verifica proveedor y moneda.
 - `supplier_payment_components`: `(business_id,branch_id,id)` y `(business_id,branch_id,supplier_payment_id,id)`. 
 - `supplier_payment_reversals`: `(business_id,branch_id,id,supplier_id,currency_code)`, `(business_id,branch_id,id,original_supplier_payment_id,supplier_id,currency_code)` y `(business_id,id)`.
 - `supplier_payment_reversal_components`: `(business_id,branch_id,id)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id,id)`.
@@ -440,7 +440,8 @@ Campos:
 - `external_reference TEXT NULL`, `component_sequence INTEGER NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuesta `(business_id,branch_id,supplier_payment_id)` a pago; `(business_id,branch_id,payment_method_id)` a `branch_payment_methods`; a cuenta de fondos y sesión por comercio/sucursal. La sesión valida la sucursal pagadora.
+- FK compuesta `(business_id,branch_id,supplier_payment_id)` a pago, respaldada por UNIQUE `(business_id,branch_id,id)` en `supplier_payments`; `(business_id,branch_id,payment_method_id)` a `branch_payment_methods`; a cuenta de fondos y sesión por comercio/sucursal. La sesión valida la sucursal pagadora.
+- La moneda del componente debe coincidir con la del pago. Como el componente no replica proveedor y la FK actual no incluye moneda, esta igualdad requiere constraint trigger diferible o validación transaccional equivalente al COMMIT; no se presenta como garantizada por la FK.
 - UNIQUE `(business_id,supplier_payment_id,component_sequence)`.
 - CHECK `amount > 0`; moneda igual a la del pago.
 - El medio debe estar habilitado para la sucursal pagadora en `branch_payment_methods`.
@@ -496,7 +497,7 @@ Campos:
 
 Restricciones y reglas:
 - FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`; FK tipada a `supplier_payment_reversals` por `(business_id,origin_branch_id,source_supplier_payment_reversal_id,supplier_id,currency_code)` y FK tipada al detalle `supplier_payment_reversal_components` por `(business_id,origin_branch_id,source_supplier_payment_reversal_component_id,source_supplier_payment_reversal_id,supplier_id,currency_code)`. Cuando se informa el detalle, la cabecera debe ser la misma reversión del componente. FK tipada a pago por `(business_id,origin_branch_id,source_supplier_payment_id,supplier_id,currency_code)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
-- FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
+- FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. Si se informa `source_purchase_return_item_id`, FK `(business_id,source_purchase_return_id,source_purchase_return_item_id)` a `purchase_return_items(business_id,return_id,id)` garantiza que el detalle pertenece a la devolución indicada. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
 - CHECK importe distinto de cero; signo permitido según tipo de evento. `payment_reversal_credit_issued` es positivo y exige fuente `supplier_payment_reversal_id` + `source_supplier_payment_reversal_component_id`, sin `reversal_of_entry_id`; crea crédito del comercio utilizable en compras futuras. UNIQUE parcial por `(business_id,source_supplier_payment_reversal_component_id,entry_type)` impide duplicar el crédito de cada componente. El detalle y la cabecera deben ser la misma reversión y coincidir en sucursal, proveedor y moneda. `reversal` es negativo y exige `reversal_of_entry_id` al crédito original, con fuente de reversión; no crea crédito nuevo. Creación/reconocimiento aumenta el saldo; el reintegro efectivo en dinero lo reduce; la aplicación a una obligación se registra exclusivamente en `payable_applications`.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
 - Anticipos y excedentes de pago crean crédito a favor del comercio. El crédito puede aplicarse a compras futuras del mismo proveedor/comercio, incluso en otra sucursal. Cuando el proveedor devuelve un pago como saldo a favor para futuras compras, se registra `payment_reversal_credit_issued` positivo, vinculado al detalle de reversión; no se registra entrada de caja/fondos por ese importe.
@@ -649,6 +650,10 @@ Conciliaciones obligatorias:
 - `supplier_credit_ledger(business_id,supplier_id,recorded_at)`; índice por origen e idempotencia.
 - `acquisition_cost_allocations(business_id,purchase_receipt_id)`; índice por fuente (`expense_id`) y por renglón de recepción. La idempotencia evita repetir una asignación; el límite agregado por fuente se valida transaccionalmente, no mediante UNIQUE simple sobre `expense_id`.
 - Todas las FK deben tener índices de soporte según patrón PostgreSQL y orden tenant-safe.
+
+### 23.1 Cotejo de índices del lado hijo
+
+La auditoría de segundo nivel detectó que la lista anterior mezcla índices de consulta con una regla general de soporte FK. Antes del DDL se debe materializar un inventario por FK, sin asumir que PostgreSQL crea índices en la tabla hija. Como mínimo, revisar índices compuestos compatibles con las tuplas reales de: `purchase_receipt_items` hacia recepción y renglón de compra; diferencias/eventos hacia recepción/detalle; `purchase_return_items` hacia devolución y detalle recibido; `supplier_payment_components` hacia pago, medio, cuenta de fondos y sesión; `payable_applications` hacia obligación, pago, crédito y reversión; `supplier_credit_ledger` hacia proveedor, pago, devolución, detalle de devolución y reversión; y `acquisition_cost_allocations` hacia recepción, renglón, gasto y reversión. Los índices UNIQUE parciales por fuente deben cotejarse con su predicado y con la FK que pretenden soportar. Ver `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md`.
 
 ## 24. Pruebas de aceptación obligatorias
 

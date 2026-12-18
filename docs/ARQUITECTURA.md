@@ -555,3 +555,14 @@ La arquitectura mantiene estas capas separadas:
 5. auditoría de accesos, cambios administrativos y operaciones sensibles.
 
 El cliente web/Android no tendrá acceso directo con credenciales privilegiadas a PostgreSQL. El contexto de tenant se establece por transacción desde la API después de validar identidad y membresía. El detalle de las políticas RLS por tabla, el proveedor de identidad y la implementación siguen pendientes. Esta ampliación es documental y no implica servicios de autenticación o seguridad ya desplegados.
+
+
+## Cierre físico relacional del plano SaaS y continuidad
+
+La revisión [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) complementa esta arquitectura con claves compuestas, unicidad temporal de contratos/períodos, integridad de facturas/pagos/aplicaciones, eventos, avisos, grants offline, retención y restauración.
+
+Se mantiene una frontera estricta: el plano de control de plataforma es la autoridad sobre suscripción, suspensión, cancelación y revocaciones. Una copia restaurada del tenant no puede modificar esa autoridad ni reactivar accesos. Los pagos SaaS nunca ingresan a los ledgers del comercio.
+
+La evidencia de una operación Android offline no se considera prueba temporal absoluta por el solo hecho de estar firmada o secuenciada. Si no puede demostrarse que fue creada antes de la suspensión efectiva, debe quedar en revisión. La tolerancia offline sigue limitada a 72 horas desde la última confirmación válida del servidor.
+
+Esta precisión es especificación de arquitectura y no implica implementación.

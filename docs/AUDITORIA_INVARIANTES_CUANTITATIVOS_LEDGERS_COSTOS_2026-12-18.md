@@ -218,6 +218,23 @@ Antes del DDL se requiere una estrategia determinista por estado inicial, fecha 
 | Redondeo de valuación interna | Abierto | Regla decimal exacta, por capa y total |
 | Transferencia entrante que cubre negativo | Abierto en revisión previa | Confirmar alcance v1 y conservación del costo origen |
 
+## 10.1 Ajustes, transferencias y reversiones — auditoría complementaria
+
+La revisión cuantitativa específica se incorpora en [AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md](AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md).
+
+Cierres documentales de cantidad:
+- Ajustes: `delta = cantidad_contada_aceptada - saldo_revalidado`; diferencia cero no genera movimiento. El snapshot de preparación no reemplaza el saldo revalidado bajo lock.
+- Transferencias: por renglón, `despachado = recibido_aceptado + diferencia_resuelta + tránsito`; las recepciones parciales solo ingresan a destino por cantidad aceptada. El tránsito no pertenece al stock disponible de ninguna sucursal.
+- Reversiones: la compensación tiene signo opuesto y vínculo al original; el acumulado compensado no puede exceder el efecto original. La validación agregada requiere lock del original.
+
+Bloqueos monetarios conservados:
+- valuación de ajustes por motivo;
+- interacción de transferencias entrantes con capas de stock negativo y valuación de diferencias;
+- representación monetaria del tránsito;
+- prorrateo, redondeo y residuo de reversiones parciales.
+
+Estas reglas de cantidad no aprueban `value_delta`, no permiten inferir cantidad por costo unitario y no habilitan DDL monetario.
+
 ## 11. Criterio de salida
 
 No se debe escribir CHECK/trigger monetario definitivo hasta aprobar los bloqueos de §§5 y 8–10. Sí se puede preparar, por separado, un borrador de validaciones cuantitativas de cantidad, fuente y correlación, siempre que no incluya una fórmula monetaria aún no aprobada.

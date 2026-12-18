@@ -541,3 +541,17 @@ El cotejo documental no habilita M06 ni genera DDL.
 - [ ] Probar constraints, índices, concurrencia y RLS en PostgreSQL.
 
 El apartado documental no equivale a constraints desplegadas ni habilita M06.
+
+
+
+### Cadena recepción/devolución, inventario y costos — 18/12/2026
+
+- [x] Inspeccionar campos fuente tipados existentes en movimientos y eventos de costo.
+- [x] Definir relación unidireccional ledger → detalle fuente y evento de costo → movimiento, sin referencias circulares.
+- [x] Definir trigger diferible para validar sucursal, producto, unidad base, signo, cantidad y existencia coordinada de movimiento/evento.
+- [x] Identificar claves candidatas padre e índices hijos requeridos.
+- [ ] Incorporar y cotejar las tuplas exactas en DDL/migraciones.
+- [ ] Implementar trigger diferible, locks e idempotencia transaccional.
+- [ ] Ejecutar pruebas PostgreSQL de integridad, concurrencia, rollback, RLS y EXPLAIN.
+
+Especificación: [Cierre documental de la cadena recepción/devolución → inventario → costos](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El avance es documental y no habilita M06.

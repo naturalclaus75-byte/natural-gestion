@@ -295,3 +295,17 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Proveedores externos: sin acceso a tablas ni privilegios de base de datos.
 
 La autorización de sucursal y permisos atómicos se valida además en API. Deben probarse SELECT/INSERT/UPDATE/DELETE con rol runtime real, sin BYPASSRLS ni propiedad. No hay políticas SQL ejecutables ni pruebas PostgreSQL implementadas.
+
+## 16. Cierre RLS de archivos, informes y exportaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) establece controles diferenciados:
+
+- `stored_files`: metadatos por tenant y vínculo propietario/propósito; el binario requiere autorización del servicio sobre objeto, tenant, sucursal y vigencia. No conceder acceso general a todos los adjuntos por conocer su UUID.
+- `report_runs`: tenant exacto; actor solicitante o permiso administrativo específico; inserción por API; transiciones de estado por worker confiable.
+- `report_exports`: tenant exacto y FK a run/archivo del mismo comercio; descarga revalida permiso de exportación, columnas sensibles, sucursales y suscripción.
+- `account_statement_exports`: tenant/cliente, permiso sensible de cuenta corriente y alcance; FK compuesta al artefacto de la misma ejecución.
+- Workers sin BYPASSRLS; contexto por transacción, tenant/actor recuperados desde fila confiable, claim/lease e idempotencia.
+- Impresión de navegador usa los mismos permisos que exportación. URL/object key no es autorización; URL firmada tiene TTL residual explícito o se usa proxy.
+- La purga valida referencias, holds y retención. Backup/restauración verifica manifiesto/hash de metadata y objetos.
+
+RLS filtra tenant y actor; la API además valida sucursal, informe, columnas, impresión y descarga. No se han implementado políticas SQL ni pruebas PostgreSQL/storage.

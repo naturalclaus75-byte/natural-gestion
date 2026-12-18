@@ -581,3 +581,45 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - Impresión exige permiso equivalente a exportación y columnas sensibles. Acceso a archivo revalida autorización; URL/object key no es permiso.
 
 No se agregan entidades: 193 se mantienen. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.
+
+
+## 8. Pedidos, reservas, catálogo público, entregas, recetas, producción y combos
+
+El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Esta sección consolida las relaciones y restricciones esenciales; no agrega entidades al inventario de 193.
+
+| Entidad hija | Padre(s) | Cardinalidad / integridad exigida |
+|---|---|---|
+| catalog_settings | businesses, business_memberships | 1:1 por comercio; slug público normalizado único |
+| catalog_products | products | 1:1 opcional por producto publicado; UNIQUE tenant+producto |
+| catalog_product_media | catalog_products, stored_files | N:1; archivo del mismo tenant y propietario tipado compatible |
+| web_orders | branches, clients | N:1; cliente opcional; sucursal nullable al recibir, obligatoria antes de aceptar |
+| web_order_items | web_orders, products, product_presentations, units_of_measure | N:1; renglón único por pedido y número; presentación debe pertenecer al producto |
+| web_order_events | web_orders, branches, business_memberships | 1:N append-only; actor humano o servicio exactamente uno |
+| order_partial_proposals | web_orders, web_order_items, business_memberships | 1:N por pedido/versión/renglón; propuesta no puede sobreofertar ni duplicar cantidad aceptada |
+| stock_reservations | web_orders, branches, business_memberships | 1:N histórica; reserva activa por pedido/sucursal según contrato |
+| stock_reservation_items | stock_reservations, web_order_items, products | 1:N; UNIQUE reserva+renglón, no reserva+producto |
+| stock_reservation_events | stock_reservations, stock_reservation_items, business_memberships | 1:N append-only, idempotente; actor humano/servicio XOR |
+| order_deliveries | web_orders, branches, business_memberships | 1:N; ordinal único; sucursal coincide con cumplimiento |
+| order_delivery_items | order_deliveries, web_order_items, products | 1:N; cantidad entregada acumulada no supera aceptada |
+| delivery_sales | order_deliveries, sales | puente 1:1 por entrega y por venta, con tenant+sucursal coincidentes |
+| order_shipping_charges | web_orders, order_deliveries, branches | 1:N; cargo base único, snapshot de tarifa |
+| order_shipping_allocations | order_shipping_charges, order_deliveries, sales | N:1 por cargo; asignación única por cargo+entrega, no supera remanente |
+| recipes | products, units_of_measure, business_memberships | 1:N versiones por código; una publicada vigente |
+| recipe_items | recipes, products, units_of_measure | 1:N; cantidades positivas; sin ciclos de recetas |
+| production_orders | branches, recipes, products, business_memberships | 1:N por receta; una ejecución/lote idempotente por orden |
+| production_consumptions | production_orders, recipe_items, products | 1:N; una por renglón de receta; movimiento de inventario tipado |
+| production_outputs | production_orders, products | 1:N; salida usable + rechazada = producida; movimiento tipado |
+| combos | products, business_memberships | 1:N versiones por código; producto marcado combo |
+| combo_items | combos, products, product_presentations | 1:N; composición versionada, sin ciclos |
+
+### 8.1 Restricciones cruzadas y transaccionales obligatorias
+
+- FK compuestas `(business_id,id)` en toda relación tenant; incluir `branch_id` en las relaciones de operaciones que deben coincidir en sucursal.
+- El renglón de pedido en propuesta, reserva y entrega debe pertenecer al pedido raíz correspondiente; usar FK compuesta redundante o constraint trigger diferible.
+- `stock_reservation_items` identifica renglón del pedido, no solo producto: un pedido puede contener dos renglones del mismo producto. UNIQUE `(business_id,stock_reservation_id,web_order_item_id)`.
+- No crear FK inversa en detalles de producción hacia `inventory_movements`: el ledger apunta a `production_consumption_id`/ `production_output_id`, evitando ciclo de inserción. UNIQUE parcial de fuente impide duplicación.
+- La conversión de entrega a venta debe validar cantidades exactas y sucursal, y confirmar venta, movimientos/costos, consumo de reserva, relación `delivery_sales` y efectos financieros/outbox de forma atómica.
+- Las asignaciones de envío se bloquean por cargo/pedido; suma asignada <= cargo; prorrateo por subtotal neto de mercadería y residual de redondeo en la última entrega. No duplicar el cargo completo en ventas parciales.
+- Producción bloquea inventario de ingredientes y salida en orden determinista; consumos, salidas, movimientos y eventos de costo son indivisibles.
+- Combo con `stock_mode=components` descuenta solo componentes; `finished_product` descuenta solo SKU terminado. Nunca ambos. Default documental: `components`.
+- Las restricciones agregadas (cantidades acumuladas, saldos, prorrateos, ciclos) requieren transacción serializada/servicio y pruebas; CHECK por fila no es suficiente.

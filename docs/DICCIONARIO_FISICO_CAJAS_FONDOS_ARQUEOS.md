@@ -85,7 +85,7 @@ Reglas:
 
 **Ámbito:** B/H, ledger append-only del efectivo físico.
 
-Campos: id, business_id, branch_id, cash_register_id, cash_session_id, movement_number BIGINT, movement_type, direction (in/out), amount, currency_code, occurred_at_server, created_by_membership_id, description, reason_code, payment_method_id nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, sale_reversal_refund_component_id, supplier_payment_reversal_component_id, expense_payment_component_id, internal_cash_transfer_event_id, cash_fund_transfer_id, cash_count_adjustment_id, reversal_of_cash_movement_id), device_id/local_sequence/occurred_at_device nullable, idempotency_key, created_at.
+Campos: id, business_id, branch_id, cash_register_id, cash_session_id, movement_number BIGINT, movement_type, direction (in/out), amount, currency_code, occurred_at_server, created_by_membership_id, description, reason_code, payment_method_id nullable, FK fuente concreta nullable (payment_component_id, sale_payment_component_id, supplier_payment_component_id, sale_reversal_refund_component_id, supplier_payment_reversal_component_id, expense_payment_component_id, internal_cash_transfer_event_id, cash_fund_transfer_id, cash_count_adjustment_id, reversal_of_cash_movement_id), device_id/local_sequence/occurred_at_device nullable, idempotency_key, created_at.
 
 Tipos: opening_float, customer_collection, supplier_payment, expense_payment, manual_income, manual_withdrawal, transfer_dispatch, transfer_receipt, reversal, cash_count_adjustment.
 
@@ -94,7 +94,7 @@ Reglas:
 - CHECK por `movement_type` exige la fuente tipada correspondiente; fuentes mutuamente excluyentes. UNIQUE parcial por fuente y etapa impide doble contabilización. Transferencias parciales se identifican por evento/etapa, no solo por cabecera.
 - FK compuesta `(business_id,branch_id,cash_register_id,cash_session_id)` a sesión de la misma caja/sucursal; FK a sucursal, membresía y dispositivo; cada FK fuente tipada incluye `business_id` y sucursal cuando el origen es B.
 - Cada componente de cobro/pago en efectivo genera exactamente un movimiento. No se genera otro movimiento por la cabecera del documento.
-- La referencia canónica es unidireccional: `cash_movements` referencia al componente fuente (`payment_component_id`, `supplier_payment_component_id`, `sale_reversal_refund_component_id`, `supplier_payment_reversal_component_id` o `expense_payment_component_id`). Los componentes no almacenan una FK inversa al movimiento.
+- La referencia canónica es unidireccional: `cash_movements` referencia al componente fuente (`payment_component_id`, `sale_payment_component_id`, `supplier_payment_component_id`, `sale_reversal_refund_component_id`, `supplier_payment_reversal_component_id` o `expense_payment_component_id`). Los componentes no almacenan una FK inversa al movimiento.
 - FK fuente única: un componente no puede crear dos movimientos para el mismo efecto.
 - Cada FK fuente tiene índice único parcial por comercio para impedir dos movimientos de efectivo del mismo componente. La transacción de dominio impide que el mismo componente genere también un movimiento de fondos.
 - Un medio bancario, tarjeta o billetera no incrementa el efectivo físico.
@@ -206,7 +206,7 @@ Reglas:
 
 **Ámbito:** B/H o T/H según cuenta. Ledger append-only bancario/electrónico.
 
-Campos: id, business_id, branch_id nullable según alcance, fund_account_id, movement_number, movement_type, direction, amount, currency_code, occurred_at_server, created_by_membership_id, description, external_reference nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, sale_reversal_refund_component_id, supplier_payment_reversal_component_id, expense_payment_component_id, supplier_credit_entry_id, settlement_id, settlement_adjustment_id, fund_transfer_id, cash_fund_transfer_id, reversal_of_fund_movement_id), status (pending/confirmed/reversed), idempotency_key, created_at.
+Campos: id, business_id, branch_id nullable según alcance, fund_account_id, movement_number, movement_type, direction, amount, currency_code, occurred_at_server, created_by_membership_id, description, external_reference nullable, FK fuente concreta nullable (payment_component_id, sale_payment_component_id, supplier_payment_component_id, sale_reversal_refund_component_id, supplier_payment_reversal_component_id, expense_payment_component_id, supplier_credit_entry_id, settlement_id, settlement_adjustment_id, fund_transfer_id, cash_fund_transfer_id, reversal_of_fund_movement_id), status (pending/confirmed/reversed), idempotency_key, created_at.
 
 Reglas:
 - Movimientos confirmados inmutables.
@@ -506,3 +506,8 @@ Se agregan dos fuentes tipadas a ambos ledgers, sin FK inversa desde el componen
 - `supplier_payment_reversal_component_id`: entrada (`direction='in'`) por reintegro efectivamente recibido del proveedor. La sucursal y cuenta deben respetar el alcance del componente y del pago original; una mera solicitud, rechazo informado sin acreditación ni asiento pendiente no se contabiliza como dinero recibido.
 
 Cada FK es compuesta tenant-safe, con sucursal obligatoria cuando el componente sea B/H, CHECK de exclusividad y UNIQUE parcial por fuente/efecto. Una fuente no puede generar simultáneamente `cash_movements` y `fund_movements`; la transacción de dominio valida ambos ledgers bajo bloqueo y clave idempotente. Los movimientos permanecen append-only y referencian al componente de reversión, nunca a la cabecera polimórfica.
+
+
+### 12.2 Cobro inicial de venta como fuente de caja/fondos
+
+`cash_movements` y `fund_movements` incorporan `sale_payment_component_id` como FK fuente tipada de entrada por cobro en el momento de confirmar una venta. El componente pertenece a `sales` y a una sucursal; efectivo exige sesión abierta y genera `cash_movements`, medio bancario/electrónico utiliza `fund_movements` y cuenta válida. No se registra el mismo componente en ambos ledgers. `sale_payment_components` no almacena FK inversa; cada ledger referencia al detalle como fuente con índice UNIQUE parcial por componente. Este anclaje permite registrar ventas mostrador sin cliente sin crear un cliente ficticio ni una cuenta corriente.

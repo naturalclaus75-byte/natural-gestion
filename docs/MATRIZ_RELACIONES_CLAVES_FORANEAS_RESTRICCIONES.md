@@ -21,7 +21,7 @@ La matriz maestra y el inventario RLS contienen 193 entidades cada uno, sin falt
 - FK de sucursal: validar conjuntamente business_id y branch_id; nunca validar sucursal únicamente por UUID.
 - En relaciones que identifican documento y sucursal, asegurar que ambos pertenecen al mismo tenant y sucursal cuando la operación lo exige.
 - Fechas de vigencia con intervalos semiabiertos [valid_from,valid_to). Evitar solapamientos cuando la regla exige exclusividad.
-- Claves idempotentes con ámbito explícito; por defecto UNIQUE (business_id,idempotency_key) para operaciones tenant.
+- Claves idempotentes con ámbito explícito según el origen del comando: UNIQUE (business_id,idempotency_key) cuando la clave es global al tenant; si la clave la genera cada dispositivo, UNIQUE (business_id,device_registration_id,idempotency_key). El ámbito debe ser uniforme en endpoint, almacenamiento y reintento.
 - Timestamps de contabilización, autorización, vencimiento y corte se generan o validan en servidor.
 
 ### 1.2 Clases de integridad

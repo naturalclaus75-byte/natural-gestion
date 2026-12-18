@@ -336,13 +336,18 @@ Restricciones:
 | `confirmed_by_membership_id` | UUID | Sí | Responsable |
 | `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
 | `delivered_at` | TIMESTAMPTZ | Sí | Servidor |
+| `delivery_confirmation_method` | TEXT | Sí | `recipient_otp`, `recipient_signature` o `carrier_proof` |
+| `evidence_file_id` | UUID | Sí | Archivo privado de evidencia, si corresponde |
+| `evidence_sha256` | CHAR(64) | Sí | Hash del archivo/evidencia |
+| `recipient_verification_challenge_id` | UUID | Sí | Challenge OTP verificado por servidor |
+| `external_carrier_reference` | TEXT | Sí | Identificador verificable del transportista |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
 - UNIQUE `(business_id,id)`, UNIQUE `(business_id,idempotency_key)`, UNIQUE `(business_id,web_order_id,delivery_number)`.
 - FK compuestas a pedido, sucursal y membresías. Sucursal igual a la sucursal asignada al pedido y a la reserva consumida/venta.
-- CHECK de modalidad y estados/timestamps coherentes.
-- Una entrega confirmada es inmutable. Corrección mediante reversión/compensación.
+- CHECK de modalidad y estados/timestamps coherentes. Si `status='delivered'`, `delivered_at`, `confirmed_by_membership_id` y `delivery_confirmation_method` son obligatorios. `recipient_otp` exige challenge verificado; `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. No almacenar códigos OTP ni tratar una marca libre como evidencia.
+- Una entrega confirmada es inmutable. Corrección mediante reversión/compensación. `delivery_sales` solo se crea después de esta confirmación probatoria; su vínculo a una venta es evidencia de que la mercadería fue entregada y bloquea la cancelación integral por `sale_reversals`.
 - Pedido queda `delivered` solo cuando todos los renglones aceptados están entregados o cancelados expresamente.
 
 ### 5.2 `order_delivery_items`
@@ -727,3 +732,8 @@ Todas las FK utilizadas para integridad entre tenants deben tener índice en el 
 - No generar DDL, migraciones ni código de aplicación hasta aprobar las dependencias y ejecutar pruebas.
 
 **Conclusión:** este diccionario desarrolla físicamente las 22 entidades ya existentes y deja sus contratos enlazados a inventario, costos, ventas, caja, Club, archivos, auditoría y sincronización. Continúa siendo especificación documental; no crea ni implementa tablas o funcionalidades.
+
+
+### 5.1.1 Evidencia de entrega y relación con reversión de ventas
+
+`order_deliveries` es la fuente autoritativa para entregas originadas en pedidos web. El método y la evidencia se conservan en la misma cabecera inmutable; los archivos son privados, se acceden por permiso y se valida SHA-256 al recuperar. `delivery_sales` enlaza la entrega confirmada con la venta y la sucursal. Si existe ese puente, la venta se considera entregada; no se admite cancelación integral, sino el flujo de devolución si la mercadería retorna. Las ventas directas sin `web_order` usan `sale_fulfillment_events` del diccionario de ventas, con evidencia por renglón. La ausencia de evidencia no equivale a no entrega.

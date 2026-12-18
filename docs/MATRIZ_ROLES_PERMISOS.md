@@ -212,3 +212,7 @@ Reglas de no equivalencia:
 - Preferencias personales no habilitan consultar canales/direcciones de otros usuarios.
 
 Los permisos se deben asignar por alcance tenant/sucursal y probar con casos negativos. Los códigos definitivos y las autoridades de concesión siguen sujetos al cierre del catálogo atómico. Esta sección no implementa permisos.
+
+## 12. Precisión de permisos para impresión de informes
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) confirma que imprimir un informe desde la interfaz no debe convertirse en una vía para eludir el permiso de exportación. La acción de impresión requiere el permiso de exportación correspondiente al informe y formato de presentación, además de los permisos vigentes para columnas sensibles y alcance de sucursales. Consultar el informe en pantalla no concede impresión, exportación ni descarga. La descarga conserva un permiso separado y vuelve a validar autorización vigente. No se agrega un permiso general que permita imprimir datos sensibles por fuera del dominio.

@@ -95,7 +95,13 @@ Las 18 entidades figuran en el inventario físico con su ámbito T/B/H. La polí
 6. Cerrar referencias exactas de actores y evidencias privadas, así como claves candidatas e índices de soporte que aún dependan de los diccionarios maestros.
 7. Definir proyecciones de deuda/crédito, reconstrucción y conciliación periódica desde documentos y ledgers.
 
-### 6.3 Pruebas y operación
+### 6.3 Estado de especificación de invariantes
+
+Se creó `CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md`, que formaliza las ecuaciones y bloqueos necesarios para recepciones/cierres, devoluciones, obligaciones, pagos, aplicaciones, crédito, reversión parcial y asignaciones de costos. También distingue la descomposición de la reversión por fuente original de su destino de restitución (dinero, crédito futuro o pago no liquidado). La regla de costos permite distribuir un gasto en varias asignaciones sin exceder el importe capitalizable; no se usa UNIQUE simple sobre `expense_id`.
+
+Esto resuelve la ambigüedad documental de esas reglas, no su implementación. Continúan pendientes las decisiones de negocio/contables, la fuente externa tipada de costos cuando no exista `expense_id`, FK/índices definitivos, locks/servicios/triggers y pruebas reales.
+
+### 6.4 Pruebas y operación
 
 - Pruebas de concurrencia, deadlocks, idempotencia y reintentos con payload igual/distinto.
 - Pruebas de aislamiento tenant y sucursal, incluido pago desde una sucursal aplicado a deuda de otra.
@@ -106,6 +112,6 @@ Las 18 entidades figuran en el inventario físico con su ámbito T/B/H. La polí
 
 ## 7. Criterio de salida del lote
 
-El lote queda **revisado y corregido documentalmente**, no cerrado para DDL. Para considerarlo listo para migraciones se requiere resolver o diferir explícitamente cada pendiente de §6, verificar todas las FK contra claves candidatas reales, completar el cierre columna por columna y ejecutar pruebas PostgreSQL. El plan M06 sigue bloqueado hasta entonces.
+El lote queda **revisado y corregido documentalmente**, con las invariantes agregadas formalizadas en un contrato separado, pero no cerrado para DDL. Para considerarlo listo para migraciones se requiere resolver o diferir explícitamente cada pendiente de §6, verificar todas las FK contra claves candidatas reales, completar el cierre columna por columna y ejecutar pruebas PostgreSQL. El plan M06 sigue bloqueado hasta entonces.
 
 No se creó SQL, migración, tabla, backend, API ni módulo de aplicación. Natural Claus no fue modificado.

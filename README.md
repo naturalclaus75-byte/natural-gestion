@@ -62,6 +62,7 @@ Consultar:
 - [Auditoría de cobertura de columnas — inventario, conteos, reservas y transferencias](docs/AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md)
 - [Auditoría de cobertura — compras, proveedores, recepciones, devoluciones y pagos](docs/AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md)
 - [Auditoría de claves candidatas, FK compuestas e índices — compras, inventario, costos y fondos](docs/AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md)
+- [Matriz de índices de soporte FK — compras, inventario, costos y fondos](docs/MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md)
 - [Contratos de integridad agregada — compras, pagos y costos](docs/CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md)
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)

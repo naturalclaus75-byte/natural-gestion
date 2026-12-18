@@ -92,7 +92,9 @@ Tipos: opening_float, customer_collection, supplier_payment, expense_payment, ma
 Reglas:
 - amount > 0; direction debe ser coherente con tipo.
 - Cada componente de cobro/pago en efectivo genera exactamente un movimiento. No se genera otro movimiento por la cabecera del documento.
+- La referencia canónica es unidireccional: `cash_movements` referencia al componente fuente (`payment_component_id`, `supplier_payment_component_id` o `expense_payment_component_id`). Los componentes no almacenan una FK inversa al movimiento.
 - FK fuente única: un componente no puede crear dos movimientos para el mismo efecto.
+- Cada FK fuente tiene índice único parcial por comercio para impedir dos movimientos de efectivo del mismo componente. La transacción de dominio impide que el mismo componente genere también un movimiento de fondos.
 - Un medio bancario, tarjeta o billetera no incrementa el efectivo físico.
 - Los movimientos automáticos requieren sesión válida y abierta en la sucursal receptora/pagadora.
 - Movimientos manuales exigen permiso, motivo, actor y evidencia cuando corresponda; umbrales pueden requerir aprobación independiente.
@@ -209,6 +211,8 @@ Reglas:
 - Cobro registrado no equivale a acreditación bancaria; fondos pendientes se representan en cuenta de operador/clearing.
 - Comisiones, retenciones y diferencias son movimientos/ajustes separados.
 - Un componente no puede originar dos movimientos del mismo efecto.
+- La FK fuente en `fund_movements` es canónica; los componentes no almacenan una FK inversa al movimiento. Índice único parcial por fuente y control transaccional cruzado con `cash_movements` evitan duplicación.
+- Para cobros/pagos derivados de componentes, la FK fuente del movimiento es la relación autoritativa; no duplicar el vínculo guardando también `cash_movement_id` en la tabla componente.
 - Saldo confirmado deriva de entradas y salidas confirmadas; pendientes se informan aparte.
 - Movimiento manual de fondos exige motivo, referencia y permiso.
 
@@ -261,7 +265,7 @@ Reglas:
 ## 16. Integración con cobros y pagos
 
 ### 16.1 Cobros de clientes
-- receivable_payments y payment_components conservan el hecho de cobro y componentes.
+- `receivable_payments` y `payment_components` conservan el hecho de cobro y sus componentes. Los movimientos de caja/fondos referencian al componente; no existe FK inversa desde el componente al movimiento. La clave única por fuente y la transacción garantizan un único efecto.
 - Componente efectivo genera un cash_movement en caja/sesión receptora.
 - Tarjetas, billeteras y medios bancarios generan movimiento de fondo/partida pendiente correspondiente.
 - Aplicar cobro a obligación no genera otro movimiento.

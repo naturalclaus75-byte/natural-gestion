@@ -7,7 +7,7 @@
 
 1. La identidad autentica a una persona; la membresía determina su pertenencia a un comercio.
 2. Los roles son plantillas de permisos. Un usuario puede tener uno o más roles dentro de una membresía.
-3. Los permisos efectivos resultan de la combinación autorizada de roles asignados a esa membresía, limitada por su alcance de sucursales.
+3. Los permisos efectivos son la unión de los permisos de todos los roles vigentes asignados a la membresía, limitada por su alcance de sucursales; no existe denegación implícita entre roles.
 4. Cada operación exige permiso para la acción concreta. Consultar, crear, editar, anular, aprobar, exportar y administrar son acciones distintas.
 5. El alcance puede ser todas las sucursales o una selección explícita. No se amplía por el hecho de pertenecer al comercio.
 6. Las operaciones sensibles se validan en el servidor, incluso si se iniciaron desde Android offline. Si al sincronizar el permiso ya no está vigente, no se aplican automáticamente.
@@ -29,7 +29,7 @@ Los siguientes roles son perfiles iniciales. Cada comercio podrá asignarlos a s
 | Operador de stock | Compras, recepción e inventario | Sucursales asignadas |
 | Consulta | Lectura de información habilitada | Sucursales asignadas |
 
-La tabla es una plantilla de partida, no una asignación automática a usuarios. Los permisos efectivos deberán quedar explícitos en el catálogo de roles y sus asignaciones.
+La tabla es una plantilla de partida, no una asignación automática a usuarios. Los permisos efectivos deberán quedar explícitos en el catálogo de roles y sus asignaciones. La única asignación de sistema es `titular_operativo`, reservada a la membresía que ejerce titularidad vigente; no es el rol Propietario ni puede asignarse manualmente.
 
 ## 3. Catálogo de permisos por dominio
 
@@ -305,7 +305,7 @@ La autorización de reversión y ajuste puede requerir aprobación separada conf
 
 ## 14. Catálogo canónico, roles múltiples y delegación — cierre documental
 
-La fuente única de códigos es [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md). En v1 los permisos se conceden mediante roles vigentes; no hay concesiones directas permanentes a membresías. Una membresía con varios roles recibe la unión de sus permisos. El alcance de sucursales de la membresía se aplica como restricción independiente y no se amplía por combinar roles.
+La fuente única de códigos es [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md). En v1 los permisos se conceden mediante roles vigentes; no hay concesiones directas permanentes a membresías. La membresía titular recibe únicamente el rol de sistema reservado `titular_operativo`, no un rol asignable denominado Propietario. Una membresía con varios roles recibe la unión de sus permisos. El alcance de sucursales de la membresía se aplica como restricción independiente y no se amplía por combinar roles.
 
 Se permiten roles personalizados tenant-scoped. Un actor solo puede conceder capacidades dentro de su autoridad de delegación; para permisos especiales se exige además autoridad de delegación especial y que el permiso sea delegable. Ningún actor puede autoelevarse ni conceder a otro autoridad superior a la que puede delegar. El Propietario deriva de titularidad y recibe en onboarding una asignación explícita del conjunto comercial inicial, nunca permisos de plataforma.
 

@@ -733,7 +733,7 @@ El asiento de reversión referencia el original mediante FK autorreferente tenan
 ### 13.4 Conciliación agregada
 
 - Deuda pendiente por membresía = `SUM(points_debt_created) - SUM(points_applied_to_debt)`; nunca negativa.
-- Crédito ordinario: `points_delta = points_applied_to_debt + points_allocated_to_new_lots); solo la porción asignada a lote crea `loyalty_point_lots`.
+- Crédito ordinario: `points_delta = points_applied_to_debt + points_allocated_to_new_lots; solo la porción asignada a lote crea `loyalty_point_lots`.
 - Débito por devolución: `-points_delta = points_recovered_from_lots + points_debt_created`; la recuperación solo toca lote(s) originales vinculados a la acreditación revertida.
 - En reversión de canje, `points_restored` del evento coincide con `points_delta` del asiento `redemption_reversal` y con la suma de filas `redemption_restoration`; `points_not_restored` coincide con las filas `redemption_nonrestorable` y no tiene asiento positivo.
 - Reversión de canje: el asiento positivo es igual a `points_restored_to_existing_lots); la suma de restauración y no restaurable por consumo no supera el consumo original. Solo se restaura en lote original vigente.

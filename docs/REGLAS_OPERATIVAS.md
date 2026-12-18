@@ -1094,3 +1094,15 @@ Se formaliza el detalle técnico sin modificar el alcance offline aprobado en la
 - El servidor conserva hash/tombstone idempotente aunque purgue payload según política futura.
 
 El detalle de columnas, constraints, cursores, payloads, conflictos, límites y 40 pruebas está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). Estos criterios son documentales y no amplían operaciones offline permitidas ni implican implementación.
+
+
+## 34. Fórmula de acumulación del Club — cierre comercial 18-12-2026
+
+- Los puntos se devengan una sola vez al confirmar una venta elegible de un cliente con membresía activa y programa activo; no dependen de que la venta sea de contado, a crédito o parcialmente pagada.
+- La base es la suma de las bases netas de renglón después de descuentos de línea y generales y antes de impuestos. Impuestos, cargos no elegibles, cobros, anticipos, créditos monetarios e intereses quedan excluidos.
+- La tasa, unidad de importe, mínimo de compra y productos/categorías incluidos o excluidos son configuración versionada. En v1 se aplica `FLOOR(base × puntos_por_unidad / importe_por_unidad)` una sola vez por venta.
+- Una venta sin cliente socio activo no acumula y no genera puntos retroactivos por una afiliación posterior.
+- Cobros parciales, medios mixtos, pagos posteriores y aplicaciones de anticipos/créditos no generan puntos adicionales. Aplicar crédito a una venta futura no crea un segundo evento: la nueva venta acumula una sola vez al confirmarse.
+- Devoluciones parciales revierten puntos según base elegible neta devuelta, con redondeo acumulado HALF_UP y ajuste final exacto en devolución total. Se usan snapshots del documento original.
+- Si los puntos ya fueron utilizados, la devolución se confirma: se recupera disponibilidad del lote original y el faltante pasa a deuda de puntos. No se usan lotes posteriores ni se reactivan vencidos.
+- Cada venta tiene un único asiento de acumulación idempotente. Cobros y sincronizaciones repetidos no duplican puntos. La fórmula detallada, campos snapshot y ejemplos están en §21 de `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md`.

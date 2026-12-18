@@ -160,8 +160,8 @@ Esta sección actualiza y reemplaza los estados parciales de §§4–7 luego de 
 
 - `sale_items`: UNIQUE `(business_id,branch_id,product_id,id)`; se conservan las claves existentes por venta/renglón.
 - `sale_return_receipts`: UNIQUE `(business_id,id)`. No se agregan columnas de producto/unidad; se resuelven por la cadena del detalle original.
-- `production_consumptions` y `production_outputs`: cada una UNIQUE `(business_id,branch_id,product_id,id)), además de sus UNIQUE funcionales actuales.
-- `negative_stock_cost_regularization_items`: UNIQUE `(business_id,id)), manteniendo la clave de pertenencia a regularización/capa.
+- `production_consumptions` y `production_outputs`: cada una UNIQUE `(business_id,branch_id,product_id,id)`,  además de sus UNIQUE funcionales actuales.
+- `negative_stock_cost_regularization_items`: UNIQUE `(business_id,id)`,  manteniendo la clave de pertenencia a regularización/capa.
 - `costing_policy_history`: UNIQUE `(business_id,id)`.
 
 ### 9.2 Eventos e integridad
@@ -172,7 +172,7 @@ Las FK históricas se especifican `ON DELETE RESTRICT ON UPDATE RESTRICT`. No se
 
 ## 10. Estado actualizado
 
-Quedan cerradas documentalmente las claves candidatas y tuplas de venta, recepción de devolución cliente, producción, regularización y política descritas en §9. Esto no significa que estén creadas en PostgreSQL. Siguen pendientes el inventario completo de FK de sucursal/producto/unidad/membresía/dispositivo, índices de soporte de todas las demás relaciones, CHECK/XOR exhaustivos, defaults/acciones por constraint, RLS/ACL y pruebas ejecutadas. M06 permanece bloqueado.
+Quedan cerradas documentalmente las claves candidatas y tuplas de venta, recepción de devolución cliente, producción, regularización y política descritas en §9. Esto no significa que estén creadas en PostgreSQL. Siguen pendientes el inventario completo de FK de sucursal/producto/unidad/membresía/dispositivo, índices de soporte de todas las demás relaciones, expresiones SQL ejecutables de CHECK/XOR, defaults/acciones por constraint, RLS/ACL y pruebas ejecutadas. M06 permanece bloqueado.
 
 ### 9.3 Índice de soporte completo para la FK de `sale_item_id` en costos
 
@@ -191,6 +191,6 @@ Los diccionarios maestros incorporan ahora matrices exhaustivas de tipos y fuent
 
 ### 11.1 Pendientes cuantitativos y de validación
 
-No se inventa fórmula global de `value_delta), fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
+No se inventa fórmula global de `value_delta`,  fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
 
 La matriz de fuentes/XOR queda cerrada en documentación; no equivale a constraints creados ni a pruebas ejecutadas. M06 permanece bloqueado.

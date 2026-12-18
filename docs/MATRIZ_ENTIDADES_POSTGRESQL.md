@@ -342,7 +342,7 @@ No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes
 
 | Entidad/configuración | Ámbito | Requisito y restricción |
 |---|---|---|
-| `currency_definitions` | G | Catálogo de códigos admitidos, escala monetaria y metadatos de moneda |
+| `currency_definitions` | G | `UNIQUE(code)`; catálogo de códigos admitidos, escala monetaria y metadatos de moneda |
 | Documentos comerciales y financieros | T/B | Persisten `currency_code` e importes originales; en v1 deben coincidir con moneda funcional vigente del comercio |
 | Historial de moneda funcional | H/T | Cambio autorizado, auditado y con vigencia; sin reexpresión automática de operaciones históricas |
 

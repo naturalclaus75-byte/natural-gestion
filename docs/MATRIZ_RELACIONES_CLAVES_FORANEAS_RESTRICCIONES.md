@@ -865,3 +865,11 @@ Las invariantes multi-fila de recepción/cierre, devolución física, obligacion
 El diccionario `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`, §24, ahora enumera columnas hijas → columnas padre para compra, renglones, recepción, detalle, diferencias, eventos, cierres y devoluciones, y deriva los índices hijos requeridos.
 
 El cierre es parcial y condicionado: no se presume que una FK de tenant valide sucursal/permiso; la recepción en sucursal alternativa se autoriza en servicio; la diferencia debe coincidir con la sucursal de recepción; y el vínculo a movimientos de inventario/costo requiere validar sucursal, producto, unidad y cantidad. Las claves de catálogos y ciertas claves candidatas extendidas siguen pendientes de cotejo con sus diccionarios maestros. La matriz no autoriza DDL.
+
+### 3.11 Cotejo de claves maestras de compras — 18/12/2026
+
+Los diccionarios fuente confirman las claves candidatas tenant-safe siguientes: branches(business_id,id), business_memberships(business_id,id), suppliers(business_id,id), products(business_id,id) y units_of_measure(business_id,id), todas respaldadas por UNIQUE (business_id,id). Para presentaciones, la clave exacta es product_presentations(business_id,product_id,id), respaldada por UNIQUE (business_id,product_id,id).
+
+Por lo tanto, la FK de purchase_items a presentación debe respetar el orden (business_id,product_id,presentation_id) → (business_id,product_id,id). La tupla con presentation_id antes de product_id no está soportada por la UNIQUE declarada.
+
+Para diferencias de recepción, la FK primaria recomendada es (business_id,receipt_id,receipt_item_id) al detalle (business_id,receipt_id,id). Cualquier purchase_item_id redundante debe verificarse contra el detalle por constraint trigger diferible o servicio transaccional; no debe simularse una FK contra una clave candidata inexistente. Permanecen pendientes la coincidencia de sucursal de diferencia/recepción y la UNIQUE (business_id,branch_id,id) del padre de eventos, además de índices hijos finales.

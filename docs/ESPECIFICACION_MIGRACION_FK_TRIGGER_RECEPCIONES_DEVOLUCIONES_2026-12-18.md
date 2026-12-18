@@ -217,3 +217,11 @@ La función tendrá `search_path` cerrado, referencias schema-qualified, sin SQL
 Esta decisión reemplaza la selección pendiente de invoker/definer del §6 y el punto correspondiente del §8, pero no autoriza SQL. Si las pruebas con PostgreSQL real demuestran que SECURITY INVOKER puede validar toda la historia requerida sin ampliar RLS runtime, deberá preferirse invoker y eliminar la excepción. No se desactiva RLS ni se concede BYPASSRLS.
 
 El cierre documental no equivale al cierre de seguridad ejecutable: siguen bloqueando el DDL los grants reales, el nombre/propiedad física del rol, las políticas efectivas, las pruebas negativas/positivas y la revisión independiente. M06 permanece bloqueado.
+
+## 11. Harness previo a la prueba con tablas físicas
+
+Se agrega la fixture `tests/postgresql/rls_integrity_harness/` para verificar el patrón de ejecución en una base descartable: roles NOLOGIN, RLS/FORCE RLS, composición de políticas permisivas/restrictivas, lectura transversal por el validador, runtime limitado, DML denegado y constraint trigger diferido.
+
+El harness usa tablas sintéticas mínimas, no sustituye las siete tablas físicas ni las pruebas funcionales del diseño. Su script `03_guc_spoof_boundary.sql` demuestra que una GUC personalizada puede ser modificada por un rol con SQL arbitrario. Por eso, la matriz GUC presupone conexión SQL exclusiva de la API autenticada; no protege frente a runtime comprometido o SQL arbitrario. Si se exige esa protección, el mecanismo de contexto debe rediseñarse antes del DDL.
+
+Los scripts se entregan sin afirmar ejecución: requieren PostgreSQL descartable y permisos administrativos. La prueba negativa debe fallar exactamente con el mensaje esperado; cualquier otro error cuenta como fallo. M06 permanece bloqueado.

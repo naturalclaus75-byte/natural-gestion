@@ -691,3 +691,32 @@ El movimiento conserva base_unit_id. El trigger contrasta esa unidad con la del 
 Para esta cadena, solo products.tracks_stock=true participa en movimientos de inventario. Una recepción positiva de producto no inventariable conserva el detalle y costo snapshot, pero no crea movimiento, evento de costo ni fila/actualización de inventory_balances o product_branch_cost_state. En v1 tampoco se despacha devolución física de productos tracks_stock=false. Cambiar tracks_stock o base_unit_id con historia queda bloqueado salvo migración explícita.
 
 Las claves exactas de lock son las PK de ambas proyecciones: inventory_balances (business_id,branch_id,product_id) y product_branch_cost_state (business_id,branch_id,product_id). Se bloquean en ese orden y con las claves ordenadas; la fila products se bloquea antes para congelar unidad y tracks_stock. Si una proyección aún no tiene fila, se inicializa idempotentemente y se relee/bloquea en una sentencia posterior. El diseño detallado y las pruebas T26–T32 constan en DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md.
+
+
+## 20. Tuplas exactas para ventas, devoluciones de clientes y producción — 18/12/2026
+
+Esta sección concreta las fuentes que estaban descritas solo como referencias tipadas. Prevalece sobre la nota general de §4.2 en lo referido a estas fuentes.
+
+### 20.1 Renglón de venta
+
+La fuente `sale_items` declara UNIQUE `(business_id,branch_id,product_id,id)` en el diccionario de ventas. FK de movimiento: `(business_id,branch_id,product_id,sale_item_id)` → `sale_items(business_id,branch_id,product_id,id)`. Índice hijo UNIQUE parcial con la misma tupla, predicado `sale_item_id IS NOT NULL`. El CHECK de tipo exige `sale_item_id` para `sale_issue`; el efecto es negativo y corresponde a la cantidad base vendida. No se permite un segundo movimiento de salida para el mismo renglón.
+
+### 20.2 Recepción física de devolución de cliente
+
+`sale_return_receipts` declara UNIQUE `(business_id,id)`; FK de movimiento `(business_id,sale_return_receipt_id)` → `sale_return_receipts(business_id,id)`. Índice hijo UNIQUE parcial `(business_id,sale_return_receipt_id) WHERE sale_return_receipt_id IS NOT NULL`.
+
+Como la recepción no contiene producto ni unidad, un constraint trigger diferible resuelve `sale_return_receipt_id` → `sale_return_item_id` → `original_sale_item_id` → `sale_items.product_id`, y valida sucursal receptora, `accepted_into_stock`, condición apta, cantidad positiva igual a `quantity_received_base`, producto vigente y unidad base. Solo una recepción aceptada origina un `customer_return_receipt` positivo. El evento de costo debe usar la misma recepción; no hay FK inversa.
+
+### 20.3 Producción
+
+Las fuentes `production_consumptions` y `production_outputs` declaran UNIQUE `(business_id,branch_id,product_id,id)`. Las FK son:
+
+- `(business_id,branch_id,product_id,production_consumption_id)` → `production_consumptions(business_id,branch_id,product_id,id)`.
+- `(business_id,branch_id,product_id,production_output_id)` → `production_outputs(business_id,branch_id,product_id,id)`.
+
+Cada fuente tiene índice hijo UNIQUE parcial con su tupla exacta y predicado de columna fuente no NULL. Consumo exige signo negativo; salida exige signo positivo solo por cantidad usable. Un trigger/servicio diferible coteja orden, sucursal, ingrediente/producto, unidad base y cantidad; movimiento y evento de costo comparten fuente. No se crea FK inversa en los detalles.
+
+### 20.4 Acciones referenciales
+
+Las FK a `sale_items`, `sale_return_receipts`, `production_consumptions` y `production_outputs` usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Los detalles y documentos confirmados son históricos; las correcciones se representan con compensaciones tipadas.
+

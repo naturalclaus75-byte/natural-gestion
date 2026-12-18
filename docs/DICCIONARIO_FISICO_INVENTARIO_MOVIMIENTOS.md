@@ -354,7 +354,7 @@ Restricciones:
 **Detalle `stock_transfer_dispatch_items` — ámbito H/B:**
 - `id UUID PK`, `business_id UUID NOT NULL`, `dispatch_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
 - `quantity_dispatched NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
-- `origin_unit_cost_snapshot NUMERIC(20,6) NULL`, `cost_event_id UUID NULL`. El movimiento referencia este detalle mediante `stock_transfer_dispatch_item_id`.
+- `origin_unit_cost_snapshot NUMERIC(20,6) NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
 - `created_at TIMESTAMPTZ NOT NULL`.
 - FK compuestas a despacho, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_dispatch_item_id`.
 - CHECK cantidad positiva.
@@ -375,7 +375,7 @@ Restricciones:
 - `id UUID PK`, `business_id UUID NOT NULL`, `receipt_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
 - `quantity_received NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
-- `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`. El movimiento referencia este detalle mediante `stock_transfer_receipt_item_id`.
+- `created_at TIMESTAMPTZ NOT NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
 - FK compuestas a recepción, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_receipt_item_id`.
 - CHECK cantidad positiva.
 - Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.

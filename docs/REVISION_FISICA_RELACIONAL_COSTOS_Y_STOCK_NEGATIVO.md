@@ -101,3 +101,10 @@ El detalle `negative_stock_cost_regularization_items` referencia regularización
 - Integrar con RLS y pruebas de concurrencia PostgreSQL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
+
+
+## Reconciliación documental posterior — 18 de diciembre de 2026
+
+Al contrastar esta revisión con `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md` vigente en `main`, se constata que `product_cost_events` y `negative_stock_cost_regularizations` ya se describen con referencias tipadas por columnas, CHECK de exclusividad según tipo de evento y FK de `product_cost_events` hacia `inventory_movement_id`. El diccionario no define los campos polimórficos `source_type/source_id/source_line_id` ni `receipt_source_type/receipt_source_id/receipt_source_line_id` señalados en el hallazgo inicial.
+
+Por tanto, la sustitución de esas referencias se considera **resuelta en la especificación del diccionario**, no implementada en SQL. Permanecen pendientes la aprobación de las claves candidatas y tuplas FK exactas, constraints agregadas/diferibles, precisión y redondeo, pruebas y la decisión sobre regularización de stock negativo por transferencia entrante. Esta nota actualiza el estado documental sin borrar el registro histórico.

@@ -128,7 +128,7 @@ La política queda definida en [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO
 - La operación es online, autorizada, idempotente y atómica con el efecto de inventario cuando corresponda. No genera caja, efectivo ni crédito monetario.
 - Se reutilizan `loyalty_redemptions`, `loyalty_redemption_events`, `loyalty_point_ledger` y `loyalty_lot_consumptions`; no se agrega entidad.
 
-La política funcional queda cerrada; la definición de columnas exactas, tipos/CHECK, constraints agregadas, estados definitivos y predicados RLS permanece pendiente antes del DDL.
+La política funcional y el desglose físico de ledger/lotes quedan cerrados documentalmente; faltan completar las columnas/FK de todas las entidades, estados definitivos, predicados RLS y constraints agregadas ejecutables antes del DDL.
 
 ### 4.5 Conciliación de disponibilidad, deuda y reversión
 
@@ -137,7 +137,7 @@ El ledger y el detalle de lotes deben conciliar con estas magnitudes:
 - Deuda pendiente = `SUM(points_debt_created) - SUM(points_applied_to_debt)`; no puede ser negativa.
 - Disponibilidad de lote = `points_original - redemption_consumption - return_recovery - expiration_debit + redemption_restoration`.
 - `redemption_nonrestorable` deja trazabilidad de puntos vencidos no restaurados, pero no modifica disponibilidad ni crea asiento positivo.
-- Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente; debe coincidir con la suma firmada de `points_delta` al mismo corte.
+- Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente. Para conciliar con `SUM(points_delta)`, se descuenta la expiración efectiva aún no contabilizada por el worker; cuando se registra `expiration_debit`, esa expiración pendiente deja de descontarse.
 
 La reversión de canje usa `redemption_restoration` solo para lote original vigente y `redemption_nonrestorable` sin asiento de ledger cuando el lote ya venció. La restauración + porción no restaurable nunca supera el consumo original.
 
@@ -185,15 +185,26 @@ La reversión de canje usa `redemption_restoration` solo para lote original vige
 16. Reintentar canje o devolución no duplica ledger ni consumos.
 17. Usuario sin permiso no puede acreditar manualmente ni consultar el historial de otra sucursal.
 18. Ledger, lotes, consumos y eventos no se actualizan/eliminan por runtime.
+19. Una acreditación que cubre deuda por completo no crea lote.
+20. Una acreditación que excede deuda crea lote solo por el excedente y conserva el desglose en ledger.
+21. Dos acreditaciones concurrentes no aplican la misma deuda ni duplican lotes.
+22. Una devolución recupera disponibilidad del lote original y crea deuda por la parte no disponible.
+23. Revertir una acreditación cuya porción original canceló deuda crea deuda por esa porción; no recupera lotes posteriores.
+24. Recuperación de lotes más deuda creada coincide exactamente con el débito de reversión de venta.
+25. Reversión de canje vigente restaura el mismo lote; porción vencida queda en evento/detalle sin asiento positivo.
+26. Restauración más porción no restaurable nunca supera el consumo original.
+27. Expiración efectiva impide canje aunque el worker esté demorado; contabilizarla luego no duplica el efecto.
+28. La conciliación descuenta expiraciones efectivas pendientes de contabilización una sola vez.
 
 ## 8. Pendientes antes del DDL
 
 1. Cerrar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
-2. Completar columnas/tipos/nulabilidad y todas las tuplas FK de las 11 entidades, incluidas las relaciones compuestas de `loyalty_lot_consumptions`.
+2. Completar columnas/tipos/nulabilidad y todas las tuplas FK de las 11 entidades, incluidas relaciones compuestas de consumos.
 3. Definir política de canje/consulta al suspender membresía con puntos disponibles.
 4. Cerrar estados definitivos de entrega y su integración con inventario/recompensas.
-5. Completar predicados RLS, grants, índices y pruebas PostgreSQL.
+5. Completar predicados RLS, grants e índices.
 6. Implementar y probar constraints agregadas/diferibles o procedimientos transaccionales equivalentes para deuda, disponibilidad por lote, límites de reversión e idempotencia.
+7. Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, expiración y rollback.
 
 Las reglas de desglose de saldo negativo y restauración/no restauración de canjes quedan cerradas documentalmente; no deben reabrirse como decisiones funcionales.
 

@@ -223,8 +223,8 @@ Restricciones:
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
-- FK tenant-safe a recepción, renglón de compra, producto, unidad, movimiento y evento de costo.
-- FK compuesta que garantiza que producto y renglón coinciden con la compra de la recepción.
+- FK `(business_id,purchase_id,receipt_id)` a recepción y `(business_id,purchase_id,purchase_item_id,product_id)` a renglón de compra; requieren claves candidatas equivalentes en padres.
+- FK tenant-safe a producto, unidad, movimiento y evento de costo. La compra redundante hace declarativa la coincidencia recepción/renglón/producto.
 - CHECK cantidades no negativas, factor mayor que cero y `quantity_accepted_base + quantity_rejected_base = quantity_presented * conversion_factor_snapshot` luego de conversión/precisión del servidor.
 - La cantidad aceptada es la única que genera movimiento positivo y evento de costo. Lo rechazado no ingresa al stock disponible.
 - La recepción puede aceptar parcialmente una entrega. Si la cantidad rechazada se acepta posteriormente, se registra un evento/recepción correctiva separado; no se modifica el detalle confirmado.
@@ -334,8 +334,7 @@ Campos:
 - `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a devolución, detalle de recepción, renglón, producto, unidad, movimiento y evento de costo.
-- La compra, proveedor, sucursal, producto y recepción deben coincidir en toda la cadena de referencias.
+- FK `(business_id,return_id,purchase_id)` a devolución; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a la cadena de recepción/renglón; FK a producto, unidad, movimiento y evento de costo. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.
 - CHECK `quantity_returned_base > 0`.
 - La cantidad acumulada devuelta desde un detalle de recepción no puede superar su cantidad aceptada menos devoluciones anteriores confirmadas.
 - La cantidad también debe estar disponible físicamente en la sucursal, descontando reservas. Se bloquea la fila de saldo antes de confirmar.
@@ -364,8 +363,7 @@ Restricciones y reglas:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,purchase_id)` para una obligación primaria por compra; UNIQUE `(business_id,idempotency_key)`.
-- FK compuestas a sucursal, proveedor, compra y membresía.
-- La obligación se crea solo al confirmar compra con `financial_effect=true`; no se crea por pedido/remito sin efecto financiero.
+- FK compuesta `(business_id,origin_branch_id,purchase_id,supplier_id)` a la compra, además de membresía. La obligación se crea solo al confirmar compra con `financial_effect=true`; no se crea por pedido/remito sin efecto financiero.
 - El importe original es inmutable. Saldo pendiente = importe original menos aplicaciones confirmadas más reversiones/ajustes compensatorios aplicables.
 - `status` es proyección derivada y reconciliable, no fuente del saldo. Un estado `settled` exige saldo cero; `cancelled/reversed` exige compensación completa y trazable.
 - La cuenta corriente no se separa por sucursal: todas las obligaciones del mismo proveedor y comercio se agregan, conservando `origin_branch_id` para informes y permisos.
@@ -419,7 +417,7 @@ Campos:
 - `external_reference TEXT NULL`, `component_sequence INTEGER NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a pago por `(business_id,branch_id,supplier_payment_id)`; a `branch_payment_methods` por comercio/sucursal/medio; a cuenta de fondos y sesión de caja del mismo comercio/sucursal.
+- FK compuesta `(business_id,branch_id,supplier_payment_id)` a pago; `(business_id,branch_id,payment_method_id)` a `branch_payment_methods`; a cuenta de fondos y sesión por comercio/sucursal. La sesión valida la sucursal pagadora.
 - UNIQUE `(business_id,supplier_payment_id,component_sequence)`.
 - CHECK `amount > 0`; moneda igual a la del pago.
 - El medio debe estar habilitado para la sucursal pagadora en `branch_payment_methods`.
@@ -474,7 +472,7 @@ Campos:
 - `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`.
+- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`. FK tipada a pago por `(business_id,supplier_id,source_supplier_payment_id)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
 - FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
 - CHECK importe distinto de cero; signo permitido según tipo de evento. Creación/reconocimiento de crédito aumenta el saldo; reintegro lo reduce; reversión compensa el asiento original. La aplicación a una obligación se registra en `payable_applications`, no como evento duplicado de este ledger.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
@@ -498,7 +496,8 @@ Campos:
 - `created_by_membership_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `reversal_of_allocation_id UUID NULL`.
 
 Restricciones y reglas:
-- FK tenant-safe a recepción, renglón, gasto, proveedor y membresía.
+- FK compuestas a recepción, renglón de recepción, gasto, proveedor y membresía; si se informa `purchase_receipt_item_id`, debe pertenecer a `purchase_receipt_id`.
+- UNIQUE `(business_id,idempotency_key)`; FK autorreferente tenant-safe para reversión.
 - `expense_id` identifica el gasto fuente si fue registrado; el mismo gasto no puede capitalizarse dos veces. UNIQUE `(business_id,idempotency_key)` y FK autorreferente tenant-safe para reversión.
 - `allocation_method` limitado a criterios aprobados, por ejemplo importe, cantidad o peso; la base usada se conserva en snapshot.
 - CHECK importes no negativos; la suma asignada no supera el importe capitalizable fuente.

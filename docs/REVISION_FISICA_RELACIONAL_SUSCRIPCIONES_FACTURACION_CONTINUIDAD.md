@@ -37,7 +37,7 @@ Esta revisión no agrega entidades a las 193 existentes ni elige proveedor de pa
 | `subscription_adjustments` | PK `(id)`; UNIQUE `(business_id,id)`; UNIQUE por referencia/tipo de documento correctivo cuando corresponda |
 | `subscription_events` | PK `(id)`; UNIQUE `(business_id,id)`; UNIQUE por idempotency key; secuencia única por suscripción |
 | `subscription_notices` | PK `(id)`; UNIQUE por evento origen + tenant + tipo + destinatario lógico + versión |
-| `subscription_access_grants` | PK `(id)`; UNIQUE `(business_id,device_id,id)`; UNIQUE `(business_id,device_id,grant_sequence)`; identificador/nonce único |
+| `subscription_access_grants` | PK `(id)`; UNIQUE `(business_id,id)` para FK tenant-safe; UNIQUE `(business_id,device_id,grant_sequence)`; identificador/nonce único |
 | `subscription_retention_jobs` | PK `(id)`; UNIQUE parcial por tenant + tipo + ventana/objetivo mientras exista ejecución activa |
 | `subscription_retention_events` | PK `(id)`; UNIQUE por idempotency key y secuencia del expediente/tenant |
 | `subscription_backup_jobs` | Reutilizar motor general de jobs si ya existe; si se conserva como entidad, UNIQUE por alcance + punto temporal + tipo de backup/restauración |

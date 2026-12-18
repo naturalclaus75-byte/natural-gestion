@@ -736,5 +736,5 @@ El asiento de reversión referencia el original mediante FK autorreferente tenan
 - Crédito ordinario: `points_delta = points_applied_to_debt + points_allocated_to_new_lots); solo la porción asignada a lote crea `loyalty_point_lots`.
 - Débito por devolución: `-points_delta = points_recovered_from_lots + points_debt_created`; la recuperación solo toca lote(s) originales vinculados a la acreditación revertida.
 - Reversión de canje: el asiento positivo es igual a `points_restored_to_existing_lots); la suma de restauración y no restaurable por consumo no supera el consumo original. Solo se restaura en lote original vigente.
-- Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente; debe coincidir con `SUM(points_delta)` al mismo corte temporal.
+- Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente. La conciliación con `SUM(points_delta)` descuenta expiraciones efectivas aún no contabilizadas por el worker; una vez insertado `expiration_debit`, no se descuentan de nuevo.
 - Locks de membresía y lotes en orden determinista, idempotencia y validación transaccional serializan las operaciones. CHECK por fila no basta para los límites agregados; se exige constraint trigger diferible o procedimiento transaccional equivalente.

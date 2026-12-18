@@ -1,0 +1,192 @@
+# Plan de generación de migraciones PostgreSQL — NaturalGestion
+
+**Fecha:** 18 de diciembre de 2026  
+**Estado:** plan técnico documental; no contiene SQL ejecutable ni crea objetos de base de datos.  
+**Base:** auditoría integral pre-DDL, matriz maestra de 201 entidades, inventario RLS, matriz de relaciones/FK, diccionarios físicos y contratos transaccionales vigentes en main.
+
+## 1. Objetivo y límites
+
+Convertir el modelo documental aprobado en migraciones PostgreSQL versionadas, reproducibles y verificables, sin introducir cambios de negocio implícitos ni comprometer la separación multiempresa/multisucursal.
+
+Este plan **no autoriza todavía la escritura de migraciones**. Antes de iniciar la primera migración deben cerrarse los bloqueantes de la sección 4 y aprobarse el alcance de v1. La implementación se hará en una rama de trabajo y se integrará mediante Pull Request; main debe permanecer estable.
+
+Quedan expresamente fuera de este plan:
+- Modificar Natural Claus Android, sus repositorios, secretos, firmas o pipelines.
+- Migrar datos reales de Natural Claus o de comercios.
+- Crear backend, API, web o Android como parte de la preparación documental.
+- Inventar umbrales de aprobación, proveedores, regiones, parámetros operativos o decisiones comerciales todavía no acordadas.
+
+## 2. Principios no negociables
+
+1. **Migraciones inmutables y ordenadas:** una migración aplicada no se edita; toda corrección posterior se agrega como nueva migración.
+2. **Una fuente de verdad:** cada entidad, columna, clave, estado y permiso debe rastrearse hasta su diccionario/matriz aprobados. No duplicar entidades ni crear tablas genéricas polimórficas.
+3. **Tenant safety por construcción:** FK compuestas y claves candidatas deben impedir cruces de comercio/sucursal; RLS y autorización de dominio se implementan y prueban como capas independientes.
+4. **Separación de privilegios:** credencial de migración distinta del rol runtime. Runtime sin SUPERUSER, BYPASSRLS ni propiedad de tablas protegidas.
+5. **Históricos append-only:** ledgers, auditoría, hechos confirmados y snapshots se corrigen mediante asientos/documentos compensatorios tipados, no UPDATE/DELETE comercial.
+6. **Atomicidad e idempotencia:** efecto de dominio, consumo de autorización, resultado idempotente y outbox deben confirmarse en una misma transacción lógica.
+7. **Fail closed:** contexto ausente, inválido, revocado o ambiguo no concede filas ni permite escrituras.
+8. **Compatibilidad y recuperación:** cada lote debe tener precondiciones, verificación posterior, estrategia de rollback o reparación y evidencia de prueba.
+9. **Sin datos reales en pruebas iniciales:** usar fixtures sintéticos y reproducibles.
+10. **No confundir DDL con aplicación:** crear tablas no significa que los flujos, servicios o pantallas estén implementados.
+
+## 3. Estrategia de migraciones
+
+### 3.1 Convención y registro
+
+- Usar archivos SQL numerados de forma monótona y con nombre descriptivo, por ejemplo 0001_extensions_and_schema.sql.
+- Registrar cada versión aplicada en una tabla de control de migraciones administrada por el proceso de despliegue, fuera del esquema de negocio o en un esquema técnico restringido.
+- Guardar checksum del archivo, fecha de aplicación, versión de PostgreSQL y resultado de validación.
+- Rechazar checksum distinto para una versión ya aplicada.
+- Ejecutar cada migración con credencial de despliegue; nunca desde el cliente web/Android.
+- El proceso debe adquirir un lock de despliegue para impedir dos migradores concurrentes.
+- Separar cambios transaccionales de operaciones que PostgreSQL no permita ejecutar dentro de una transacción; documentar explícitamente cada excepción.
+- Mantener un manifiesto que relacione versión SQL, documentos fuente, entidades/columnas afectadas, pruebas y riesgo.
+
+### 3.2 Convención de esquemas
+
+La separación entre plano de plataforma, datos tenant, datos de sucursal y operación técnica debe reflejarse en esquemas o fronteras equivalentes aprobadas en la arquitectura. No se fijan aquí nombres definitivos de esquemas: deben cotejarse con ARQUITECTURA.md, el diccionario core y los contratos de SaaS antes de la primera migración.
+
+No se deben colocar tablas tenant dentro de un esquema global solo para simplificar permisos. Las funciones privilegiadas deben tener propietario restringido y search_path fijo.
+
+### 3.3 Tamaño de lote
+
+- Preferir migraciones pequeñas y temáticamente atómicas.
+- No mezclar en una misma migración catálogo global, RLS, datos semilla y lógica transaccional de varios dominios.
+- Crear primero tablas/columnas y claves candidatas; después FK e índices dependientes; luego restricciones agregadas/triggers; por último grants y políticas RLS.
+- Para índices grandes en entornos con datos, evaluar CREATE INDEX CONCURRENTLY en una migración no transaccional y validar su estado antes de continuar.
+- En la primera instalación vacía se puede ejecutar el mismo manifiesto desde cero; no mantener una ruta distinta que genere un esquema divergente.
+
+## 4. Bloqueantes antes de escribir el primer SQL
+
+Estos puntos deben cerrarse documentalmente o mediante una decisión técnica aprobada; no se resolverán por suposición durante la escritura de DDL.
+
+1. **Alcance v1 y decisiones comerciales:** aprobar alcance inicial y completar los umbrales monetarios, cantidades, ventanas anti-fraccionamiento y vencimientos por operación que activen aprobaciones. No asignar valores arbitrarios.
+2. **Catálogo de informes:** cerrar la representación física de permisos parametrizados por recurso/indicador, evitando comodines y acceso indirecto.
+3. **Identidad y proveedor de autenticación:** cerrar issuer/subject, proveedor, unicidad, recuperación y actores tipados que aún figuran como pendientes en la revisión relacional.
+4. **Cadenas documentales de compras y recepciones:** resolver columnas redundantes, FK y/o constraint triggers que aseguren coherencia entre compra, recepción, detalle, obligación, pago y crédito.
+5. **Transferencias caja/fondos:** cerrar eventos y estados intermedios, referencias de origen/destino, conciliación y reversión.
+6. **Club:** confirmar todas las reglas agregadas de disponibilidad, lotes, vencimientos, consumo y reversión que requieren locks y constraints diferibles.
+7. **Reservas e inventario:** cerrar las invariantes agregadas de reservas, stock disponible, transferencias y movimientos concurrentes.
+8. **SaaS e infraestructura:** proveedor de pagos, numeración fiscal, anclaje de ciclo mensual, moneda cruzada, evidencia temporal offline, RPO/RTO, proveedor/región, cifrado y custodia de claves. Lo que no sea imprescindible para el primer esquema debe quedar explícitamente diferido, no simulado.
+9. **RLS ejecutable:** convertir perfiles y matrices en predicados SQL, grants, roles y pruebas negativas/positivas para todas las entidades. La matriz documental por sí sola no habilita el despliegue.
+10. **Cierre de columnas y claves:** cada una de las 201 entidades debe tener diccionario físico completo, PK, UNIQUE candidatas, FK, nulabilidad, defaults, CHECK, índices, política de mutabilidad y perfil RLS sin referencias abiertas.
+
+La auditoría del 18/12/2026 aprobó el cotejo de 201 entidades y 202 permisos, pero no declara resueltos estos bloqueantes.
+
+## 5. Orden propuesto por dependencias
+
+El orden es lógico; la numeración final de archivos se definirá al comenzar la implementación y después de cerrar la sección 4.
+
+| Lote | Contenido | Dependencias y condición de salida |
+|---|---|---|
+| M00 | Extensiones aprobadas, esquemas, roles de base, registro/checksum de migraciones y utilidades mínimas | Decisión de esquemas, versión PostgreSQL y política de despliegue cerradas |
+| M01 | Catálogos globales y plano de plataforma: monedas, unidades/catálogos controlados, permisos y planes | Catálogos y alcance de plataforma aprobados; sin seeds tenant implícitos |
+| M02 | Identidad global, autenticación referenciada, comercios, sucursales, membresías y titularidad | Contrato issuer/subject y ciclo de vida de identidad cerrado |
+| M03 | Roles, permisos, asignaciones, scopes, políticas versionadas y expedientes de aprobación | Catálogo de 202 permisos, plantillas, segregación, umbrales y persistencia cerrados |
+| M04 | Configuración del comercio, catálogo de productos, categorías, unidades, presentaciones, precios y costos | Moneda funcional, precisión, snapshots y reglas de costo cerrados |
+| M05 | Inventario, saldos proyectados, movimientos, conteos, reservas, transferencias y eventos de costo | FK, locks, stock negativo, reservas y valuación intersucursal cerrados |
+| M06 | Proveedores, compras, recepciones, obligaciones, pagos, aplicaciones y crédito de proveedor | Cadenas documentales, componentes de pago, crédito y reversos cerrados |
+| M07 | Clientes, ventas, renglones, cobros iniciales/posteriores, aplicaciones, créditos y promesas | Fuentes tipadas, ventas anónimas, límites de crédito y cuenta corriente cerrados |
+| M08 | Cajas, sesiones, movimientos de efectivo/fondos, arqueos, transferencias y liquidaciones | Estados de conciliación y fuentes de caja/fondos cerrados |
+| M09 | Devoluciones, cancelaciones integrales, reversos de pago, ajustes y evidencias de entrega | Contratos tipados, aprobaciones, pruebas y separación cancelación/devolución cerrados |
+| M10 | Club: programas, membresías, lotes, ledger, canjes, consumos, expiraciones y reversos | Fórmula comercial, FEFO, locks y consistencia con ventas/devoluciones cerrados |
+| M11 | Pedidos, reservas online, entregas, catálogo público, recetas, producción y combos | Dependencias de stock, entrega, permisos y alcance v1 cerrados |
+| M12 | Archivos privados, importaciones, informes, exportaciones y estados de cuenta | Catálogo de informes, storage, ACL, retención y snapshots definidos |
+| M13 | Auditoría, alertas, notificaciones, grupos y entregas multicanal | Actores, destinos, retención, workers y aislamiento plataforma/tenant cerrados |
+| M14 | Suscripciones SaaS, facturación, cobros de plataforma, suspensión, retención y continuidad | Plano de control, estados contractuales y límites offline definidos |
+| M15 | Dispositivos, cursores, operaciones, conflictos, outbox y sincronización | Contrato online/offline, idempotencia, ACK y suspensión cerrados |
+
+**Nota de dependencias cruzadas:** la secuencia anterior no implica que los dominios sean independientes. En particular, ventas, cobros, caja/fondos, inventario, costos, Club y reversos requieren restricciones y pruebas transaccionales conjuntas. Las tablas pueden crearse por lotes, pero no se habilitará escritura de dominio hasta que todos los componentes de su transacción estén desplegados y probados.
+
+## 6. Orden interno de cada migración de dominio
+
+1. Crear tipos/catálogos controlados y tablas base con PK, NOT NULL y CHECK locales.
+2. Declarar claves candidatas exactas que servirán como destino de FK tenant-safe.
+3. Añadir FK compuestas por tenant/sucursal, documento/renglón, actor/membresía y fuente tipada.
+4. Crear índices de soporte para FK, búsquedas operativas, idempotencia y unicidad parcial.
+5. Incorporar restricciones temporales y agregadas: exclusiones, locks de dominio y constraint triggers diferibles cuando sean necesarios.
+6. Configurar inmutabilidad y transiciones de estado permitidas.
+7. Incorporar funciones/servicios SQL mínimos solo cuando el contrato los exija; evitar lógica de negocio duplicada entre triggers y API.
+8. Aplicar grants mínimos y RLS habilitado/forzado.
+9. Ejecutar pruebas del dominio, tenant isolation, sucursal, concurrencia, idempotencia y rollback.
+10. Registrar la evidencia y marcar el lote como habilitado solo tras superar todos los controles.
+
+## 7. Controles obligatorios por lote
+
+### 7.1 Integridad estructural
+
+- Todas las FK tenant-scoped incluyen business_id; las de sucursal validan tenant y sucursal.
+- No existen FK polimórficas source_type/source_id sin destino relacional.
+- Toda FK tiene índice de soporte con orden compatible.
+- UNIQUE parciales cubren estados vigentes e idempotencia donde corresponda.
+- Los CHECK validan combinaciones por tipo y signos de importes.
+- Los acumulados multirregistro no se simulan con CHECK por fila: se resuelven con transacción, locks y/o constraint trigger diferible.
+- Se detectan ciclos de FK y referencias circulares antes de crear constraints; preferir referencias unidireccionales y claves candidatas justificadas.
+
+### 7.2 Seguridad y RLS
+
+- RLS habilitado y forzado en todas las tablas tenant-scoped.
+- Contexto tenant/sucursal derivado en servidor y fijado por transacción; no confiado al cliente.
+- Rol runtime sin privilegios de bypass, propiedad de tablas ni DDL.
+- Pruebas con tenant A intentando leer/escribir UUID conocidos de tenant B.
+- Pruebas de sucursal no autorizada y acceso consolidado limitado a sucursales habilitadas.
+- Pruebas de ausencia, revocación y expiración de membresía.
+- Permisos de aprobación distintos de ejecución; el aprobador no es solicitante ni ejecutor cuando aplica.
+- Archivos privados inaccesibles por URL/ID sin autorización contextual.
+
+### 7.3 Transacciones, concurrencia e idempotencia
+
+- Dos operaciones simultáneas no pueden consumir dos veces el mismo saldo, lote, pago, componente o cantidad.
+- El orden de locks es determinista y documentado por dominio.
+- Reintento con la misma clave y mismo hash devuelve el resultado persistido.
+- Misma clave con hash distinto devuelve conflicto sin efecto.
+- Error antes del commit no deja asientos parciales.
+- Timeout después del commit puede recuperarse consultando la misma clave.
+- Outbox y efecto de dominio se confirman atómicamente; workers usan claim/lease y son recuperables.
+
+### 7.4 Operación y recuperación
+
+- Migración repetible desde base vacía.
+- Snapshot/backup previo a cambios destructivos o de alto riesgo.
+- Restauración probada en entorno aislado.
+- Verificación de checksum y estado de migración.
+- Tiempo de ejecución, locks y riesgo de bloqueo registrados.
+- Procedimiento de rollback o migración correctiva documentado; no borrar hechos financieros para revertir.
+
+## 8. Pruebas mínimas antes de habilitar cada dominio
+
+1. Instalación completa desde cero hasta la versión objetivo.
+2. Aplicación de migraciones pendientes sobre una base de la versión anterior.
+3. Rechazo de checksum modificado y de ejecución concurrente del migrador.
+4. FK tenant-safe y branch-safe con IDs válidos de otro comercio/sucursal.
+5. RLS SELECT/INSERT/UPDATE/DELETE con rol runtime real, incluidos casos negativos.
+6. Append-only de hechos confirmados y compensación tipada.
+7. Dos sesiones concurrentes sobre el mismo recurso y validación de no sobreconsumo.
+8. Reintentos, timeout pre/post commit e idempotencia.
+9. Aprobación vencida, reutilizada, con payload alterado y actor no independiente.
+10. Rollback transaccional y restauración desde backup.
+11. Integridad de snapshots, archivos y hashes donde aplique.
+12. Regresión cruzada de dominios afectados.
+
+## 9. Primer entregable de implementación cuando se autorice
+
+La primera entrega técnica no será un esquema completo habilitado para operación. Será un **esqueleto de migraciones y entorno de pruebas** que contenga únicamente:
+- Convención de versiones, checksum y lock del migrador.
+- Extensiones estrictamente necesarias y aprobadas.
+- Esquemas y roles de despliegue/runtime con privilegios mínimos.
+- Pruebas de instalación limpia y verificación de permisos de base.
+- Documentación de ejecución local/CI y recuperación.
+
+No se incorporarán datos de negocio, credenciales reales, secretos ni funcionalidades comerciales en ese primer entregable.
+
+## 10. Criterio de aprobación para iniciar DDL
+
+Se podrá comenzar a escribir migraciones solo cuando:
+- Los diez bloqueantes de la sección 4 estén cerrados o formalmente diferidos con alcance y responsable definidos.
+- El inventario de 201 entidades esté completo columna por columna.
+- Las 202 capacidades estén mapeadas a permisos, alcance, segregación y políticas RLS ejecutables.
+- La matriz de invariantes incluya casos positivos, negativos y concurrentes por dominio.
+- El entorno PostgreSQL objetivo, roles, esquemas, extensiones y estrategia de despliegue estén aprobados.
+- Exista una rama de trabajo y un Pull Request para revisión.
+
+**Resultado esperado:** una secuencia de migraciones determinista, segura, auditable y reproducible. Hasta que se cumplan estas condiciones, el estado del proyecto sigue siendo diseño documental y no hay DDL ni backend implementados.

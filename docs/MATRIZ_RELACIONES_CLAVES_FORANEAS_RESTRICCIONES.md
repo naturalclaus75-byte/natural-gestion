@@ -2,7 +2,7 @@
 
 **Fecha:** 17 de diciembre de 2026.  
 **Estado:** especificación relacional de cierre documental; requiere revisión técnica antes del DDL.  
-**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión y la fuente de cobros iniciales de venta documentados el 18/12/2026, la matriz e inventario vigentes contienen 200 entidades.  
+**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión, la fuente de cobros iniciales y el historial de cumplimiento de venta documentados el 18/12/2026, la matriz e inventario vigentes contienen 201 entidades.  
 **Alcance:** PK/FK, unicidad, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia, borrado y cobertura de entidades.  
 **No es:** SQL ejecutable, migración, prueba PostgreSQL ni aprobación del DDL.
 
@@ -505,7 +505,7 @@ No se crea una tabla o columna nueva solo para resolver un vacío sin revisar di
 
 ## 11. Cobertura documental
 
-La cobertura se basa en las 200 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
+La cobertura se basa en las 201 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
 
 - Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
 - Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.

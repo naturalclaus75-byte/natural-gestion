@@ -265,3 +265,19 @@ La revisión [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION
 - Reingreso de membresía es transición explícita auditada; no se restauran roles/alcances revocados.
 
 No hay políticas SQL ejecutables ni pruebas PostgreSQL implementadas.
+
+
+## 14. Cierre RLS y control transaccional de suscripciones
+
+La revisión [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) precisa la frontera de acceso y los casos de prueba:
+
+- `subscriptions`, `subscription_periods`, `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_adjustments` y `subscription_events` permanecen G/H de plataforma. No reciben RLS tenant genérica ni SELECT directo del runtime comercial. La API devuelve una proyección del propio comercio y exige permiso específico.
+- `subscription_plans` es catálogo G; el runtime solo recibe campos publicables. Cambios y versiones se administran desde plataforma.
+- `subscription_notices`, `subscription_access_grants` y jobs de retención/backup son G/X; solo workers/servicios segregados. Las notificaciones materializadas y entregas X/T sí se filtran por RLS tenant y permisos del destinatario.
+- La administración contractual no concede acceso a datos comerciales. El soporte requiere autorización temporal just-in-time, alcance y auditoría por lectura/acción.
+- El plano de control conserva la verdad contractual. Restaurar un tenant no puede reactivar suscripción, permisos, membresías, dispositivos ni grants revocados.
+- Suspensión y cancelación se aplican a cada endpoint, worker, sincronización y exportación; no basta con ocultar botones ni confiar en caché cliente.
+- La evidencia offline no puede depender solo del reloj local, firma del grant o secuencia. Si no se demuestra que la operación precede a la suspensión efectiva, queda en revisión.
+- Las pruebas deben cubrir aislamiento entre tenants, rechazo de escritura por rutas directas, duplicación de pagos/aplicaciones/webhooks, expiración de grants, retención con hold legal y restauración sin rollback del plano de control.
+
+No se implementaron políticas SQL ni se ejecutaron pruebas PostgreSQL.

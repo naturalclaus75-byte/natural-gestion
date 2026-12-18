@@ -268,3 +268,12 @@ Se contrastó la matriz técnica de clasificación con el modelo vigente:
 La clasificación de `is_special`, `is_delegable`, ámbito y segregación es metadato del catálogo global; no concede permisos por sí misma. La asociación tenant debe bloquear permisos `platform` y permisos no delegables. La única excepción de sistema documentada es la composición controlada de `titular_operativo` para capacidades comerciales del titular. La autoridad de gobierno del Propietario permanece derivada de titularidad y no se materializa insertando `security.*` en roles comerciales.
 
 No se agregan entidades. Se incorpora el detalle de restricciones al diccionario físico de gobierno. Permanecen pendientes: cotejar si los metadatos ya tienen columnas, definir tipos/checks/índices exactos, definir el mecanismo de protección del rol reservado, escribir DDL y RLS, y ejecutar pruebas PostgreSQL.
+
+
+## 12. Conciliación de columnas y separación plataforma/tenant
+
+La revisión columna por columna queda cerrada documentalmente en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). El catálogo existente ya define `description`, `is_active`, `created_at` e `is_sensitive`; se conserva `is_sensitive` como dimensión distinta de `is_special`. Se agregan los metadatos `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`.
+
+Se elige un único catálogo global con separación explícita por `catalog_scope`. Una FK compuesta desde `role_permissions`, junto con el discriminador hijo restringido a `tenant`, bloquea estructuralmente permisos `platform`. El rol reservado se identifica con `system_role_key='titular_operativo'` y solo puede asignarse/componerse mediante origen de sistema vinculado al período de titularidad vigente.
+
+No se agregan entidades. Quedan pendientes el registro versionado de políticas de segregación, los permisos parametrizados de informes, la matriz definitiva de constraints/triggers/grants/RLS y las pruebas PostgreSQL. Esta revisión no contiene DDL ejecutable.

@@ -139,3 +139,14 @@ La implementación de FK, RLS, outbox/claim, proveedores, claves y pruebas sigue
 La habilitación de un dispositivo dentro de cada comercio, los cursores de sincronización, las operaciones idempotentes y los conflictos se detallan en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). La identidad global del dispositivo no equivale a una autorización tenant: `business_device_registrations` valida la asociación con usuario, membresía, comercio y alcance de sucursales.
 
 La revocación server-side invalida el registro y las credenciales/grants asociados. La cola pendiente se conserva para evaluación individual; no se acepta automáticamente ni se elimina. El cliente no puede establecer tenant, membresía, actor, sucursal ni cursor autoritativo. Las cuatro entidades de sincronización siguen siendo propuestas documentales hasta DDL, RLS ejecutable y pruebas.
+
+
+## 12. Excepción técnica acotada para el constraint trigger de recepciones/devoluciones
+
+La regla general sigue siendo preferir funciones `SECURITY INVOKER` y evitar funciones privilegiadas. Se documenta una excepción específica, no extensible automáticamente a otras funciones: el validador diferido de la cadena de recepciones/devoluciones podrá usar `SECURITY DEFINER` de solo lectura para verificar historia de todas las sucursales del tenant, sin ampliar la lectura del rol runtime.
+
+La excepción requiere un propietario técnico `NOLOGIN`, no superusuario, sin `BYPASSRLS`, no propietario de tablas protegidas, sin membresía heredable desde runtime y con solo `SELECT` sobre las siete tablas del algoritmo. RLS permanece habilitado y forzado; una política SELECT dirigida a ese rol permite únicamente el tenant confiable de la transacción y todas sus sucursales. El rol runtime conserva su filtro de sucursal.
+
+La función queda cerrada con `search_path` seguro, referencias schema-qualified, sin SQL dinámico ni parámetros de tenant, sin DML ni efectos secundarios, sin ejecución como API/RPC y con ACL restringida. El contexto de tenant se establece localmente por la API autenticada; se rechazan contexto ausente o discrepante. La política debe probarse considerando la combinación OR de políticas permisivas y AND de restrictivas.
+
+Esta excepción solo se confirma tras pruebas PostgreSQL reales de aislamiento tenant, lectura transversal interna, denegación de DML, invocación, contexto y search_path. No crea roles ni políticas ahora. Ver [contrato específico de seguridad](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md).

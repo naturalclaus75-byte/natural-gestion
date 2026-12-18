@@ -1070,3 +1070,9 @@ Se mantienen las decisiones ya aprobadas: siete días corridos de gracia por imp
 Se agrega una cautela técnica: reloj local, firma del grant y secuencia offline no prueban por sí solos la hora absoluta de una operación. Si no hay evidencia temporal confiable que la ubique antes de la suspensión efectiva, queda en revisión y no se confirma automáticamente. La restauración tenant-level tampoco reactiva el estado contractual ni permisos revocados, porque estos pertenecen al plano de control independiente.
 
 Esta sección no implementa facturación, cobros, avisos, workers, backups ni restauración.
+
+## Auditoría, alertas de seguridad y notificaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md](REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md) formaliza que auditoría conserva hechos inmutables; las alertas mantienen su propio ciclo de atención; las entregas por canal no equivalen a lectura ni atención; la atención autorizada detiene escalamiento; y los grupos de notificación no conceden permisos. Los fallos de canal no cancelan otros canales ni cierran alertas. Una etapa sin destinatarios avanza inmediatamente y la última etapa genera incidencia de configuración sin inventar destinatarios.
+
+La auditoría registra lecturas sensibles y denegaciones relevantes minimizando datos. La conservación indefinida requiere validación legal de privacidad. Estas son reglas documentales; no hay workers ni integraciones desplegados.

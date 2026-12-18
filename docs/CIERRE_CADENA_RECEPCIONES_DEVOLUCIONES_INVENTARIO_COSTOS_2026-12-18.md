@@ -133,3 +133,11 @@ No se considera cerrado el manifiesto de índices hasta cotejar cada FK exacta, 
 Este documento resuelve la decisión de diseño: FK tipadas unidireccionales, FK de costo a movimiento y constraint trigger diferible para igualdad de sucursal/producto/unidad/cantidad y existencia coordinada de efectos. No declara que las FK, triggers o índices estén creados.
 
 La decisión ya fue incorporada como addenda en los tres diccionarios, la matriz FK, la matriz de índices, el contrato de integridad agregada, la auditoría, el plan de migraciones, el roadmap y el README. Antes de desbloquear M06 aún se debe materializar el manifiesto definitivo de índices, implementar el trigger diferible y generar fixtures para ejecutar las pruebas PostgreSQL. La política de valuación de devoluciones, los tipos de corrección y las fuentes tipadas de gastos capitalizables siguen siendo decisiones separadas y no quedan resueltas aquí.
+
+
+
+## 10. Manifiesto exacto y aclaración de unidad — 18/12/2026
+
+Las tuplas FK y los índices hijos con sus predicados exactos se consolidan en [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Este manifiesto precisa las claves candidatas nuevas (business_id,id) para ambos detalles fuente y las cinco FK/índices hijos del vínculo.
+
+Corrección: product_cost_events no tiene columna base_unit_id. La unidad de su quantity_delta se interpreta por products.base_unit_id; el trigger compara esa unidad con base_unit_id del detalle y del movimiento. No se agrega una columna redundante al ledger de costos. La sucursal/producto/cantidad/signo y la existencia coordinada se validan al COMMIT. Los índices únicos parciales impiden duplicaciones, pero no reemplazan el trigger que exige la existencia de los efectos.

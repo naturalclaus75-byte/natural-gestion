@@ -442,3 +442,19 @@ La conciliación de conteos no equivale a una auditoría de columnas. No repetir
 - [ ] Cerrar invariantes transaccionales de alcance y continuidad de titularidad; después, probarlas con PostgreSQL.
 
 Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md). El lote no declara cerradas las 201 entidades ni habilita DDL.
+
+### Lote 2 — cobertura de columnas de catálogo, unidades, precios y costos
+
+- [x] Verificar presencia de las 20 entidades del dominio en matriz maestra, inventario RLS y diccionario físico.
+- [x] Corregir índice único de categorías raíz para no incluir `parent_id NULL` en la clave.
+- [x] Precisar exclusión temporal de conversiones y versiones publicadas de listas.
+- [x] Incorporar FK compuesta de `product_branch_cost_state.last_cost_event_id` a su evento del mismo tenant/sucursal/producto.
+- [x] Documentar FK de moneda global y validación transaccional contra moneda funcional al publicar precios.
+- [x] Registrar la FK pendiente de imagen de producto a archivo tenant-safe, condicionada al cierre del diccionario de archivos.
+- [ ] Cerrar catálogo/escala de moneda y configuración `business_settings`.
+- [ ] Cerrar diccionario de archivos y FK propietaria de imagen.
+- [ ] Resolver fórmula de precio sugerido, recargos, redondeo y selección de múltiples listas.
+- [ ] Cerrar moneda snapshot y constraints agregadas de eventos/capas de costo.
+- [ ] Ejecutar pruebas de índices, exclusiones, concurrencia, costeo y RLS.
+
+Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md). Cobertura nominal 20/20; cierre físico y pruebas aún parciales. No se generó SQL ni se implementó backend.

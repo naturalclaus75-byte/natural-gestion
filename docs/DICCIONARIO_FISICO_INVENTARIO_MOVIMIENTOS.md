@@ -440,6 +440,7 @@ Restricciones y reglas:
 | `transfer_id` | UUID | No | Transferencia |
 | `discrepancy_id` | UUID | No | Hecho detectado |
 | `event_sequence` | BIGINT | No | Secuencia por discrepancia |
+| `reversal_of_event_id` | UUID | Sí | Evento de resolución original compensado |
 | `event_type` | TEXT | No | `resolution_confirmed`, `resolution_reversed`, `reopened` |
 | `resolution_code` | TEXT | No | Catálogo controlado de resolución |
 | `quantity_resolved` | NUMERIC(24,9) | No | Cantidad de la diferencia afectada por el evento |

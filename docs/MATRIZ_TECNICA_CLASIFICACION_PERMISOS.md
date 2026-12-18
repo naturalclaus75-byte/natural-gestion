@@ -304,3 +304,8 @@ Reglas de integridad que deben materializarse antes de DDL:
 8. El catálogo puede incluir códigos de plataforma en el registro global si se mantiene separación lógica estricta; alternativamente puede existir un catálogo de plataforma separado. En cualquiera de las opciones, es obligatorio impedir toda FK/asociación desde `role_permissions` tenant a un permiso de plataforma.
 
 La matriz técnica propone los metadatos `is_special`, `is_delegable`, `scope_type` y `segregation_policy`. Antes del DDL debe cotejarse si alguno ya existe en el diccionario; no se agregará una entidad para alojar estos atributos.
+
+
+## 8. Correspondencia con el catálogo físico
+
+La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz no cambia los 200 códigos ni su clasificación y no constituye seed SQL.

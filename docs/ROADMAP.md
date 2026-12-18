@@ -413,6 +413,17 @@ Detalle: [Auditoría integral pre-DDL](AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md)
 
 Detalle: [Plan de generación de migraciones PostgreSQL](PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md). El plan está documentado; **no se generaron migraciones SQL ni se crearon tablas**. NaturalGestion continúa en Etapa 2 hasta cerrar los bloqueantes y aprobar el inicio de DDL.
 
+## Matriz inicial de índices de soporte FK — 18 de diciembre de 2026
+
+- [x] Desglosar por tabla hija las relaciones FK de compras, recepciones, devoluciones, pagos, crédito, inventario, transferencias, costos, caja y fondos.
+- [x] Separar índices mínimos de soporte FK de índices operativos de búsqueda/ordenación.
+- [x] Identificar cuándo un índice existente cubre una FK por prefijo y cuándo un índice parcial puede cumplir la unicidad de fuente.
+- [x] Marcar explícitamente los casos en que faltan tuplas completas en el diccionario, sin inventar columnas.
+- [ ] Cotejar cada tupla y predicado contra las definiciones completas de FK; emitir manifiesto final de índices.
+- [ ] Validar consultas representativas con EXPLAIN (ANALYZE, BUFFERS) y fixtures de volumen realista.
+
+Detalle: [Matriz de índices de soporte FK — compras, inventario, costos y fondos](MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md). Esta matriz es una primera especificación documental, no DDL ni índices creados.
+
 ## Auditoría de claves candidatas, FK compuestas e índices — 18 de diciembre de 2026
 
 - [x] Cotejar claves candidatas y relaciones compuestas de compras/proveedores con inventario, costos y caja/fondos.

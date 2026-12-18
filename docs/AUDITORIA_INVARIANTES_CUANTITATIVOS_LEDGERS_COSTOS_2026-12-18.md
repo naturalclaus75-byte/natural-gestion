@@ -83,7 +83,7 @@ Invariantes ya compatibles con el contrato:
 - `N + E = R`.
 - `N` no supera la suma de remanentes elegibles de capas del mismo tenant/sucursal/producto.
 - La asignación de `N` sigue FIFO determinista.
-- Solo (E) incrementa el stock positivo.
+- Solo `E` incrementa el stock positivo.
 - La recepción física genera su movimiento y evento de recepción una sola vez; la regularización no genera un segundo movimiento.
 - La recepción, el movimiento, el evento de recepción, las regularizaciones, las capas consumidas y las proyecciones se confirman atómicamente.
 - El reintento idempotente no duplica ninguno de esos efectos.
@@ -105,9 +105,7 @@ D_i^{raw} = q_i 	imes (c_{r,i} - c_{p,i})
 
 Y la diferencia total candidata:
 
-[
-D^{raw}_{total} = sum_i D_i^{raw}
-]
+`D_total_raw = SUM(D_i_raw)`.
 
 Lectura económica propuesta:
 - Si el costo real de recepción supera al provisional, la diferencia es positiva.

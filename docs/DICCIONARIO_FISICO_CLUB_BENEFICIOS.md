@@ -270,9 +270,9 @@ No almacenar datos sensibles innecesarios en metadatos. No registrar tokens, cre
 
 - Cerrar la fórmula comercial exacta de acumulación: base elegible, tratamiento de pagos parciales, exclusiones y redondeo.
 - Cerrar el catálogo inicial de recompensas y la semántica de entrega/cancelación.
-- Precisar la política de elegibilidad al desactivar o suspender una membresía con saldo.
+- [x] Política de membresía suspendida/inactiva cerrada en §20.12: conserva puntos e historial, bloquea acumulación/canje y mantiene vencimientos ordinarios.
 - Definir la zona horaria y el límite exacto de fecha/hora para el vencimiento, manteniendo una fecha efectiva inequívoca.
-- Definir índices, tipos, constraints, claves foráneas compuestas, funciones transaccionales y predicados RLS definitivos.
+- [x] Columnas, tipos, nulabilidad, índices, constraints por fila y FK compuestas documentados en §20; los predicados RLS están en las matrices específicas. Pendientes: SQL/grants y ejecución de funciones transaccionales.
 - Diseñar pruebas automatizadas de concurrencia, reintentos, devoluciones parciales, expiración y sincronización offline.
 
 Estos pendientes no autorizan a inventar reglas en la implementación: deben resolverse o quedar parametrizados y aprobados antes de generar DDL. Esta especificación no representa código desplegado ni tablas existentes.
@@ -345,7 +345,7 @@ Esta sección consolida la definición de columnas. Es la referencia normativa m
 
 ### 20.1 `loyalty_programs` — configuración única del comercio
 
-- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `status TEXT NOT NULL` (active/inactive), `name TEXT NOT NULL`, `currency_code CHAR(3) NOT NULL` (solo informativo; los puntos no son dinero), `earning_rule_version BIGINT NOT NULL`, `earning_rule_config JSONB NOT NULL`, `expiration_months INTEGER NOT NULL DEFAULT 12`, `redemption_enabled BOOLEAN NOT NULL DEFAULT TRUE`, `category_rule_config JSONB NULL`, `effective_from TIMESTAMPTZ NOT NULL`, `effective_to TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `status TEXT NOT NULL` (active/inactive), `name TEXT NOT NULL`, `earning_rule_version BIGINT NOT NULL`, `earning_rule_config JSONB NOT NULL`, `expiration_months INTEGER NOT NULL DEFAULT 12`, `redemption_enabled BOOLEAN NOT NULL DEFAULT TRUE`, `category_rule_config JSONB NULL`, `effective_from TIMESTAMPTZ NOT NULL`, `effective_to TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
 - PK `(business_id,id)`; UNIQUE `(business_id)` mantiene un único programa por comercio.
 - CHECK: `expiration_months > 0`; `effective_to IS NULL OR effective_to > effective_from`; estado dentro del conjunto indicado.
 - Índice: (business_id,status). Los cambios publicados se versionan mediante eventos; no se sobrescriben snapshots históricos.

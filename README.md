@@ -223,6 +223,7 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Pruebas PostgreSQL sintéticas de RLS y trigger diferido
 
 - [Harness RLS/constraint trigger](tests/postgresql/rls_integrity_harness/README.md): fixture aislada, scripts de instalación, pruebas positivas, rechazo diferido esperado, demostración del límite GUC y limpieza.
+- [Plan de adaptación del harness a las siete tablas físicas](docs/PLAN_ADAPTACION_HARNESS_FISICO_RLS_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): matriz por tabla, roles, pruebas de aislamiento/ACL/search_path y criterios de aceptación. Es plan pre-DDL; no se ejecutó.
 - Los scripts no fueron ejecutados y no son migraciones ni DDL productivo.
 - La GUC personalizada no es credencial: el patrón requiere que solo la API autenticada controle la conexión SQL; si se exige resistencia a SQL arbitrario/runtime comprometido, se debe rediseñar el contexto antes de DDL.
 - M06 continúa bloqueado.

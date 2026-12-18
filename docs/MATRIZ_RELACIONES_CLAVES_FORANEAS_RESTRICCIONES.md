@@ -643,3 +643,14 @@ El contrato físico completo está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE
 - Dependencias entre comandos deben validarse; hijos de una operación no aceptada quedan bloqueados/revisión.
 - Errores técnicos retryable no se confunden con rechazos de negocio. Workers usan claim/lease y la idempotencia del dominio sigue siendo obligatoria.
 - Los comandos offline solo se aceptan para el allowlist vigente. No habilitar por inferencia compras, transferencias, ajustes, canjes, reservas, entregas o producción.
+
+
+## 10. Reconciliación transversal posterior de diccionarios — 18 de diciembre de 2026
+
+La auditoría [AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md](AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md) contrasta esta matriz con los 193 registros de la matriz maestra y el inventario RLS, así como con los diccionarios y revisiones por dominio.
+
+Se confirma igualdad exacta de 193 nombres de entidad entre matriz maestra e inventario RLS. Se consolidan como contratos vigentes: referencias tipadas desde ledgers hacia sus detalles fuente; ausencia de FK inversas circulares desde componentes/documentos hacia movimientos; aplicaciones de crédito de proveedor registradas en `payable_applications` sin duplicar un asiento `credit_applied`; y FK redundante `purchase_id` en `purchase_receipt_items` para demostrar pertenencia del renglón a la compra de la recepción.
+
+Las revisiones de inventario, costos y compras recibieron notas de reconciliación porque sus hallazgos iniciales de referencias polimórficas/componentes circulares ya estaban corregidos en los diccionarios vigentes. No deben tratarse como pendientes de diseño actuales. Continúan abiertos los cierres de tuplas FK, constraints agregadas/diferibles, reversos, RLS SQL y pruebas descritos en cada revisión específica y en la auditoría cruzada.
+
+Esta incorporación no agrega entidades ni autoriza DDL. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.

@@ -163,3 +163,10 @@ La matriz maestra y el inventario RLS deberán seguir reconciliados en 193 entid
 La auditoría cruzada documental confirma igualdad entre matriz maestra e inventario RLS (193/193) y consolida invariantes compartidas. Se identificaron y conciliaron tres grupos de hallazgos obsoletos en revisiones anteriores, que se deben marcar como resueltos documentalmente en sus documentos de dominio. Los pendientes reales se mantienen explícitos; no se han convertido en decisiones implícitas.
 
 **No se crea ni aprueba DDL.** No se implementaron tablas, migraciones, RLS SQL, backend, API, workers, aplicación web/Android ni servicios. No se ejecutaron pruebas PostgreSQL, SQLite, concurrencia, carga ni recuperación. Natural Claus permanece intacto.
+
+
+## Actualización de etapa — contrato de reversión de devoluciones de ventas, 18 de diciembre de 2026
+
+Se incorporó [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) y se vinculó desde el diccionario de ventas, la revisión relacional de ventas y la matriz relacional. El pendiente 6.1 de reversión de devoluciones queda **definido documentalmente**: documento compensatorio total/parcial sin entidad nueva, crédito revertido sin salida de caja, reversión física solo con mercadería disponible, costo y Club en sus ledgers respectivos, no reactivar lotes vencidos y atomicidad integral.
+
+La etapa no cierra implementación: todavía deben incorporarse formalmente los campos/claves a diccionarios y matrices, definir estados/permisos finales y construir/probar DDL, constraints agregadas, locks y transacciones PostgreSQL. El resto de pendientes de 6.1 (CHECK, saldos/proyecciones, RLS y pruebas) continúa abierto.

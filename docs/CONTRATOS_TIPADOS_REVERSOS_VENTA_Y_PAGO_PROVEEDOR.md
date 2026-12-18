@@ -6,7 +6,7 @@
 
 ## 1. Decisiones de modelado
 
-Se incorporan siete entidades tenant-scoped: `sale_reversals`, `sale_reversal_items`, `sale_reversal_refund_components`, `receivable_adjustments`, `supplier_payment_reversals`, `supplier_payment_reversal_components` y `sale_payment_components`. El total pasa de 193 a 201 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
+Se incorporan ocho entidades tenant-scoped: `sale_reversals`, `sale_reversal_items`, `sale_reversal_refund_components`, `receivable_adjustments`, `supplier_payment_reversals`, `supplier_payment_reversal_components`, `sale_payment_components` y `sale_fulfillment_events`. El total pasa de 193 a 201 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
 
 Las nuevas entidades son expedientes tipados y append-only al confirmar. Las tablas originales (`sales`, `receivables`, `supplier_payments`, componentes, aplicaciones y ledgers) conservan sus valores originales; el estado visible se deriva de los documentos originales y compensatorios válidos.
 

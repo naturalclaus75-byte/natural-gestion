@@ -68,6 +68,7 @@ Consultar:
 - [Diccionario físico de ventas, clientes, cobros y cuentas corrientes](docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md)
 - [Revisión física relacional de ventas, cobros, aplicaciones y créditos](docs/REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md)
 - [Diccionario físico de cajas, fondos, arqueos y liquidaciones](docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md)
+- [Revisión física relacional de cajas, fondos y liquidaciones](docs/REVISION_FISICA_RELACIONAL_CAJAS_FONDOS_LIQUIDACIONES.md)
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)

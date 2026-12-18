@@ -50,6 +50,7 @@
 Restricciones y reglas:
 - PK `(business_id,branch_id,product_id)`.
 - FK tenant-safe a sucursal y producto.
+- FK compuesta `(business_id,branch_id,product_id,last_movement_id)` a `inventory_movements(business_id,branch_id,product_id,id)` cuando `last_movement_id` no sea NULL. La tabla de movimientos debe declarar esa clave candidata.
 - CHECK `reserved_quantity >= 0`. El stock físico puede ser negativo cuando la política comercial lo permite.
 - La disponibilidad se calcula como `on_hand_quantity - reserved_quantity`; no se persiste como campo editable.
 - La reserva nunca puede exceder la cantidad permitida por la política de reserva y el saldo disponible en el instante de confirmación. Se valida bajo bloqueo transaccional.
@@ -100,6 +101,7 @@ Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - UNIQUE `(business_id,idempotency_key)` para impedir duplicación de efectos por reintentos.
 - UNIQUE `(business_id,branch_id,product_id,movement_sequence)`.
+- UNIQUE `(business_id,branch_id,product_id,id)` como clave candidata para referencias de saldo y compensación.
 - FK compuestas a sucursal, producto, unidad base y membresía. La relación de dispositivo debe validar usuario/membresía/tenant según el esquema de dispositivos.
 - FK tipada `(business_id,branch_id,sale_reversal_item_id,product_id)` al detalle de reversión, con clave candidata equivalente en `sale_reversal_items`; el detalle debe pertenecer al mismo producto/sucursal y venta original.
 - FK autorreferente `(business_id,branch_id,product_id,reversal_of_movement_id)` a movimiento del mismo producto y sucursal.
@@ -164,16 +166,23 @@ El ajuste es una operación de dominio con borrador editable y confirmación aut
 | `reason_detail` | TEXT | Sí | Explicación |
 | `created_by_membership_id` | UUID | No | Creador |
 | `approved_by_membership_id` | UUID | Sí | Aprobador requerido según permisos/política |
-| `confirmed_by_membership_id` | UUID | Sí | Actor que confirma |
+| `confirmed_by_membership_id` | UUID | Sí | Actor que confirma/ejecuta; no sustituye al aprobador |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
+| `approved_at` | TIMESTAMPTZ | Sí | Instante server-side de aprobación previa |
 | `confirmed_at` | TIMESTAMPTZ | Sí | Servidor |
+| `approval_policy_version_id` | UUID | Sí | Versión de política evaluada |
+| `approval_policy_rule_id` | UUID | Sí | Regla concreta evaluada |
+| `approval_payload_hash` | CHAR(64) | Sí | SHA-256 hexadecimal minúsculo del payload canónico aprobado |
+| `approval_expires_at` | TIMESTAMPTZ | Sí | Vencimiento server-side, si la regla lo define |
+| `approval_consumed_at` | TIMESTAMPTZ | Sí | Consumo atómico con confirmación |
 | `idempotency_key` | TEXT | No | Idempotencia de confirmación |
 | `correlation_id` | UUID | No | Correlación |
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,adjustment_number)`; UNIQUE `(business_id,idempotency_key)`.
 - FK compuestas a sucursal y membresías.
-- CHECK de estados y coherencia de timestamps/aprobadores.
+- CHECK de estados y coherencia de timestamps/aprobadores; cuando no se requiere aprobación, los cinco campos comunes quedan NULL; cuando se requiere, versión/regla/hash/aprobador/approved_at son obligatorios y el consumo ocurre al confirmar.
+- FK tenant-safe a `business_segregation_policy_versions` y FK compuesta de regla a `business_segregation_policy_rules`, verificando que la regla pertenezca a la versión.
 - Solo borradores pueden modificarse o cancelarse. Confirmado es inmutable.
 - La confirmación exige permiso específico de ajuste; la aprobación separada se exige cuando la matriz de permisos o el umbral configurado lo requiera. El creador no puede aprobar su propio ajuste cuando se requiera doble control.
 - Cada renglón confirmado genera exactamente un movimiento de inventario y, cuando corresponda, un evento de costo en la misma transacción.
@@ -298,10 +307,15 @@ Una transferencia es un documento entre dos sucursales del mismo comercio. El de
 | `destination_branch_id` | UUID | No | Sucursal destino |
 | `status` | TEXT | No | `draft`, `approved`, `in_transit`, `partially_received`, `received`, `discrepancy_review`, `closed`, `cancelled` |
 | `requested_by_membership_id` | UUID | No | Solicitante |
-| `approved_by_membership_id` | UUID | Sí | Aprobador |
+| `approved_by_membership_id` | UUID | Sí | Aprobador previo; distinto del ejecutor cuando la política exige separación |
 | `dispatched_by_membership_id` | UUID | Sí | Responsable de despacho |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 | `approved_at` | TIMESTAMPTZ | Sí | Servidor |
+| `approval_policy_version_id` | UUID | Sí | Versión de política evaluada |
+| `approval_policy_rule_id` | UUID | Sí | Regla concreta evaluada |
+| `approval_payload_hash` | CHAR(64) | Sí | SHA-256 hexadecimal minúsculo del payload canónico aprobado |
+| `approval_expires_at` | TIMESTAMPTZ | Sí | Vencimiento server-side, si la regla lo define |
+| `approval_consumed_at` | TIMESTAMPTZ | Sí | Consumo atómico con despacho |
 | `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
 | `closed_at` | TIMESTAMPTZ | Sí | Servidor |
 | `reason` | TEXT | Sí | Motivo |
@@ -310,7 +324,8 @@ Una transferencia es un documento entre dos sucursales del mismo comercio. El de
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,transfer_number)`; unicidad idempotente por comando.
-- FK tenant-safe a ambas sucursales y membresías.
+- FK compuestas `(business_id,origin_branch_id)` y `(business_id,destination_branch_id)` a `branches(business_id,id)`, además de las FK tenant-safe a membresías.
+- UNIQUE `(business_id,id,origin_branch_id,destination_branch_id)` como clave candidata para documentos hijos; UNIQUE `(business_id,id,origin_branch_id)` y `(business_id,id,destination_branch_id)` para validar por separado despachos y recepciones.
 - CHECK origen distinto de destino.
 - Ambos branch_id deben pertenecer al mismo business_id. El actor debe tener permisos y alcance para cada sucursal según la acción.
 - La transferencia no se despacha ni recibe offline en la primera versión; requiere conexión y validación server-side.
@@ -337,7 +352,8 @@ Restricciones:
 
 Restricciones:
 - UNIQUE `(business_id,transfer_id,product_id)` para una línea agregada por producto.
-- FK tenant-safe a transferencia, producto y unidad.
+- UNIQUE `(business_id,transfer_id,id,product_id,base_unit_id)` como clave candidata para los detalles de despacho/recepción.
+- FK compuesta `(business_id,transfer_id,product_id,base_unit_id)` a transferencia/renglón, producto y unidad; la sucursal origen/destino se hereda de la cabecera y se valida por FK compuesta.
 - CHECK cantidades no negativas y `dispatched_quantity <= approved_quantity`.
 - `received_quantity + resolved_difference_quantity <= dispatched_quantity`; lo restante es tránsito pendiente.
 - El costo unitario snapshot se fija en el primer despacho y no se cambia en recepciones parciales.
@@ -351,15 +367,17 @@ Restricciones:
 - `dispatched_at TIMESTAMPTZ NOT NULL`, `dispatched_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,dispatch_number)`, UNIQUE `(business_id,idempotency_key)`.
-- FK tenant-safe a transferencia y membresía.
+- FK compuesta `(business_id,transfer_id)` a `stock_transfers(business_id,id)` y `(business_id,origin_branch_id)` a la sucursal origen de la transferencia; FK a membresía.
+- UNIQUE `(business_id,id,transfer_id,origin_branch_id)` para enlazar detalles y mantener sucursal de origen.
 - Un despacho confirmado es inmutable.
 
 **Detalle `stock_transfer_dispatch_items` — ámbito H/B:**
-- `id UUID PK`, `business_id UUID NOT NULL`, `dispatch_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
-- `quantity_dispatched NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `id UUID PK`, `business_id UUID NOT NULL`, `dispatch_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
+- `branch_id UUID NOT NULL` (sucursal origen), `product_id UUID NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `quantity_dispatched NUMERIC(24,9) NOT NULL`.
 - `origin_unit_cost_snapshot NUMERIC(20,6) NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
 - `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a despacho, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_dispatch_item_id`.
+- FK compuestas a despacho `(business_id,dispatch_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,branch_id,product_id,id)` para que `inventory_movements` y `product_cost_events` puedan referenciar el origen tipado sin ambigüedad.
 - CHECK cantidad positiva.
 - El movimiento de inventario origen es negativo; el tránsito aumenta por la misma cantidad. El evento de costo conserva el valor contable de origen.
 - El detalle y el movimiento se insertan atómicamente; no se despacha parcialmente un renglón sin registrar exactamente la cantidad efectiva.
@@ -371,15 +389,17 @@ Restricciones:
 - `received_at TIMESTAMPTZ NOT NULL`, `received_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,receipt_number)`, UNIQUE `(business_id,idempotency_key)`.
-- FK tenant-safe a transferencia y membresía.
+- FK compuesta `(business_id,transfer_id)` a `stock_transfers(business_id,id)` y `(business_id,destination_branch_id)` a la sucursal destino de la transferencia; FK a membresía.
+- UNIQUE `(business_id,id,transfer_id,destination_branch_id)` para enlazar detalles y mantener sucursal de destino.
 - Cada recepción confirmada es inmutable; una transferencia admite varias recepciones parciales.
 
 **Detalle `stock_transfer_receipt_items` — ámbito H/B:**
-- `id UUID PK`, `business_id UUID NOT NULL`, `receipt_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
-- `quantity_received NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `id UUID PK`, `business_id UUID NOT NULL`, `receipt_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
+- `branch_id UUID NOT NULL` (sucursal destino), `product_id UUID NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `quantity_received NUMERIC(24,9) NOT NULL`.
 - `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
 - `created_at TIMESTAMPTZ NOT NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
-- FK compuestas a recepción, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_receipt_item_id`.
+- FK compuestas a recepción `(business_id,receipt_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,branch_id,product_id,id)` para que `inventory_movements` y `product_cost_events` puedan referenciar el origen tipado sin ambigüedad.
 - CHECK cantidad positiva.
 - Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.
 - La suma acumulada recibida por renglón no supera la cantidad despachada.
@@ -395,18 +415,52 @@ Campos:
 - `discrepancy_type TEXT NOT NULL`: código controlado (faltante, daño, pérdida u otro aprobado).
 - `quantity NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `detected_at TIMESTAMPTZ NOT NULL`, `detected_by_membership_id UUID NOT NULL`, `reason TEXT NOT NULL`.
-- `resolution_status TEXT NOT NULL`, `resolved_at TIMESTAMPTZ NULL`, `resolved_by_membership_id UUID NULL`, `resolution_code TEXT NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
+La discrepancia es el hecho inmutable de detección. Su estado actual se deriva de eventos; no se modifican sus datos originales para registrar resolución.
+
 Restricciones y reglas:
-- FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
-- CHECK cantidad positiva y estados controlados.
+- UNIQUE `(business_id,id)` y FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
+- CHECK cantidad positiva y tipo de diferencia controlado.
+- La suma de cantidades de diferencias abiertas/resueltas no puede contabilizar dos veces una misma cantidad despachada; validar bajo bloqueo del renglón de transferencia.
+- La discrepancia no tiene columnas mutables de resolución: cada transición se inserta en `stock_transfer_discrepancy_events`.
 - Una diferencia no se resuelve simplemente reduciendo el tránsito de manera manual. La resolución debe producir una transición auditada: recepción posterior, reconocimiento de pérdida/daño, devolución a origen u otra acción expresamente soportada.
 - Solo al confirmar una resolución se reduce la cantidad pendiente en tránsito. La resolución contable genera el evento de costo/merma correspondiente según política aprobada.
 - Una diferencia detectada no debe contarse simultáneamente como recibida y como faltante.
-- Las discrepancias confirmadas son append-only; un error se corrige mediante evento de resolución compensatorio, no editando el registro original.
+- Las discrepancias son append-only; las transiciones y resoluciones se conservan en el ledger de eventos siguiente, sin UPDATE/DELETE del hecho original.
 
-### 7.6 Conciliación de cantidades en tránsito
+### 7.6 Eventos de resolución de diferencias — `stock_transfer_discrepancy_events`
+
+**Ámbito:** H/B. Ledger append-only de transiciones y resoluciones de una discrepancia.
+
+| Columna | Tipo | Nulo | Regla |
+|---|---|---:|---|
+| `id` | UUID | No | PK |
+| `business_id` | UUID | No | Tenant |
+| `transfer_id` | UUID | No | Transferencia |
+| `discrepancy_id` | UUID | No | Hecho detectado |
+| `event_sequence` | BIGINT | No | Secuencia por discrepancia |
+| `event_type` | TEXT | No | `resolution_confirmed`, `resolution_reversed`, `reopened` |
+| `resolution_code` | TEXT | No | Catálogo controlado de resolución |
+| `quantity_resolved` | NUMERIC(24,9) | No | Cantidad de la diferencia afectada por el evento |
+| `stock_transfer_receipt_item_id` | UUID | Sí | Recepción tardía que resuelve cantidad por ingreso físico |
+| `inventory_adjustment_item_id` | UUID | Sí | Ajuste autorizado que reconoce merma/pérdida cuando corresponda |
+| `actor_membership_id` | UUID | No | Actor que registra/autoriza la transición según permiso |
+| `occurred_at` | TIMESTAMPTZ | No | Fecha de negocio validada |
+| `recorded_at` | TIMESTAMPTZ | No | Fecha server-side |
+| `idempotency_key` | TEXT | No | Idempotencia por comando |
+| `correlation_id` | UUID | No | Correlación del efecto |
+| `notes` | TEXT | Sí | Observación no sensible |
+
+Restricciones:
+- UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)` y `(business_id,idempotency_key)`.
+- FK compuesta a discrepancia `(business_id,transfer_id,discrepancy_id)` y actor/membresía; FK a detalle de recepción o ajuste cuando corresponda.
+- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code`; `resolution_reversed` referencia el evento de resolución compensado mediante FK autorreferente tenant-safe (agregar `reversal_of_event_id UUID NULL` y clave candidata `(business_id,discrepancy_id,id)`).
+- La suma neta de eventos confirmados no supera la cantidad detectada ni la cantidad despachada pendiente del renglón. Se valida con lock de discrepancia y renglón.
+- Una resolución confirmada actualiza la proyección de estado de la discrepancia y el tránsito en la misma transacción que sus efectos físicos/contables. No edita la fila de detección.
+- No UPDATE/DELETE desde runtime; correcciones mediante evento compensatorio.
+
+## 7.7 Conciliación de cantidades en tránsito
 
 Por cada renglón de transferencia:
 

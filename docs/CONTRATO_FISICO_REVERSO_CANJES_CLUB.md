@@ -57,7 +57,7 @@ La disponibilidad del lote se calcula incorporando las restauraciones válidas. 
 
 La porción correspondiente no se restaura como saldo disponible. No se crea un lote sustituto, no se cambia la fecha de vencimiento y no se posterga la expiración.
 
-El asiento compensatorio conserva trazabilidad de la cantidad no restaurable y el motivo `original_lot_expired`, pero su efecto en puntos disponibles es cero. La cantidad debe quedar separada de la porción efectivamente restaurada para que el ledger no infle el saldo. El vencimiento original permanece como hecho histórico y no se revierte.
+La cantidad no restaurable se registra en `loyalty_redemption_events.points_not_restored` y en una fila `record_kind=redemption_nonrestorable` de `loyalty_lot_consumptions`, con `reason_code='original_lot_expired'`, referencia al consumo original y al evento de reversión, pero sin `ledger_entry_id`. No se crea asiento positivo en `loyalty_point_ledger`, porque no hubo restauración de puntos disponibles. El vencimiento original permanece como hecho histórico y no se revierte.
 
 La regla se aplica aunque el canje se haya confirmado cuando el lote estaba vigente: la reversión se evalúa con la vigencia del lote en el momento de confirmarla. No existe derecho a recuperar puntos que ya habrían vencido si no se hubieran canjeado.
 
@@ -73,15 +73,16 @@ Se reutilizan:
 
 - `loyalty_redemptions`: documento original del canje y su estado de reversión derivado.
 - `loyalty_redemption_events`: eventos de solicitud, autorización, reversión total/parcial, rechazo y cancelación de entrega.
-- `loyalty_point_ledger`: asiento compensatorio positivo por la porción restaurable y registro trazable de la porción no restaurable, sin computarla como saldo disponible.
-- `loyalty_lot_consumptions`: distribución original FEFO y nuevas filas compensatorias que referencian el consumo original, lote y cantidad restaurada/no restaurable.
+- `loyalty_point_ledger`: asiento compensatorio positivo únicamente por la porción restaurable; no se genera asiento por la porción no restaurable.
+- `loyalty_lot_consumptions`: distribución original FEFO y filas append-only `redemption_restoration` o `redemption_nonrestorable`, ambas referenciadas al consumo original, mismo lote y evento de reversión.
 
 No se agregan entidades. Antes del DDL deberán incorporarse al diccionario columnas tipadas explícitas, por ejemplo:
 
 - En `loyalty_redemptions`: referencia al canje original para un documento de reversión, tipo de documento y estado/cantidad acumulada revertida derivada. Si el modelo conserva una única cabecera con eventos, la reversión se representa en eventos y no se duplica la cabecera.
 - En `loyalty_redemption_events`: tipo de evento, cantidad/porción afectada, actor, autorizador cuando corresponda, motivo, fecha del servidor, clave idempotente y referencia al evento o canje compensado.
-- En `loyalty_point_ledger`: referencia al asiento de débito original mediante `reversal_of_ledger_entry_id`, fuente tipada `source_redemption_id`, tipo de asiento específico y desglose entre puntos restaurables y no restaurables.
-- En `loyalty_lot_consumptions`: referencia al consumo original compensado, tipo de registro (consumo/restauración/no restaurable) y cantidad positiva. Las filas originales no se alteran.
+- En `loyalty_point_ledger`: `entry_type='redemption_reversal'`, `reversal_of_ledger_entry_id` al débito original, `source_redemption_id` al canje, `points_delta` positivo igual exclusivamente a `points_restored_to_existing_lots`; los demás componentes de asignación/deuda son cero.
+- En `loyalty_redemption_events`: `event_type`, `reversal_of_event_id`, `benefit_quantity_affected`, `points_affected`, `points_restored`, `points_not_restored`, `reason_code`, `idempotency_key`, actor/autorizador y timestamps del servidor.
+- En `loyalty_lot_consumptions`: `record_kind`, `reverses_consumption_id`, `redemption_event_id`, `ledger_entry_id` nullable solo para `redemption_nonrestorable`, `points_consumed` como magnitud positiva, `reason_code` y timestamps. Las filas originales no se alteran.
 
 Los nombres finales de columnas y CHECK deben conciliarse con el diccionario completo y la matriz relacional antes de escribir DDL. No se admite `source_type/source_id` polimórfico.
 
@@ -140,15 +141,16 @@ Los predicados SQL, grants y pruebas con roles reales quedan pendientes.
 1. El asiento compensatorio referencia un débito de canje del mismo comercio, socio y membresía.
 2. El canje referenciado coincide con `source_redemption_id` del débito original.
 3. Cada restauración por lote referencia un consumo del débito original y el mismo lote.
-4. La suma de restauraciones por consumo no supera `points_consumed` original.
-5. La suma de porciones revertidas del canje no supera la cantidad/puntos originales.
-6. Las porciones vencidas quedan identificadas y no computan como puntos disponibles.
-7. No existe restauración en lote distinto al consumido originalmente.
-8. No se permite restaurar lote vencido ni alterar su fecha.
-9. No se permite doble reversión por idempotencia ni por unicidad de fuente/porción.
-10. La suma de consumos originales concuerda con el débito original; las compensaciones concuerdan con la porción elegible.
-11. Las relaciones son tenant-safe y socio-safe mediante FK compuestas.
-12. Todo evento confirmado y asiento compensatorio es append-only.
+4. La suma de filas `redemption_restoration` + `redemption_nonrestorable` por consumo no supera `points_consumed` original.
+5. `redemption_restoration` exige un asiento `redemption_reversal` positivo y lote vigente; `redemption_nonrestorable` no admite asiento de ledger y requiere `original_lot_expired`.
+6. La suma de porciones revertidas del canje no supera la cantidad/puntos originales.
+7. Las porciones vencidas quedan identificadas en el evento y la fila `redemption_nonrestorable`, sin asiento positivo y sin cómputo en disponibilidad.
+8. No existe restauración en lote distinto al consumido originalmente.
+9. No se permite restaurar lote vencido ni alterar su fecha.
+10. No se permite doble reversión por idempotencia ni por unicidad de fuente/porción.
+11. La suma de consumos originales concuerda con el débito original; las compensaciones concuerdan con la porción elegible.
+12. Las relaciones son tenant-safe y socio-safe mediante FK compuestas.
+13. Todo evento confirmado y asiento compensatorio es append-only.
 
 Los límites agregados requieren locks y constraint trigger diferible o procedimiento transaccional con validación equivalente; CHECK por fila no es suficiente.
 
@@ -178,7 +180,7 @@ Los límites agregados requieren locks y constraint trigger diferible o procedim
 ## 11. Pendientes técnicos previos al DDL
 
 - Incorporar columnas exactas, tipos, nulabilidad, PK/FK compuestas y CHECK al diccionario y matriz relacional.
-- Definir si el desglose restaurable/no restaurable se representa con una fila de ledger y filas tipadas de consumo compensatorio, o con asientos separados; en ambos casos la porción no restaurable no debe sumar al saldo disponible.
+- Incorporar la representación física ya fijada: asiento positivo de ledger solo para puntos restaurados; porción vencida en `loyalty_redemption_events` y fila `redemption_nonrestorable` sin ledger.
 - Cerrar estados de canje y eventos de entrega con el dominio de recompensas/inventario.
 - Cerrar predicados RLS y permisos atómicos.
 - Implementar constraint triggers/procedimientos y probar concurrencia, idempotencia y rollback en PostgreSQL.

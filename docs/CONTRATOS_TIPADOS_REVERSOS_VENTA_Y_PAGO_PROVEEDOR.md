@@ -6,7 +6,7 @@
 
 ## 1. Decisiones de modelado
 
-Se incorporan inicialmente cuatro entidades tenant-scoped: `sale_reversals`, `receivable_adjustments`, `supplier_payment_reversals` y `supplier_payment_reversal_components`. El cotejo de FK de esta etapa determina además dos detalles necesarios para mantener relaciones fuente concretas: `sale_reversal_items` y `sale_reversal_refund_components`. El total pasa de 193 a 199 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
+Se incorporan inicialmente cuatro entidades tenant-scoped: `sale_reversals`, `receivable_adjustments`, `supplier_payment_reversals` y `supplier_payment_reversal_components`. El cotejo de FK de esta etapa determina además dos detalles necesarios para mantener relaciones fuente concretas: `sale_reversal_items` y `sale_reversal_refund_components`. El total pasa de 193 a 200 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
 
 Las nuevas entidades son expedientes tipados y append-only al confirmar. Las tablas originales (`sales`, `receivables`, `supplier_payments`, componentes, aplicaciones y ledgers) conservan sus valores originales; el estado visible se deriva de los documentos originales y compensatorios válidos.
 
@@ -175,10 +175,21 @@ Detalle de reintegros monetarios de una cancelación cuyo `settlement_resolution
 
 ### 7.5 Estado del cotejo
 
-Queda definido el contrato de relaciones para los ledgers enumerados. Antes de DDL todavía deben formalizarse las claves candidatas y columnas exactas en cada diccionario, los códigos de permisos específicos y la fuente autoritativa de evidencia de entrega/retirada. El total documental de entidades es **199**, con matriz maestra e inventario físico a conciliar. No se ha ejecutado SQL ni creado tabla alguna.
+Queda definido el contrato de relaciones para los ledgers enumerados. Antes de DDL todavía deben formalizarse las claves candidatas y columnas exactas en cada diccionario, los códigos de permisos específicos y la fuente autoritativa de evidencia de entrega/retirada. El total documental de entidades es **200**, con matriz maestra e inventario físico a conciliar. No se ha ejecutado SQL ni creado tabla alguna.
 
 
 **Restricción de sucursal del reintegro al cliente:** en v1 el reintegro se ejecuta en la sucursal de la venta cancelada, con autorización de alcance sobre la sucursal original. El componente de cobro original conserva `original_payment_branch_id` y puede provenir de otra sucursal del mismo comercio; la cuenta/sesión de salida pertenece a la sucursal de ejecución. No se presume que la sucursal de cobro y la de reintegro sean iguales.
 
 
 La atribución de un reintegro a un cobro se calcula desde las aplicaciones originales que se revierten contra la obligación de la venta cancelada; si el mismo cobro cubrió otras obligaciones, solo se considera la porción de esa venta. Todo remanente no aplicado debe estar asignado explícitamente al expediente antes de poder reintegrarse. No se prorratea silenciosamente entre medios de pago.
+
+
+### 7.6 Anclaje de cobros iniciales de venta sin cliente
+
+El cotejo detecta que `sales` permite `client_id NULL` y cobro al contado, mientras que `payment_components` pertenece a `receivable_payments`, cuyo `client_id` es obligatorio. Por lo tanto, el cobro inicial de una venta mostrador sin cliente no tenía fuente tipada para caja/fondos ni para un reintegro de cancelación. No se debe forzar un cliente ficticio ni usar `source_type/source_id`.
+
+Se incorpora la entidad `sale_payment_components` (B/H), detalle de cada medio recibido al confirmar la venta, aplicable tanto a venta anónima como nominativa. Campos: `id`, `business_id`, `branch_id`, `sale_id`, `payment_method_id`, snapshots del medio, `amount`, `currency_code`, `cash_session_id NULL`, `fund_account_id NULL`, `external_reference NULL`, `idempotency_key`, `correlation_id`, `created_at`. CHECK `amount > 0`; FK compuestas a venta, medio habilitado, caja/sesión o cuenta de fondos; efectivo exige sesión de la sucursal y fondos exige cuenta compatible; nunca ambos. UNIQUE por comercio/idempotencia y por venta/secuencia de componente. La suma de componentes es el importe efectivamente cobrado al confirmar. Una venta anónima no puede dejar saldo financiado: debe estar íntegramente cobrada; una venta nominativa aplica el pago inicial a su obligación.
+
+`cash_movements` y `fund_movements` incorporan `sale_payment_component_id` como fuente tipada de entrada; el componente no guarda FK inversa. Para una venta nominativa, `receivable_applications` incorpora `application_source_type='sale_payment_component'` y `sale_payment_component_id`; CHECK/XOR separa esta fuente de `receivable_payment_id`. Cada componente inicial se aplica una vez a la obligación de la misma venta. Para cobros posteriores se mantiene `application_source_type='receivable_payment'` con `payment_id`.
+
+` sale_reversal_refund_components` admite exactamente una fuente de origen: `original_sale_payment_component_id` para el cobro inicial de la venta, o `original_payment_id` + `original_application_id` para un cobro posterior aplicado a la obligación de esa venta. El importe no supera el componente inicial no reintegrado o la aplicación compensada correspondiente. El medio de salida se selecciona explícitamente; caja/fondos referencian al detalle como fuente saliente. Así se soporta el reintegro de ventas anónimas sin cliente ficticio y de ventas nominativas con pagos iniciales o posteriores, sin ambigüedad de atribución.

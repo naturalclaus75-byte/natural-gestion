@@ -4,6 +4,8 @@
 **Fuente de entidades:** `docs/MATRIZ_ENTIDADES_POSTGRESQL.md` (matriz maestra vigente consultada en la rama `main`).
 **Objetivo:** asignar a cada entidad propuesta un ámbito de seguridad y un perfil inicial de operaciones, sin inventar tablas ni confundir el diseño lógico con tablas ya creadas.
 
+**Integridad referencial:** complementar este inventario con [MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md](MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md). Las FK compuestas y constraints no sustituyen RLS; ambas capas deben probarse de forma independiente.
+
 ## 1. Criterios de lectura
 
 - El inventario enumera las entidades propuestas en la matriz maestra; una fila no prueba que exista una tabla física.

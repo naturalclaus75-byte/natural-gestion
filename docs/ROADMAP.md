@@ -351,6 +351,18 @@ Detalle: `docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`. La especifica
 - [x] Revisar los campos de solicitante, aprobador, ejecutor, fechas, motivos e idempotencia ya definidos en ventas/créditos, compras/proveedores, caja/fondos, inventario, costos, Club, informes y notificaciones.
 - [x] Definir un contrato mínimo común de evidencia: versión de política, regla, hash canónico, vencimiento y consumo, con FK tenant-safe.
 - [x] Reutilizar expedientes existentes y evitar tabla universal polimórfica; separar aprobador de ejecutor/confirmador.
-- [ ] Resolver el anclaje tipado de cancelación de venta confirmada y reversión de pago a proveedor.
+- [x] Definir los anclajes tipados de cancelación integral de venta confirmada y reversión total/parcial de pago a proveedor; cuatro entidades documentadas, sin DDL.
+- [ ] Cotejar las FK concretas de los ledgers afectados, incorporar permisos específicos al catálogo/clasificación y cerrar elegibilidad de entrega/retirada antes del DDL.
 - [ ] Cotejar nombres/claves definitivas de report_exports, notification_deliveries, restauraciones e import jobs; cerrar constraints/FK/índices/RLS y pruebas.
-Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md`. Sigue pendiente DDL e implementación.
+Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md` y `docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`. Sigue pendiente DDL e implementación.
+
+
+### Anclajes tipados de reversión — 18 de diciembre de 2026
+- [x] Definir cancelación integral de venta confirmada separada de devolución, con `sale_reversals` y `receivable_adjustments`.
+- [x] Definir reversión total/parcial de pago a proveedor, con `supplier_payment_reversals` y `supplier_payment_reversal_components`.
+- [x] Especificar compensación de inventario/costo, obligaciones, aplicaciones, créditos, caja/fondos y Club; aprobación, hash, consumo, idempotencia, índices y RLS.
+- [x] Conciliar matriz maestra e inventario físico: 197 entidades.
+- [ ] Cotejar FK exactas con todos los ledgers, incorporar permisos específicos y cerrar evidencia de entrega/retirada de ventas.
+- [ ] Completar DDL, RLS ejecutable, servicios transaccionales y pruebas de concurrencia/rollback.
+
+Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md). Especificación documental; no hay tablas ni funciones implementadas.

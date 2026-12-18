@@ -55,6 +55,7 @@ Consultar:
 - [Matriz de disparadores y persistencia de aprobaciones por operación](docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md)
 - [Contratos tipados de cancelación de venta y reversión de pago a proveedor](docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md)
 - [Auditoría integral pre-DDL de entidades, permisos y reversos](docs/AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md)
+- [Plan de generación de migraciones PostgreSQL](docs/PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md)
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Revisión física relacional de identidad y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)

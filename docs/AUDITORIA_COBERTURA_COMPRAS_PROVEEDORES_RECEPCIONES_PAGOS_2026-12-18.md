@@ -6,7 +6,7 @@
 
 ## 1. Dictamen ejecutivo
 
-El dominio contiene **18 entidades nominales**. Las 19 aparecen en la matriz maestra y en el inventario físico/RLS; también están relacionadas en la matriz de FK. El diccionario físico contiene apartados específicos para las 19 entidades, incluidas las dos entidades de reversión de pagos incorporadas posteriormente.
+El dominio contiene **18 entidades nominales**. Las 18 aparecen en la matriz maestra y en el inventario físico/RLS; también están relacionadas en la matriz de FK. El diccionario físico contiene apartados específicos para las 18 entidades, incluidas las dos entidades de reversión de pagos incorporadas posteriormente.
 
 La cobertura nominal es completa (**18/18**), pero eso no equivale a cierre físico definitivo. Hay campos descritos en formato abreviado, restricciones agregadas que dependen de transacciones/locks y decisiones contables/comerciales pendientes. No se autoriza generar DDL por esta auditoría.
 

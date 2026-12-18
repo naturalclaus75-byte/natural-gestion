@@ -338,3 +338,8 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - Storage privado, metadatos y objeto tienen controles separados. Las URLs firmadas son capacidades portadoras; si no hay revocación inmediata del proveedor, se documenta el TTL residual o se usa proxy.
 
 La expiración del binario no elimina la ejecución ni la auditoría. `stored_files` solo purga tras comprobar todas las referencias, dependencias de importación, holds legales y backups. La restauración valida manifiesto/hash entre base y objetos. Se mantienen pendientes proveedor/región, cifrado/llaves, antimalware, TTL, retención, watermarks, RLS SQL y pruebas. No es DDL ni implementación.
+
+
+## 12. Aprobaciones condicionales de exportación
+
+Cuando el volumen, sensibilidad o alcance active una regla, la aprobación se conserva en el registro tipado `report_exports`, no solo en `audit_events`. Debe vincular ejecución, filtros, sucursales, columnas, destinatario y hash del artefacto con solicitante, aprobador, versión/regla, vencimiento y consumo. La descarga vuelve a validar permiso y alcance vigentes; la aprobación no amplía el permiso ni convierte una URL en autorización. El cotejo físico se documenta en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

@@ -267,6 +267,9 @@ cash_movements y fund_movements son libros distintos. Cada efecto económico tie
 
 ### 3.8 Club de beneficios
 
+**Cierre relacional de quinta pasada:** consultar `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`. El diccionario Club incorpora claves candidatas, membresía/cliente, ledger y fuentes tipadas, lotes, consumos, canjes y expiraciones. Permanecen bloqueantes la restauración de lotes al revertir canjes y la partición de acreditaciones que compensan saldo negativo.
+
+
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
 | loyalty_program_events | loyalty_programs | historial append-only de versiones |

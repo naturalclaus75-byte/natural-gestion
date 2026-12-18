@@ -590,3 +590,13 @@ Diseño: [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_IN
 - [ ] Generar DDL y ejecutar pruebas PostgreSQL, RLS, rollback, concurrencia, idempotencia y EXPLAIN. M06 permanece bloqueado.
 
 Detalle: DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md.
+
+### Algoritmo de la función PL/pgSQL del trigger diferible — 18/12/2026
+
+- [x] Desarrollar el algoritmo de resolución OLD/NEW, conjunto tenant-safe de fuentes, fan-out de cabeceras/productos y validación bilateral recepción/devolución.
+- [x] Especificar tratamiento de borrados temporales, estado final, ramas no inventariables y límites de la validación diferida.
+- [ ] Cotejar los nombres definitivos del campo/estado de recepción confirmada y del snapshot monetario del evento antes de escribir SQL.
+- [ ] Traducir el algoritmo y las 32 pruebas documentadas a función/guardas/constraint triggers y pruebas PostgreSQL reales.
+- [ ] Validar RLS, rollback, concurrencia en dos sesiones, EXPLAIN y umbrales de rendimiento. M06 permanece bloqueado.
+
+Especificación: [ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). Avance exclusivamente documental; no se generó SQL ni se implementó backend.

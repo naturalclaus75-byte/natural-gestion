@@ -351,3 +351,39 @@ No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el
 
 ### Reversión de canjes del Club
 La reversión de canje usa las entidades Club existentes y conserva tenant/sucursal. Requiere permiso específico de reversión y escritura solo mediante función transaccional autorizada; no se concede UPDATE/DELETE a canjes confirmados, eventos, ledger, lotes ni consumos. La lectura de historial respeta alcance de sucursal y permiso consolidado. El efecto compensatorio solo puede restaurar puntos al lote original vigente; los vencidos no vuelven al saldo. La recepción física de recompensas requiere autorización sobre sucursal receptora. Los predicados SQL y pruebas con roles runtime quedan pendientes.
+
+
+## 17. Políticas RLS específicas — Club de Beneficios (cierre documental 18-12-2026)
+
+### 17.1 Predicados de lectura
+
+- Todas las filas Club quedan limitadas al `business_id` establecido por contexto autenticado y autorizado en la transacción. Contexto ausente, inválido o de otro tenant falla cerrado.
+- Tablas T (`loyalty_programs`, `loyalty_memberships`, `loyalty_rewards`) requieren además permiso atómico de lectura/administración según la operación.
+- Tablas H/T (`loyalty_program_events`, `loyalty_membership_events`, `loyalty_point_ledger`, `loyalty_point_lots`, `loyalty_lot_consumptions`) exigen permiso Club y alcance de sucursal asociado al movimiento. Un asiento sin sucursal se considera de ámbito comercio y no se expone a usuario de sucursal como si fuera de su sucursal.
+- Tablas B/H (`loyalty_redemptions`, `loyalty_redemption_events`) requieren tenant, sucursal y permiso de consulta/operación. La sucursal del evento de entrega/reversión debe ser validada, además de la sucursal original del canje.
+- `loyalty_point_expiration_runs` es X/T: no se expone a roles comerciales ordinarios. Worker acotado al tenant reclamado y permiso técnico específico; sin BYPASSRLS.
+- Consulta consolidada exige `club.read_consolidated`; no se infiere de poder consultar saldo ni de pertenecer a cualquier sucursal del comercio.
+
+### 17.2 Predicados de escritura y mutabilidad
+
+- Membresías: INSERT/UPDATE solo para transición de estado/identificador con `club.membership.manage`, tenant exacto y validación de unicidad telefónica; eventos se insertan en la misma transacción. No DELETE.
+- Programa y recompensas: INSERT/UPDATE con `club.program.manage` o `club.rewards.manage`; cambios relevantes generan evento append-only. No DELETE físico.
+- Ledger, lotes y consumos: ningún INSERT/UPDATE/DELETE directo del rol runtime. Solo servicio/procedimiento de dominio con permisos mínimos, transacción, tenant, membresía y sucursal comprobados. Hechos append-only.
+- Canjes y eventos: el runtime no altera hechos confirmados. Comandos de creación/confirmación/entrega/cancelación se validan por `club.redeem` o `club.redeem.cancel`, sucursal, estado de membresía/programa/recompensa y stock cuando corresponda. Cada transición inserta evento; UPDATE de cabecera solo para proyección de estado controlada por servicio, nunca para reescribir historia.
+- Runs de expiración: solo worker con claim/lease vigente puede cambiar cursor/heartbeat/estado. Los débitos se insertan por el mismo flujo transaccional que valida lote y vencimiento.
+- Una membresía suspendida o inactiva no puede generar nuevos puntos ni canjear. Conserva saldo/historial; lectura sigue sometida a permiso y sucursal. Los vencimientos por lote continúan normalmente.
+
+### 17.3 Pruebas negativas/positivas específicas
+
+1. Socio/ledger/lote/evento de comercio B invisible desde contexto A aunque se conozcan UUID y teléfono.
+2. Usuario de sucursal A no lee ni canjea movimientos de sucursal B; permiso consolidado habilita exactamente las sucursales autorizadas.
+3. Un movimiento de ámbito comercio sin sucursal no se convierte en acceso global ni se expone por NULL.
+4. INSERT directo runtime en ledger/lote/consumo/evento confirmado falla; UPDATE/DELETE de históricos falla.
+5. Canje con membresía suspendida/inactiva, programa inactivo o recompensa fuera de vigencia falla sin débito ni consumo parcial.
+6. Suspender membresía conserva puntos y permite lectura interna autorizada, pero bloquea acumulación y canje.
+7. Reintento con misma clave/hash devuelve resultado original; misma clave con contenido distinto es conflicto.
+8. Evento de reversión no supera entrega cancelable/recuperada ni consumo original; lote vencido no se reactiva.
+9. Worker de expiración no opera en otro tenant ni duplica débitos tras recuperar lease.
+10. Las operaciones concurrentes de canje, devolución y expiración no exceden disponibilidad ni producen doble efecto.
+
+Estos son predicados y casos de prueba de especificación. No existen políticas SQL, grants ni pruebas PostgreSQL implementadas todavía.

@@ -254,3 +254,17 @@ Se centralizó el catálogo de códigos en [CATALOGO_ATOMICO_PERMISOS.md](CATALO
 6. Las excepciones son autorizaciones de operación única, con motivo, actor/autorizador, caducidad e idempotencia; no crean grants permanentes.
 
 No se agregan entidades. La ejecución de estos controles, el mapeo de códigos a catálogo global, DDL, RLS y pruebas siguen pendientes.
+
+
+## 16. Conciliación física de la clasificación de permisos — 18 de diciembre de 2026
+
+Se contrastó la matriz técnica de clasificación con el modelo vigente:
+
+- `permissions` es catálogo global con PK `id` y UNIQUE `code`.
+- `role_permissions` es una proyección tenant-scoped con PK compuesta `(business_id, role_id, permission_id)`.
+- `membership_roles` vincula membresías y roles del mismo comercio.
+- `role_permission_events` conserva los cambios append-only.
+
+La clasificación de `is_special`, `is_delegable`, ámbito y segregación es metadato del catálogo global; no concede permisos por sí misma. La asociación tenant debe bloquear permisos `platform` y permisos no delegables. La única excepción de sistema documentada es la composición controlada de `titular_operativo` para capacidades comerciales del titular. La autoridad de gobierno del Propietario permanece derivada de titularidad y no se materializa insertando `security.*` en roles comerciales.
+
+No se agregan entidades. Se incorpora el detalle de restricciones al diccionario físico de gobierno. Permanecen pendientes: cotejar si los metadatos ya tienen columnas, definir tipos/checks/índices exactos, definir el mecanismo de protección del rol reservado, escribir DDL y RLS, y ejecutar pruebas PostgreSQL.

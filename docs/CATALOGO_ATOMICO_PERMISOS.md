@@ -78,7 +78,8 @@ La titularidad no es un permiso ni un rol asignable: el Propietario se deriva de
 | `sales.create` | Crear borradores de venta |
 | `sales.update_draft` | Modificar ventas no confirmadas |
 | `sales.confirm` | Confirmar ventas |
-| `sales.cancel` | Cancelar/anular ventas mediante flujo compensatorio autorizado |
+| `sales.cancel` | Solicitar/ejecutar cancelación integral de venta mediante flujo compensatorio autorizado; no implica aprobarla |
+| `sales.cancel.approve` | Aprobar una cancelación de venta cuando la política exige segundo actor; no permite ejecutarla |
 | `sales.returns.create` | Registrar devoluciones |
 | `sales.returns.confirm` | Confirmar devoluciones |
 | `purchases.read` | Consultar compras |
@@ -107,7 +108,8 @@ La titularidad no es un permiso ni un rol asignable: el Propietario se deriva de
 | `payables.read_consolidated` | Consultar deuda consolidada de proveedores |
 | `supplier_payments.register` | Registrar pagos a proveedores |
 | `supplier_payments.apply` | Aplicar pagos y créditos a obligaciones |
-| `supplier_payments.reverse` | Revertir pagos/aplicaciones mediante compensación |
+| `supplier_payments.reverse` | Solicitar/ejecutar reversión de pago/aplicaciones mediante compensación; no implica aprobarla |
+| `supplier_payments.reverse.approve` | Aprobar una reversión de pago a proveedor cuando la política exige segundo actor; no permite ejecutarla |
 | `expenses.read` | Consultar gastos |
 | `expenses.manage` | Crear y modificar gastos no pagados |
 | `expenses.pay` | Registrar pagos de gastos |
@@ -293,6 +295,7 @@ Como mínimo, se consideran especiales y no delegables salvo autorización expre
 
 - `receivables.limit.override`, `receivables.overdue.override`;
 - `inventory.adjust.approve`;
+- `sales.cancel.approve`, `supplier_payments.reverse.approve`;
 - `cash.manual_movement.approve`, `cash.adjust.approve`, `cash.reopen`;
 - `costs.sensitive.approve`;
 - `club.earn.manual`, `club.points.adjust`, `club.redeem.cancel`;
@@ -315,7 +318,7 @@ La clasificación especial exige motivo, auditoría y controles de segregación 
 ## 10. Pendientes técnicos antes del DDL
 
 1. Conciliar cada código con el catálogo global `permissions` y retirar alias/duplicados de las matrices.
-2. Clasificación exhaustiva propuesta de 200 códigos concretos en `MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`: flags `is_special`, `is_delegable`, ámbito (`tenant`, `branch`, `self`, `contextual`, `platform`) y controles de segregación. Pendiente conciliación física, aprobación y materialización; `platform.*` es familia reservada, no código persistible.
+2. Clasificación exhaustiva propuesta de 202 códigos concretos en `MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`: flags `is_special`, `is_delegable`, ámbito (`tenant`, `branch`, `self`, `contextual`, `platform`) y controles de segregación. Pendiente conciliación física, aprobación y materialización; `platform.*` es familia reservada, no código persistible.
 3. Distribución inicial de las cinco plantillas documentada en `MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`. Pendiente validar los flags y restricciones de cada código y materializarla mediante asignación explícita; no hay autoasignación por nombre de rol.
 4. Implementar el servicio transaccional de delegación, asignación, revocación y evaluación efectiva; garantizar que el actor no delegue autoridad superior a la propia.
 5. Implementar grants, RLS y pruebas negativas de escalamiento, sucursal, tenant, múltiples roles, revocación y concurrencia.

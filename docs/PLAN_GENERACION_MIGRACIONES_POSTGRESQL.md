@@ -63,7 +63,7 @@ Estos puntos deben cerrarse documentalmente o mediante una decisión técnica ap
 1. **Alcance v1 y decisiones comerciales:** aprobar alcance inicial y completar los umbrales monetarios, cantidades, ventanas anti-fraccionamiento y vencimientos por operación que activen aprobaciones. No asignar valores arbitrarios.
 2. **Catálogo de informes:** cerrar la representación física de permisos parametrizados por recurso/indicador, evitando comodines y acceso indirecto.
 3. **Identidad y proveedor de autenticación:** cerrar issuer/subject, proveedor, unicidad, recuperación y actores tipados que aún figuran como pendientes en la revisión relacional.
-4. **Cadenas documentales de compras y recepciones:** la FK redundante `purchase_receipt_items.purchase_id` ya quedó especificada con claves compuestas; siguen pendientes las FK/constraints agregadas y triggers que aseguren coherencia completa entre compra, recepción, detalle, obligación, pago, reversión y crédito. Ver `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`.
+4. **Cadenas documentales de compras y recepciones:** la FK redundante `purchase_receipt_items.purchase_id` ya quedó especificada con claves compuestas. Las invariantes agregadas de recepción, cierres, devoluciones, pagos, aplicaciones, crédito, reversiones y costos están formalizadas en `CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md`; siguen pendientes la decisión de tipos de documento, fuentes externas tipadas de costos, decisiones contables, implementación de FK/constraints/locks/triggers y pruebas PostgreSQL. Ver también `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`.
 5. **Transferencias caja/fondos:** cerrar eventos y estados intermedios, referencias de origen/destino, conciliación y reversión.
 6. **Club:** confirmar todas las reglas agregadas de disponibilidad, lotes, vencimientos, consumo y reversión que requieren locks y constraints diferibles.
 7. **Reservas e inventario:** cerrar las invariantes agregadas de reservas, stock disponible, transferencias y movimientos concurrentes.
@@ -71,7 +71,7 @@ Estos puntos deben cerrarse documentalmente o mediante una decisión técnica ap
 9. **RLS ejecutable:** convertir perfiles y matrices en predicados SQL, grants, roles y pruebas negativas/positivas para todas las entidades. La matriz documental por sí sola no habilita el despliegue.
 10. **Cierre de columnas y claves:** cada una de las 202 entidades debe tener diccionario físico completo, PK, UNIQUE candidatas, FK, nulabilidad, defaults, CHECK, índices, política de mutabilidad y perfil RLS sin referencias abiertas.
 
-La auditoría del 18/12/2026 aprobó el cotejo previo de 201 entidades y 202 permisos; el inventario vigente incorpora ahora una entidad adicional, pero no declara resueltos estos bloqueantes.
+La auditoría del 18/12/2026 cotejó inicialmente 201 entidades y 202 permisos; el lote 3 incorporó una entidad adicional y el inventario vigente contiene 202 entidades. El contrato `CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md` precisa invariantes de compras y proveedores, pero no declara resueltos los bloqueantes ni habilita DDL.
 
 ## 5. Orden propuesto por dependencias
 

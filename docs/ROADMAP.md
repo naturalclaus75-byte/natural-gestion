@@ -694,3 +694,17 @@ Evidencia: [Cotejo residual de FK e índices — siete tablas](COTEJO_FK_INDICES
 - [ ] Cerrar predicados RLS SQL/ACL, fixture fiel y pruebas PostgreSQL reproducibles.
 
 Evidencia: [Registro de fuentes tipadas de los ledgers](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md). Es un cotejo documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+### Matrices exhaustivas de fuentes y CHECK/XOR de los ledgers — 18/12/2026
+
+- [x] Enumerar los once `movement_type` y su fuente tipada obligatoria, incluyendo el par de fuentes de `sale_reversal`.
+- [x] Enumerar los trece `event_type` y su fuente tipada obligatoria, incluyendo las fuentes de producción y la excepción controlada de reversión de venta.
+- [x] Separar `inventory_movement_id` del XOR de fuentes y definir cuándo la correlación física es obligatoria, nula o condicional.
+- [x] Definir que la regularización de stock negativo es un ajuste de valuación sin segundo movimiento físico.
+- [x] Definir que `negative_stock_provisional` solo representa la fracción de la venta no cubierta por stock.
+- [ ] Convertir las matrices a expresiones CHECK SQL exhaustivas y constraint triggers, cotejando signo, cantidad y reversos parciales.
+- [ ] Cerrar fórmula de `value_delta`, valuación de devolución inventariable y redondeo contable.
+- [ ] Cerrar FK/índices restantes, RLS/ACL y ejecutar fixture fiel en PostgreSQL.
+
+Evidencia: [Diccionario físico de inventario](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md) §21; [Diccionario físico de costos](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md) §23; [Registro de fuentes tipadas](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md) §11. La tabla de verdad es documental; no se generó SQL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

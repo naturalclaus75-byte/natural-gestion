@@ -7,7 +7,7 @@
 
 ## 1. Resultado de conciliación
 
-Se cotejaron los 200 códigos concretos de la matriz técnica con el catálogo canónico: 200 códigos, 200 filas clasificadas, cero faltantes, cero adicionales y cero duplicados.
+Se cotejaron los 202 códigos concretos de la matriz técnica con el catálogo canónico: 202 códigos, 202 filas clasificadas, cero faltantes, cero adicionales y cero duplicados.
 
 Distribución propuesta:
 
@@ -15,7 +15,7 @@ Distribución propuesta:
 |---|---:|
 | `none` | 105 |
 | `platform_controlled` | 11 |
-| `second_actor_conditional` | 84 |
+| `second_actor_conditional` | 86 |
 
 La clase es el **mínimo global** asociado al permiso. La política versionada del comercio puede endurecerla, nunca debilitarla. Las reglas propias del dominio, auditoría transaccional, autorización de lectura subyacente, alcance y controles legales siguen vigentes aunque la clase sea `none`.
 
@@ -89,6 +89,7 @@ Las operaciones descritas como «auditoría obligatoria» sin exigencia explíci
 | `sales.update_draft` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `sales.confirm` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `sales.cancel` | `second_actor_conditional` | segundo actor cuando umbral/política lo exija; nunca autoaprobación |
+| `sales.cancel.approve` | `second_actor_conditional` | aprobación por actor distinto del solicitante/ejecutor; no autoriza ejecución |
 | `sales.returns.create` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `sales.returns.confirm` | `second_actor_conditional` | auditoría obligatoria; segregación según riesgo y regla del flujo |
 | `purchases.read` | `none` | no por defecto; aplicar regla de dominio y umbrales |
@@ -118,6 +119,7 @@ Las operaciones descritas como «auditoría obligatoria» sin exigencia explíci
 | `supplier_payments.register` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `supplier_payments.apply` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `supplier_payments.reverse` | `second_actor_conditional` | segundo actor cuando umbral/política lo exija; nunca autoaprobación |
+| `supplier_payments.reverse.approve` | `second_actor_conditional` | aprobación por actor distinto del solicitante/ejecutor; no autoriza ejecución |
 | `expenses.read` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `expenses.manage` | `none` | no por defecto; aplicar regla de dominio y umbrales |
 | `expenses.pay` | `second_actor_conditional` | auditoría obligatoria; segregación según riesgo y regla del flujo |

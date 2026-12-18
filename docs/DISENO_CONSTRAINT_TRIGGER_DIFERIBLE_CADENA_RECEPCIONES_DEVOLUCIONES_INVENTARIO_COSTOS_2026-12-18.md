@@ -79,7 +79,7 @@ Para un detalle de recepción confirmado, con `quantity_accepted_base > 0` y pro
 9. Comercio, sucursal y producto coinciden entre cabecera/detalle, movimiento y evento. La unidad se valida mediante `purchase_receipt_items.base_unit_id = products.base_unit_id = inventory_movements.base_unit_id`; el evento de costo no tiene columna `base_unit_id`.
 10. El snapshot de costo del evento corresponde al costo base capturado en la recepción y no a una lectura del costo promedio/proyectado posterior.
 
-Para cantidad aceptada cero, no debe existir movimiento ni evento físico de esta fuente. Los productos sin control de stock no generan un movimiento ficticio. El tratamiento de su costo contable/no inventariable permanece separado y requiere regla expresa; este trigger no debe inventarla.
+Para cantidad aceptada cero, no debe existir movimiento ni evento físico de esta fuente. Los productos sin control de stock no generan un movimiento ficticio. El costo no inventariable se conserva como snapshot de adquisición y su eventual reconocimiento como gasto/asignación se procesa fuera de los ledgers de valuación de inventario.
 
 ### 4.2 Devolución positiva efectivamente despachada
 
@@ -198,8 +198,8 @@ El cliente recibe un error de dominio estable, sin filtrar SQL, nombres internos
 | T05 | Insertar evento de recepción sin movimiento correlacionado | COMMIT rechazado |
 | T06 | Movimiento/evento con fuente distinta, otro movimiento, sucursal, producto o unidad divergente | COMMIT rechazado |
 | T07 | Cantidad o signo no coincide exactamente en recepción o devolución | COMMIT rechazado |
-| T08 | Detalle cero/no inventariable o recepción no confirmada con ledger físico | COMMIT rechazado |
-| T09 | Devolución en borrador/cancelada/no despachada con salida física | COMMIT rechazado |
+| T08 | Detalle cero, producto tracks_stock=false o recepción no confirmada con ledger físico | COMMIT rechazado si hay ledger; la recepción no inventariable sin ledger es válida |
+| T09 | Devolución draft/cancelled con salida física, o devolución de producto tracks_stock=false | COMMIT rechazado |
 | T10 | Actualizar/eliminar detalle o cabecera confirmados | Rechazo inmediato; ningún ledger se altera |
 | T11 | Intentar UPDATE/DELETE de movimiento/evento confirmado desde runtime | Rechazo inmediato |
 | T12 | Cambiar unidad base o tracks_stock de producto con historia | Rechazo o proceso explícito de migración; nunca reinterpretación silenciosa |
@@ -253,3 +253,58 @@ Hasta cerrar esos puntos y ejecutar DDL/pruebas reales, **M06 permanece bloquead
 ## 11. Estado de implementación
 
 Este documento define el comportamiento requerido, no una implementación. No se creó SQL, migración, función PL/pgSQL, trigger, índice, constraint ni prueba PostgreSQL. Tampoco se modificó backend. El manifiesto FK/índices conserva su alcance documental y sigue siendo requisito previo para generar DDL.
+
+## 12. Cierre de tres dependencias físicas — 18/12/2026
+
+Esta sección concreta las reglas que quedaban abiertas en §§4, 6 y 10, cotejadas con los diccionarios físicos vigentes. Prevalece ante cualquier formulación anterior más genérica.
+
+### 12.1 Productos sin control de stock
+
+El campo products.tracks_stock es la condición de elegibilidad para la cadena física de inventario/costo:
+- Si tracks_stock=true, una recepción confirmada con quantity_accepted_base > 0 exige exactamente un inventory_movement purchase_receipt y un product_cost_event purchase_receipt correlacionados. Una devolución física despachada exige exactamente un movimiento supplier_return_dispatch y un evento supplier_return correlacionados.
+- Si tracks_stock=false, la recepción puede documentar la cantidad aceptada y conservar su unit_cost_base_snapshot, pero no genera inventory_movements, product_cost_events ni actualizaciones de inventory_balances o product_branch_cost_state. El costo de adquisición permanece como snapshot del documento; cualquier reconocimiento como gasto o asignación capitalizable se tramita por el dominio financiero/de gastos, sin inventar un evento de valuación de inventario.
+- En v1 no se admite purchase_return físico para un producto tracks_stock=false: no existe saldo físico controlado que permita verificar existencia, reservas ni despacho. Una devolución comercial/financiera sin salida de inventario debe resolverse mediante el flujo financiero/documental correspondiente, no simulando una salida física.
+- Para cantidad aceptada igual a cero no se genera movimiento ni evento de costo, cualquiera sea tracks_stock.
+- El cambio tracks_stock de un producto queda bloqueado cuando existan recepciones aceptadas, devoluciones, movimientos o eventos históricos. Una conversión futura requiere operación/migración explícita que reconstruya saldos y valuación; no se permite reinterpretación retroactiva.
+
+El constraint trigger debe validar la ausencia de ambos ledgers y de sus efectos en proyecciones para fuentes no inventariables. La validación de integridad de adquisición/gasto no se delega a este trigger.
+
+### 12.2 Estados definitivos de devolución
+
+El diccionario físico define purchase_returns.status con el catálogo cerrado draft, dispatched y cancelled. No existe un estado persistedente approved ni un estado confirmed para esta entidad:
+- draft: editable; no produce movimiento ni evento. Puede cancelarse antes del despacho.
+- dispatched: transición física final e irreversible del documento original. dispatched_at y dispatched_by_membership_id deben estar informados; se exige aprobación previa únicamente cuando la política vigente la requiera, y su consumo es atómico con el despacho. Cada detalle elegible de producto con tracks_stock=true genera los dos ledgers correlacionados.
+- cancelled: solo se alcanza desde draft; no puede contener movimiento ni evento de salida.
+- No se permite dispatched → draft, dispatched → cancelled ni cambiar sucursal, producto, unidad o cantidad después del despacho. Los errores se corrigen con documentos y efectos compensatorios append-only.
+
+Por lo tanto, la condición exacta del trigger es status='dispatched' junto con los datos obligatorios de despacho, no un estado genérico 'confirmed'. Un estado de aprobación no se agrega al catálogo; la aprobación es metadato/expediente previo y condicional.
+
+### 12.3 Claves exactas de bloqueo de proyecciones
+
+Los diccionarios físicos definen dos proyecciones independientes con la misma clave compuesta:
+- inventory_balances: PRIMARY KEY (business_id, branch_id, product_id). Se bloquea por esa tupla antes de calcular disponibilidad, cantidad física, reservas y movement_sequence.
+- product_branch_cost_state: PRIMARY KEY (business_id, branch_id, product_id). Se bloquea por esa tupla antes de calcular current_unit_cost, inventory_value_positive, provisional_negative_value y valuation_sequence.
+
+El orden obligatorio, alineado con CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md §9, queda así: (1) comercio/política y proveedor cuando aplique; (2) compra y renglones, ordenados por ID; (3) recepción/devolución y detalles fuente, ordenados por ID; (4) filas products necesarias para congelar/verificar base_unit_id y tracks_stock, ordenadas por (business_id,product_id); (5) inventory_balances por (business_id,branch_id,product_id); (6) product_branch_cost_state por la misma tupla; (7) restantes agregados financieros/idempotencia según el contrato global.
+
+Los dos saldos/proyecciones solo se bloquean para tracks_stock=true. Si la fila no existe, el servicio debe crearla mediante la rutina idempotente de inicialización con los valores iniciales definidos por el diccionario y luego releerla/bloquearla en una sentencia posterior. Nunca se presume que FOR UPDATE bloquea una fila inexistente. En READ COMMITTED, la relectura posterior a una espera de lock usa una sentencia nueva para obtener snapshot actualizado.
+
+Para operaciones multproducto, el conjunto completo se ordena por (business_id,branch_id,product_id) dentro de cada clase de lock antes de adquirir el primer lock de esa clase. La fila products se bloquea antes de las proyecciones para impedir que una modificación concurrente de unidad o tracks_stock cambie la elegibilidad mientras se confirma el documento.
+
+### 12.4 Alcance de la validación de costo en devoluciones
+
+El trigger de esta cadena valida la fuente, movimiento, signo, magnitud, sucursal, producto, unidad implícita y vínculo bilateral. No fija por sí mismo la fórmula de valuación monetaria de la devolución: el diccionario de costos indica que el evento aplica el método vigente y conserva unit_cost_origin_snapshot, pero la política de valuación de devoluciones continúa siendo una decisión independiente pendiente. No debe forzarse unit_cost del evento a ser igual al snapshot de origen si el método aprobado determina otra valuación. Esta dependencia permanece explícitamente fuera del cierre de los tres puntos de esta sección.
+
+### 12.5 Pruebas adicionales bloqueantes
+
+| ID | Caso | Resultado esperado |
+|---|---|---|
+| T26 | Recepción positiva de producto tracks_stock=false | Acepta detalle y snapshot; no crea movimiento, evento ni proyección de inventario/costo |
+| T27 | Intento de insertar movimiento/evento para producto tracks_stock=false | Rechazo al COMMIT |
+| T28 | Intento de despachar devolución física de producto tracks_stock=false | Rechazo; no hay salida ni ledger |
+| T29 | purchase_returns draft/cancelled con ledgers o dispatched sin actor/fecha requeridos | Rechazo al COMMIT |
+| T30 | Transición dispatched → draft/cancelled o edición de cantidades/sucursal después del despacho | Rechazo inmediato |
+| T31 | Dos transacciones compiten entre cambiar tracks_stock/base_unit_id y confirmar recepción | Serialización por lock de products; no cambia la elegibilidad durante la confirmación |
+| T32 | Dos transacciones actualizan el mismo inventory_balances o product_branch_cost_state | Serialización por PK exacta; secuencias y proyecciones no divergen |
+
+Con este cierre quedan concretados los tres puntos señalados: elegibilidad de productos no inventariables, estados de devolución y claves de bloqueo. La valuación monetaria específica de devoluciones permanece como pendiente independiente ya registrada en el diccionario de costos; no se presenta como resuelta.

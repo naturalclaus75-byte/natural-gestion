@@ -195,6 +195,7 @@ Restricciones:
 | `id` | UUID | No | PK |
 | `business_id` | UUID | No | Tenant |
 | `adjustment_id` | UUID | No | Cabecera |
+| `branch_id` | UUID | No | Sucursal snapshot, igual a la sucursal de la cabecera |
 | `product_id` | UUID | No | Producto |
 | `base_unit_id` | UUID | No | Unidad base |
 | `system_quantity_snapshot` | NUMERIC(24,9) | No | Saldo físico observado al preparar el ajuste |
@@ -205,8 +206,9 @@ Restricciones:
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
-- FK tenant-safe a cabecera, producto y unidad. El movimiento generado referencia este detalle mediante `inventory_adjustment_item_id`; no se almacena FK inversa en el detalle.
-- UNIQUE `(business_id,adjustment_id,product_id)` salvo que una futura regla aprobada requiera varias líneas separadas por lote/condición.
+- FK compuesta `(business_id,adjustment_id,branch_id)` a cabecera, además de FK tenant-safe a producto y unidad.
+- UNIQUE `(business_id,adjustment_id,product_id)` y UNIQUE `(business_id,branch_id,id,product_id)` para que el movimiento de inventario y el evento de costo puedan referenciar el renglón con tenant/sucursal/producto exactos.
+- El movimiento generado referencia este detalle mediante `inventory_adjustment_item_id`; no se almacena FK inversa en el detalle.
 - CHECK cantidades válidas; `quantity_delta_base = counted_quantity - system_quantity_at_confirmation` calculado/validado por servidor. El snapshot inicial se conserva para explicar cambios ocurridos durante la preparación.
 - No permitir detalle de producto `tracks_stock=false`.
 - El saldo se vuelve a validar al confirmar bajo bloqueo. Si cambió desde el snapshot, la operación debe recalcular diferencia o pedir revisión explícita; nunca aplicar silenciosamente una diferencia obsoleta.
@@ -364,6 +366,7 @@ Restricciones:
 
 **Cabecera `stock_transfer_dispatches` — ámbito H/B:**
 - `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `dispatch_number INTEGER NOT NULL`.
+- `origin_branch_id UUID NOT NULL` (sucursal origen snapshot, debe coincidir con la cabecera de transferencia).
 - `dispatched_at TIMESTAMPTZ NOT NULL`, `dispatched_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,dispatch_number)`, UNIQUE `(business_id,idempotency_key)`.
@@ -386,6 +389,7 @@ Restricciones:
 
 **Cabecera `stock_transfer_receipts` — ámbito H/B:**
 - `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `receipt_number INTEGER NOT NULL`.
+- `destination_branch_id UUID NOT NULL` (sucursal destino snapshot, debe coincidir con la cabecera de transferencia).
 - `received_at TIMESTAMPTZ NOT NULL`, `received_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,receipt_number)`, UNIQUE `(business_id,idempotency_key)`.
@@ -456,7 +460,7 @@ Restricciones y reglas:
 Restricciones:
 - UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)` y `(business_id,idempotency_key)`.
 - FK compuesta a discrepancia `(business_id,transfer_id,discrepancy_id)` y actor/membresía; FK a detalle de recepción o ajuste cuando corresponda.
-- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code`; `resolution_reversed` referencia el evento de resolución compensado mediante FK autorreferente tenant-safe (agregar `reversal_of_event_id UUID NULL` y clave candidata `(business_id,discrepancy_id,id)`).
+- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code`; `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
 - La suma neta de eventos confirmados no supera la cantidad detectada ni la cantidad despachada pendiente del renglón. Se valida con lock de discrepancia y renglón.
 - Una resolución confirmada actualiza la proyección de estado de la discrepancia y el tránsito en la misma transacción que sus efectos físicos/contables. No edita la fila de detección.
 - No UPDATE/DELETE desde runtime; correcciones mediante evento compensatorio.

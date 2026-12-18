@@ -78,7 +78,7 @@ Campos:
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `confirmed_at TIMESTAMPTZ NULL`.
 
 Claves y reglas:
-- UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,reversal_number)`.
+- UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_supplier_payment_id,supplier_id,currency_code)`, `(business_id,idempotency_key)`, `(business_id,branch_id,reversal_number)`.
 - FK compuesta a pago original por comercio, sucursal pagadora, proveedor y moneda. La sucursal de reversión coincide con la sucursal pagadora original, salvo transferencia/reintegro intersucursal explícitamente modelado y autorizado.
 - Reversión parcial permitida; la suma confirmada de reversión no supera el importe original ni el importe disponible de cada componente.
 - No se revierte un pago ya revertido en su totalidad. No se permite revertir una reversión.

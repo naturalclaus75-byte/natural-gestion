@@ -152,3 +152,7 @@ La matriz se complementa con `COTEJO_TUPLAS_FK_INDICES_COMPRAS_INVENTARIO_COSTOS
 Confirmadas documentalmente, entre otras: `inventory_balances.last_movement_id`, `inventory_movements.reversal_of_movement_id`, `product_branch_cost_state.last_cost_event_id`, `product_cost_events.inventory_movement_id`, `supplier_payment_components.supplier_payment_id` y `supplier_credit_ledger.source_purchase_return_item_id`, según el cotejo citado. Las relaciones recepción/devolución hacia inventario/costo siguen necesitando validar sucursal/producto/unidad/cantidad mediante FK completa o constraint trigger diferible.
 
 La matriz inicial es una guía de cobertura, no un manifiesto final de índices. M06 continúa bloqueado.
+
+## 10. Índices hijos derivados del cierre FK de compras
+
+El §24.6 de `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` enumera prefijos de índices hijos para las relaciones de compras, recepción, diferencias, cierres y devoluciones. Esos prefijos son candidatos de soporte y deben cotejarse con las FK finales: no crear índices redundantes cuando una UNIQUE/índice existente cubra exactamente la tupla y todas las filas referenciables. El cierre sigue condicionado por las claves candidatas extendidas y la decisión final de la FK de diferencias. No es un manifiesto DDL cerrado.

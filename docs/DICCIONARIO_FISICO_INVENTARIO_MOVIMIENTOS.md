@@ -672,3 +672,16 @@ La decisión vigente está detallada en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_
 - Se conserva la atomicidad con saldos y proyecciones. Los movimientos siguen append-only; toda corrección es compensatoria.
 
 Este contrato no constituye DDL ni implementación. Las pruebas PostgreSQL, el manifiesto definitivo de índices y RLS siguen pendientes.
+
+
+
+## 18. Tuplas fuente e índices parciales exactos — 18/12/2026
+
+Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Las FK son:
+
+- (business_id,purchase_receipt_item_id) → purchase_receipt_items(business_id,id), NULLABLE y obligatoria para movement_type purchase_receipt.
+- (business_id,purchase_return_item_id) → purchase_return_items(business_id,id), NULLABLE y obligatoria para movement_type supplier_return_dispatch.
+
+Índices hijos UNIQUE parciales: (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL; y (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL. Ambos evitan doble movimiento por detalle y cubren la tupla FK en su orden exacto.
+
+El movimiento conserva base_unit_id. El trigger contrasta esa unidad con la del detalle fuente y products.base_unit_id, además de sucursal de cabecera, producto, signo y cantidad. No se agrega referencia inversa desde el detalle.

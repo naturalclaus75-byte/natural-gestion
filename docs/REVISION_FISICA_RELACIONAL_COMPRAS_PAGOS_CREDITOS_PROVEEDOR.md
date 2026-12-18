@@ -58,7 +58,7 @@ Una recepción puede ejecutarse en sucursal distinta de la sucursal asignada a l
 - `purchase_receipts(business_id,purchase_id)` → compra; clave candidata `(business_id,purchase_id,id)` para sus detalles.
 - `purchase_receipts(business_id,branch_id)` → sucursal receptora.
 - `purchase_receipt_items` incorpora `purchase_id UUID NOT NULL` redundante para integridad. FK `(business_id,purchase_id,receipt_id)` a `purchase_receipts(business_id,purchase_id,id)` y `(business_id,purchase_id,purchase_item_id,product_id)` a `purchase_items(business_id,purchase_id,id,product_id)` aseguran la cadena completa.
-- `cost_event_id` se vincula al detalle. El movimiento de inventario apunta al detalle mediante FK tipada `purchase_receipt_item_id`; no hay FK inversa `accepted_movement_id`. La cantidad aceptada positiva exige movimiento y evento de costo en la misma transacción.
+- `product_cost_events` y `inventory_movements` apuntan al detalle mediante sus FK tipadas; el detalle no guarda FK inversa a ninguno de los ledgers. La cantidad aceptada positiva exige ambos efectos en la misma transacción.
 - La diferencia debe apuntar al detalle de recepción y al mismo renglón de compra. Las FK deben asegurar `receipt_id`, `receipt_item_id` y `purchase_item_id` como una cadena única.
 - Las sumas aceptadas/rechazadas, acumulado recibido y cierres de cantidad pendiente requieren locks del renglón y validación transaccional.
 

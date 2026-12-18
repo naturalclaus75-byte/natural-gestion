@@ -120,6 +120,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `clients` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
 | `sales` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
+| `sale_payment_components` | B/H | B + H | Cobros iniciales de venta; fuente de entrada tipada a caja/fondos, incluso sin cliente. |
 | `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_reversals` | B/H | B + H | Expediente integral de cancelación; solo antes de entrega/retirada acreditada; aprobación y ejecución por servicio; append-only al confirmar. |
 | `sale_reversal_items` | B/H | B + H | Detalle de todos los renglones originales; fuente de movimientos/eventos compensatorios para productos inventariables. |

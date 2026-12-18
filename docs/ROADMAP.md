@@ -724,3 +724,16 @@ Evidencia: [Diccionario físico de inventario](DICCIONARIO_FISICO_INVENTARIO_MOV
 - [ ] Traducir solo las invariantes aprobadas a CHECK/constraint triggers y probarlas en PostgreSQL real.
 
 Evidencia: [Auditoría de invariantes cuantitativos de ledgers y costos](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md). Es especificación documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+### Auditoría cuantitativa de ajustes, transferencias y reversiones — 18/12/2026
+
+- [x] Revisar cantidades y correlación de ajustes contra saldo revalidado y conteos aceptados.
+- [x] Formalizar conservación de cantidades de transferencias parciales: despachado = recibido aceptado + diferencias resueltas + tránsito.
+- [x] Separar tránsito de stock físico/disponible de ambas sucursales.
+- [x] Precisar límites acumulados y locks para compensaciones físicas y de costo.
+- [ ] Aprobar valuación monetaria de ajustes por motivo y diferencias de transferencia.
+- [ ] Resolver si transferencias entrantes pueden consumir capas de stock negativo y cómo se valúan.
+- [ ] Definir moneda, prorrateo, redondeo y residuo de reversiones parciales.
+- [ ] Traducir únicamente reglas aprobadas a constraints/servicios transaccionales y ejecutar pruebas PostgreSQL reales.
+
+Evidencia: [Auditoría cuantitativa de ajustes, transferencias y reversiones](docs/AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md). Especificación documental; no se generó DDL, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.

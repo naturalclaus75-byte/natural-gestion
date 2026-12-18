@@ -89,9 +89,9 @@ Claves y reglas:
 Detalle que asigna el importe revertido a componentes concretos del pago original.
 
 Campos:
-- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_reversal_id UUID NOT NULL`, `original_supplier_payment_component_id UUID NOT NULL`.
+- `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_reversal_id UUID NOT NULL`, `original_supplier_payment_id UUID NOT NULL`, `original_supplier_payment_component_id UUID NOT NULL`, `supplier_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `returned_fund_account_id UUID NULL`, `returned_cash_session_id UUID NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a reversión, componente original, cuenta de fondos/sesión y membresías que correspondan. UNIQUE `(business_id,idempotency_key)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id)`; el detalle conserva correlación.
+- FK compuestas: `(business_id,branch_id,supplier_payment_reversal_id,original_supplier_payment_id,supplier_id,currency_code)` a la reversión y `(business_id,branch_id,original_supplier_payment_id,original_supplier_payment_component_id)` al componente del mismo pago; FK a cuenta de fondos/sesión y membresías que correspondan. UNIQUE `(business_id,idempotency_key)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id)`; el detalle conserva correlación.
 - El medio de devolución debe ser compatible con el componente original y con el ledger receptor. Efectivo exige sesión válida de la sucursal; reintegro bancario/electrónico exige cuenta de fondos válida. No se presume que el dinero fue recibido por registrar la solicitud.
 - Cada componente genera como máximo un efecto compensatorio de fondos por porción revertida; el ledger de caja/fondos referencia esta fila como fuente, sin FK inversa desde el detalle.
 

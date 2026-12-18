@@ -191,7 +191,7 @@ Esta actualización cierra las brechas de fuentes enumeradas en el registro ante
 
 ## Actualización: matrices exhaustivas de fuentes y CHECK/XOR — 18/12/2026
 
-Los diccionarios maestros incorporan matrices completas para los once tipos de `inventory_movements` y los trece tipos de `product_cost_events`. Para cada tipo se declara su fuente obligatoria y el resto de las columnas fuente NULL; se detallan las dos excepciones controladas: `sale_reversal` en inventario y `reversal` de costo por cancelación integral de venta. `inventory_movement_id) queda fuera del XOR de fuentes y se regula como correlación física.
+Los diccionarios maestros incorporan matrices completas para los once tipos de `inventory_movements` y los trece tipos de `product_cost_events`. Para cada tipo se declara su fuente obligatoria y el resto de las columnas fuente NULL; se detallan las dos excepciones controladas: `sale_reversal` en inventario y `reversal` de costo por cancelación integral de venta. `inventory_movement_id` queda fuera del XOR de fuentes y se regula como correlación física.
 
 Se documenta que la regularización de stock negativo no genera un segundo movimiento físico y que el evento provisional representa solo la fracción de la venta no cubierta por stock. Se separan los pendientes cuantitativos: fórmula de `value_delta`, valuación de devolución inventariable, redondeo, ajustes puramente valuatorios y límites de compensaciones parciales.
 

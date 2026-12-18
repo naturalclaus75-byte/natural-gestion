@@ -528,3 +528,14 @@ Evidencia: [AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18
 - [ ] Validar creación de constraints, planes EXPLAIN, concurrencia, rollback y RLS en PostgreSQL.
 
 El cotejo documental no habilita M06 ni genera DDL.
+
+### FK explícitas de compras y recepciones (18/12/2026)
+
+- [x] Enumerar tuplas hija → padre para compra, renglones, recepción, detalles, diferencias, eventos, cierres y devoluciones en el diccionario físico.
+- [x] Derivar los prefijos candidatos de índices hijos de esas relaciones.
+- [ ] Cotejar claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros.
+- [ ] Resolver la FK no redundante de diferencias y sus claves candidatas extendidas.
+- [ ] Cerrar la validación de sucursal de diferencias/eventos y la cadena a movimientos de inventario/costo.
+- [ ] Derivar el manifiesto final y probar constraints, índices, concurrencia y RLS en PostgreSQL.
+
+El apartado documental no equivale a constraints desplegadas ni habilita M06.

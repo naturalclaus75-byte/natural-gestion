@@ -207,6 +207,6 @@ Antes de M06 se deben materializar las FK e índices exactos, escribir y probar 
 
 ### Manifiesto exacto FK/índices de recepción y devolución — 18/12/2026
 
-Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El orden de migración deberá crear primero las claves candidatas (business_id,id) de ambos detalles, luego las FK tipadas y los cinco índices UNIQUE parciales hijos, y finalmente el constraint trigger diferible y sus pruebas. No agregar base_unit_id a product_cost_events: comparar products.base_unit_id con detalle y movimiento.
+Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El orden de migración deberá crear primero las claves candidatas (business_id,id) de ambos detalles, luego las FK tipadas, los cuatro índices UNIQUE parciales por fuente y el índice no único para FK-PCE-IM, y finalmente el constraint trigger diferible y sus pruebas. No agregar base_unit_id a product_cost_events: comparar products.base_unit_id con detalle y movimiento.
 
 La especificación no es DDL ejecutable ni desbloquea M06.

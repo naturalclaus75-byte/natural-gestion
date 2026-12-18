@@ -405,3 +405,8 @@ La especificación detallada de locks, orden global, comandos, permisos, idempot
 - La clave idempotente, el asiento, sus lotes/consumos y el resultado del comando se confirman en una única transacción. Timeout post-commit se recupera con la misma clave.
 
 Estos son predicados y casos de prueba de especificación. No existen políticas SQL, grants ni pruebas PostgreSQL implementadas todavía.
+
+
+## 18. Aplicación de plantillas iniciales de permisos
+
+La distribución de permisos ordinarios para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta está documentada en [MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md](MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md). RLS debe combinar el permiso atómico exigido por la operación con tenant, sucursal, membresía vigente, estado SaaS y predicados de dominio. La pertenencia a una plantilla no reemplaza esos predicados. Los permisos especiales y de plataforma no se infieren por plantilla. La matriz es documental; los predicados SQL, grants y pruebas runtime siguen pendientes.

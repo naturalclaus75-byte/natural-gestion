@@ -1076,3 +1076,21 @@ Esta sección no implementa facturación, cobros, avisos, workers, backups ni re
 La revisión [REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md](REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md) formaliza que auditoría conserva hechos inmutables; las alertas mantienen su propio ciclo de atención; las entregas por canal no equivalen a lectura ni atención; la atención autorizada detiene escalamiento; y los grupos de notificación no conceden permisos. Los fallos de canal no cancelan otros canales ni cierran alertas. Una etapa sin destinatarios avanza inmediatamente y la última etapa genera incidencia de configuración sin inventar destinatarios.
 
 La auditoría registra lecturas sensibles y denegaciones relevantes minimizando datos. La conservación indefinida requiere validación legal de privacidad. Estas son reglas documentales; no hay workers ni integraciones desplegados.
+
+
+## Contrato operativo complementario de sincronización
+
+Se formaliza el detalle técnico sin modificar el alcance offline aprobado en la sección 10:
+
+- La outbox es durable y solo cambia a sincronizada después de persistir la respuesta terminal del servidor en Android. Un timeout no equivale a rechazo ni a aceptación; se reintenta con la misma clave.
+- La clave idempotente se limita a comercio + registro de dispositivo + operación. La repetición con el mismo hash devuelve el resultado original; la misma clave con contenido distinto se rechaza como conflicto de protocolo.
+- La secuencia es monotónica por dispositivo y detecta huecos/reordenamientos; no representa tiempo absoluto ni establece orden global entre dispositivos.
+- Pull usa cursor opaco por stream; Android aplica el lote localmente en transacción y recién entonces emite ACK. Cursor expirado/inválido requiere snapshot completo, preservando outbox.
+- Cada comando se valida nuevamente en servidor: usuario, membresía, dispositivo, comercio, sucursal, permisos, estado SaaS, grant offline y reglas de negocio. El payload no puede elegir el contexto autorizado.
+- Las dependencias se procesan en orden. Un cobro dependiente de una venta no aceptada queda bloqueado/revisión; un lote devuelve estado por comando, sin transacción global gigante.
+- Errores técnicos transitorios (timeout, indisponibilidad, deadlock) son reintentables; rechazos comerciales, revocaciones y conflictos son resultados explícitos. Ningún error se convierte en éxito por reintento.
+- La resolución de stock, caja, crédito y Club usa transacciones/locks del dominio. No se sincronizan saldos absolutos ni se aplica última escritura gana a hechos financieros o de inventario.
+- La restauración de backup local no revive dispositivos revocados ni duplica efectos ya aceptados. Las respuestas se recuperan por clave idempotente.
+- El servidor conserva hash/tombstone idempotente aunque purgue payload según política futura.
+
+El detalle de columnas, constraints, cursores, payloads, conflictos, límites y 40 pruebas está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). Estos criterios son documentales y no amplían operaciones offline permitidas ni implican implementación.

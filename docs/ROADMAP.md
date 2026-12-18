@@ -208,3 +208,17 @@ La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad 
 - [ ] Cerrar predicados RLS/grants, constraints diferibles o procedimientos transaccionales y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
 
 El desglose y sus invariantes están definidos documentalmente. No hay DDL, código ni funcionalidades implementadas; el modelo conserva 193 entidades.
+
+
+## Cierre documental físico del Club — 18 de diciembre de 2026
+
+- [x] Completar columnas, tipos, nulabilidad, claves candidatas, FK compuestas e índices de las 11 entidades del Club en el diccionario físico.
+- [x] Cerrar estados de membresía activa/suspendida/inactiva y efectos sobre puntos, consulta, acumulación y canje.
+- [x] Cerrar estados de canje/entrega y elegibilidad de reversión física/digital sin agregar entidad.
+- [x] Desglosar permisos atómicos y perfiles RLS por entidad, sucursal y acceso consolidado.
+- [x] Integrar el cierre en matriz FK, inventario RLS, matriz de roles/permisos, matriz RLS y auditoría cruzada.
+- [ ] Aprobar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
+- [ ] Implementar predicados SQL/grants RLS y constraints agregadas o procedimientos transaccionales equivalentes.
+- [ ] Ejecutar pruebas PostgreSQL de aislamiento, concurrencia, idempotencia, expiración y rollback.
+
+El cierre es documental y no autoriza todavía el DDL. Se mantiene el inventario de 193 entidades y no existe backend/SQL funcional del Club.

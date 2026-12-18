@@ -427,3 +427,18 @@ Detalle: [Plan de generación de migraciones PostgreSQL](PLAN_GENERACION_MIGRACI
 - [ ] Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, aprobación, reversión y recuperación.
 
 La conciliación de conteos no equivale a una auditoría de columnas. No repetirla como si fuera el trabajo pendiente. No se generó SQL ni se implementó backend.
+
+### Lote 1 — cobertura de columnas de identidad y tenancy
+
+- [x] Cotejar diccionario core, diccionario de gobierno, matriz maestra, matriz relacional e inventario RLS.
+- [x] Corregir la ubicación contradictoria de la moneda funcional: no es columna de `businesses`; la matriz la sitúa en `business_settings`.
+- [x] Corregir PK de `membership_branch_scopes` en la matriz maestra para incluir `business_id`.
+- [x] Alinear la descripción de `permissions` con el catálogo global discriminado por `catalog_scope`.
+- [x] Formalizar la FK compuesta que demuestra la coincidencia entre usuario titular y membresía.
+- [x] Actualizar onboarding para registrar el período de titularidad ya especificado.
+- [ ] Completar el diccionario físico de `business_settings` y `branch_settings`.
+- [ ] Integrar en tablas principales las columnas de metadatos y orígenes de concesión/proyección del catálogo de permisos.
+- [ ] Resolver identidad externa issuer+subject, actores tipados de recuperación e idempotencia de notificaciones/transferencias.
+- [ ] Cerrar invariantes transaccionales de alcance y continuidad de titularidad; después, probarlas con PostgreSQL.
+
+Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md). El lote no declara cerradas las 201 entidades ni habilita DDL.

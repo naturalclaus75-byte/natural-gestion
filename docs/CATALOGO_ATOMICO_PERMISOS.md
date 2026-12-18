@@ -137,7 +137,7 @@ La titularidad no es un permiso ni un rol asignable: el Propietario se deriva de
 | `funds.accounts.manage` | Administrar cuentas de fondos y medios habilitados |
 | `funds.transfer` | Transferir fondos entre cuentas propias |
 | `funds.reconcile` | Conciliar liquidaciones y partidas pendientes |
-| `club.read` | Consultar ficha y saldo del Club, sin ampliar sucursales |
+| `club.read` | Consultar ficha, saldo e historial de movimientos dentro del alcance de sucursal autorizado |
 | `club.read_consolidated` | Consultar movimientos/saldos consolidados de las sucursales autorizadas |
 | `club.membership.manage` | Alta, activación, suspensión, reactivación y baja lógica de socios |
 | `club.program.manage` | Administrar programa, reglas y vigencias |

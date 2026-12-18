@@ -325,3 +325,15 @@ La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PROD
 - Ventas offline se sincronizan contra disponibilidad neta de reservas activas. No se permite consumir una reserva de pedido desde la cola offline.
 
 No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el servicio público, la rate limit, la gestión de abuso y las pruebas con roles anónimo/runtime siguen pendientes. Esta matriz no acredita RLS implementado.
+
+
+## Políticas específicas — catálogo público, pedidos y producción
+
+- **Catálogo público:** no existe política SELECT anónima sobre tablas tenant. La consulta pública pasa por una API/proyección allowlist que devuelve solo publicaciones activas, datos comerciales públicos y disponibilidad resumida. No acepta libremente tenant/sucursal ni omite RLS sin revisión.
+- **Pedidos web:** la recepción pública se limita a crear pedidos con estado inicial permitido y clave idempotente; no puede leer pedidos ajenos, cambiar estado interno, elegir actor, forzar precio, reservar stock ni generar venta/cobro.
+- **Datos de contacto:** lectura de teléfono, email, domicilio e instrucciones exige permiso sensible separado y alcance de sucursal; exportar también requiere autorización diferenciada y auditoría.
+- **Reservas:** escritura de proyección solo por servicio transaccional que bloquee saldos y valide disponibilidad; eventos H append-only; ningún rol público puede leer o mutar reservas.
+- **Entregas y ventas:** conversión por servicio con validación de pedido, sucursal, renglones, reservas, permisos de venta y estado SaaS. FK compuestas y RLS se prueban de manera independiente.
+- **Producción:** órdenes y detalles limitados a sucursal autorizada; confirmación inserta consumos/salidas/movimientos/costos en transacción; históricos sin UPDATE/DELETE runtime.
+- **Workers:** ejecución acotada a tenant/sucursal del trabajo reclamado, lease vigente e idempotencia; sin BYPASSRLS ni contexto heredado.
+- **Combos:** no exponer composición interna si la publicación no lo habilita; cada versión utiliza un solo modo de stock, components o finished_product.

@@ -720,3 +720,48 @@ Cada fuente tiene índice hijo UNIQUE parcial con su tupla exacta y predicado de
 
 Las FK a `sale_items`, `sale_return_receipts`, `production_consumptions` y `production_outputs` usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Los detalles y documentos confirmados son históricos; las correcciones se representan con compensaciones tipadas.
 
+
+## 21. Matriz exhaustiva CHECK/XOR de `inventory_movements` — 18/12/2026
+
+Esta sección reemplaza cualquier formulación abreviada anterior de §4.2. El conjunto de fuentes tipadas de la tabla queda cerrado: `purchase_receipt_item_id`, `sale_item_id`, `sale_reversal_item_id`, `sale_return_receipt_id`, `purchase_return_item_id`, `inventory_adjustment_item_id`, `stock_transfer_dispatch_item_id`, `stock_transfer_receipt_item_id`, `production_consumption_id`, `production_output_id` y `reversal_of_movement_id`. No hay fuente genérica ni movimiento manual sin entidad tipada.
+
+### 21.1 Tabla de verdad por `movement_type`
+
+En la tabla, “NULL” significa que todas las demás columnas de fuente enumeradas arriba deben ser NULL. La columna indicada es la única fuente, salvo `sale_reversal`, que exige exactamente el par indicado.
+
+| `movement_type` | Fuente(s) obligatoria(s) | Signo |
+|---|---|---|
+| `purchase_receipt` | `purchase_receipt_item_id` | positivo |
+| `sale_issue` | `sale_item_id` | negativo |
+| `customer_return_receipt` | `sale_return_receipt_id` | positivo |
+| `supplier_return_dispatch` | `purchase_return_item_id` | negativo |
+| `adjustment` | `inventory_adjustment_item_id` | positivo o negativo, nunca cero |
+| `transfer_out` | `stock_transfer_dispatch_item_id` | negativo |
+| `transfer_in` | `stock_transfer_receipt_item_id` | positivo |
+| `production_consumption` | `production_consumption_id` | negativo |
+| `production_output` | `production_output_id` | positivo |
+| `reversal` | `reversal_of_movement_id` | signo opuesto al movimiento original |
+| `sale_reversal` | `sale_reversal_item_id` y `reversal_of_movement_id` | positivo |
+
+El dominio de `movement_type` es exactamente ese conjunto. Cualquier valor no listado se rechaza. Para cada tipo se exige la fuente indicada y se exige NULL en todas las fuentes restantes; por tanto, no basta con comprobar que la fuente requerida no sea NULL: se prohíben fuentes incompatibles simultáneas.
+
+### 21.2 Expresión lógica del CHECK
+
+El CHECK de exclusividad se implementa como disyunción de ramas exhaustivas, una por tipo, con igualdad de nulidad de todas las columnas fuente. La rama `sale_reversal` exige las dos columnas y las otras nueve NULL; la rama `reversal` exige solo `reversal_of_movement_id`. No se acepta `sale_reversal_item_id` dentro de `reversal`.
+
+El CHECK de signo exige `quantity_delta_base > 0` para recepción de compra, devolución de cliente, transferencia de entrada, salida de producción, reversión de venta y `sale_reversal`; exige `quantity_delta_base < 0` para venta, devolución a proveedor, despacho de transferencia y consumo de producción; para `adjustment` exige `quantity_delta_base <> 0`; para `reversal` el trigger diferible compara signo y magnitud acumulada contra el movimiento original. Todo tipo exige `quantity_delta_base <> 0`.
+
+La igualdad `quantity_after = quantity_before + quantity_delta_base` se comprueba exactamente en NUMERIC(24,9), junto con la secuencia y saldo bloqueado de la sucursal/producto.
+
+### 21.3 Cardinalidad, correlación y restricciones que complementan el CHECK
+
+- Cada fuente tipada física produce como máximo un movimiento de su tipo: índice UNIQUE parcial por la tupla FK exacta y predicado de fuente no NULL. Para las fuentes con FK compuesta, el índice hijo conserva exactamente el orden de la FK.
+- `sale_reversal` tiene UNIQUE parcial por `sale_reversal_item_id`; su `reversal_of_movement_id` debe apuntar a `sale_issue` de la venta/renglón original. La suma de compensaciones no puede superar la cantidad originalmente salida.
+- `reversal` genérico solo compensa un movimiento del mismo tenant/sucursal/producto, con tipo distinto de `sale_issue` cuando exista el flujo específico `sale_reversal`; el servicio/trigger impide doble compensación y limita la suma compensada al efecto original. No se impone UNIQUE simple sobre `reversal_of_movement_id` porque el dominio admite compensaciones parciales.
+- Recepción/devolución de compra, devolución de cliente y fuentes de producción completan la coincidencia de sucursal/producto/unidad/cantidad por FK compuesta o trigger diferible según sus diccionarios maestros.
+- Un movimiento de producto `tracks_stock=false` está prohibido. El trigger valida elegibilidad al confirmar.
+- FK a fuente y movimiento original: `ON DELETE RESTRICT ON UPDATE RESTRICT`.
+
+El catálogo de tipos y el XOR de fuentes quedan cerrados documentalmente. Las validaciones de compensación acumulada, elegibilidad, snapshots y correlación son reglas transaccionales/trigger, no pueden reducirse al CHECK de nulidad.
+
+Esta definición no es DDL ejecutado. Los nombres de constraints, índices físicos efectivos, acciones de FK restantes, RLS/ACL y pruebas PostgreSQL siguen pendientes.

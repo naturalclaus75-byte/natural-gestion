@@ -671,3 +671,17 @@ Conciliaciones obligatorias:
 ## 26. Cotejo de campos de aprobación
 
 La extensión de `purchase_receipt_discrepancy_events`, `purchase_item_closures`, `purchase_returns` y `supplier_payments` se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan los actores existentes como solicitantes y aprobadores donde su semántica coincide; `dispatched_by_membership_id` y `confirmed_by_membership_id` son ejecutores, no aprobadores. Incorporar fecha de aprobación cuando falte y la referencia a versión/regla/hash/vencimiento/consumo. La reversión de pago a proveedor carece todavía de un anclaje tipado suficiente y bloquea el cierre físico previo al DDL.
+
+
+## 25. Reversión tipada de pagos a proveedores
+
+Se incorporan `supplier_payment_reversals` (B/H) como expediente de reversión total/parcial y `supplier_payment_reversal_components` (B/H) como detalle de importes devueltos por componente original. El pago confirmado y sus componentes permanecen inmutables. El diseño completo de columnas, claves, aprobación, conciliación de aplicaciones/créditos, caja/fondos, RLS, índices y pruebas está en [CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md).
+
+Reglas obligatorias:
+- La reversión puede ser parcial, pero el acumulado confirmado nunca supera el total original ni el importe disponible de cada componente.
+- Cada aplicación a obligaciones se compensa mediante nueva fila en `payable_applications` vinculada a la reversión. Anticipos/excedentes se compensan mediante asiento `reversal` en `supplier_credit_ledger`; no se modifica el pago ni se duplica la aplicación.
+- El reintegro efectivo genera movimiento entrante en caja/fondos vinculado al componente de reversión. La solicitud por sí sola no acredita dinero ni crea crédito.
+- No se confunde con nota de crédito comercial ni devolución física al proveedor. Estas conservan sus procesos y documentos.
+- Requiere permiso específico distinto del pago ordinario, aprobación previa cuando corresponda, actores separados, hash canónico, consumo único e idempotencia. Operación online-only.
+
+La especificación es documental; no hay tablas, columnas ni servicios desplegados.

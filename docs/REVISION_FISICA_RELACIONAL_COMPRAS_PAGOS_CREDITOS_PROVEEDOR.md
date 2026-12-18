@@ -219,3 +219,18 @@ La resolución es documental, no SQL. Permanecen pendientes los tipos/check defi
 Las compras, discrepancias de recepción, devoluciones a proveedor, cancelaciones con efectos y reversiones de pagos se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). La evaluación utiliza importe final en moneda funcional snapshot, cantidad/unidad base, valor de inventario al costo snapshot y estado de recepción/obligación. La devolución física no crea por sí sola un crédito financiero.
 
 La aprobación se vincula al documento de compra, devolución, recepción/discrepancia, pago o aplicación tipada correspondiente. No se agrega una referencia polimórfica como fuente de integridad ni se duplica la aplicación en `supplier_credit_ledger`. Una reversión aprobada sigue generando compensación y preserva el original.
+
+
+## 9. Reconciliación con auditoría de cobertura — 18 de diciembre de 2026
+
+La auditoría de cobertura del lote 4 (AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md) confirma 18 entidades nominales en matriz maestra, inventario RLS, matriz relacional y diccionario físico. No se agregaron entidades.
+
+Se actualiza el estado de los pendientes históricos de §7:
+- El punto 1 queda **resuelto documentalmente**: `purchase_receipt_items.purchase_id` redundante y sus FK compuestas ya están especificados en el diccionario.
+- El punto 2 queda **resuelto en su estructura principal**: las fuentes internas del ledger son tipadas y la aplicación no se duplica; siguen pendientes la validación/catálogo definitivo de documentos externos y los CHECK exhaustivos por tipo.
+- El punto 3 queda **resuelto documentalmente** para reversión tipada de pagos en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md` y en §§27–29 del diccionario; falta cerrar validación cruzada final con cajas/fondos y pruebas.
+- Los puntos 4–6 permanecen abiertos: constraints agregadas, predicados RLS ejecutables y pruebas PostgreSQL.
+
+La auditoría también corrigió la referencia a un índice sobre `purchase_receipt_discrepancies.resolution_status`, campo que no existe porque el estado se deriva de eventos, y completó el cotejo físico de aprobaciones en resoluciones, cierres, devoluciones y pagos.
+
+El lote está revisado documentalmente; no se declara completo para DDL ni implementación.

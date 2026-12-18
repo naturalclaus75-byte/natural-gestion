@@ -183,3 +183,10 @@ Transferencia mantiene costo de origen; venta no se repricia; devolución físic
 La integridad del inventario requiere abandonar las referencias polimórficas libres y adoptar FK tipadas desde el ledger hacia sus detalles fuente. La eliminación de FK inversas simplifica el modelo y evita duplicar la relación. Transferencias, ajustes, conteos, compras, ventas y devoluciones quedan vinculados por tenant, producto y sucursal con validaciones declarativas o triggers explícitos.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
+
+
+## Reconciliación documental posterior — 18 de diciembre de 2026
+
+Al contrastar esta revisión con el diccionario físico vigente en `main`, se constata que el hallazgo inicial sobre `inventory_movements.source_domain/source_id/source_line_id` quedó resuelto documentalmente: el diccionario actual no define esas columnas y establece FK tipadas por fuente, CHECK según `movement_type`, unicidad parcial por detalle de origen y referencia unidireccional desde el movimiento hacia el detalle. Por tanto, el hallazgo de referencia polimórfica se considera **resuelto en la especificación del diccionario**, no en PostgreSQL.
+
+También se mantiene la eliminación de FK inversas `movement_id/inventory_movement_id` en detalles fuente. Continúan pendientes la aprobación del catálogo completo de fuentes, las tuplas FK definitivas, las restricciones diferibles/trigger necesarias, la granularidad de efectos por etapa y las pruebas de concurrencia/RLS. Esta nota actualiza el estado documental sin borrar el registro histórico del hallazgo.

@@ -1059,3 +1059,14 @@ Al recuperar conexión, el servidor evaluará cada operación según el historia
 La recepción tardía de la notificación no extiende la suscripción ni desplaza la fecha efectiva de suspensión. El dispositivo deberá bloquear nuevas operaciones desde que recibe la suspensión. El reloj local, por sí solo, nunca será prueba suficiente para aceptar una operación. Toda decisión de aceptación, rechazo o revisión conservará motivo, referencias, timestamps, actor/proceso e idempotencia. No se borrarán operaciones ni efectos parciales: la decisión de sincronización será atómica.
 
 Esta regla precisa el tratamiento de operaciones creadas antes de que el dispositivo conociera la suspensión; no modifica el límite offline de 72 horas ni habilita nuevas operaciones después de recibir el bloqueo.
+
+
+## Revisión física relacional de suscripciones y continuidad
+
+La revisión [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) convierte las reglas de suscripción, cobro, gracia, cancelación, retención, offline y backup en requisitos relacionales y transaccionales previos al DDL.
+
+Se mantienen las decisiones ya aprobadas: siete días corridos de gracia por impago; operación normal durante la gracia; solo lectura/exportación tras suspensión; cancelación efectiva al fin del período abonado; retención general de 90 días sujeta a obligaciones/holds; backups diarios, PITR de siete días y retención de 30 días; y tolerancia offline de 72 horas desde la última confirmación server-side.
+
+Se agrega una cautela técnica: reloj local, firma del grant y secuencia offline no prueban por sí solos la hora absoluta de una operación. Si no hay evidencia temporal confiable que la ubique antes de la suspensión efectiva, queda en revisión y no se confirma automáticamente. La restauración tenant-level tampoco reactiva el estado contractual ni permisos revocados, porque estos pertenecen al plano de control independiente.
+
+Esta sección no implementa facturación, cobros, avisos, workers, backups ni restauración.

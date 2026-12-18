@@ -200,3 +200,15 @@ FK independientes no garantizan que la devolución, obligación y compra apunten
 La cadena de compras y proveedores puede quedar tenant-safe con FK compuestas y claves candidatas; sin embargo, la integridad de recepción exige relacionar explícitamente el detalle con la compra de su renglón. Las fuentes polimórficas de aplicaciones/créditos y la duplicación del evento de aplicación requieren corrección antes del DDL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
+
+
+## Reconciliación documental posterior — 18 de diciembre de 2026
+
+La comparación con `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` vigente en `main` permite marcar como **resueltos documentalmente** los siguientes hallazgos iniciales:
+
+- `purchase_receipt_items` incorpora `purchase_id` redundante y FK compuestas para demostrar coincidencia entre recepción, compra y renglón original.
+- `supplier_payment_components` no almacena `cash_movement_id/fund_movement_id`; los ledgers de caja/fondos conservan la referencia fuente unidireccional.
+- `payable_applications` es el registro canónico de aplicaciones. `supplier_credit_ledger` no incluye `credit_applied` como segundo asiento.
+- `supplier_credit_ledger` utiliza referencias tipadas a pagos y devoluciones, con CHECK por tipo; no define `source_type/source_id/source_line_id` polimórficos.
+
+La resolución es documental, no SQL. Permanecen pendientes los tipos/check definitivos de fuentes externas, la reversión de pagos/aplicaciones/devoluciones/créditos, constraints agregadas de recepción/devolución/componentes/aplicaciones/costos, RLS ejecutable y pruebas de concurrencia. Esta nota actualiza el estado sin eliminar el registro histórico de los hallazgos.

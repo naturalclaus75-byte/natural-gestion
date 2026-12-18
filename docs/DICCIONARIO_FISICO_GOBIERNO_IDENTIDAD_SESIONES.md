@@ -381,3 +381,21 @@ Reglas obligatorias:
 - Generar migraciones, políticas RLS SQL, pruebas automatizadas y revisión de seguridad antes de producción.
 
 **Estado real:** diseño físico propuesto. No hay tablas, autenticación, invitaciones, sesiones, transferencias ni políticas RLS implementadas en NaturalGestion.
+
+
+## 15. Cierre de revisión física relacional
+
+La revisión [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md) complementa este diccionario y prevalece para los puntos de integridad detallados. Antes del DDL deben incorporarse explícitamente:
+
+- FK compuesta (business_id,owner_membership_id,owner_user_id) a business_memberships(business_id,id,user_id), y tuplas equivalentes para titular saliente/entrante en ownership_transfer_requests.
+- FK compuesta (user_id,device_id) desde auth_sessions a registered_devices(user_id,id).
+- FK tenant-safe para assigned_by_membership_id, revoked_by_membership_id, granted_by_membership_id, updated_by_membership_id y actor_membership_id en eventos, alcances, invitaciones y dispositivos comerciales.
+- Correspondencia entre invited_user_id, accepted_by_user_id y recipient_email_normalized validada contra email verificado en la transacción de aceptación.
+- Coherencia de alcance all_branches/selected_branches protegida transaccionalmente, no solo en API.
+- Idempotencia explícita de notificaciones de recuperación y de inicio/finalización de transferencias.
+- Reemplazo de actor_type + actor_id polimórfico en business_recovery_case_events por referencias actoras tipadas o principales de plataforma referenciables por FK.
+- Definición de vínculo durable issuer+subject al seleccionar proveedor de identidad. auth_sessions no sustituye por sí sola un registro permanente de identidades externas.
+
+**Regla de ciclo de vida:** se mantiene una sola fila business_memberships por comercio/usuario; el reingreso después de revocación requiere transición auditada y revisión desde cero de roles y alcance. No se crean filas duplicadas que contradigan UNIQUE (business_id,user_id).
+
+**Estado:** especificación complementaria. No se implementaron tablas, autenticación, sesiones, invitaciones, recuperación ni RLS.

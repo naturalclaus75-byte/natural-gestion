@@ -75,6 +75,7 @@ Consultar:
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
 - [Revisión física relacional del Club de Beneficios](docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
+- [Revisión física relacional de archivos, informes, consultas y exportaciones](docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md)
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
 - [Revisión física relacional de auditoría, seguridad, alertas y notificaciones](docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md)
 - [Diccionario físico de suscripciones, facturación SaaS y continuidad operativa](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md)

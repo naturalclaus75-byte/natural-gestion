@@ -906,3 +906,18 @@ Las FK tenant-safe de purchase_items a products y units_of_measure, y las refere
 - El índice del lado hijo se define por cada tupla FK final, con mismo orden y predicado; las claves padre confirmadas no crean índices hijos automáticamente.
 
 Este cotejo cierra únicamente la existencia y orden de las claves candidatas de los seis maestros listados. No cierra las invariantes agregadas, las reglas de sucursal alternativa, las autorizaciones ni el DDL.
+
+
+
+## 32. Integración definitiva de recepciones/devoluciones con inventario y costos — 18/12/2026
+
+La decisión de diseño vigente se desarrolla en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Este apartado prevalece sobre las frases anteriores que dejaban abierta la elección entre FK/trigger o redundancia.
+
+- Se mantienen las fuentes tipadas unidireccionales: movimientos y eventos de costo referencian el detalle de recepción o devolución; los detalles no guardan FK inversa a los ledgers.
+- Agregar claves candidatas UNIQUE (business_id,id) a purchase_receipt_items y purchase_return_items, conservando las UNIQUE de pertenencia actuales.
+- La igualdad de sucursal (resuelta desde la cabecera), producto, unidad base, signo y cantidad entre detalle, movimiento y evento se valida mediante constraint trigger diferible al COMMIT. La FK compuesta del evento al movimiento conserva tenant/sucursal/producto; el evento sigue apuntando al movimiento, nunca al revés.
+- Por detalle positivo confirmado debe existir exactamente un movimiento y un evento de costo correlacionados; ausencia, duplicación o divergencia rechaza la transacción. Los detalles con cantidad cero/rechazada no generan efectos.
+- La recepción en sucursal alternativa autorizada respecto de la compra sigue permitida; movimiento y evento deben usar la sucursal receptora.
+- La devolución despachada genera salida física y evento de costo atómicos; su efecto financiero continúa separado.
+
+La decisión es documental. No existen aún constraints, triggers ni índices desplegados; M06 continúa bloqueado.

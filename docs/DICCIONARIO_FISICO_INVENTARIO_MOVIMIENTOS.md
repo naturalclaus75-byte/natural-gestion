@@ -585,3 +585,8 @@ La aprobación se vincula a `inventory_adjustments`, conciliación de `stock_cou
 ### 4.3 Integración con cancelación integral de venta
 
 La cancelación confirmada no usa el tipo genérico `reversal` sin anclaje. Cada `sale_reversal_items` que tenga `tracks_stock_snapshot=true` origina exactamente un `inventory_movements` con `movement_type='sale_reversal'`, FK fuente `sale_reversal_item_id` y `reversal_of_movement_id` al movimiento `sale_issue` de la venta original. El movimiento positivo solo se admite con evidencia autoritativa de custodia/recepción física apta para stock. Cantidad, producto, unidad, sucursal y snapshot de origen deben coincidir. Índice UNIQUE parcial por detalle y FK compuesta al original impiden doble restitución o cruce tenant/sucursal/producto. Los renglones no inventariables forman parte del expediente económico pero no generan movimiento.
+
+
+### 4.4 Claves candidatas para FK de compensación de venta
+
+Además de `(business_id,id)`, `inventory_movements` debe declarar UNIQUE `(business_id,branch_id,product_id,id)` para soportar la FK autorreferente y las referencias de reversión con tenant/sucursal/producto. `sale_reversal_items` declara UNIQUE `(business_id,branch_id,id,product_id)`. La FK del movimiento compensatorio `(business_id,branch_id,sale_reversal_item_id,product_id)` referencia ese detalle; `reversal_of_movement_id` referencia `(business_id,branch_id,product_id,id)` del movimiento `sale_issue` original. El servicio valida que el movimiento original pertenezca al `original_sale_item_id` guardado en el detalle y que la cantidad acumulada compensada no supere su salida. UNIQUE parcial por `sale_reversal_item_id` impide una segunda restitución.

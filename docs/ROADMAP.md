@@ -533,9 +533,9 @@ El cotejo documental no habilita M06 ni genera DDL.
 
 - [x] Enumerar tuplas hija → padre para compra, renglones, recepción, detalles, diferencias, eventos, cierres y devoluciones en el diccionario físico.
 - [x] Derivar los prefijos candidatos de índices hijos de esas relaciones.
-- [ ] Cotejar claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros.
-- [ ] Resolver la FK no redundante de diferencias y sus claves candidatas extendidas.
-- [ ] Cerrar la validación de sucursal de diferencias/eventos y la cadena a movimientos de inventario/costo.
+- [x] Cotejar claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros; corregir el orden de la FK de presentación.
+- [x] Definir como ruta primaria la FK directa de diferencias al detalle de recepción, sin duplicar la referencia al renglón como FK.
+- [ ] Declarar la clave candidata (business_id,branch_id,id) de diferencias y cerrar la coincidencia de sucursal recepción/diferencia/evento y la cadena a movimientos de inventario/costo.
 - [ ] Derivar el manifiesto final y probar constraints, índices, concurrencia y RLS en PostgreSQL.
 
 El apartado documental no equivale a constraints desplegadas ni habilita M06.

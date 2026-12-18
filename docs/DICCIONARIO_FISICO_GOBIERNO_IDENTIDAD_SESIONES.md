@@ -286,6 +286,16 @@ Se reemplaza la PK compuesta propuesta inicialmente por una identidad de asignac
 
 Append-only, FK tenant-safe. `role_permissions` sigue siendo la proyección vigente; cada INSERT/DELETE lógico genera evento en la misma transacción. No se permite DELETE físico de eventos.
 
+### 8.2.1 Semántica de concesión y rol reservado de titular
+
+- En v1, los permisos comerciales se derivan exclusivamente de `role_permissions` a través de asignaciones vigentes en `membership_roles`. No hay grants permanentes directos a `business_memberships`.
+- Una membresía con varios roles efectivos obtiene la unión de sus permisos. El alcance de sucursal de la membresía se aplica como restricción independiente; los roles no amplían ese alcance.
+- Se admite la creación de roles personalizados tenant-scoped, sujetos a autoridad de delegación y sin permisos `platform.*`.
+- Se reserva un rol de sistema `titular_operativo`, distinto de Propietario y no editable/asignable manualmente. Se vincula solo a la membresía del titular vigente y contiene el conjunto comercial inicial del titular. El vínculo se actualiza atómicamente al transferir titularidad.
+- El Propietario no es un rol en `membership_roles`; sigue derivándose de `business_ownership_periods`. El rol `titular_operativo` materializa permisos comerciales sin alterar esa regla.
+- El actor que modifica `role_permissions` debe estar autorizado a delegar cada permiso contenido. Los permisos especiales requieren autoridad de delegación especial y marca de delegabilidad.
+- Toda modificación de permisos y asignación de roles genera su evento append-only dentro de la misma transacción. No se permite autoelevación.
+
 ### 8.3 Historial de alcance — `membership_scope_events`
 
 | Columna | Tipo | Nulo | Regla |

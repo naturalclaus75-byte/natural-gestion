@@ -405,3 +405,32 @@ La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PROD
 - Las ventas Android offline no pueden crear ni consumir reservas de pedidos. Al sincronizar, el servidor valida disponibilidad neta de reservas activas bajo bloqueo de saldo.
 
 Los predicados SQL, la proyección pública y las pruebas con rol anónimo/runtime siguen pendientes; este inventario es especificación, no RLS implementado.
+
+
+## 12. Perfiles RLS y límites de acceso — pedidos, catálogo, reservas y producción
+
+El detalle de columnas y contratos está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Aplicar estos perfiles a las 22 entidades existentes, sin crear tablas adicionales:
+
+| Entidades | Ámbito | Perfil y controles especiales |
+|---|---|---|
+| catalog_settings, catalog_products | T | RLS por tenant; administración por permiso de catálogo; nunca SELECT anónimo directo |
+| catalog_product_media | T/X | Tenant y permiso de catálogo; autorización del objeto también en stored_files; sin acceso directo a bucket/key |
+| web_orders, web_order_items | T/B | Pedido público se ingresa por endpoint limitado; lectura interna por sucursal/permisos; contacto/domicilio con permiso sensible |
+| web_order_events | H/B | Append-only; actor humano tenant-safe o actor de servicio tipado; lectura con permiso de pedidos/auditoría |
+| order_partial_proposals | H/B | Lectura por pedido/sucursal; creación y respuesta por flujos autorizados; respuesta cliente no crea membresía |
+| stock_reservations, stock_reservation_items | B | Sucursal autorizada; creación/renovación/liberación por permisos específicos y servicio transaccional |
+| stock_reservation_events | H/B | Append-only; worker/servicio o usuario autorizado; no UPDATE/DELETE |
+| order_deliveries, order_delivery_items | B/H | Sucursal de cumplimiento; preparar, despachar y confirmar son permisos separados; confirmada inmutable |
+| delivery_sales | H/B | Solo inserción por servicio de conversión; lectura por permisos de ventas y pedidos; no UPDATE/DELETE |
+| order_shipping_charges, order_shipping_allocations | T/B/H | Administrar tarifa/cargo separado de consultar; asignaciones append-only y servicio de dominio |
+| recipes, recipe_items | T | Lectura de recetas según permiso; edición solo borrador; versión publicada inmutable |
+| production_orders | B/H | Sucursal autorizada; crear/editar borrador y confirmar/revertir requieren permisos separados |
+| production_consumptions, production_outputs | H/B | Append-only; solo servicio de producción; movimientos y costos vinculados en misma transacción |
+| combos, combo_items | T | Administración de versiones y publicación; snapshots de ventas inmutables |
+
+Reglas adicionales:
+- El rol público no recibe contexto tenant ni permiso SQL para consultar tablas comerciales. El servicio público proyecta solo publicaciones permitidas y aplica rate limiting/anti-enumeración.
+- Un pedido recibido por el canal público se registra con actor/origen de servicio; no se inventa una membresía.
+- RLS tenant/sucursal no sustituye los permisos atómicos ni las validaciones cruzadas de sucursal en pedido, reserva, entrega, venta y producción.
+- Workers de expiración y tareas programadas usan claim/lease, tenant/sucursal resueltos desde el trabajo y transacciones acotadas; no usan BYPASSRLS.
+- Históricos confirmados deniegan UPDATE/DELETE en runtime. Correcciones mediante compensación.

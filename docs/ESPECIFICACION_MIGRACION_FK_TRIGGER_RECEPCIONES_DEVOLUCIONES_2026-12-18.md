@@ -204,3 +204,16 @@ La migración solo puede pasar a SQL cuando:
 - la prueba de concurrencia use dos conexiones/sesiones y demuestre ausencia de doble efecto/sobreconsumo.
 
 **Estado actual:** especificación de migración documental. No se generó DDL, archivo SQL, función, trigger ni migración ejecutable. No se aplicó ningún cambio de base de datos. M06 permanece bloqueado.
+
+
+## 10. Modelo de ejecución y privilegios resuelto documentalmente — 18/12/2026
+
+La decisión de arquitectura y sus condiciones están desarrolladas en [Contrato de seguridad de la función constraint trigger](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md).
+
+Se adopta como diseño objetivo una función `SECURITY DEFINER` **solo de lectura**, propiedad de un rol técnico lógico `ng_integrity_validator` (`NOLOGIN`, sin `BYPASSRLS`, no propietario de tablas protegidas, sin DML y sin membresía heredable desde runtime). La razón es que el validador necesita comprobar historia del mismo tenant en sucursales distintas, sin ampliar el SELECT del usuario runtime. El rol tendrá una política RLS específica tenant-only en las siete tablas consultadas; RLS seguirá habilitado y forzado.
+
+La función tendrá `search_path` cerrado, referencias schema-qualified, sin SQL dinámico, sin argumentos de tenant controlables, sin efectos secundarios y sin endpoint/RPC. La política del validador no concede lectura directa al runtime. Se debe probar la composición de políticas permisivas/restrictivas y el contexto local de transacción.
+
+Esta decisión reemplaza la selección pendiente de invoker/definer del §6 y el punto correspondiente del §8, pero no autoriza SQL. Si las pruebas con PostgreSQL real demuestran que SECURITY INVOKER puede validar toda la historia requerida sin ampliar RLS runtime, deberá preferirse invoker y eliminar la excepción. No se desactiva RLS ni se concede BYPASSRLS.
+
+El cierre documental no equivale al cierre de seguridad ejecutable: siguen bloqueando el DDL los grants reales, el nombre/propiedad física del rol, las políticas efectivas, las pruebas negativas/positivas y la revisión independiente. M06 permanece bloqueado.

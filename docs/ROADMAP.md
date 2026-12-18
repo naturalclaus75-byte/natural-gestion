@@ -168,3 +168,13 @@ NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño 
 - [ ] Cerrar decisiones funcionales/físicas aún abiertas por dominio, predicados RLS SQL, constraints agregadas/diferibles, contratos de reversión y pruebas PostgreSQL.
 
 Esta etapa está completada documentalmente. No habilita DDL ni implementación; el estado general continúa en Etapa 2 hasta cerrar los pendientes y aprobar las pruebas técnicas.
+
+
+## Contrato físico de reversión de devoluciones — 18 de diciembre de 2026
+
+- [x] Definir documentalmente reversión total/parcial de devoluciones, sin entidad nueva y con documento compensatorio.
+- [x] Definir crédito revertido sin efectivo, compensación de inventario solo con mercadería disponible, costos y Club en ledgers separados, límites acumulados e idempotencia.
+- [x] Vincular contrato al diccionario de ventas, revisión relacional y matriz transversal.
+- [ ] Incorporar formalmente campos, claves y constraints al diccionario/inventario RLS; cerrar estados/permisos y ejecutar pruebas PostgreSQL.
+
+La decisión está cerrada a nivel documental; no es DDL ni implementación. Los demás pendientes de ventas/cobros permanecen abiertos.

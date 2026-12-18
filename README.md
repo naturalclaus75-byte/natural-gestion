@@ -186,3 +186,9 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Cadena de recepciones/devoluciones, inventario y costos
 
 - [Cierre documental de la cadena recepción/devolución → inventario → costos](docs/CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): define FK tipadas unidireccionales, vínculo evento de costo → movimiento, validación diferible de sucursal/producto/unidad/cantidad e índices y pruebas requeridos. Es una decisión documental; no hay DDL, triggers ni backend implementados y M06 sigue bloqueado.
+
+
+
+### Manifiesto físico de FK e índices — recepciones, devoluciones e inventario
+
+- [Manifiesto FK/índices de la cadena de recepciones, devoluciones, inventario y costos](docs/MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): enumera cinco FK exactas, claves candidatas padre, índices UNIQUE parciales hijos y reglas de validación diferible. Es documentación pre-DDL; no hay migraciones ni triggers implementados y M06 sigue bloqueado.

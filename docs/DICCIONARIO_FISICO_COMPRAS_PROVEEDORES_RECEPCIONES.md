@@ -208,6 +208,7 @@ Restricciones:
 | `id` | UUID | No | PK |
 | `business_id` | UUID | No | Tenant |
 | `receipt_id` | UUID | No | Recepción |
+| `purchase_id` | UUID | No | Compra redundante para FK compuesta; coincide con recepción y renglón |
 | `purchase_item_id` | UUID | No | Renglón de compra |
 | `product_id` | UUID | No | Producto snapshot |
 | `base_unit_id` | UUID | No | Unidad base |
@@ -326,8 +327,9 @@ Restricciones:
 ## 11. Detalle de devolución — `purchase_return_items`
 
 Campos:
-- `id UUID PK`, `business_id UUID NOT NULL`, `return_id UUID NOT NULL`.
+- `id UUID PK`, `business_id UUID NOT NULL`, `return_id UUID NOT NULL`, `purchase_id UUID NOT NULL`.
 - `purchase_receipt_item_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`, `product_id UUID NOT NULL`, `base_unit_id UUID NOT NULL`.
+- `purchase_id` es redundante para garantizar con FK compuestas que devolución, compra y detalle de recepción pertenecen a la misma cadena.
 - `quantity_returned_base NUMERIC(24,9) NOT NULL`, `unit_cost_origin_snapshot NUMERIC(20,6) NOT NULL`.
 - `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
@@ -436,22 +438,25 @@ Restricciones y reglas:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `supplier_id UUID NOT NULL`.
-- `payable_id UUID NOT NULL`, `application_source_type TEXT NOT NULL`, `application_source_id UUID NOT NULL`.
+- `payable_id UUID NOT NULL`, `application_source_type TEXT NOT NULL` como discriminador controlado.
+- `supplier_payment_id UUID NULL`, `supplier_credit_entry_id UUID NULL`: fuentes tipadas; exactamente una debe estar informada.
 - `source_branch_id UUID NULL`, `payable_origin_branch_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
 - `applied_at TIMESTAMPTZ NOT NULL`, `applied_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `reversal_of_application_id UUID NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK tenant-safe a proveedor, obligación, sucursales y membresía; FK autorreferente tenant-safe para reversión.
-- `application_source_type` controlado: pago confirmado o movimiento de crédito de proveedor confirmado. La referencia polimórfica se valida en backend con el adaptador de dominio.
+- FK compuestas a proveedor, obligación, sucursales y membresía. FK tipada a pago o asiento de crédito del mismo proveedor y moneda. CHECK exige exactamente una fuente (`supplier_payment_id` o `supplier_credit_entry_id`) y coherencia con `application_source_type`.
+- FK autorreferente por `(business_id,supplier_id,reversal_of_application_id)`; no se permite revertir una reversión ni superar acumulativamente el importe original.
 - UNIQUE `(business_id,idempotency_key)`; la granularidad de aplicación fuente/obligación se protege además con índice único que impida repetir el mismo efecto.
 - CHECK `amount > 0`.
 - El proveedor y la moneda deben coincidir entre obligación y fuente. No se permite aplicar crédito de otro proveedor ni otra moneda.
+- Las FK de fuente y obligación incluyen `business_id`, `supplier_id` y `currency_code`; las referencias a pagos incluyen además `source_branch_id`, y la obligación conserva `payable_origin_branch_id`.
 - La suma de aplicaciones confirmadas no puede superar el saldo pendiente de la obligación.
 - La suma de aplicaciones originadas en un pago no puede superar el total de ese pago.
 - La aplicación de crédito no puede superar el saldo disponible del crédito.
 - La operación bloquea obligación y fuente en orden determinista; actualiza proyecciones dentro de la misma transacción.
+- Las aplicaciones parciales usan claves idempotentes propias y se limitan por saldo acumulado; no se duplica una aplicación con distinto origen lógico.
 - El origen puede estar en sucursal A y la obligación en sucursal B. El permiso debe autorizar la operación consolidada y conservar ambas sucursales para auditoría.
 - Una aplicación confirmada no se edita ni elimina. Se revierte con una nueva aplicación compensatoria vinculada.
 
@@ -469,13 +474,13 @@ Campos:
 - `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
 Restricciones y reglas:
-- FK tenant-safe a proveedor, sucursales y membresía; FK autorreferente tenant-safe para reversión.
-- UNIQUE `(business_id,idempotency_key)`; FK polimórfica de origen validada por el servicio de dominio.
-- CHECK importe distinto de cero; signo permitido según tipo de evento. Creación de crédito usa signo positivo; aplicación, reintegro y reversión usan el signo correspondiente a la reducción/compensación del saldo.
+- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`.
+- FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
+- CHECK importe distinto de cero; signo permitido según tipo de evento. Creación/reconocimiento de crédito aumenta el saldo; reintegro lo reduce; reversión compensa el asiento original. La aplicación a una obligación se registra en `payable_applications`, no como evento duplicado de este ledger.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
 - Anticipos y excedentes de pago crean crédito a favor del comercio. El crédito puede aplicarse a compras futuras del mismo proveedor/comercio, incluso en otra sucursal.
 - Notas de crédito y reconocimientos de devolución crean crédito solo cuando el proveedor los confirma/documenta; la devolución física sola no lo crea.
-- Un reintegro recibido reduce el crédito disponible y se vincula a su movimiento de fondos. No se permite que el saldo de crédito quede negativo por una aplicación o reintegro.
+- Un reintegro recibido reduce el crédito disponible y se vincula a su movimiento de fondos. El movimiento de fondos referencia el asiento del ledger como fuente; el ledger no guarda FK inversa al movimiento. No se permite que el saldo de crédito quede negativo por una aplicación o reintegro.
 - La aplicación del crédito se registra una sola vez en `payable_applications`, que referencia el asiento fuente. El saldo disponible se deriva de créditos reconocidos menos aplicaciones, reintegros y reversiones válidas; no se duplica con un evento `credit_applied` en este ledger.
 - Cada movimiento es append-only. Correcciones mediante evento compensatorio.
 

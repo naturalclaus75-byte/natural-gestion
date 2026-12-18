@@ -115,7 +115,7 @@ La adaptación física debe conservar la semántica ya aprobada:
 - Devolución `dispatched`: actor/fecha obligatorios y ledgers negativos correlacionados.
 - Unidad base coherente entre fuente, producto y movimiento; no agregar `base_unit_id` a `product_cost_events`.
 - Costo unitario de recepción comparado como NUMERIC(20,6) exacto.
-- No validar ecuaciones no aprobadas para `value_delta) ni fijar la valuación monetaria de devoluciones.
+- No validar ecuaciones no aprobadas para `value_delta` ni fijar la valuación monetaria de devoluciones.
 
 La fixture de seguridad no sustituye los 32 casos T01–T32 del diseño funcional ni las pruebas de dos sesiones para locks, sobreconsumo, rollback, idempotencia y proyecciones.
 

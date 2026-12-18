@@ -92,6 +92,7 @@ Tipos: opening_float, customer_collection, supplier_payment, expense_payment, ma
 Reglas:
 - amount > 0; direction debe ser coherente con tipo.
 - CHECK por `movement_type` exige la fuente tipada correspondiente; fuentes mutuamente excluyentes. UNIQUE parcial por fuente y etapa impide doble contabilización. Transferencias parciales se identifican por evento/etapa, no solo por cabecera.
+- FK compuesta `(business_id,branch_id,cash_register_id,cash_session_id)` a sesión de la misma caja/sucursal; FK a sucursal, membresía y dispositivo; cada FK fuente tipada incluye `business_id` y sucursal cuando el origen es B.
 - Cada componente de cobro/pago en efectivo genera exactamente un movimiento. No se genera otro movimiento por la cabecera del documento.
 - La referencia canónica es unidireccional: `cash_movements` referencia al componente fuente (`payment_component_id`, `supplier_payment_component_id` o `expense_payment_component_id`). Los componentes no almacenan una FK inversa al movimiento.
 - FK fuente única: un componente no puede crear dos movimientos para el mismo efecto.
@@ -214,6 +215,7 @@ Reglas:
 - Comisiones, retenciones y diferencias son movimientos/ajustes separados.
 - Un componente no puede originar dos movimientos del mismo efecto.
 - La FK fuente en `fund_movements` es canónica; los componentes no almacenan una FK inversa al movimiento. Índice único parcial por fuente y control transaccional cruzado con `cash_movements` evitan duplicación.
+- FK a `fund_accounts` del mismo comercio y a membresía; FK tipadas tenant-safe a componentes, `supplier_credit_ledger`, liquidación/ajuste, transferencia de fondos, transferencia caja-fondo y reversión. Cuando la fuente es un componente de sucursal, `branch_id` del movimiento es NOT NULL y coincide con el componente.
 - `supplier_credit_entry_id` referencia el asiento de `supplier_credit_ledger` que reconoce un reintegro recibido del proveedor; la FK es tenant-safe y el asiento no guarda FK inversa al movimiento.
 - Para cobros/pagos derivados de componentes, la FK fuente del movimiento es la relación autoritativa; no duplicar el vínculo guardando también `cash_movement_id` en la tabla componente.
 - Saldo confirmado deriva de entradas y salidas confirmadas; pendientes se informan aparte.

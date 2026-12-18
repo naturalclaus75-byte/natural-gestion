@@ -1,0 +1,494 @@
+# Matriz integral de relaciones, claves foráneas y restricciones — NaturalGestion
+
+**Fecha:** 17 de diciembre de 2026.  
+**Estado:** especificación relacional de cierre documental; requiere revisión técnica antes del DDL.  
+**Base auditada:** matriz maestra de 193 entidades y diccionarios físicos vigentes.  
+**Alcance:** PK/FK, unicidad, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia, borrado y cobertura de entidades.  
+**No es:** SQL ejecutable, migración, prueba PostgreSQL ni aprobación del DDL.
+
+## 1. Dictamen y criterio de lectura
+
+Esta matriz transforma las relaciones descriptivas existentes en un contrato relacional verificable. Se adopta el principio de integridad por construcción: toda relación comercial debe demostrar que sus extremos pertenecen al mismo comercio y, cuando corresponda, a la misma sucursal o al mismo titular. La autorización de negocio sigue siendo adicional: una FK válida no concede permiso.
+
+La matriz maestra y el inventario RLS contienen 193 entidades cada uno, sin faltantes ni duplicados según la auditoría cruzada integral. Esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
+
+### 1.1 Convenciones
+
+- PK técnica UUID, salvo catálogos globales controlados.
+- Toda tabla tenant-scoped debe exponer UNIQUE (business_id,id) cuando sea destino de una FK tenant-safe, aunque id sea PK globalmente única.
+- Toda entidad de sucursal debe permitir comprobar UNIQUE (business_id,branch_id) en la sucursal y referenciarla mediante FK compuesta.
+- FK tenant-safe: (business_id,parent_id) REFERENCES parent(business_id,id).
+- FK de sucursal: validar conjuntamente business_id y branch_id; nunca validar sucursal únicamente por UUID.
+- En relaciones que identifican documento y sucursal, asegurar que ambos pertenecen al mismo tenant y sucursal cuando la operación lo exige.
+- Fechas de vigencia con intervalos semiabiertos [valid_from,valid_to). Evitar solapamientos cuando la regla exige exclusividad.
+- Claves idempotentes con ámbito explícito; por defecto UNIQUE (business_id,idempotency_key) para operaciones tenant.
+- Timestamps de contabilización, autorización, vencimiento y corte se generan o validan en servidor.
+
+### 1.2 Clases de integridad
+
+| Clase | Mecanismo preferido | Ejemplos |
+|---|---|---|
+| Referencial | PK, UNIQUE y FK compuesta | tenant/sucursal, documento-renglón, pago-aplicación |
+| Dominio | NOT NULL, CHECK, catálogo controlado | estados, importes, moneda, modo |
+| Unicidad condicional | UNIQUE parcial | titular vigente, sesión abierta, promesa activa |
+| Temporal | EXCLUDE sobre rangos o serialización | precios, políticas, períodos |
+| Agregada | transacción, locks y/o constraint trigger diferible | sumas de componentes, cantidades, saldos |
+| Histórica | append-only, permisos y compensaciones | ledgers, auditoría, eventos, snapshots |
+| Autorización | servicio confiable + RLS | sucursal permitida, excepción de crédito |
+
+## 2. Reglas relacionales globales
+
+### 2.1 Aislamiento por comercio y sucursal
+
+1. Toda FK desde una tabla T/B/H/X tenant-scoped hacia otra entidad del comercio incluye business_id.
+2. No se aceptan FK solo por product_id, client_id, supplier_id, sale_id, purchase_id, payment_id o branch_id cuando ambos extremos son tenant-scoped.
+3. Una entidad B valida que la sucursal pertenece al mismo business_id. En transferencias con origen y destino se validan dos referencias distintas a branches, ambas del mismo tenant, y origin_branch_id <> destination_branch_id.
+4. Las entidades compartidas T (productos, clientes, proveedores, listas, medios de pago y Club) no se duplican por sucursal. Los hechos B conservan sucursal de origen/ejecución.
+5. Una FK válida no reemplaza la validación de membresía activa, permiso, alcance, estado SaaS ni modalidad online/offline.
+6. Para entidades G/H del plano SaaS, business_id es referencia contractual a businesses; no transforma la fila en tenant-owned ni habilita RLS directo. La lectura tenant se realiza mediante servicio/proyección autorizada.
+7. No crear tenant ficticio para eventos globales, recuperación de cuenta o auditoría de plataforma.
+
+### 2.2 Identidad y membresías
+
+- business_memberships relaciona users con businesses; UNIQUE por (business_id,user_id).
+- Toda relación a una membresía conserva business_id y, cuando corresponda, user_id para asegurar que la identidad coincide.
+- membership_roles, membership_branch_scopes, membership_branches, invitaciones, titularidad y grupos de notificación referencian membresías del mismo comercio.
+- role_permissions referencia un rol del mismo comercio y un permiso del catálogo global. El permiso global no lleva business_id.
+- La autoridad de propietario deriva del período vigente de titularidad, no de un rol ordinario.
+- Los grupos de notificación son destinatarios, no roles; no conceden permisos ni alcance de sucursal.
+
+### 2.3 Referencias polimórficas
+
+Quedan prohibidas referencias polimórficas sin integridad física. Para campos equivalentes a subject_type + subject_id, recipient_type + recipient_id o source_type + source_id:
+
+- Preferir FK tipadas en columnas separadas y CHECK que permita exactamente una referencia.
+- Si corresponde, usar tabla puente por tipo de destino.
+- Si la referencia debe seguir siendo polimórfica, validar existencia, tenant, tipo y estado dentro de la misma transacción; incorporar trigger de integridad cuando sea viable.
+- No confiar solo en validación de API ni en UUID opacos.
+- Auditoría puede referenciar recursos dados de baja lógicamente; esa referencia no debe bloquear la conservación del evento.
+
+Casos explícitos: destinatarios usuario/rol/grupo de alertas; sujeto de auditoría; origen de movimientos de caja/fondos; adjuntos/archivos; eventos de integración. security_alert_recipient_assignments requiere FK tipadas o tabla de asignación normalizada, siempre tenant-safe. audit_events debe distinguir recurso tenant y recurso de plataforma sin FK cruzada ni tenant ficticio.
+
+## 3. Matriz de relaciones por dominio
+
+Las relaciones siguientes son obligatorias a nivel lógico. Las columnas exactas que no estén publicadas en los diccionarios se deben cerrar en el diseño físico; no se presumen existentes.
+
+### 3.1 Identidad, comercios y autorización
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| branches | businesses | N:1; FK tenant; UNIQUE comercio+id y comercio+código |
+| business_memberships | businesses, users | N:1 con ambos; UNIQUE comercio+usuario |
+| roles | businesses | N:1; UNIQUE comercio+código |
+| role_permissions | roles, permissions | N:M; PK compuesta comercio+rol+permiso |
+| membership_roles | business_memberships, roles | N:M temporal; una asignación vigente equivalente |
+| membership_branch_scopes | business_memberships | 1:1 por ámbito; all_branches o selected_branches |
+| membership_branches | business_memberships, branches | N:M; mismo tenant; solo selected_branches |
+| business_ownership_periods | businesses, users, business_memberships | historial; usuario coincide con membresía; un titular vigente |
+| business_invitations | businesses, membresía invitante, usuario opcional | N:1; token_hash único e idempotencia tenant |
+| business_invitation_roles | invitación, rol | N:M; mismo comercio; no asigna Propietario |
+| business_invitation_branches | invitación, sucursal | N:M; mismo comercio; solo alcance selected |
+| ownership_transfer_requests | comercio, titulares y membresías | una solicitud abierta por comercio; identidades distintas |
+| role_permission_events | rol/permiso y actor | historial append-only tenant-safe |
+| membership_scope_events | membresía y sucursal cuando aplica | historial append-only |
+| business_settings | businesses | clave compuesta comercio+clave |
+| branch_settings | branches | comercio+sucursal+clave |
+
+users, permissions, auth_sessions y registered_devices son globales. business_recovery_cases, business_recovery_case_evidence, business_recovery_case_events y business_recovery_case_notifications pertenecen al plano de plataforma y no se exponen por RLS comercial. registered_devices referencia identidad global; business_device_registrations vincula luego el dispositivo a comercio y membresía.
+
+**Declarativas:** email normalizado único; códigos de sucursal/rol por comercio; token_hash único; CHECK de estados/vigencias; UNIQUE parcial para titular vigente y solicitud abierta.
+
+**Transaccionales:** onboarding crea comercio, sucursal principal, membresía y titularidad atómicamente. Transferencia bloquea comercio y período vigente, comprueba que el titular no cambió, cierra período anterior y abre el nuevo. La unicidad parcial evita dos titulares, pero no garantiza por sí sola que siempre exista uno. Proteger además la última membresía administrativa operativa.
+
+### 3.2 Catálogo, unidades, precios y costos
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| categories | comercio, categoría padre opcional | árbol tenant; sin ciclos; padre del mismo comercio |
+| units_of_measure | comercio, unit_definitions opcional | unidad tenant basada en definición global compatible |
+| unit_conversions | unidades origen/destino | N:1 por extremo; dimensión compatible y factor > 0 |
+| products | comercio, categoría opcional, unidad base | maestro T; SKU/barcode únicos parciales por comercio |
+| product_branch_settings | producto, sucursal | UNIQUE comercio+sucursal+producto |
+| product_presentations | producto, unidad/conversión | factor positivo; código único por producto |
+| price_lists | comercio | 1:N versiones |
+| price_list_versions | lista | UNIQUE lista+versión; vigencias sin solapamiento |
+| product_prices | versión, producto, presentación | UNIQUE combinación efectiva |
+| branch_product_prices | sucursal, producto, presentación y lista aplicable | excepción B; mismo tenant; vigencia sin solapamiento |
+| price_history | producto/precio/versión y actor | eventos append-only |
+| branch_price_history | excepción de sucursal y actor | eventos append-only B |
+| costing_policies | comercio | una política vigente; método común al comercio |
+| costing_policy_history | política y actor/autorización | historial append-only, no retroactivo |
+| product_branch_cost_state | sucursal, producto | proyección única por sucursal+producto |
+| product_cost_events | producto, sucursal y fuente económica tipada | ledger append-only; idempotencia y secuencia |
+| negative_stock_cost_layers | producto, sucursal, evento de costo de salida | capas provisionales ordenadas |
+| negative_stock_cost_regularizations | producto, sucursal y recepción/evento entrante | idempotencia única |
+| negative_stock_cost_regularization_items | regularización, capa provisional | N:M; regularizado no supera pendiente |
+
+FK de productos aseguran categoría y unidad base del mismo comercio. unit_definitions es global; units_of_measure es tenant. Versiones publicadas y snapshots de precio/costo son inmutables. Para precios por rango temporal usar EXCLUDE por lista/producto/presentación/alcance o serialización equivalente.
+
+**Transaccionales:** publicar versión completa y cerrar anterior atómicamente; impedir dos precios efectivos para mismo alcance e instante; aplicar excepción solo al producto/lista válidos; registrar costo y movimiento de inventario en una transacción; bloquear por producto+sucursal al recalcular promedio; regularizar capas negativas en orden sin recalcular ventas históricas.
+
+### 3.3 Inventario, reservas y transferencias
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| inventory_balances | sucursal, producto | proyección única por sucursal+producto |
+| inventory_movements | sucursal, producto, fuente tipada | ledger append-only; secuencia e idempotencia |
+| inventory_adjustments | sucursal, actor/autorización | 1:N renglones; confirmación genera movimientos |
+| inventory_adjustment_items | ajuste, producto, movimiento resultante | producto del mismo tenant |
+| stock_counts | sucursal | 1:N; número único por sucursal |
+| stock_count_items | conteo, producto | UNIQUE conteo+producto |
+| stock_reservations | sucursal, pedido/venta cuando corresponda | estado y expiración |
+| stock_reservation_items | reserva, producto | UNIQUE reserva+producto |
+| stock_reservation_events | reserva y renglón | historial append-only idempotente |
+| stock_transfers | sucursal origen, sucursal destino | ambas del mismo comercio y distintas |
+| stock_transfer_items | transferencia, producto | UNIQUE transferencia+producto |
+| stock_transfer_dispatches | transferencia | 1:N despachos idempotentes |
+| stock_transfer_dispatch_items | despacho, renglón, movimiento/costo origen | acumulado ≤ autorizado |
+| stock_transfer_receipts | transferencia/despacho | 1:N recepciones parciales |
+| stock_transfer_receipt_items | recepción, renglón despachado | recibido acumulado ≤ despachado |
+| stock_transfer_discrepancies | despacho/recepción/renglón | diferencias tipadas y resolución auditada |
+| stock_transfer_charges | transferencia | gasto separado de mercadería |
+| stock_transfer_charge_allocations | cargo, productos/renglones | prorrateo suma al total asignado |
+
+Transferencias tienen dos sucursales y una pertenencia comercial. Validar cada extremo por separado; una sola branch_id no representa origen y destino. Despacho reduce origen y crea tránsito atómicamente; recepción parcial aumenta destino solo por cantidad recibida. Diferencias no sobrescriben despacho. El costo transferido conserva costo contable de origen.
+
+**Transaccionales:** reserva no supera disponible; movimientos y saldos se actualizan juntos; ajustes publican solo al aprobarse; conteo no altera saldo hasta conciliación; recepción no supera despacho; no duplicar tránsito, stock ni costo; bloquear saldos/renglones y revalidar antes de confirmar.
+
+### 3.4 Compras, proveedores y recepción
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| suppliers | comercio | agenda T |
+| purchases | sucursal, proveedor | N:1; número único por sucursal |
+| purchase_items | compra, producto, presentación/unidad snapshot | cantidad solicitada/recibida/pendiente |
+| purchase_receipts | compra, sucursal | recepciones parciales; idempotencia |
+| purchase_receipt_items | recepción, renglón compra, producto | presentada/aceptada/rechazada |
+| purchase_receipt_discrepancies | recepción/renglón | discrepancia inmutable al confirmar |
+| purchase_receipt_discrepancy_events | discrepancia, actor/resolución | append-only |
+| purchase_item_closures | renglón compra, autorización | cierra pendiente sin stock/deuda |
+| purchase_returns | compra, sucursal, proveedor | devolución parcial/total |
+| purchase_return_items | devolución, renglón recibido | salida limitada a cantidad aceptada/disponible |
+| payables | compra/documento financiero | obligación por documento según política |
+| supplier_payments | proveedor, sucursal pagadora, componentes | pago independiente |
+| supplier_payment_components | pago, medio, caja/fondo | suma = total |
+| payable_applications | pago/crédito, obligación | N:M; aplicación ≤ disponible y saldo |
+| supplier_credit_ledger | proveedor, pago/devolución/ajuste/aplicación | ledger append-only |
+| acquisition_cost_allocations | recepción, producto/renglón y gasto/flete | asignación trazable, sin doble capitalización |
+
+Compra, recepción física, obligación, pago, aplicación y crédito son hechos distintos. Compra no aumenta stock; solo cantidad aceptada en recepción. Devolución reduce stock y genera tratamiento financiero sin borrar compra original. FK a proveedor/producto/compra conservan business_id; documentos B conservan sucursal.
+
+**Transaccionales:** recibido + cerrado no supera solicitado; devolución no supera aceptado y disponible; pago/componentes atómicos; suma exacta; aplicación no supera pago/crédito ni obligación; excedente explícito en ledger; costos de adquisición asignados una sola vez.
+
+### 3.5 Ventas, clientes, cobros y crédito
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| clients | comercio | ficha única T |
+| sales | sucursal, cliente opcional/consumidor final y actor | documento B; número por sucursal e idempotencia |
+| sale_items | venta, producto/presentación y snapshots | UNIQUE venta+número de renglón |
+| sale_item_tax_snapshots | venta/renglón, regla/tasa versionada | N:1 por componente |
+| sale_discount_allocations | venta y renglón | suma exacta al descuento de cabecera |
+| receivables | venta, cliente | obligación única según venta |
+| receivable_payments | cliente, sucursal receptora, actor | cobro independiente idempotente |
+| payment_components | cobro, medio habilitado, caja/fondo | componentes suman cobro |
+| receivable_applications | cobro, obligación | N:M; pago cubre varias obligaciones |
+| customer_credit_ledger | cliente, origen, aplicación/reversión | ledger append-only consolidado |
+| sale_returns | venta, cliente, sucursal de gestión | parcial/total |
+| sale_return_items | devolución, renglón vendido | acumulado ≤ cantidad válida vendida |
+| sale_return_receipts | devolución, sucursal receptora | recepción física; solo usable ingresa stock |
+| business_credit_policies | comercio | versiones y vigencia |
+| client_credit_settings | comercio, cliente | override; NULL hereda |
+| credit_policy_events | política/override y actor | append-only |
+| credit_authorizations | venta, usuario autorizante | excepción puntual e idempotente |
+| payment_promises | cliente | máximo una activa por comercio+cliente |
+| payment_promise_receivables | promesa, obligación | mismo cliente/comercio; sin efecto financiero |
+| payment_promise_events | promesa y actor | append-only |
+| account_statement_exports | cliente, report_runs y report_exports opcional | snapshot; no duplica artefacto |
+
+**Restricciones financieras críticas:**
+
+- Venta y obligación se crean consistentemente; vínculo único por comercio/venta si la regla es una obligación por venta.
+- Un cobro puede aplicarse a muchas obligaciones y una obligación recibir muchas aplicaciones. Pago y obligación deben ser del mismo comercio y cliente compatible.
+- Recibir dinero afecta caja/fondos una sola vez; aplicar reduce deuda, pero no crea segundo movimiento financiero.
+- Anticipos y créditos por devolución solo se aplican a compras futuras del mismo cliente/comercio. No hay reembolso, transferencia entre clientes ni salida de caja.
+- Aplicación parcial no excede crédito disponible, pago no aplicado ni obligación pendiente. Bloquear origen y destino antes de recalcular.
+- Devolución no excede cantidad vendida neta de devoluciones previas. Ingreso a stock depende de recepción física confirmada, que puede ocurrir en otra sucursal.
+- Puntos se revierten en ledger Club separado; no mezclar con crédito monetario.
+- Promesa no crea cobro ni reduce deuda; cumplimiento depende de pagos reales aplicados a obligaciones asociadas. UNIQUE parcial para promesa activa.
+
+### 3.6 Cajas, fondos, arqueos y liquidaciones
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| cash_registers | sucursal | código único por sucursal |
+| cash_sessions | caja, sucursal y usuario apertura | histórico; una no finalizada por caja |
+| cash_session_events | sesión | append-only |
+| cash_session_closures | sesión | snapshot inmutable |
+| cash_movements | caja/sesión, fuente financiera tipada | ledger append-only; fuente no duplica efecto |
+| cash_counts | sesión | número único por sesión |
+| cash_count_items | arqueo, medio/denominación | detalle; no modifica saldo |
+| cash_count_adjustments | arqueo, aprobación y movimiento publicado | un ajuste aprobado genera un movimiento |
+| internal_cash_transfers | caja origen y caja destino | distintas; alcance compatible |
+| internal_cash_transfer_events | transferencia | append-only despacho/recepción |
+| payment_methods | comercio | catálogo T |
+| branch_payment_methods | sucursal, medio | N:M; único sucursal+medio |
+| fund_accounts | comercio y alcance sucursal/global | cuentas financieras |
+| fund_movements | cuenta, fuente tipada | ledger append-only separado de efectivo |
+| fund_transfers | cuenta origen/destino | mismo comercio; cuentas distintas |
+| cash_fund_transfers | caja, cuenta fondos y sucursal | transferencia por etapas |
+| settlements | cuenta/operador | liquidación independiente |
+| settlement_items | liquidación y componentes origen | no incluir componente dos veces |
+| settlement_adjustments | liquidación | ajustes separados |
+| expenses | comercio/sucursal, fuente y clasificación | fuente financiera única |
+| expense_payments | gasto, sucursal pagadora | pagos parciales |
+| expense_payment_components | pago, medio, caja/fondo | suma exacta |
+| expense_allocations | gasto, sucursal(es) o costo | prorrateo documentado |
+
+cash_movements y fund_movements son libros distintos. Cada efecto económico tiene una única fuente de efectivo o fondos; aplicar un pago a cuenta corriente no vuelve a registrar ingreso. Transferencias requieren débito/crédito vinculados y etapas explícitas cuando hay tránsito.
+
+**Transaccionales:** apertura exclusiva online; índice único parcial para sesión abierta/no finalizada; cierre offline pendiente bloquea otra apertura; arqueo no cambia saldo; ajuste aprobado crea movimiento único; sumas exactas; transferencias no crean ni destruyen saldo; liquidación no equivale a acreditación bancaria.
+
+### 3.7 Club de beneficios
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| loyalty_program_events | loyalty_programs | historial append-only de versiones |
+| loyalty_memberships | clients | una membresía por cliente/comercio |
+| loyalty_membership_events | membresía | historial append-only |
+| loyalty_point_lots | membresía y evento acreditación | lotes con vencimiento fijo |
+| loyalty_point_ledger | membresía, sucursal y fuente tipada | ledger append-only |
+| loyalty_lot_consumptions | lote y débito ledger | FEFO; no consumir por encima del saldo |
+| loyalty_rewards | programa/comercio | catálogo T |
+| loyalty_redemptions | socio, recompensa y sucursal | canje online idempotente |
+| loyalty_redemption_events | canje | append-only |
+| loyalty_point_expiration_runs | comercio/ventana | reanudable y única por ventana |
+
+El socio apunta a cliente del mismo comercio. El ledger es fuente autoritativa; lotes/consumos explican disponibilidad y FEFO. Reversión puede producir saldo negativo; acreditaciones futuras compensan primero esa deuda. Puntos no son crédito monetario. Canjes offline fuera de v1.
+
+### 3.8 Pedidos, catálogo, entregas, producción y combos
+
+| Entidad hija | Padre(s) | Cardinalidad / restricción |
+|---|---|---|
+| catalog_settings | comercio | 1:1 |
+| catalog_products | catálogo, producto | UNIQUE comercio+producto |
+| catalog_product_media | publicación, stored_files | archivo privado del mismo tenant |
+| web_orders | comercio, sucursal/modalidad opcional, cliente/contacto | pedido; no es venta |
+| web_order_items | pedido, producto/presentación y snapshots | N:1 |
+| web_order_events | pedido y actor/sistema | append-only |
+| order_partial_proposals | pedido y renglones | historial propuesta/respuesta |
+| order_deliveries | pedido, sucursal y responsable | 1:N entregas parciales |
+| order_delivery_items | entrega, renglón pedido | acumulado ≤ aceptado |
+| delivery_sales | entrega, venta | UNIQUE comercio+entrega |
+| order_shipping_charges | pedido/entrega | snapshot tarifa |
+| order_shipping_allocations | cargo, entrega/venta | suma exacta sin duplicar importe |
+| recipes | comercio | catálogo versionado |
+| recipe_items | receta, producto/ingrediente | cantidades positivas |
+| production_orders | sucursal, receta/versión | ejecución de una sucursal |
+| production_consumptions | orden, ingrediente, movimiento inventario | consumo confirmado |
+| production_outputs | orden, producto, movimiento inventario | producción confirmada |
+| combos | comercio | composición versionada |
+| combo_items | combo, producto | FK tenant-safe; cantidades y orden |
+
+Pedido web/WhatsApp no es venta automática. Entrega parcial puede originar su venta; UNIQUE en delivery_sales evita duplicar conversión. Reservas se vinculan a pedido/sucursal cuando se confirman; expirar libera reserva, no cancela pedido. Producción consume y genera stock atómicamente en una sucursal. Recetas, combos y snapshots conservan versiones.
+
+### 3.9 SaaS, archivos, informes, notificaciones, auditoría y sincronización
+
+**Plano de control G/H/G/X:**
+- subscription_plans es catálogo global único; no duplicar plans.
+- subscriptions referencia businesses y subscription_plans; una vigente por comercio y períodos sin solapamiento.
+- subscription_periods referencia suscripción y versión de plan; snapshot de precio, moneda, límites y fechas.
+- subscription_invoices referencia suscripción/período; número documental único por emisor.
+- subscription_payments registra pagos SaaS; subscription_payment_applications relaciona pago/factura. Suma aplicada ≤ pago y saldo factura.
+- subscription_events append-only; subscription_notices registra intención/planificación; grants y jobs son operativos/idempotentes.
+- subscription_retention_events append-only; jobs de retención/backups no duplican motor común.
+- subscription_adjustments, si se habilitan, referencian contrato/documento afectado.
+
+**Plano tenant X/T:**
+- import_runs referencia stored_files; import_rows pertenece a un run.
+- stored_files pertenece a comercio y tiene objeto privado, hash, versión y referencias auditables.
+- report_runs referencia actor/membresía y sucursales autorizadas; report_exports referencia ejecución y archivo privado.
+- account_statement_exports referencia cliente y ejecución/exportación común; es snapshot de negocio, no segundo archivo.
+- notifications referencia evento de origen y destinatario; notification_deliveries registra intentos por canal.
+- notification_preferences referencia usuario/membresía; notification_groups y notification_group_memberships validan integrantes del mismo comercio.
+- business_device_registrations vincula dispositivo global con comercio, usuario/membresía y alcance autorizado.
+- device_sync_cursors y sync_operations se vinculan al dispositivo registrado y tenant; sync_conflicts referencia operación y recurso.
+- audit_events distingue H/T tenant y G/H plataforma.
+- security_alerts referencia origen/regla y versión de política; eventos, etapas, asignaciones, ejecuciones y destinatarios forman cadena tenant-safe.
+
+**Destinatarios de alertas:** security_alert_recipient_assignments debe soportar exactamente un destino usuario, rol o grupo. Preferir FK separadas (membership_id, role_id, notification_group_id) con CHECK de exclusividad y FK compuestas, o tres tablas hijas tipadas. No mantener recipient_id sin FK. Los snapshots de escalation_recipients referencian ejecución y conservan usuario/canal efectivos aunque la asignación cambie.
+
+**Auditoría:** subject/resource de audit_events no puede ser FK polimórfica libre. Definir catálogo de tipos de recurso y validación por servicio/trigger, o referencias tipadas para recursos críticos. La retención append-only prevalece sobre cascadas.
+
+## 4. Constraints, índices y reglas de borrado
+
+### 4.1 Restricciones declarativas mínimas
+
+- NOT NULL para tenant, sucursal, actor de confirmación, claves idempotentes, importes, moneda y fechas esenciales.
+- CHECK para importes/cantidades positivas cuando no representen reversos; cantidades acumuladas no negativas; valid_to > valid_from; origen distinto de destino; estados permitidos; exclusividad de referencias tipadas.
+- UNIQUE tenant-scoped para códigos, números, identificadores externos y claves idempotentes.
+- UNIQUE parcial para sucursal principal activa, titular vigente, promesa activa, sesión no finalizada, invitación/transferencia abierta y asignación vigente.
+- Índices en FK y filtros reales: (business_id,branch_id,created_at), referencias de documento, cliente/proveedor, estado+vencimiento y secuencia de ledger. Orden final requiere EXPLAIN.
+- EXCLUDE con rangos temporales para vigencias de precios/políticas/períodos; donde no aplique, locks y validación serializable.
+- FK compuestas tenant-safe en todo vínculo de dominio. FK diferibles solo para dependencias circulares justificadas; no sustituyen integridad.
+- Restricciones de sumas entre filas mediante función/trigger diferible o procedimiento transaccional; CHECK de fila no valida suma de hijos.
+
+### 4.2 Política ON DELETE / ON UPDATE
+
+| Tipo de relación | Política por defecto |
+|---|---|
+| Identidad, comercio, sucursal, cliente, proveedor, producto, rol y configuración con historia | RESTRICT; baja lógica |
+| Documento confirmado y renglones/snapshots | RESTRICT; sin cascada destructiva |
+| Ledger, auditoría, eventos, aplicaciones y reversos | RESTRICT; append-only |
+| Borradores sin efecto y staging temporal | CASCADE solo si retención permite borrado físico |
+| Archivos | RESTRICT mientras exista referencia; borrado controlado tras revisar retención |
+| Catálogos globales referenciados | RESTRICT; despublicar/versionar |
+| Suscripción/plano SaaS | RESTRICT; conservar historia contractual/legal |
+| Puentes vigentes (roles, sucursales, grupos) | revocación lógica y evento histórico |
+
+PK no se actualizan. business_id/branch_id de hechos confirmados son inmutables. No propagar ON UPDATE CASCADE en identificadores de negocio.
+
+## 5. Invariantes transaccionales y concurrencia
+
+| Operación | Bloqueo/serialización mínima | Condición de confirmación |
+|---|---|---|
+| Alta de comercio | transacción onboarding | comercio, sucursal principal, membresía y titularidad completos |
+| Transferencia titularidad | businesses + período vigente | compare-and-swap; cierre/apertura atómicos |
+| Publicación precios | lista/producto/alcance | sin solapamiento; versión completa e inmutable |
+| Promedio ponderado | producto+sucursal y cursor | orden de costo; recepción y stock atómicos |
+| Regularización stock negativo | capas FIFO + recepción | cada unidad regularizada una vez |
+| Reserva stock | saldo producto+sucursal | reservado ≤ disponible |
+| Ajuste/conteo | conteo + saldo | solo aprobación publica movimiento |
+| Transferencia stock | transferencia+renglones+saldos | despacho, tránsito y recepción sin duplicación |
+| Recepción compra | renglón compra+saldo+cost state | aceptado ≤ solicitado pendiente; stock/costo atómicos |
+| Devolución proveedor/cliente | renglón original+acumulado | acumulado ≤ cantidad elegible |
+| Aplicación pago/crédito | pago/ledger y obligación | aplicación ≤ disponible de ambos extremos |
+| Componentes multimedio | cabecera y componentes | suma exacta = total; efecto único |
+| Caja | caja/sesión | una sesión no finalizada; cierre procesado antes de reabrir |
+| Arqueo | sesión y snapshot saldo | conteo no cambia saldo; ajuste aprobado crea movimiento |
+| Transferencia fondos | origen y destino | débito/crédito vinculados; tránsito explícito |
+| Canje Club | membresía, lotes FEFO y ledger | saldo suficiente; lote no consumido dos veces |
+| Vencimiento Club | lote y ventana | cada lote expira una vez |
+| Promesa pago | cliente y promesa activa | una activa; cumplimiento con pagos reales aplicados |
+| Entrega→venta | entrega | UNIQUE entrega; conversión idempotente |
+| Producción | orden, stock componentes y producto final | consumo/salida atómicos misma sucursal |
+| Sync offline | tenant+dispositivo+idempotency key+recurso | respuesta repetible; no última escritura gana |
+| Exportación | ejecución, archivo y permiso vigente | descarga reautorizada; artefacto privado |
+| Alertas/escalamiento | alerta+etapa+ordinal+canal | ejecución única; destinatarios snapshot |
+
+### 5.1 Orden de locks
+
+Definir orden global estable para evitar deadlocks. Propuesta: (1) comercio/contrato si afecta habilitación; (2) documentos raíz ordenados por UUID; (3) sucursal/caja; (4) producto/saldo ordenado por UUID; (5) ledgers/lotes; (6) aplicaciones/detalles. Si una operación afecta varias filas del mismo tipo, bloquearlas en orden determinista. Implementación debe documentar excepciones y reintentos ante deadlock/serialization failure.
+
+### 5.2 Idempotencia
+
+Cada comando reintentable tiene clave idempotente validada por tenant/dispositivo/operación. La entidad que recibe la clave conserva ámbito, tipo/versión de comando, actor/dispositivo, hash del payload canónico, estado, resultado y timestamps. Repetición con mismo ámbito+clave+payload devuelve resultado previo; misma clave con payload distinto produce conflicto explícito. No se crea segundo movimiento, pago, aplicación, despacho, canje, crédito, notificación ni exportación. Retención de claves ≥ ventana máxima de reintentos offline; los hechos financieros conservan además unicidad permanente.
+
+### 5.3 Append-only y reversión
+
+No se permite UPDATE/DELETE ordinario en inventory_movements, product_cost_events, ledgers de crédito/puntos, cash_movements, fund_movements, aplicaciones contabilizadas, eventos de titularidad, eventos de promesas, auditoría ni eventos históricos. Cambios de estado operativos generan evento. Reversión agrega movimiento compensatorio vinculado al original; nunca altera el original.
+
+## 6. Proyecciones y reconciliación
+
+Son proyecciones, no fuentes históricas autónomas:
+- inventory_balances se reconstruye desde inventory_movements más reservas/eventos válidos.
+- product_branch_cost_state se reconstruye desde política y product_cost_events, incluidas regularizaciones.
+- Saldos de cuentas corrientes se reconstruyen desde obligaciones, pagos, aplicaciones y ledgers de crédito.
+- Saldos de caja/fondos se reconstruyen desde sus ledgers y transferencias.
+- Saldo Club se reconstruye desde loyalty_point_ledger, lotes y consumos.
+- Estados de promesas/alertas/transferencias se derivan de eventos y transiciones válidas.
+- Informes/exportaciones conservan corte y parámetros; no son fuente financiera.
+- Suscripción se determina desde plano de control SaaS; proyección tenant no es autoritativa.
+
+Cada proyección define clave natural, fuente, algoritmo/versionado, cursor, reconstrucción total, reconciliación incremental, tolerancia y alerta ante diferencias. Reparar proyección no reescribe ledgers ni documentos históricos.
+
+## 7. Retención, borrado y restauración
+
+1. No usar ON DELETE CASCADE desde comercios, sucursales, clientes, productos, documentos o suscripciones hacia hechos históricos.
+2. Comercios/sucursales/clientes/proveedores/productos se desactivan o dan de baja lógicamente.
+3. Documentos, pagos, aplicaciones, ledgers, auditoría y snapshots confirmados se conservan; correcciones por compensación.
+4. Archivos privados tenant-scoped; objeto solo se elimina tras comprobar ausencia de referencias y vencimiento de retención.
+5. Restauración tenant-level preserva FK, secuencias, idempotencia y referencias al plano de control; no reactiva permisos/suscripciones revocados.
+6. Auditoría mantiene retención indefinida funcional, pendiente de compatibilización jurídica. Archivos, payloads técnicos y staging tienen retenciones separadas.
+7. Retención SaaS de 90 días no autoriza borrar documentos/auditoría con obligación legal o contractual.
+
+## 8. Riesgos priorizados
+
+| Riesgo | Nivel | Control |
+|---|---|---|
+| FK solo UUID permiten cruces tenant | Crítico | FK compuestas y pruebas cruzadas |
+| FK sucursal no valida tenant | Crítico | claves candidatas y FK compuestas |
+| Aplicaciones sobrepasan pagos/créditos/deudas | Crítico | locks, unicidad, cálculo transaccional y concurrencia |
+| Doble efecto caja/fondos | Crítico | fuente tipada única y conciliación |
+| Recepciones/devoluciones/transferencias duplican stock | Crítico | acumulados bloqueados e idempotencia |
+| Canje consume lotes dos veces | Alto | locks FEFO, ledger único y replay |
+| Referencias polimórficas inválidas | Alto | FK tipadas/tabla puente |
+| Estados históricos mutables | Alto | append-only y compensaciones |
+| Proyección diverge del ledger | Alto | reconciliación y reconstrucción |
+| RLS no refleja alcance | Crítico | pruebas separadas de integridad y autorización |
+| Jobs/notificaciones duplicados | Alto | idempotencia por evento/destinatario/canal |
+| Restauración reactiva permisos revocados | Crítico | reconciliación con plano de control |
+
+## 9. Casos de aceptación relacional mínimos
+
+Antes de aprobar DDL deben existir pruebas automatizadas para:
+
+1. Rechazar venta con producto/cliente de otro comercio.
+2. Rechazar movimiento con sucursal de otro comercio.
+3. Rechazar transferencia con origen/destino ajeno o iguales.
+4. Rechazar aplicación que cruza cliente, comercio, moneda funcional o titular de crédito.
+5. Rechazar sobreaplicación concurrente del mismo pago, crédito u obligación.
+6. Rechazar suma de componentes inferior/superior al total.
+7. Rechazar recepción, devolución o despacho duplicado o acumulado superior al origen.
+8. Rechazar dos sesiones abiertas concurrentes para una caja.
+9. Rechazar doble consumo de lote Club y doble expiración.
+10. Rechazar dos titularidades vigentes y transferencia con titular saliente obsoleto.
+11. Rechazar destinatario de alerta con más de un tipo o destino ajeno.
+12. Rechazar descarga por usuario sin permiso vigente o con sucursal revocada.
+13. Repetir comando offline y obtener mismo resultado sin duplicar hechos.
+14. Reutilizar clave idempotente con payload distinto y obtener conflicto.
+15. Verificar que rol runtime no pueda UPDATE/DELETE de ledgers ni omitir RLS.
+16. Restaurar tenant de prueba sin modificar datos, suscripciones o permisos de otro comercio.
+
+## 10. Pendientes estructurales antes del DDL
+
+- Inventario columna por columna de FK, con columna hija, clave candidata padre, tipo y nulabilidad.
+- PK/UNIQUE completas para entidades cuyo diccionario solo declara id sin clave candidata tenant-safe.
+- Referencias tipadas definitivas para alertas, auditoría, caja/fondos, archivos y fuentes de ledgers.
+- Claves compuestas para operaciones entre sucursales: transferencias, pagos/aplicaciones, devoluciones recibidas en otra sucursal, fondos y liquidaciones.
+- Clave exacta de cliente compatible en receivable_applications, customer_credit_ledger, promesas y devoluciones.
+- Claves exactas de proveedor/obligación/crédito en payable_applications y supplier_credit_ledger.
+- Moneda funcional y escala monetaria en documentos/componentes.
+- Fórmulas/constraints diferibles para componentes, descuentos por mayores restos, impuestos y prorrateos.
+- Secuencia monotónica por producto/sucursal y por ledger.
+- Contrato físico de sync_operations: payload versionado, respuesta, estado terminal, secuencia y conflicto.
+- Retención de claves idempotentes, payloads offline y archivos.
+- Algoritmos/claves de reconciliación de proyecciones.
+- Índices según consultas reales y EXPLAIN.
+- Predicados RLS SQL por operación y rol runtime, separados de FK/constraints.
+- Pruebas de concurrencia, aislamiento, deadlocks, reintentos y recuperación.
+
+No se crea una tabla o columna nueva solo para resolver un vacío sin revisar diccionario y matriz maestra. Si se requiere tabla puente tipada, registrarla en matriz de entidades, inventario RLS y diccionario antes del DDL.
+
+## 11. Cobertura documental
+
+La cobertura se basa en las 193 entidades de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
+
+- Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
+- Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.
+- Inventario: inventory_balances, inventory_movements, inventory_adjustments/items, stock_counts/items, stock_reservations/items/events, stock_transfers/items, stock_transfer_dispatches/items, stock_transfer_receipts/items, stock_transfer_discrepancies, stock_transfer_charges y allocations.
+- Compras/ventas/cuentas: suppliers, purchases/items, purchase_receipts/items, discrepancies/events, purchase_item_closures, purchase_returns/items, clients, sales/items, sale_returns/items, sale_item_tax_snapshots, sale_discount_allocations, sale_return_receipts, business_credit_policies, client_credit_settings, credit_policy_events, credit_authorizations, payment_promises/receivables/events, account_statement_exports, receivables, receivable_payments, payment_components, receivable_applications, customer_credit_ledger, payables, supplier_payments/components, payable_applications, supplier_credit_ledger, expenses, expense_payments, expense_allocations y acquisition_cost_allocations.
+- Caja/fondos: cash_registers, cash_sessions/events/closures, cash_movements, cash_counts/items, cash_count_adjustments, internal_cash_transfers/events, payment_methods, branch_payment_methods, fund_accounts/movements, fund_transfers, cash_fund_transfers, settlements/items/adjustments y expense_payment_components.
+- Club: loyalty_programs/events, loyalty_memberships/events, loyalty_point_lots, loyalty_point_ledger, loyalty_lot_consumptions, loyalty_rewards, loyalty_redemptions/events y loyalty_point_expiration_runs.
+- Catálogo público/producción: catalog_settings, catalog_products/media, web_orders/items/events, order_partial_proposals, order_deliveries/items, delivery_sales, order_shipping_charges/allocations, recipes/items, production_orders/consumptions/outputs, combos y combo_items.
+- Plataforma/operación: subscription_plans, subscriptions, subscription_periods, subscription_invoices, subscription_payments, subscription_payment_applications, subscription_events, subscription_notices, subscription_access_grants, subscription_retention_jobs/events, subscription_adjustments, subscription_backup_jobs, import_runs/rows, stored_files, report_runs/exports, notifications, notification_preferences/groups/group_memberships/deliveries, business_device_registrations, device_sync_cursors, sync_operations/conflicts, audit_events, security_alerts/events/policies/policy_versions/escalation_stages/recipient_assignments/escalation_runs/escalation_recipients/configuration_incidents/preventions/prevention_events.
+
+**Fuentes contrastadas:** AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md, MATRIZ_ENTIDADES_POSTGRESQL.md, INVENTARIO_FISICO_Y_PERFILES_RLS.md, MODELO_DE_DATOS.md, MATRIZ_ROLES_PERMISOS.md, MATRIZ_POLITICAS_RLS.md, REGLAS_OPERATIVAS.md, ARQUITECTURA.md, SEGURIDAD_AUTENTICACION_SESIONES_RLS.md y los diccionarios físicos de identidad/gobierno, catálogo/costos, inventario, compras, ventas/cobros, cajas/fondos, Club, informes, auditoría/alertas y suscripciones SaaS.
+
+## 12. Dictamen
+
+La documentación permite establecer patrones de integridad tenant-safe y reglas críticas por dominio, pero aún no contiene todas las columnas FK ni claves candidatas necesarias para traducir cada relación a SQL sin decisiones adicionales. La etapa queda **avanzada documentalmente, no cerrada para DDL**.
+
+El siguiente paso es una revisión columna por columna de los diccionarios físicos, empezando por ventas/cobros/créditos, compras/pagos, cajas/fondos, inventario/transferencias y Club; completar claves candidatas y referencias tipadas; sincronizar matriz e inventario RLS; y luego preparar constraints/migraciones. Solo después corresponde escribir y probar SQL en una base de pruebas.
+
+No se creó DDL, backend, API, aplicación web/Android ni base de datos. No se modificó Natural Claus.

@@ -129,3 +129,10 @@ La conciliación evita duplicar columnas existentes, distingue sensibilidad de d
 - [Conciliación física del catálogo de permisos y rol reservado](docs/CONCILIACION_FISICA_CATALOGO_PERMISOS.md)
 
 La conciliación evita duplicar columnas existentes, distingue sensibilidad de datos y clasificación especial, separa estructuralmente permisos de plataforma de los roles tenant y define la protección documental de `titular_operativo`. La política de segregación versionada, los permisos parametrizados de informes y el DDL/RLS ejecutable siguen pendientes.
+
+
+### Políticas de segregación de funciones
+
+- [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
+
+Define catálogo de controles, versiones inmutables por comercio, reglas por permiso/operación, umbrales, aprobación independiente, auditoría y prohibición de debilitar el mínimo de plataforma. Es una especificación, no una implementación. Los umbrales iniciales, la persistencia de aprobaciones por dominio y el caso de comercios unipersonales siguen pendientes.

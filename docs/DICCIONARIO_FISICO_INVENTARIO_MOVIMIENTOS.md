@@ -125,6 +125,23 @@ El catálogo de códigos se mantiene en backend con versión y validación por d
 
 No se genera movimiento por presupuesto, pedido pendiente, compra no recibida, venta no confirmada, reserva, consulta, conteo aún no conciliado ni mercadería meramente despachada hacia otra sucursal como si ya hubiera sido recibida.
 
+### 4.2 Mapeo de fuente tipada y exclusividad
+
+| movement_type | FK fuente obligatoria | Signo esperado |
+|---|---|---|
+| `purchase_receipt` | `purchase_receipt_item_id` | positivo |
+| `sale_issue` | `sale_item_id` | negativo |
+| `customer_return_receipt` | `sale_return_receipt_id` | positivo |
+| `supplier_return_dispatch` | `purchase_return_item_id` | negativo |
+| `adjustment` | `inventory_adjustment_item_id` | positivo o negativo |
+| `transfer_out` | `stock_transfer_dispatch_item_id` | negativo |
+| `transfer_in` | `stock_transfer_receipt_item_id` | positivo |
+| `production_consumption` | `production_consumption_id` | negativo |
+| `production_output` | `production_output_id` | positivo |
+| `reversal` | `reversal_of_movement_id` | compensatorio |
+
+CHECK exige exactamente la FK correspondiente al tipo. Un movimiento manual futuro requiere entidad fuente tipada o un tipo explícito sin fuente con autorización/motivo; nunca se usa un UUID genérico. UNIQUE parcial por cada FK fuente impide doble efecto. La sucursal y el producto del movimiento deben coincidir con el detalle fuente mediante FK compuesta o constraint trigger diferible.
+
 ## 5. Ajustes de inventario
 
 El ajuste es una operación de dominio con borrador editable y confirmación autorizada. No se permite editar directamente `inventory_balances`.

@@ -111,3 +111,12 @@ Consultar:
 
 
 **Fórmula comercial del Club cerrada documentalmente:** puntos sobre la base neta elegible de la venta confirmada, una sola vez; los cobros parciales y aplicaciones de crédito no duplican acumulación; devoluciones revierten puntos proporcionalmente con snapshots y redondeo acumulado. Ver §21 de [Diccionario físico del Club](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md) y §30 de [Diccionario de ventas](docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).
+
+
+### Gobierno técnico de permisos
+
+- [Catálogo atómico de permisos](docs/CATALOGO_ATOMICO_PERMISOS.md)
+- [Matriz técnica de clasificación de permisos](docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md)
+- [Conciliación física del catálogo de permisos y rol reservado](docs/CONCILIACION_FISICA_CATALOGO_PERMISOS.md)
+
+La conciliación evita duplicar columnas existentes, distingue sensibilidad de datos y clasificación especial, separa estructuralmente permisos de plataforma de los roles tenant y define la protección documental de `titular_operativo`. La política de segregación versionada, los permisos parametrizados de informes y el DDL/RLS ejecutable siguen pendientes.

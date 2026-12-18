@@ -188,3 +188,13 @@ La cardinalidad de eventos de venta se separa por tipo: `sale_issue` y `negative
 
 Esta actualización cierra las brechas de fuentes enumeradas en el registro anterior, no el manifiesto físico total de las siete tablas. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
 
+
+## Actualización: matrices exhaustivas de fuentes y CHECK/XOR — 18/12/2026
+
+Los diccionarios maestros incorporan matrices completas para los once tipos de `inventory_movements` y los trece tipos de `product_cost_events`. Para cada tipo se declara su fuente obligatoria y el resto de las columnas fuente NULL; se detallan las dos excepciones controladas: `sale_reversal` en inventario y `reversal` de costo por cancelación integral de venta. `inventory_movement_id) queda fuera del XOR de fuentes y se regula como correlación física.
+
+Se documenta que la regularización de stock negativo no genera un segundo movimiento físico y que el evento provisional representa solo la fracción de la venta no cubierta por stock. Se separan los pendientes cuantitativos: fórmula de `value_delta`, valuación de devolución inventariable, redondeo, ajustes puramente valuatorios y límites de compensaciones parciales.
+
+Referencias: [Diccionario físico de inventario](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md) §21; [Diccionario físico de costos](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md) §23; [Registro de fuentes tipadas](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md) §11.
+
+Esto cierra la tabla de verdad documental de fuentes y exclusividad; no cierra todavía todas las expresiones SQL ejecutables, defaults, acciones referenciales restantes, índices físicos efectivos, RLS/ACL ni pruebas PostgreSQL. M06 permanece bloqueado.

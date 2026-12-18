@@ -261,9 +261,9 @@ cash_movements y fund_movements son libros distintos. Cada efecto económico tie
 
 **Transaccionales:** apertura exclusiva online; índice único parcial para sesión abierta/no finalizada; cierre offline pendiente bloquea otra apertura; arqueo no cambia saldo; ajuste aprobado crea movimiento único; sumas exactas; transferencias no crean ni destruyen saldo; liquidación no equivale a acreditación bancaria.
 
-### 3.7 Inventario y transferencias
+### 3.7 Costos, capas y regularizaciones
 
-**Cierre relacional de cuarta pasada:** consultar `REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md`. Se reemplaza la referencia polimórfica del ledger de inventario por FK tipadas a cada detalle fuente; se eliminan FK inversas a movimientos y se precisan las relaciones de transferencia, tránsito, ajustes y conteos. La tipificación de `product_cost_events` y las fuentes de regularización por recepción de compra/transferencia se documentan en `REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; restan aprobación de constraints agregadas y pruebas.
+**Cierre relacional complementario:** consultar `REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md` y `REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`. El ledger de inventario y los eventos de costo usan FK tipadas a detalles fuente; se eliminan FK inversas redundantes. Las capas de stock negativo y regularizaciones se vinculan por comercio/sucursal/producto y fuentes de recepción tipadas; restan aprobación de constraints agregadas y pruebas.
 
 ### 3.8 Club de beneficios
 
@@ -285,7 +285,7 @@ cash_movements y fund_movements son libros distintos. Cada efecto económico tie
 
 El socio apunta a cliente del mismo comercio. El ledger es fuente autoritativa; lotes/consumos explican disponibilidad y FEFO. Reversión puede producir saldo negativo; acreditaciones futuras compensan primero esa deuda. Puntos no son crédito monetario. Canjes offline fuera de v1.
 
-### 3.8 Pedidos, catálogo, entregas, producción y combos
+### 3.9 Pedidos, catálogo, entregas, producción y combos
 
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
@@ -311,7 +311,7 @@ El socio apunta a cliente del mismo comercio. El ledger es fuente autoritativa; 
 
 Pedido web/WhatsApp no es venta automática. Entrega parcial puede originar su venta; UNIQUE en delivery_sales evita duplicar conversión. Reservas se vinculan a pedido/sucursal cuando se confirman; expirar libera reserva, no cancela pedido. Producción consume y genera stock atómicamente en una sucursal. Recetas, combos y snapshots conservan versiones.
 
-### 3.9 SaaS, archivos, informes, notificaciones, auditoría y sincronización
+### 3.10 SaaS, archivos, informes, notificaciones, auditoría y sincronización
 
 **Plano de control G/H/G/X:**
 - subscription_plans es catálogo global único; no duplicar plans.
@@ -367,7 +367,7 @@ Pedido web/WhatsApp no es venta automática. Entrega parcial puede originar su v
 
 PK no se actualizan. business_id/branch_id de hechos confirmados son inmutables. No propagar ON UPDATE CASCADE en identificadores de negocio.
 
-## 4.1 Cierre relacional de ventas y cobros
+### 4.3 Cierre relacional de ventas y cobros
 
 La primera revisión de dominio queda documentada en `REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md`. Sus claves candidatas y FK compuestas complementan las reglas generales de esta matriz. Se debe conservar la distinción entre constraints declarativas (pertenencia tenant/cliente/sucursal) e invariantes agregadas (sumas, sobreaplicación, acumulados de devolución y doble efecto caja/fondos).
 

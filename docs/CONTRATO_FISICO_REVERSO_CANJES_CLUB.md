@@ -179,8 +179,8 @@ Los límites agregados requieren locks y constraint trigger diferible o procedim
 
 ## 11. Pendientes técnicos previos al DDL
 
-- Incorporar columnas exactas, tipos, nulabilidad, PK/FK compuestas y CHECK al diccionario y matriz relacional.
-- Incorporar la representación física ya fijada: asiento positivo de ledger solo para puntos restaurados; porción vencida en `loyalty_redemption_events` y fila `redemption_nonrestorable` sin ledger. Los checks y nombres de campos están especificados en el diccionario y matriz relacional; queda su implementación y prueba en PostgreSQL.
+- Implementar en DDL las columnas, tipos, nulabilidad, PK/FK compuestas y CHECK ya especificados en el diccionario y matriz relacional.
+- Implementar y probar que el asiento positivo de ledger cubra solo puntos restaurados y que la porción vencida quede en `loyalty_redemption_events`/`redemption_nonrestorable` sin ledger.
 - Cerrar estados de canje y eventos de entrega con el dominio de recompensas/inventario.
 - Cerrar predicados RLS y permisos atómicos.
 - Implementar constraint triggers/procedimientos y probar concurrencia, idempotencia y rollback en PostgreSQL.

@@ -493,3 +493,8 @@ La tabla global `permissions` conserva un único catálogo, pero distingue `cata
 ### 9.2 Políticas de segregación transaccional
 
 La especificación [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md) propone catálogo global de clases de control y raíz/versiones/reglas tenant para la política efectiva. Se trata de una familia distinta de `security_alert_policy_versions`. Las entidades propuestas aún no se incorporan al inventario físico aprobado: antes deben cerrarse los umbrales, aprobaciones por dominio y reglas para comercios unipersonales. La futura RLS será tenant-safe y las versiones publicadas serán inmutables. No hay tablas ni políticas SQL creadas.
+
+
+## 18. Cotejo de metadatos de aprobación y RLS
+
+La extensión de metadatos de aprobación no cambia la clasificación T/B/H/X ni concede acceso por sí misma. Los campos de política, regla, hash, aprobador, vencimiento y consumo permanecen protegidos por el mismo tenant/sucursal y permisos que el expediente de dominio. Las FK compuestas deben impedir referencias cruzadas entre comercios; las filas históricas y ledgers conservan su política append-only. La matriz de entidades que requieren estas extensiones y los índices/FK propuestos está en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

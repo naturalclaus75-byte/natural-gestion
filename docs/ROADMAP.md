@@ -625,3 +625,15 @@ Se cerró documentalmente el modelo objetivo de ejecución: función SECURITY DE
 Se incorporó `tests/postgresql/rls_integrity_harness/` para probar en una base descartable el patrón de roles NOLOGIN, RLS/FORCE RLS, políticas permisivas/restrictivas, lectura tenant-wide del validador, aislamiento por sucursal del runtime, denegación DML y rechazo diferido. La fixture es sintética, no está ejecutada y no constituye prueba de las tablas físicas.
 
 Se añadió además una demostración de que las GUC personalizadas pueden ser suplantadas por un rol con SQL arbitrario. El contexto GUC presupone conexión exclusiva de la API autenticada y ausencia de SQL arbitrario/inyección. Si se requiere resistencia a runtime comprometido, debe rediseñarse el mecanismo de contexto antes del DDL. M06 permanece bloqueado.
+
+
+### Plan de adaptación del harness a las siete tablas físicas — 18/12/2026
+
+- [x] Cotejar el contrato de seguridad, matriz RLS, algoritmo, diseño del trigger y especificación pre-SQL.
+- [x] Definir matriz de cobertura para las siete tablas, roles y privilegios del validador.
+- [x] Desglosar pruebas de aislamiento runtime, lectura tenant-wide interna, ACL, search_path, contexto inválido y rollback.
+- [ ] Construir fixture PostgreSQL descartable con las siete tablas y definiciones físicas completas.
+- [ ] Ejecutar pruebas de RLS/ACL/trigger en la versión PostgreSQL objetivo y conservar resultados verificables.
+- [ ] Ejecutar T01–T32, concurrencia de dos sesiones, EXPLAIN y revisión independiente.
+
+Detalle: [Plan de adaptación del harness a las siete tablas físicas](PLAN_ADAPTACION_HARNESS_FISICO_RLS_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). El nuevo documento es un plan de pruebas pre-DDL; no se ejecutó PostgreSQL, no se generó SQL productivo y M06 continúa bloqueado.

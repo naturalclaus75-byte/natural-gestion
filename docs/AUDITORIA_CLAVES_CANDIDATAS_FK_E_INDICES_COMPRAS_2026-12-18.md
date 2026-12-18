@@ -134,3 +134,9 @@ El prorrateo de un gasto interno admite múltiples asignaciones. No se declara U
 Esta auditoría no genera DDL ni cambia el estado de implementación. Las 18 entidades de compras/proveedores siguen con cobertura nominal 18/18; el inventario global sigue en 202 entidades. La cobertura nominal no implica que todas las FK estén físicamente construibles ni que existan índices, triggers, servicios o pruebas desplegados.
 
 No se modificó Natural Claus.
+
+## 7. Seguimiento documental — matriz de índices
+
+La clave candidata de `supplier_payments` `(business_id,branch_id,id)` y la de `purchase_return_items` `(business_id,return_id,id)` ya fueron incorporadas al diccionario físico y verificadas en `main`. Los hallazgos K-01 y K-02 quedan resueltos a nivel de especificación, pendientes de materialización y prueba en PostgreSQL.
+
+Se creó `MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`, que desglosa los índices mínimos por tabla hija y vínculo, diferencia índices FK de índices de consulta, identifica coberturas potenciales por prefijo y mantiene marcadas las tuplas que deben cotejarse contra las FK completas antes de DDL. Por lo tanto, la brecha de cobertura genérica se reduce, pero el manifiesto final exacto y EXPLAIN continúan pendientes.

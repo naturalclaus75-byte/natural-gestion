@@ -351,7 +351,7 @@ Detalle: `docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`. La especifica
 - [x] Revisar los campos de solicitante, aprobador, ejecutor, fechas, motivos e idempotencia ya definidos en ventas/créditos, compras/proveedores, caja/fondos, inventario, costos, Club, informes y notificaciones.
 - [x] Definir un contrato mínimo común de evidencia: versión de política, regla, hash canónico, vencimiento y consumo, con FK tenant-safe.
 - [x] Reutilizar expedientes existentes y evitar tabla universal polimórfica; separar aprobador de ejecutor/confirmador.
-- [x] Definir los anclajes tipados de cancelación integral de venta confirmada y reversión total/parcial de pago a proveedor; seis entidades documentadas, sin DDL.
+- [x] Definir los anclajes tipados de cancelación integral de venta confirmada y reversión total/parcial de pago a proveedor; siete entidades documentadas, sin DDL.
 - [x] Cotejar FK concretas de inventario, costos, cobros/créditos, pagos/aplicaciones de proveedor, caja/fondos y Club; incorporar dos detalles fuente tipados para renglones y reintegros.
 - [ ] Incorporar permisos específicos al catálogo/clasificación y cerrar evidencia autoritativa de entrega/retirada antes del DDL.
 - [ ] Cotejar nombres/claves definitivas de report_exports, notification_deliveries, restauraciones e import jobs; cerrar constraints/FK/índices/RLS y pruebas.
@@ -362,7 +362,7 @@ Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md` y `docs/CONTRATOS
 - [x] Definir cancelación integral de venta confirmada separada de devolución, con `sale_reversals` y `receivable_adjustments`.
 - [x] Definir reversión total/parcial de pago a proveedor, con `supplier_payment_reversals` y `supplier_payment_reversal_components`.
 - [x] Especificar compensación de inventario/costo, obligaciones, aplicaciones, créditos, caja/fondos y Club; aprobación, hash, consumo, idempotencia, índices y RLS.
-- [x] Conciliar matriz maestra e inventario físico: 199 entidades.
+- [x] Conciliar matriz maestra e inventario físico: 200 entidades.
 - [x] Cotejar FK exactas con los ledgers de inventario, costo, cobros/créditos, pagos/proveedor, caja/fondos y Club; incorporar detalles fuente para los movimientos por renglón y reintegros.
 - [ ] Incorporar permisos específicos al catálogo y clasificación; cerrar evidencia autoritativa de entrega/retirada de ventas.
 - [ ] Completar DDL, RLS ejecutable, servicios transaccionales y pruebas de concurrencia/rollback.
@@ -370,15 +370,18 @@ Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md` y `docs/CONTRATOS
 Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md). Especificación documental; no hay tablas ni funciones implementadas.
 
 
-### Cotejo de relaciones físicas de reversión — 18 de diciembre de 2026
+### Cotejo de relaciones físicas de reversión y cobros iniciales — 18 de diciembre de 2026
 - [x] Anclar movimiento de inventario y evento de costo al detalle `sale_reversal_items`, con FK al hecho original y al detalle compensatorio.
+- [x] Incorporar `sale_payment_components` para cobros iniciales de ventas mostrador sin cliente y nominativas, con fuentes tipadas a caja/fondos y aplicaciones cuando corresponda.
 - [x] Anclar aplicaciones compensatorias de clientes/proveedores mediante tipo de aplicación, referencia al asiento original y expediente de reversión.
 - [x] Anclar crédito de cliente/proveedor mediante FK fuente tipada y signo derivado del tipo de evento.
 - [x] Anclar reintegros de cliente y proveedor a caja/fondos mediante detalles de componente, sin FK inversa y con exclusividad entre ambos ledgers.
 - [x] Anclar reversión de puntos al asiento `sale_earn` original en el ledger del Club.
-- [x] Conciliar matriz de FK, matriz maestra e inventario RLS: 199 entidades, nombres idénticos.
+- [x] Conciliar matriz de FK, matriz maestra e inventario RLS: 200 entidades, nombres idénticos.
 - [ ] Incorporar permisos específicos al catálogo de 200 permisos y actualizar su clasificación técnica.
 - [ ] Definir evidencia autoritativa de entrega/retirada y sus relaciones con ventas antes de permitir cancelación física.
 - [ ] Generar DDL, RLS SQL, servicios transaccionales y pruebas PostgreSQL después de cerrar los bloqueantes.
 
 Detalle: `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13 y `docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md` §7. Avance documental, no implementación.
+
+- [ ] Completar pruebas de conciliación de pagos iniciales vs. aplicaciones y movimientos de caja/fondos, incluidas ventas sin cliente y reintegros parciales.

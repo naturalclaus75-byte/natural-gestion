@@ -496,3 +496,8 @@ Si la base no alcanza `minimum_eligible_base`, el resultado es cero. No hay redo
 
 
 **Alcance de implementación:** la fórmula está cerrada como especificación. No se ha creado SQL, DDL, backend ni pruebas ejecutables; esos trabajos permanecen en el roadmap.
+
+
+## 21. Cotejo de campos de aprobación
+
+`loyalty_point_ledger` conserva actor, motivo, fecha, idempotencia, correlación y fuentes tipadas, pero no un autorizador uniforme. Para acreditaciones y ajustes manuales que activen la regla, agregar `authorized_by_membership_id`, `authorized_at` y evidencia de versión/regla/hash/vencimiento/consumo. `loyalty_redemption_events.authorized_by_membership_id` ya existe y se reutiliza para reversión/cancelación aprobada, ampliándolo con la evidencia común. El canje ordinario no recibe aprobación doble universal. Ver [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

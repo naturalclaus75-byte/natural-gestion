@@ -121,6 +121,7 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `sales` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_payment_components` | B/H | B + H | Cobros iniciales de venta; fuente de entrada tipada a caja/fondos, incluso sin cliente. |
+| `sale_fulfillment_events` | H/B | H + B | Historial append-only de entrega/no entrega por renglón; evidencia privada y verificación server-side. |
 | `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_reversals` | B/H | B + H | Expediente integral de cancelación; solo antes de entrega/retirada acreditada; aprobación y ejecución por servicio; append-only al confirmar. |
 | `sale_reversal_items` | B/H | B + H | Detalle de todos los renglones originales; fuente de movimientos/eventos compensatorios para productos inventariables. |
@@ -470,7 +471,7 @@ Las escrituras del Club mantienen append-only y RLS por comercio/sucursal. `loya
 
 ## Club de Beneficios — perfil físico y permisos de escritura (cierre documental 18-12-2026)
 
-El inventario contiene 200 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
+El inventario contiene 201 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
 
 - `loyalty_programs`: T; SELECT con permiso de configuración/consulta Club; INSERT/UPDATE solo administración autorizada; DELETE físico denegado.
 - `loyalty_program_events`: H/T; SELECT con permiso de auditoría/configuración; INSERT solo por transición de programa validada; UPDATE/DELETE denegados.
@@ -514,9 +515,14 @@ El inventario incorpora siete entidades para cobros y reversos: `sale_payment_co
 
 ### RLS y perfiles de detalles fuente de reversión
 
-`sale_reversal_items` y `sale_reversal_refund_components` son B/H, con `business_id` y `branch_id` obligatorios, FK compuestas a la cabecera y a las fuentes originales tipadas; el cobro posterior puede provenir de otra sucursal y conserva `original_payment_branch_id` separado de la sucursal de ejecución. Lectura exige permiso de consulta de reversos y alcance de sucursal; INSERT solo por servicio de dominio con autorización vigente. Confirmados append-only, sin UPDATE/DELETE runtime. Los ledgers de inventario, costo, caja y fondos mantienen sus propias políticas; solo las funciones transaccionales pueden insertar los efectos y cada ledger referencia el detalle como fuente tipada. El total de entidades queda en 200. SQL RLS/grants y pruebas de rol continúan pendientes.
+`sale_reversal_items` y `sale_reversal_refund_components` son B/H, con `business_id` y `branch_id` obligatorios, FK compuestas a la cabecera y a las fuentes originales tipadas; el cobro posterior puede provenir de otra sucursal y conserva `original_payment_branch_id` separado de la sucursal de ejecución. Lectura exige permiso de consulta de reversos y alcance de sucursal; INSERT solo por servicio de dominio con autorización vigente. Confirmados append-only, sin UPDATE/DELETE runtime. Los ledgers de inventario, costo, caja y fondos mantienen sus propias políticas; solo las funciones transaccionales pueden insertar los efectos y cada ledger referencia el detalle como fuente tipada. El total de entidades queda en 201. SQL RLS/grants y pruebas de rol continúan pendientes.
 
 
 ### RLS de cobros iniciales de venta
 
 `sale_payment_components` es B/H, con `business_id`, `branch_id` y FK compuesta a `sales` de la misma sucursal. Lectura requiere permiso de ventas/cobros y alcance de sucursal; INSERT solo por servicio de dominio al confirmar venta, con medio habilitado y sesión/cuenta compatible. Confirmado append-only; UPDATE/DELETE runtime denegados. Caja/fondos referencian el componente como fuente y mantienen su propio RLS; no se admite doble efecto en ambos ledgers. El total global de entidades asciende a 200.
+
+
+### RLS de evidencia de cumplimiento de ventas
+
+`sale_fulfillment_events` es H/B, tenant/sucursal-scoped, con FK compuestas a venta y renglón del mismo documento, actor y testigo de membresías del mismo comercio, y evidencia privada mediante `stored_files`/challenge. Lectura exige permiso de ventas y alcance de sucursal; INSERT solo por servicio de dominio con evidencia verificada. Eventos confirmados append-only; UPDATE/DELETE runtime denegados. La evidencia documental no concede por sí sola autorización de cancelación: `sales.cancel` y `sales.cancel.approve` se evalúan por separado. Archivos solo se leen por servicio autorizado; no exponer rutas públicas.

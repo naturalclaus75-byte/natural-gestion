@@ -259,7 +259,8 @@ El contrato documental está cerrado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BE
 - [x] Mantener Propietario derivado de titularidad y usar el rol reservado de sistema `titular_operativo` para materializar su conjunto comercial.
 - [x] Definir excepciones por operación, online, de uso único y auditadas; no son grants permanentes.
 - [x] Elaborar la propuesta documental de distribución inicial de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta en `docs/MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`; falta validación de flags, aprobación formal y materialización mediante asignaciones explícitas.
-- [ ] Mapear códigos a `permissions` con flags de especial/delegable/ámbito y restricciones de segregación.
+- [x] Elaborar clasificación documental exhaustiva de 200 códigos concretos con `is_special`, `is_delegable`, ámbito y controles de segregación en `docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`.
+- [ ] Conciliar clasificación con diccionario físico, aprobar políticas de segregación y materializar flags/ámbitos en `permissions` y catálogo de plataforma separado.
 - [ ] Implementar servicios de delegación, evaluación efectiva, RLS/grants y pruebas anti-escalamiento.
 
 El cierre es documental y no agrega entidades ni implementa autorización.
@@ -275,3 +276,15 @@ El cierre es documental y no agrega entidades ni implementa autorización.
 - [ ] Implementar servicio de delegación/evaluación efectiva, RLS/grants y pruebas con rol runtime.
 
 El avance es documental. No hay DDL, backend, API ni permisos efectivos configurados.
+
+
+### Clasificación técnica del catálogo de permisos — 18 de diciembre de 2026
+
+- [x] Clasificar 200 códigos concretos: especialidad, delegabilidad, ámbito `tenant`/`branch`/`self`/`contextual`/`platform` y control de segregación.
+- [x] Separar permisos de plataforma y limitar recursos propios al sujeto autenticado.
+- [x] Definir controles acumulativos para informes, columnas sensibles, archivos, operaciones compensatorias y aprobaciones.
+- [ ] Conciliar la matriz con el diccionario físico de identidad/gobierno y cerrar representación de reportes parametrizados.
+- [ ] Aprobar políticas versionadas de segregación y umbrales por operación.
+- [ ] Materializar catálogo/flags, delegación y evaluación efectiva; completar RLS/grants y pruebas anti-escalamiento.
+
+La clasificación es documental. No se creó DDL, seed, función ni autorización ejecutable.

@@ -42,7 +42,7 @@ Los umbrales monetarios se guardan por moneda y nunca se comparan importes de mo
 | Operación/permisos | Disparador | Resultado |
 |---|---|---|
 | Confirmar venta ordinaria (`sales.confirm`) | Ninguno por defecto; aplicar crédito, precio, stock y demás políticas propias | Permiso + auditoría. La venta no requiere aprobación doble universal. |
-| Cancelar venta confirmada (`sales.cancel`) | `amount` sobre importe neto todavía no revertido; `risk_level` por estado de cobro/entrega o excepción | `sales.cancel` solicita/ejecuta; `sales.cancel.approve` autoriza cuando la regla exige segundo actor. Borrador sin efectos se cancela por flujo ordinario. |
+| Cancelar venta confirmada (`sales.cancel`) | `amount` neto aún no revertido; `sale_fulfillment_events` prueba no entrega completa por renglón, cero `handover_confirmed`; no existir puente `delivery_sales` | `sales.cancel` solicita/ejecuta; `sales.cancel.approve` autoriza cuando la regla exige segundo actor. Evidencia ausente/desconocida o entrega parcial bloquea; borrador sin efectos usa flujo ordinario. |
 | Confirmar devolución (`sales.returns.confirm`) | `amount` del crédito a reconocer y `quantity`/valor físico devuelto; riesgo por ausencia de recepción o estado excepcional | Aprobación condicional. Se mantienen topes acumulados, snapshots, recepción y reversión Club. |
 | Reversar devolución | Transición irreversible y monto/cantidad netos a revertir | Aprobación previa según umbral y segregación; motivo controlado y documento compensatorio. |
 | Anular/cancelar pedido web (`web_orders.cancel`) | Importe/anticipo comprometido, preparación, despacho, entrega o conversión a venta | Aprobación condicional cuando hay efectos o riesgo; pedido sin efectos puede cancelarse ordinariamente. |

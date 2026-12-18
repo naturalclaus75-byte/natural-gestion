@@ -391,6 +391,7 @@ Detalle: `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13 y `docs/
 
 ### Auditoría integral pre-DDL — 18 de diciembre de 2026
 - [x] Conciliar 201 entidades únicas entre matriz maestra e inventario RLS, sin diferencias.
+- [x] Normalizar la matriz maestra: quitar alias duplicado de `subscription_plans` y ubicar `functional_currency_code` como campo de `business_settings`.
 - [x] Conciliar 202 permisos únicos entre catálogo, matriz técnica y matriz de segregación.
 - [x] Corregir el destino de reversos de pagos a proveedor: reintegro en dinero, crédito para futuras compras o pago no liquidado.
 - [x] Corregir la regla de cantidades de eventos de entrega/no entrega para preservar historial append-only sin bloquear entregas posteriores.

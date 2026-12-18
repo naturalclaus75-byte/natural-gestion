@@ -105,7 +105,7 @@ Los nombres de columnas de origen son propuestas físicas y deberán integrarse 
 
 **Pendiente antes del DDL:**
 
-1. Diseñar el registro versionado de políticas de segregación, sus estados, vigencia, umbrales, aprobadores y referencias desde `permissions.segregation_policy`.
+1. [x] Especificar el registro versionado de políticas y mapear los 200 permisos a clases mínimas en `REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md` y `MATRIZ_SEGREGACION_POR_PERMISO.md`. Permanecen pendientes los umbrales, reglas por dominio y contrato de aprobaciones.
 2. Cerrar la representación de permisos parametrizados de informes mediante códigos concretos o relación cerrada permiso-recurso.
 3. Definir la matriz completa de CHECK, índices, triggers, grants y predicados RLS, incluyendo comportamiento de migraciones y concurrencia.
 4. Convertir estas decisiones en DDL y pruebas PostgreSQL solo después de cerrar las políticas RLS generales pendientes.
@@ -119,4 +119,7 @@ Se cierra la especificación en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](R
 
 Se distingue expresamente este mecanismo de `security_alert_policy_versions`, que gobierna escalamiento de alertas y no aprobación transaccional. Se reutiliza `audit_events` para trazabilidad, pero cada dominio debe conservar la autorización operativa vinculada a su transacción.
 
-La definición documental está cerrada; permanecen pendientes los valores iniciales por operación/moneda, el contrato de aprobaciones por dominio y la decisión de segundo autorizador para comercios unipersonales. No hay DDL ni motor desplegado.
+La definición documental y la asignación de clase mínima a los 200 permisos están cerradas como propuesta; permanecen pendientes los valores iniciales por operación/moneda, las reglas completas por dominio, el contrato de aprobaciones por dominio y la decisión de segundo autorizador para comercios unipersonales. No hay DDL ni motor desplegado.
+
+
+La asignación de clase mínima para cada código está documentada en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md).

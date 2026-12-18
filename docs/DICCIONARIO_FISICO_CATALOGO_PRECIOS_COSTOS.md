@@ -568,3 +568,17 @@ Cada renglón inventariable de `sale_reversal_items` produce como máximo un `pr
 ### 17.2 Claves candidatas para reversión de costo
 
 `product_cost_events` declara UNIQUE `(business_id,branch_id,product_id,id)` para que `sale_reversal_items.original_cost_event_id` y `reversal_of_event_id` validen el mismo comercio, sucursal y producto. `sale_reversal_items` conserva la clave `(business_id,branch_id,id,product_id)`. La FK del evento compensatorio a `sale_reversal_items` y la FK autorreferente al evento original se verifican conjuntamente; el evento original debe ser el `sale_issue` generado por el mismo `original_sale_item_id`. UNIQUE parcial por `(business_id,sale_reversal_item_id)` impide duplicar el efecto de costo.
+
+
+
+### 17.3 Integración de eventos de costo con recepciones y devoluciones — 18/12/2026
+
+La decisión completa se documenta en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md) y reemplaza la nota de §17 que dejaba abierta la elección de FK/trigger o redundancia.
+
+- product_cost_events mantiene FK fuente tipada al mismo detalle que originó el movimiento y FK compuesta (business_id,branch_id,product_id,inventory_movement_id) al movimiento físico. No se agrega FK inversa desde movimiento a evento.
+- Se agregan claves candidatas UNIQUE (business_id,id) a purchase_receipt_items y purchase_return_items para que ambas FK fuente sean tenant-safe y construibles.
+- Constraint trigger diferible compara sucursal de cabecera, producto, unidad base, cantidad y signo entre detalle, movimiento y evento; exige que el evento apunte al movimiento de esa misma fuente.
+- Para recepción, el evento usa cantidad positiva igual a la aceptada y el costo snapshot de recepción. Para devolución, usa cantidad negativa igual a la despachada y el snapshot de costo de origen; la política de valuación de devoluciones sigue pendiente de aprobación.
+- Un detalle físico que requiere costo no puede confirmar sin su movimiento y evento; no se admite evento sin movimiento ni duplicación por fuente. Todo se confirma junto con las proyecciones.
+
+La definición es documental; no hay FK/triggers desplegados. La validación de las tuplas y pruebas PostgreSQL sigue bloqueando M06.

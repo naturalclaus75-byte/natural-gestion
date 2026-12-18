@@ -37,14 +37,14 @@
 
 Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dominio; no reemplazan la PK `id`:
 
-- `sales`: `(business_id,branch_id,id)` y `(business_id,branch_id,client_id,id)`.
+- `sales`: `(business_id,branch_id,id)`, `(business_id,branch_id,client_id,id)` y `(business_id,client_id,id)` para referencias de crédito/Club que deben validar titular sin depender de la sucursal.
 - `sale_items`: `(business_id,branch_id,sale_id,id)` y `(business_id,sale_id,id)` para referenciar el renglón original aunque la devolución se gestione en otra sucursal.
 - `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.
 - `receivable_applications`: `(business_id,client_id,id)`.
 - `customer_credit_ledger`: `(business_id,client_id,id)`.
-- `sale_returns`: `(business_id,branch_id,id)` y `(business_id,id,original_sale_id)`.
+- `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
 - `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.
 - `payment_promises`: `(business_id,client_id,id)`.
 - `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
@@ -53,7 +53,7 @@ FK de compatibilidad obligatorias:
 - Obligación → venta: `(business_id,branch_id,client_id,sale_id)` referencia `sales(business_id,branch_id,client_id,id)`.
 - Componente → cobro: `(business_id,branch_id,payment_id)` referencia `receivable_payments(business_id,branch_id,id)`.
 - Aplicación → cobro y obligación: cada FK incluye `business_id`, la sucursal correspondiente y `client_id`; ambas deben resolver al mismo cliente.
-- Ledger de crédito → cliente, cobro, devolución, venta, obligación y asientos fuente: las FK incluyen `business_id,client_id`.
+- Ledger de crédito → cliente, cobro, devolución, venta, obligación y asientos fuente: las FK incluyen `business_id,client_id`; ventas y devoluciones exponen claves candidatas `(business_id,client_id,id)` para estas referencias nominativas.
 - Promesa → cliente y asociación promesa/obligación: las FK incluyen `business_id,client_id`.
 - Detalle de devolución → cabecera, venta original y renglón original: las FK compuestas aseguran que el renglón pertenece a la venta de la cabecera.
 - Snapshot de impuestos/descuentos → renglón de la misma venta y sucursal.

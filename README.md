@@ -192,3 +192,8 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Manifiesto físico de FK e índices — recepciones, devoluciones e inventario
 
 - [Manifiesto FK/índices de la cadena de recepciones, devoluciones, inventario y costos](docs/MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): enumera cinco FK exactas, claves candidatas padre, índices UNIQUE parciales hijos y reglas de validación diferible. Es documentación pre-DDL; no hay migraciones ni triggers implementados y M06 sigue bloqueado.
+
+
+### Diseño del constraint trigger diferible — 18/12/2026
+
+- [Diseño del constraint trigger diferible para recepciones, devoluciones, inventario y costos](docs/DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): define cobertura INSERT/UPDATE/DELETE, validación al COMMIT, política de inmutabilidad, serialización mediante locks previos, límites de PostgreSQL, compensaciones y 25 pruebas transaccionales/concurrentes. Es diseño pre-DDL: no hay funciones, triggers ni locks implementados; M06 continúa bloqueado.

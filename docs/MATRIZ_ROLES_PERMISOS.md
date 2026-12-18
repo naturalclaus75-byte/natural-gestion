@@ -76,7 +76,7 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Administrar cuentas de fondos y transferir fondos; el alcance comercio requiere permiso consolidado.
 - Acreditar puntos manualmente requiere permiso especial independiente, motivo obligatorio, sucursal de origen y auditoría; no habilita editar el saldo.
 - Confirmar canjes requiere permiso de operación Club en la sucursal activa; los canjes son online-only en v1.
-- Revertir un canje o ajustar puntos requiere permiso específico, motivo y referencia al asiento original; no habilita alterar el ledger.
+- Revertir un canje requiere permiso atómico específico, distinto de operar/canjear, motivo y referencia al canje, débito y consumos originales; no habilita alterar el ledger. La restauración solo se aplica al mismo lote original vigente. Reversión de beneficio físico exige recepción/aceptación; beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. Los predicados y grants siguen pendientes.
 - Administrar reglas del programa y recompensas es un permiso de comercio, separado de operar canjes en sucursal.
 - Consultar historial consolidado de socios y movimientos requiere permiso Club consolidado; el acceso a saldo no concede automáticamente acceso al historial de otras sucursales.
 - Confirmar depósitos/retiros entre caja y cuenta, y conciliar liquidaciones de operadores.

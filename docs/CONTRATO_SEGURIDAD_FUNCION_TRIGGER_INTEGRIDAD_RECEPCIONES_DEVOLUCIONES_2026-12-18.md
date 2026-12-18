@@ -114,3 +114,17 @@ Hasta entonces, la decisión es una arquitectura propuesta, no un control implem
 - PostgreSQL, CREATE FUNCTION y seguridad de SECURITY DEFINER: https://www.postgresql.org/docs/current/sql-createfunction.html
 - PostgreSQL, Trigger Behavior y rol de ejecución: https://www.postgresql.org/docs/current/trigger-definition.html
 - PostgreSQL, CREATE TRIGGER y diferibilidad: https://www.postgresql.org/docs/current/sql-createtrigger.html
+
+## 10. Límite de confianza del contexto GUC y harness de pruebas
+
+El uso de `SET LOCAL` resuelve el aislamiento temporal del contexto en conexiones reutilizadas, pero **no convierte una GUC personalizada en una credencial ni en una frontera de seguridad frente a SQL arbitrario**. Un rol PostgreSQL que puede ejecutar sentencias puede cambiar `app.business_id` (o el nombre de GUC que se adopte) y hacer que una política basada en esa variable evalúe otro tenant.
+
+El modelo de contexto descrito aquí es válido únicamente bajo el supuesto explícito de que:
+- web/Android no reciben credenciales PostgreSQL ni conexión SQL directa;
+- solo la API autenticada abre conexiones runtime y establece el contexto después de resolver membresía, tenant, permisos y sucursal desde fuentes autoritativas;
+- no hay endpoint SQL arbitrario ni inyección SQL;
+- las credenciales runtime están protegidas, rotadas y auditadas.
+
+Esto protege contra omisiones de filtros en consultas normales, pero no contra un runtime comprometido o con capacidad de emitir SQL arbitrario. Si el modelo de amenaza exige resistir ese escenario, no se aprobará la política basada solo en GUC: deberá diseñarse un contexto autenticado criptográficamente o un esquema de roles/credenciales por tenant y probarse antes del DDL.
+
+Se incorpora un harness sintético en `tests/postgresql/rls_integrity_harness/`. Incluye una demostración deliberada de suplantación de GUC; el resultado de esa demostración es un límite conocido, no una prueba aprobada. Los scripts todavía no fueron ejecutados. La fixture no sustituye pruebas con las siete tablas físicas ni habilita M06.

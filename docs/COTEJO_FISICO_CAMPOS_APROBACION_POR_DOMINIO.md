@@ -116,7 +116,7 @@ Reglas de integridad:
 
 ## 5. Pendientes bloqueantes antes del DDL
 
-1. El anclaje tipado de cancelación/reversión de venta confirmada y reversión de pago a proveedor queda definido en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`; las seis entidades y sus FK con ledgers quedan conciliadas en diccionarios, matriz relacional e inventario. Los campos de aprobación residen en las cabeceras de reversión; los detalles heredan autorización del expediente.
+1. El anclaje tipado de cancelación/reversión de venta confirmada y reversión de pago a proveedor queda definido en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`; las seis entidades de reversión, más `sale_payment_components` para cobros iniciales, y sus FK con ledgers quedan conciliadas en diccionarios, matriz relacional e inventario. Los campos de aprobación residen en las cabeceras de reversión; los detalles heredan autorización del expediente.
 2. Cotejar los nombres exactos y claves candidatas de `report_exports`, `notification_deliveries`, expedientes de restauración e import jobs en sus diccionarios antes de fijar las columnas físicas.
 3. Confirmar si el motor de aprobación permite un solo aprobador en v1 para todas las reglas actuales; ningún permiso actual exige dos aprobadores humanos universales.
 4. Aprobar umbrales/monedas/unidades/ventanas anti-fraccionamiento. Una regla condicional incompleta no se publica.
@@ -138,4 +138,4 @@ Pendiente antes de DDL: cotejo de las FK concretas de ledgers afectados, incorpo
 
 La aprobación se conserva en las cabeceras `sale_reversals` y `supplier_payment_reversals`; `sale_reversal_items`, `sale_reversal_refund_components` y `supplier_payment_reversal_components` no duplican aprobador ni evidencia: son detalles fuente subordinados al expediente aprobado. La ejecución valida que el hash de cabecera y detalles siga coincidiendo con el payload aprobado, y consume la autorización en la misma transacción que los asientos.
 
-Las FK concretas a inventario, costos, aplicaciones, créditos, caja/fondos y Club quedan en `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13. El total vigente de matriz maestra e inventario RLS es 199 entidades. Siguen pendientes los permisos específicos, evidencia autoritativa de entrega/retirada y DDL/RLS SQL/pruebas; este cierre no implementa funcionalidad.
+Las FK concretas a inventario, costos, aplicaciones, créditos, caja/fondos y Club quedan en `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` §13. El total vigente de matriz maestra e inventario RLS es 200 entidades. Siguen pendientes los permisos específicos, evidencia autoritativa de entrega/retirada y DDL/RLS SQL/pruebas; este cierre no implementa funcionalidad.

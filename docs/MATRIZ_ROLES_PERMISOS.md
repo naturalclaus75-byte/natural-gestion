@@ -198,3 +198,17 @@ La suspensión por impago tras siete días corridos de gracia y la cancelación 
 ## 11. Cierre relacional del gobierno de permisos
 
 La aplicación física de roles, permisos, asignaciones, alcance de sucursal, titularidad, invitaciones y sesiones se complementa con [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md). Se mantiene la regla de que Propietario deriva de titularidad y no es un rol asignable. Toda asignación/revocación de rol o permiso debe ser tenant-safe, impedir autoelevación, conservar evento append-only y ejecutarse en una transacción. Las membresías revocadas no recuperan roles ni alcances al reingresar.
+
+## 11. Permisos atómicos de auditoría, alertas y notificaciones
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) exige mantener separados estos permisos: consultar auditoría; consultar accesos sensibles; exportar auditoría; consultar alertas; revisar alertas; atender alertas críticas; administrar políticas/versiones/etapas; administrar asignaciones y grupos; consultar/resolver incidencias críticas de configuración; consultar alertas preventivas y administrar su configuración.
+
+Reglas de no equivalencia:
+- Consultar auditoría no habilita acceso al recurso comercial subyacente.
+- Consultar alertas no habilita revisar ni atender.
+- Revisar no equivale a atender; solo la atención explícita autorizada detiene escalamiento.
+- Atender alertas no habilita administrar políticas ni destinatarios.
+- Administrar grupos no concede permisos de negocio, sucursales ni acceso a datos.
+- Preferencias personales no habilitan consultar canales/direcciones de otros usuarios.
+
+Los permisos se deben asignar por alcance tenant/sucursal y probar con casos negativos. Los códigos definitivos y las autoridades de concesión siguen sujetos al cierre del catálogo atómico. Esta sección no implementa permisos.

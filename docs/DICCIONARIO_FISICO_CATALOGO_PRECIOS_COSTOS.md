@@ -678,7 +678,7 @@ Para todo evento con movimiento, la FK compuesta es `(business_id,branch_id,prod
 - `purchase_receipt`, `customer_return`, `transfer_in` y `production_output`: `quantity_delta > 0`.
 - `sale_issue`, `supplier_return`, `transfer_out` y `production_consumption`: `quantity_delta < 0`.
 - `adjustment`: cantidad positiva o negativa cuando tiene efecto físico; si es ajuste exclusivamente valuatorio, `quantity_delta = 0`.
-- `reversal`: signo opuesto y magnitud vinculada al evento original; compensaciones parciales se permiten y su suma no puede superar el efecto original.
+- `reversal`: `quantity_delta` es el opuesto de la cantidad del evento original (cero si el original es puramente valuatorio); compensaciones parciales se permiten y la suma de cantidades compensadas no puede superar el efecto original.
 - `negative_stock_provisional`: representa únicamente la porción de la salida que quedó descubierta por stock disponible; su cantidad es negativa y no puede exceder en magnitud la cantidad del `sale_issue` correlacionado. No se presupone que sea igual a toda la venta.
 - `negative_stock_regularization`: la cantidad aplicada es positiva en el detalle de regularización, pero el evento es valuatorio y no representa una nueva entrada/salida física. Su `quantity_delta` debe quedar en cero; el ajuste monetario se conserva en `value_delta`.
 - `policy_transition`: `quantity_delta = 0`; el cambio de método/estrategia no representa cantidad física.

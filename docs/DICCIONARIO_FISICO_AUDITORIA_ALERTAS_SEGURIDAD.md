@@ -310,3 +310,10 @@ No se presupone una integración de correo o WhatsApp activa ni un motor de aler
 La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) precisa los contratos previos al DDL. Se consideran obligatorios: separación excluyente H/T y G/H para `audit_events`; actor tipado y correspondencia usuario-membresía-servicio; secuencia e idempotencia; referencias concretas cuando se requiera integridad; historial de alertas append-only y actualización atómica de proyección; versiones inmutables; destinos tipados; grupos sin efecto de autorización; snapshots únicos de destinatarios; y reutilización del motor común de notificaciones/entregas.
 
 La revisión identifica 18 hallazgos AUD-01 a AUD-18 y 34 casos de aceptación. No agrega entidades. Quedan pendientes catálogo de principales de servicio, columnas/FK exactas, representación física de destinos tipados, deduplicación por episodio, algoritmo de integridad de auditoría, plazos/proveedores, retención legal, RLS SQL y pruebas de concurrencia/recuperación. No es DDL ni implementación.
+
+
+## 10. Separación respecto de políticas de segregación transaccional
+
+Las entidades `security_alert_policies` y `security_alert_policy_versions` de este documento gobiernan severidad, escalamiento, etapas y destinatarios de alertas. **No** gobiernan aprobación de ventas, pagos, ajustes, devoluciones ni otras operaciones comerciales.
+
+Las políticas de segregación transaccional tienen especificación independiente en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). Ambas familias reutilizan `audit_events` como libro append-only, pero mantienen versiones, reglas y ciclo de vida separados. Una alerta puede informar de una infracción o anomalía; no aprueba ni sustituye la autorización de la operación.

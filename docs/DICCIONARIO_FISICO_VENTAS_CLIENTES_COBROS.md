@@ -44,6 +44,7 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.
 - `sale_payment_components`: `(business_id,branch_id,id)`, `(business_id,branch_id,sale_id,id)` y `(business_id,branch_id,sale_id,component_sequence,id)`.
+- `sale_fulfillment_events`: `(business_id,branch_id,id)`, `(business_id,branch_id,sale_id,sale_item_id,id)` y `(business_id,branch_id,sale_id,sale_item_id,event_sequence,id)`.
 - `receivable_applications`: `(business_id,client_id,id)` y `(business_id,payment_branch_id,payment_id,sale_id,id)` para identificar la aplicación de un cobro posterior atribuible a la venta.
 - `customer_credit_ledger`: `(business_id,client_id,id)`.
 - `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
@@ -696,3 +697,21 @@ Claves y reglas: UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(b
 Para venta nominativa, `receivable_applications` registra la aplicación inicial con `application_source_type='sale_payment_component'`; el componente solo puede aplicarse a la obligación de su propia venta. Para venta sin cliente no se crea aplicación ni cuenta corriente nominativa. Los cobros posteriores siguen usando `receivable_payments` y `payment_components`.
 
 La cancelación usa `sale_reversal_refund_components` con `refund_source_type='sale_payment_component'` para el cobro inicial, o `refund_source_type='receivable_application'` para un cobro posterior aplicado a esa venta. El reintegro se limita al importe atribuible, confirmado y no reintegrado; si el movimiento de origen sigue `pending`, la cancelación queda bloqueada hasta confirmación o anulación externa. Caja/fondos apuntan al detalle de reintegro.
+
+
+## 34. Evidencia de entrega/retiro de ventas directas — `sale_fulfillment_events`
+
+**Ámbito:** H/B. Historial append-only de hechos de cumplimiento por renglón de una venta directa; no se utiliza para ventas originadas en pedidos web, que se validan por `order_deliveries` y `delivery_sales`.
+
+Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `sale_id UUID NOT NULL`, `sale_item_id UUID NOT NULL`, `event_sequence INTEGER NOT NULL`, `event_type TEXT NOT NULL` (`handover_confirmed`/`handover_not_completed`), `fulfillment_mode TEXT NOT NULL` (`counter`/`pickup`/`delivery`), `quantity_base NUMERIC(24,9) NOT NULL`, `evidence_method TEXT NOT NULL`, `evidence_file_id UUID NULL`, `evidence_sha256 CHAR(64) NULL`, `verification_challenge_id UUID NULL`, `external_reference TEXT NULL`, `recipient_name_snapshot TEXT NULL`, `confirmed_by_membership_id UUID NOT NULL`, `witness_membership_id UUID NULL`, `reason_code TEXT NULL`, `reason TEXT NULL`, `confirmed_at TIMESTAMPTZ NOT NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Claves: UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,sale_id,sale_item_id,event_sequence)`. FK compuestas a `sales`, `sale_items` del mismo documento/producto/sucursal, membresías y archivo/challenge. CHECK `quantity_base > 0`; la suma de cantidades por renglón no supera `sale_items.quantity_base`.
+
+Evidencia y reglas:
+- `handover_confirmed`: `recipient_otp` exige challenge verificado server-side; `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. No se almacena OTP crudo. La hora de venta, el usuario que cobró o un checkbox no prueban entrega.
+- `handover_not_completed`: `recipient_cancelled_before_handover` exige challenge verificado; `carrier_returned_undelivered` exige referencia/archivo del transportista; `two_staff_custody_confirmation` exige dos membresías distintas y evidencia de custodia. Todos requieren motivo controlado.
+- La cancelación integral exige que cada renglón tenga cantidad completa cubierta por `handover_not_completed` y que no exista ningún `handover_confirmed`. Sin evento o evidencia suficiente, el estado es desconocido y se bloquea la cancelación.
+- Cualquier cantidad entregada, incluso parcial, impide `sale_reversals`; corresponde el flujo de devolución. La cancelación parcial del remanente no forma parte de v1.
+- Los eventos confirmados son inmutables; un evento posterior agrega un hecho nuevo, nunca modifica el anterior. La aprobación de cancelación conserva en el hash la evaluación de todos los eventos de cumplimiento y su evidencia.
+
+Para pedidos web, `order_deliveries` debe conservar método/evidencia de confirmación y `delivery_sales` enlaza esa entrega con la venta. Toda venta con puente `delivery_sales` se considera entregada y no admite cancelación integral.

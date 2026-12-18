@@ -156,6 +156,10 @@ No se permite editar el saldo directamente ni acreditar sin motivo. La acreditac
 - No se permite canjear puntos por efectivo ni transferirlos a otro socio.
 - La recompensa se define a nivel comercio y puede entregarse en cualquier sucursal habilitada.
 
+## 9.1 Reversión de canjes
+
+La reversión de canjes se rige por [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CANJES_CLUB.md). Es append-only y solo restaura puntos de los consumos originales, en el mismo lote y hasta la cantidad no revertida. Si el lote original sigue vigente, conserva su vencimiento original; si venció, esa porción no vuelve al saldo disponible y no se crea lote sustituto. Acreditaciones posteriores no sustituyen lotes vencidos. La reversión exige cancelación efectiva de la entrega o recuperación física verificable; beneficios digitales emitidos/activados/consumidos son irreversibles por el flujo ordinario. La representación usa `loyalty_redemptions`, `loyalty_redemption_events`, `loyalty_point_ledger` y `loyalty_lot_consumptions`; no se agrega entidad. Las filas originales no se actualizan ni eliminan. La porción no restaurable se conserva trazable, pero no computa como puntos disponibles.
+
 ## 10. Devoluciones, anulaciones y saldo negativo
 
 Las devoluciones parciales/totales y anulaciones de ventas deben revertir los puntos asociados a los renglones y cantidades efectivamente devueltos/anulados, usando los snapshots de la acreditación original. La reversión se vincula a la devolución, venta, asiento de acreditación y lotes afectados.

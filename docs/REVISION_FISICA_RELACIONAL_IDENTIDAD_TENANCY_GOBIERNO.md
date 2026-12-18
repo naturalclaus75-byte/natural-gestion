@@ -240,3 +240,17 @@ Reglas obligatorias:
 La arquitectura de identidad y gobierno es coherente, pero requiere estas correcciones antes de considerarse físicamente cerrada. Los riesgos principales no son de nomenclatura: son asociaciones que podrían aceptar identidades no coincidentes, contradicciones de ciclo de vida, autorizaciones dependientes solo de API y ausencia de una estrategia durable para vincular identidades externas.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, autenticación, API ni código de aplicación. No se ejecutaron pruebas SQL. No se modificó Natural Claus.
+
+
+## 15. Cierre documental del catálogo y delegación de permisos — 18 de diciembre de 2026
+
+Se centralizó el catálogo de códigos en [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md). Se cierran estas reglas de gobierno:
+
+1. En v1 no existen grants permanentes directos a membresías; los permisos comerciales se derivan de roles vigentes y su proyección `role_permissions`.
+2. Se admiten roles personalizados por comercio, sin códigos de plataforma ni capacidades fuera de la autoridad de delegación del actor.
+3. Una membresía con varios roles recibe la unión de permisos; el alcance de sucursal de la membresía es una restricción independiente.
+4. Propietario sigue derivándose de titularidad y no es asignable como rol. El sistema vincula un rol reservado `titular_operativo` a la membresía titular para materializar sus permisos comerciales; el rol no es personalizable ni asignable manualmente.
+5. La delegación de permisos requiere autoridad explícita; permisos especiales exigen facultad adicional y marca de delegabilidad. No hay autoelevación.
+6. Las excepciones son autorizaciones de operación única, con motivo, actor/autorizador, caducidad e idempotencia; no crean grants permanentes.
+
+No se agregan entidades. La ejecución de estos controles, el mapeo de códigos a catálogo global, DDL, RLS y pruebas siguen pendientes.

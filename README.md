@@ -58,6 +58,7 @@ Consultar:
 - [Plan de generación de migraciones PostgreSQL](docs/PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md)
 - [Auditoría de pendientes reales de diccionarios físicos](docs/AUDITORIA_PENDIENTES_REALES_DICCIONARIOS_FISICOS_2026-12-18.md)
 - [Auditoría de cobertura de columnas — identidad y tenancy](docs/AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md)
+- [Auditoría de cobertura de columnas — catálogo, precios y costos](docs/AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md)
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Revisión física relacional de identidad y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)

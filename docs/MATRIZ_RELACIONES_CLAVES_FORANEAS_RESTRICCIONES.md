@@ -142,21 +142,21 @@ FK de productos aseguran categoría y unidad base del mismo comercio. `unit_defi
 
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
-| inventory_balances | sucursal, producto | proyección única por sucursal+producto |
+| inventory_balances | sucursal, producto, último movimiento | PK tenant/sucursal/producto; FK compuesta al movimiento del mismo tenant/sucursal/producto |
 | inventory_movements | sucursal, producto, fuente tipada, incluido `sale_reversal_items` | ledger append-only; secuencia e idempotencia; compensación enlaza movimiento `sale_issue` original |
 | inventory_adjustments | sucursal, actor/autorización | 1:N renglones; confirmación genera movimientos |
-| inventory_adjustment_items | ajuste, producto, movimiento resultante | producto del mismo tenant |
+| inventory_adjustment_items | ajuste, sucursal, producto, unidad y movimiento resultante | UNIQUE tenant/ajuste/producto y clave candidata tenant/sucursal/id/producto; detalle debe coincidir con sucursal del ajuste |
 | stock_counts | sucursal | 1:N; número único por sucursal |
 | stock_count_items | conteo, producto | UNIQUE conteo+producto |
 | stock_reservations | sucursal, pedido/venta cuando corresponda | estado y expiración |
 | stock_reservation_items | reserva, producto | UNIQUE reserva+producto |
 | stock_reservation_events | reserva y renglón | historial append-only idempotente |
-| stock_transfers | sucursal origen, sucursal destino | ambas del mismo comercio y distintas |
-| stock_transfer_items | transferencia, producto | UNIQUE transferencia+producto |
-| stock_transfer_dispatches | transferencia | 1:N despachos idempotentes |
-| stock_transfer_dispatch_items | despacho, renglón, movimiento/costo origen | acumulado ≤ autorizado |
-| stock_transfer_receipts | transferencia/despacho | 1:N recepciones parciales |
-| stock_transfer_receipt_items | recepción, renglón despachado | recibido acumulado ≤ despachado |
+| stock_transfers | sucursal origen, sucursal destino | FK separadas a ambas sucursales; UNIQUE tenant/id/origen/destino y claves candidatas para despachos/recepciones |
+| stock_transfer_items | transferencia, producto, unidad base | UNIQUE tenant/transferencia/producto y clave candidata tenant/transferencia/id/producto/unidad |
+| stock_transfer_dispatches | transferencia y sucursal origen | 1:N despachos idempotentes; clave candidata tenant/id/transferencia/origen |
+| stock_transfer_dispatch_items | despacho, renglón, movimiento/costo origen | conserva transferencia/origen/producto/unidad; FK compuestas; UNIQUE tenant/sucursal/producto/id; acumulado ≤ autorizado |
+| stock_transfer_receipts | transferencia y sucursal destino | 1:N recepciones parciales; clave candidata tenant/id/transferencia/destino |
+| stock_transfer_receipt_items | recepción, renglón despachado y sucursal destino | conserva transferencia/destino/producto/unidad; FK compuestas; UNIQUE tenant/sucursal/producto/id; recibido acumulado ≤ despachado |
 | stock_transfer_discrepancies | transferencia/renglón/despacho/recepción | hecho inmutable de detección; UNIQUE tenant/id |
 | stock_transfer_discrepancy_events | discrepancia, actor y fuente tipada de resolución | ledger append-only; secuencia/idempotencia; resolución y compensación tenant-safe |
 | stock_transfer_charges | transferencia | gasto separado de mercadería |

@@ -238,3 +238,4 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 El preflight determina que aún falta consolidar las definiciones físicas completas antes de generar la fixture real. No hay ejecución PostgreSQL ni DDL productivo; M06 permanece bloqueado.
 
 - [Manifiesto de columnas, claves y brechas RLS de las siete tablas](docs/MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md)
+- [Cotejo residual de FK e índices de las siete tablas](docs/COTEJO_FK_INDICES_RESIDUALES_7_TABLAS_2026-12-18.md)

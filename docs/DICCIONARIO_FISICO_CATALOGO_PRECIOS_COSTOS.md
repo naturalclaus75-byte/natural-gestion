@@ -403,10 +403,10 @@ Restricciones:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
-- `event_type TEXT NOT NULL`: `purchase_receipt`, `sale_issue`, `adjustment`, `transfer_in`, `transfer_out`, `negative_stock_provisional`, `negative_stock_regularization`, `reversal`, `policy_transition`.
+- `event_type TEXT NOT NULL`: `purchase_receipt`, `sale_issue`, `adjustment`, `transfer_in`, `transfer_out`, `negative_stock_provisional`, `negative_stock_regularization`, `customer_return`, `supplier_return`, `reversal`, `policy_transition`.
 - `quantity_delta NUMERIC(24,9) NOT NULL`; `unit_cost NUMERIC(20,6) NULL`; `value_delta NUMERIC(24,6) NOT NULL`.
 - `purchase_receipt_item_id UUID NULL`, `sale_item_id UUID NULL`, `sale_return_receipt_id UUID NULL`, `purchase_return_item_id UUID NULL`, `inventory_adjustment_item_id UUID NULL`, `stock_transfer_dispatch_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`, `negative_stock_cost_regularization_item_id UUID NULL`, `costing_policy_history_id UUID NULL`.
-- `inventory_movement_id UUID NULL`: movimiento físico correlacionado cuando el evento afecta stock. `reversal_of_event_id UUID NULL` referencia el evento compensado.
+- `inventory_movement_id UUID NULL`: movimiento físico correlacionado cuando el evento afecta stock.
 - `idempotency_key TEXT NOT NULL`; `sequence_number BIGINT NOT NULL`; `occurred_at TIMESTAMPTZ NOT NULL`; `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`; `reason TEXT NULL`; `reversal_of_event_id UUID NULL`.
 
@@ -417,6 +417,8 @@ Restricciones:
 - No UPDATE/DELETE de eventos confirmados; corrección por evento compensatorio.
 - El servicio de dominio aplica evento, actualiza proyección y saldo de inventario dentro de una transacción idempotente.
 - Un evento de costo no sustituye el movimiento de inventario; ambos comparten la fuente tipada y se confirman atómicamente. La FK está en el evento de costo hacia el movimiento; el movimiento no guarda FK inversa al evento.
+
+- Mapeo de fuente: `purchase_receipt` → `purchase_receipt_item_id`; `sale_issue/negative_stock_provisional` → `sale_item_id`; `customer_return` → `sale_return_receipt_id`; `supplier_return` → `purchase_return_item_id`; `adjustment` → `inventory_adjustment_item_id`; `transfer_out/in` → detalle de despacho/recepción; `negative_stock_regularization` → `negative_stock_cost_regularization_item_id`; `policy_transition` → `costing_policy_history_id`; `reversal` → `reversal_of_event_id`. CHECK exige exactamente la referencia correspondiente.
 
 ## 18. Capas de costo provisional por stock negativo — `negative_stock_cost_layers`
 

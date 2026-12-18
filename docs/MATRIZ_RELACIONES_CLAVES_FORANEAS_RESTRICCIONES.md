@@ -505,7 +505,7 @@ No se crea una tabla o columna nueva solo para resolver un vacío sin revisar di
 
 ## 11. Cobertura documental
 
-La cobertura se basa en las 199 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
+La cobertura se basa en las 200 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
 
 - Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
 - Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.
@@ -554,7 +554,7 @@ El plano G/H y G/X de plataforma no recibe RLS tenant genérica ni se expone dir
 
 **Límite probatorio offline:** el reloj local, una firma del grant y una secuencia local no demuestran por sí solos tiempo absoluto. Si no existe evidencia temporal confiable que ubique una operación antes de la suspensión efectiva, debe quedar en revisión y no confirmarse automáticamente.
 
-Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. La revisión SaaS original no creó DDL ni agregó entidades en su alcance; el inventario global vigente posterior es de 199 entidades.
+Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. La revisión SaaS original no creó DDL ni agregó entidades en su alcance; el inventario global vigente posterior es de 200 entidades.
 
 ## 15. Revisión física de auditoría, seguridad, alertas y notificaciones
 
@@ -694,7 +694,7 @@ El contrato [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CAN
 - Locks por canje, membresía, asiento y lotes; idempotencia por comercio/operación; constraints agregadas mediante procedimiento transaccional o constraint trigger diferible. No basta CHECK por fila.
 - Beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. No se genera movimiento de caja ni crédito monetario.
 
-Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra vigente conserva 199 entidades.
+Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra vigente conserva 200 entidades.
 
 
 ## 13. Cierre físico de ledger, deuda y lotes del Club

@@ -315,7 +315,7 @@ La clasificación especial exige motivo, auditoría y controles de segregación 
 ## 10. Pendientes técnicos antes del DDL
 
 1. Conciliar cada código con el catálogo global `permissions` y retirar alias/duplicados de las matrices.
-2. Definir en cada permiso el flag `is_special`, `is_delegable`, el alcance (tenant/branch/platform) y si exige segregación por operación.
+2. Clasificación exhaustiva propuesta de 200 códigos concretos en `MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`: flags `is_special`, `is_delegable`, ámbito (`tenant`, `branch`, `self`, `contextual`, `platform`) y controles de segregación. Pendiente conciliación física, aprobación y materialización; `platform.*` es familia reservada, no código persistible.
 3. Distribución inicial de las cinco plantillas documentada en `MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`. Pendiente validar los flags y restricciones de cada código y materializarla mediante asignación explícita; no hay autoasignación por nombre de rol.
 4. Implementar el servicio transaccional de delegación, asignación, revocación y evaluación efectiva; garantizar que el actor no delegue autoridad superior a la propia.
 5. Implementar grants, RLS y pruebas negativas de escalamiento, sucursal, tenant, múltiples roles, revocación y concurrencia.

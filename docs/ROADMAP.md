@@ -96,7 +96,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Ejecutar auditoría cruzada integral del modelo en `docs/AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md`; se corrigieron contradicciones de SaaS, estado del comercio, grupos de destinatarios, notificaciones y auditoría global.
 - [x] Elaborar matriz integral de relaciones, FK, constraints e invariantes en `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`.
 - [~] Revisar el contrato relacional de ventas, cobros, aplicaciones, créditos, devoluciones y promesas en `docs/REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md`; se precisaron claves candidatas/FK compuestas y se eliminó la referencia circular componente-movimiento en cobros de clientes. Pendientes reversión física de devoluciones, CHECK definitivos por evento, constraints agregadas, RLS SQL y pruebas.
-- [x] Revisar compras, proveedores, recepciones, pagos y créditos de proveedor en `docs/REVISION_FISICA_RELACIONAL_COMPRAS_PAGOS_CREDITOS_PROVEEDOR.md`; se tipificaron las fuentes de aplicaciones/ledger, se eliminó la referencia circular de componentes y se detectó la necesidad de vincular el detalle de recepción con la compra. Pendiente aprobar columna redundante/trigger, cerrar documentos externos de crédito, reversos, constraints agregadas, RLS y pruebas.
+- [x] Revisar compras, proveedores, recepciones, pagos y créditos de proveedor en `docs/REVISION_FISICA_RELACIONAL_COMPRAS_PAGOS_CREDITOS_PROVEEDOR.md`; se tipificaron las fuentes de aplicaciones/ledger, se eliminó la referencia circular de componentes y se incorporó `purchase_id` redundante con FK compuestas en el detalle de recepción. Pendiente cerrar documentos externos de crédito, constraints agregadas, RLS y pruebas.
 - [x] Revisar cajas, fondos, arqueos y liquidaciones en `docs/REVISION_FISICA_RELACIONAL_CAJAS_FONDOS_LIQUIDACIONES.md`; se normalizaron las referencias unidireccionales de ledgers, fuentes de transferencias y alcance de cuentas. Pendientes eventos/etapas de transferencias caja-fondo, predicados RLS y pruebas.
 - [x] Revisar inventario, transferencias, costos y stock negativo en `docs/REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md` y `docs/REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; se tipificaron fuentes de ledger y eventos de costo, y se eliminaron FK inversas a movimientos. Pendiente cerrar detalles redundantes/constraint triggers, reservas, RLS y pruebas.
 - [x] Revisar identidad, tenancy y gobierno de acceso en `docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md`; se identificaron y documentaron FK de coincidencia usuario-membresía, vínculo sesión-dispositivo, ciclo de vida de membresías, restricciones de alcance, actores de recuperación e idempotencia. Pendientes proveedor/vínculo issuer+subject, parámetros operativos, cierre de constraints, RLS SQL y pruebas.
@@ -476,3 +476,21 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md](
 - [ ] Definir retención/particionado, reconstrucción y pruebas de concurrencia/RLS.
 
 Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md). Cobertura nominal del lote 19/19. El inventario global de matriz maestra e inventario RLS queda actualizado en 202 entidades. Siguen pendientes el cierre de constraints y las pruebas. No se generó SQL ni se implementó backend.
+
+
+### Lote 4 — cobertura física de compras, proveedores, recepciones, devoluciones y pagos
+
+- [x] Cotejar las 18 entidades nominales entre matriz maestra, inventario físico/RLS, matriz de relaciones y diccionario.
+- [x] Corregir el índice que referenciaba `resolution_status` inexistente; el estado de las discrepancias se deriva del ledger de eventos.
+- [x] Completar `approved_at` y evidencia versionada en eventos de resolución y cierres de cantidades.
+- [x] Incorporar aprobador, fecha y evidencia versionada en devoluciones a proveedor y pagos; distinguir aprobador de ejecutor/confirmador.
+- [x] Precisar la política RLS documental para sucursal receptora, sucursal pagadora, cuenta corriente consolidada, aplicaciones intersucursal, crédito de proveedor y reversión.
+- [x] Documentar la auditoría de cobertura nominal y los contratos relacionales ya definidos.
+- [ ] Cerrar catálogo de tipos de documento de compra y efecto financiero; decidir si v1 incluye pedido de compra separado.
+- [ ] Cerrar motivos/resoluciones de diferencias y tratamiento de mercadería dañada/rechazada en sucursal.
+- [ ] Aprobar valuación de devoluciones a proveedor y política de gastos capitalizables/prorrateo.
+- [ ] Cerrar constraints agregadas de recepciones, cierres, devoluciones, pagos mixtos, aplicaciones, créditos y reversos.
+- [ ] Completar correspondencia de componentes con caja/fondos, índices de soporte y reconstrucción/conciliación de proyecciones.
+- [ ] Ejecutar pruebas de concurrencia, idempotencia, rollback, RLS y permisos consolidados con PostgreSQL real.
+
+Evidencia: [AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md](AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md). Cobertura nominal 18/18; el total global permanece en 202 entidades. El lote queda revisado documentalmente, no habilitado para DDL ni implementación.

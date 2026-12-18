@@ -484,3 +484,10 @@ El cierre offline conserva efectivo contado y secuencia final. El servidor proce
 - [INVENTARIO_FISICO_Y_PERFILES_RLS.md](INVENTARIO_FISICO_Y_PERFILES_RLS.md): ámbito y acceso.
 
 Este documento define una propuesta física preliminar. No crea tablas, migraciones, políticas RLS ejecutables, API, backend ni funcionalidades de aplicación. Nombres, campos, estados e índices se revisan en conjunto antes de aprobar DDL.
+
+
+## 28. Disparadores de aprobación y persistencia
+
+Los movimientos manuales, ajustes de arqueo, reaperturas, transferencias de caja/fondos y cambios de cuentas se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Los disparadores monetarios usan importe absoluto en moneda snapshot; diferencias de arqueo/transferencia conservan monto original y acumulado. La reapertura de sesión exige aprobación independiente siempre. Despacho y recepción de transferencias son transiciones distintas y no se consideran aprobadas por el mismo acto.
+
+La autorización se conserva en el movimiento, ajuste, cierre/reapertura o transferencia tipada que produce el efecto, con FK a sesión/cuenta/sucursal y snapshot/hash del contenido aprobado. Los umbrales numéricos permanecen pendientes; no se aceptan aprobaciones huérfanas ni autoaprobación.

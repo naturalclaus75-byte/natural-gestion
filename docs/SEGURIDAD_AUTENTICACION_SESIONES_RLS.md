@@ -150,3 +150,11 @@ La excepción requiere un propietario técnico `NOLOGIN`, no superusuario, sin `
 La función queda cerrada con `search_path` seguro, referencias schema-qualified, sin SQL dinámico ni parámetros de tenant, sin DML ni efectos secundarios, sin ejecución como API/RPC y con ACL restringida. El contexto de tenant se establece localmente por la API autenticada; se rechazan contexto ausente o discrepante. La política debe probarse considerando la combinación OR de políticas permisivas y AND de restrictivas.
 
 Esta excepción solo se confirma tras pruebas PostgreSQL reales de aislamiento tenant, lectura transversal interna, denegación de DML, invocación, contexto y search_path. No crea roles ni políticas ahora. Ver [contrato específico de seguridad](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md).
+
+## 13. Límite del contexto GUC y pruebas reproducibles
+
+La regla de contexto local por transacción evita que tenant/actor/sucursal sobrevivan a la devolución de una conexión al pool. No obstante, una GUC personalizada es modificable por cualquier rol que pueda emitir SQL arbitrario; no es una credencial autenticada. El aislamiento basado en GUC presupone que únicamente la API autenticada controla la conexión SQL, establece el contexto después de autorizar y no expone SQL al cliente ni permite inyección SQL.
+
+El harness `tests/postgresql/rls_integrity_harness/` incluye una prueba positiva de alcance, una prueba de rechazo diferido entre sucursales y una demostración deliberada de suplantación de GUC. Esta última debe interpretarse como advertencia del límite de confianza, no como éxito de aislamiento. Si se requiere resistencia a runtime comprometido o SQL arbitrario, el diseño GUC no es suficiente: resolver contexto firmado/validado criptográficamente o roles/credenciales por tenant antes del DDL.
+
+Los scripts no fueron ejecutados y la fixture no representa el esquema físico completo. No se declara seguridad implementada.

@@ -825,3 +825,9 @@ Las entidades de suscripciones, eventos de suscripción, dispositivos registrado
 
 
 **Reglas SaaS ampliadas:** el detalle físico, estados, cobros/aplicaciones, suspensión, cancelación, ventana de retención, grants offline y recuperación se especifica en [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). Los cobros de la plataforma son independientes de cajas, fondos y ledgers del tenant. No implica DDL ni implementación.
+
+## 15. Revisión física de auditoría, alertas y notificaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md](REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md) confirma que las entidades ya enumeradas para `audit_events`, `security_alerts`, sus historiales, políticas/versiones, etapas, asignaciones, ejecuciones, destinatarios, incidencias, prevenciones, `notifications`, `notification_deliveries`, preferencias y grupos son suficientes para el alcance revisado. **No se agrega ninguna entidad: el total permanece en 193.**
+
+La revisión exige ámbitos excluyentes tenant/plataforma, actores y destinos tipados, FK compuestas, versiones inmutables, idempotencia por episodio/entrega, separación entre atención y despacho, grupos sin efecto de autorización y workers con contexto confiable. Los hallazgos AUD-01 a AUD-18 y los 34 casos de aceptación se desarrollan en el documento específico. Las claves candidatas/columnas exactas, RLS SQL y pruebas PostgreSQL siguen pendientes; esta matriz no es DDL ni implementación.

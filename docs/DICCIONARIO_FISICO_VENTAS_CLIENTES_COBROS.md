@@ -39,14 +39,14 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 
 - `sales`: `(business_id,branch_id,id)`, `(business_id,branch_id,client_id,id)` y `(business_id,client_id,id)` para referencias de crédito/Club que deben validar titular sin depender de la sucursal.
 - `sale_items`: `(business_id,branch_id,sale_id,id)`, `(business_id,sale_id,id)` y `(business_id,branch_id,sale_id,id,product_id)` para validar producto y renglón en las FK fuente.
-- `sale_reversals`: además `(business_id,branch_id,id,original_sale_id)` para validar que cada detalle pertenezca a la venta cancelada.
+
 - `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.
 - `receivable_applications`: `(business_id,client_id,id)`.
 - `customer_credit_ledger`: `(business_id,client_id,id)`.
 - `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
-- `sale_reversals`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_sale_id,client_id)` y `(business_id,client_id,id)`.
+- `sale_reversals`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_sale_id)`, `(business_id,branch_id,id,original_sale_id,client_id)` y `(business_id,client_id,id)`.
 - `sale_reversal_items`: `(business_id,branch_id,id)`, `(business_id,sale_reversal_id,original_sale_item_id,id)` y `(business_id,branch_id,id,product_id)`.
 - `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,original_payment_branch_id,original_payment_id,id)`.
 - `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.

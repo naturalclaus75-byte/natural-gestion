@@ -223,7 +223,7 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`.
 - `payment_branch_id UUID NOT NULL`, `receivable_branch_id UUID NOT NULL`.
-- `application_source_type TEXT NOT NULL` (`receivable_payment`/`sale_payment_component`), `payment_id UUID NULL`, `sale_payment_component_id UUID NULL`, `receivable_id UUID NOT NULL`, `client_id UUID NOT NULL`.
+- `application_source_type TEXT NOT NULL` (`receivable_payment`/`sale_payment_component`), `payment_id UUID NULL`, `sale_payment_component_id UUID NULL`, `sale_id UUID NOT NULL`, `receivable_id UUID NOT NULL`, `client_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `applied_at TIMESTAMPTZ NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`.
 - `created_by_membership_id UUID NOT NULL`, `application_kind TEXT NOT NULL` (`apply`/`reverse`), `reversal_of_application_id UUID NULL`, `sale_reversal_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
@@ -667,7 +667,7 @@ La especificación no es DDL ni implementación. La ausencia de evidencia de ent
 
 `sale_reversal_items` contiene un detalle por cada renglón original de la venta, inventariable o no, para probar que la reversión cubre el documento completo. Claves candidatas y FK tenant/sucursal/venta/renglón/producto se establecen en §2.1. El detalle conserva cantidad/unidad/costo snapshot, el movimiento de salida y evento de costo originales; incluye `tracks_stock_snapshot` para no generar efectos de stock/costo en renglones no inventariables. Solo los renglones inventariables generan movimientos y eventos de costo compensatorios; los servicios/conceptos no inventariables no los generan.
 
-`sale_reversal_refund_components` distribuye el importe a reintegrar entre cobros originales. Incluye `original_payment_branch_id` y `original_payment_id` separados de `branch_id` (sucursal de ejecución), porque el cobro puede haberse recibido en otra sucursal. En v1 el reintegro se ejecuta en la sucursal de la venta cancelada. Solo se usa cuando la resolución de la cabecera es `refund_to_customer`; la suma debe coincidir con el importe efectivamente reintegrable y no superar el saldo atribuible no reintegrado de cada cobro. El ledger de caja/fondos referencia el detalle mediante `sale_reversal_refund_component_id`, sin FK inversa.
+`sale_reversal_refund_components` distribuye el importe a reintegrar entre cobros originales. Incluye `original_sale_id` y usa `branch_id` como sucursal de ejecución (igual a la sucursal de la venta en v1); para cobros posteriores incorpora `original_payment_branch_id`, `original_payment_id` y `original_application_id`. En v1 el reintegro se ejecuta en la sucursal de la venta cancelada. Solo se usa cuando la resolución de la cabecera es `refund_to_customer`; la suma debe coincidir con el importe efectivamente reintegrable y no superar el saldo atribuible no reintegrado de cada cobro. El ledger de caja/fondos referencia el detalle mediante `sale_reversal_refund_component_id`, sin FK inversa.
 
 ### 32.2 Aplicaciones compensatorias
 
@@ -682,7 +682,7 @@ Si la resolución es `customer_credit`, se inserta un único `customer_credit_le
 
 `sale_reversal_items` es B/H y contiene `id`, `business_id`, `branch_id`, `sale_reversal_id`, `original_sale_id`, `original_sale_item_id`, `product_id`, `tracks_stock_snapshot`, `quantity_base`, `base_unit_id`, `unit_cost_snapshot`, `original_inventory_movement_id`, `original_cost_event_id`, `created_at`, `idempotency_key` y `correlation_id`. UNIQUE por comercio/reversión/renglón original; FK compuestas aseguran que el renglón pertenece a la venta original y coincide en sucursal/producto. Una reversión integral debe incluir todos los renglones de la venta, también los no inventariables.
 
-`sale_reversal_refund_components` es B/H y contiene `id`, `business_id`, `branch_id` (ejecución), `sale_reversal_id`, `original_payment_branch_id NULL`, `original_payment_id NULL`, `original_application_id NULL`, `original_sale_payment_component_id NULL`, `refund_source_type`, `refund_sequence`, `refund_payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id` y `created_at`. FK a cobro original con `original_payment_branch_id`; FK a sesión/cuenta con sucursal de ejecución. UNIQUE por comercio/reversión/cobro original/secuencia e idempotencia. La suma reintegrada acumulada por componente no supera el importe cobrado y no reintegrado.
+`sale_reversal_refund_components` es B/H y contiene `id`, `business_id`, `branch_id` (ejecución), `sale_reversal_id`, `original_payment_branch_id NULL`, `original_payment_id NULL`, `original_application_id NULL`, `original_sale_payment_component_id NULL`, `refund_source_type`, `refund_sequence`, `refund_payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id` y `created_at`. FK a cobro original con `original_payment_branch_id`; FK a sesión/cuenta con sucursal de ejecución. UNIQUE por comercio/reversión/secuencia e idempotencia. La suma reintegrada acumulada por componente no supera el importe cobrado y no reintegrado.
 
 
 ## 33. Cobros iniciales de venta — `sale_payment_components`

@@ -569,6 +569,8 @@ En la primera versión Android offline:
 - `inventory_balances(business_id,branch_id,product_id)` como PK/índice de acceso.
 - `inventory_movements(business_id,branch_id,product_id,movement_sequence)` para historial ordenado.
 - Índices UNIQUE parciales por cada FK tipada de origen en `inventory_movements`, además de tenant/sucursal/producto/secuencia.
+La FK tipada a `purchase_receipt_items` o `purchase_return_items` no puede declarar por sí sola coincidencia de sucursal/producto con las columnas actuales de esos detalles. Antes del DDL se debe elegir FK a la fuente más constraint trigger diferible que resuelva sucursal/producto desde su cabecera, o incorporar redundancia controlada y claves candidatas exactas. No describir como FK compuesta completa una relación que solo valida tenant/id.
+- La matriz exhaustiva de índices del lado hijo para cada FK tipada queda pendiente; la auditoría específica de compras documenta los casos cruzados y el método de cierre.
 - `inventory_movements(business_id,recorded_at)` y por sucursal/fecha para informes.
 - `inventory_adjustments(business_id,branch_id,status,created_at)`.
 - `stock_counts(business_id,branch_id,status,created_at)` y detalles por sesión/producto.

@@ -6,7 +6,7 @@
 
 ## 1. Decisiones de modelado
 
-Se incorporan cuatro entidades tenant-scoped al inventario: `sale_reversals`, `receivable_adjustments`, `supplier_payment_reversals` y `supplier_payment_reversal_components`. El total pasa de 193 a 197 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
+Se incorporan inicialmente cuatro entidades tenant-scoped: `sale_reversals`, `receivable_adjustments`, `supplier_payment_reversals` y `supplier_payment_reversal_components`. El cotejo de FK de esta etapa determina además dos detalles necesarios para mantener relaciones fuente concretas: `sale_reversal_items` y `sale_reversal_refund_components`. El total pasa de 193 a 199 entidades. No se crea una tabla universal de aprobaciones ni un ledger paralelo de auditoría.
 
 Las nuevas entidades son expedientes tipados y append-only al confirmar. Las tablas originales (`sales`, `receivables`, `supplier_payments`, componentes, aplicaciones y ledgers) conservan sus valores originales; el estado visible se deriva de los documentos originales y compensatorios válidos.
 
@@ -139,3 +139,40 @@ El hash cubre tenant, sucursal, proveedor, pago original, importe y moneda, comp
 - La matriz de permisos y sus 200 códigos requiere una revisión formal para incorporar las acciones específicas; esta etapa no altera todavía el catálogo ni las 200 clasificaciones.
 - Los umbrales monetarios, reglas anti-fraccionamiento y vencimientos continúan sujetos a la definición comercial ya pendiente.
 - Todo lo anterior es especificación documental. No existen tablas, columnas, triggers, RLS SQL, API ni funciones implementadas.
+
+
+## 7. Cierre del cotejo de relaciones físicas con ledgers — 18 de diciembre de 2026
+
+El cotejo de diccionarios identifica que los ledgers existentes exigen FK fuente tipadas y unidireccionales; por eso una cabecera de reversión no basta para identificar cada efecto por renglón/componente. Se agregan dos detalles de dominio, no un ledger nuevo:
+
+### 7.1 `sale_reversal_items` — B/H
+
+Un renglón por cada `sale_item` inventariable incluido en la reversión integral. Campos: `id`, `business_id`, `branch_id`, `sale_reversal_id`, `original_sale_id`, `original_sale_item_id`, `product_id`, `quantity_base`, `base_unit_id`, `unit_cost_snapshot`, `original_inventory_movement_id`, `original_cost_event_id`, `created_at`, `idempotency_key`, `correlation_id`. Claves candidatas UNIQUE `(business_id,branch_id,id)`, `(business_id,sale_reversal_id,original_sale_item_id)` y `(business_id,idempotency_key)`. FK compuestas garantizan misma venta, sucursal, producto, renglón, movimiento y evento de costo originales. Cantidad igual a la cantidad originalmente salida; solo se admite si existe evidencia de custodia/recepción física apta para inventario. El servicio genera como máximo un movimiento y un evento de costo compensatorios por detalle.
+
+### 7.2 `sale_reversal_refund_components` — B/H
+
+Detalle de reintegros monetarios de una cancelación cuyo `settlement_resolution='refund_to_customer'`. Campos: `id`, `business_id`, `branch_id`, `sale_reversal_id`, `original_payment_component_id`, `payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id`, `created_at`. Cada componente original puede ser reembolsado hasta su importe no reintegrado; el importe total debe conciliar con cobros netos que se resuelven por reintegro. Se conserva el medio compatible con el componente original, sin obligar a que el reembolso use el mismo instrumento si la operación real se autoriza y documenta como excepción. El reembolso en efectivo exige sesión abierta de sucursal; reintegro electrónico/bancario exige cuenta de fondos válida. La solicitud no acredita el reintegro.
+
+### 7.3 FK concretas por ledger
+
+- **Inventario:** ampliar `inventory_movements` con `sale_reversal_item_id` y `movement_type='sale_reversal'`; FK a `sale_reversal_items(business_id,branch_id,id)`, producto/sucursal consistentes. Cada fila referencia además `reversal_of_movement_id` al movimiento `sale_issue` original del mismo producto/sucursal. CHECK XOR: la fuente `sale_reversal_item_id` es obligatoria para `sale_reversal`; la referencia autorreferente identifica el movimiento compensado. Índice UNIQUE parcial por detalle. No usar solo `movement_type='reversal'` genérico.
+- **Costo:** ampliar `product_cost_events` con `sale_reversal_item_id`; `event_type='reversal'` conserva `reversal_of_event_id` al evento de costo original y FK tipada al detalle de reversión. La FK `inventory_movement_id` apunta al movimiento compensatorio. La cantidad y valor se revierten usando snapshots del evento original; no recalcular el costo histórico ni duplicar valor.
+- **Cobros de clientes:** ampliar `receivable_applications` con `sale_reversal_id`; una fila compensatoria conserva `payment_id`, obligación/cliente originales, `reversal_of_application_id` y referencia a la reversión. El importe negativo lógico se representa como tipo compensatorio controlado o signo mediante tipo; no crear aplicación positiva que aumente otra vez la deuda. La aplicación neta y la suma revertida se controlan bajo locks. Ampliar `customer_credit_ledger` con `source_sale_reversal_id`; `credit_reversed` no aplica aquí: para cancelar venta con crédito al cliente se crea el evento positivo de crédito de cancelación con fuente tipada, y no se mezcla con devolución. Si se opta por reembolso, no se crea crédito.
+- **Caja/fondos del cliente:** ampliar ambos ledgers con FK fuente `sale_reversal_refund_component_id`. El reembolso genera un movimiento saliente del fondo/caja del comercio, solo al ejecutar el reintegro. CHECK de fuente y UNIQUE parcial impiden doble efecto entre caja y fondos o reintentos.
+- **Pagos a proveedores:** ampliar `payable_applications` con `supplier_payment_reversal_id`; la fila compensatoria referencia la aplicación original, conserva proveedor, obligación, fuente de pago/crédito original y moneda, y se vincula a la reversión. Agregar el discriminador controlado `payment_reversal` y CHECK/XOR para que la nueva fuente de reversión sea obligatoria solo en la compensación; no se acepta combinación de fuentes incompatible.
+- **Créditos de proveedor:** ampliar `supplier_credit_ledger` con `source_supplier_payment_reversal_id`; asiento `entry_type='reversal'` referencia la reversión y `reversal_of_entry_id` al asiento de crédito original, mismo proveedor/moneda. No se crea asiento si el importe revertido del pago estaba aplicado íntegramente a obligaciones: en ese caso se compensa la aplicación. La suma de aplicación compensada, crédito revertido y parte no aplicada debe igualar el importe revertido.
+- **Caja/fondos de proveedor:** ampliar ambos ledgers con FK fuente `supplier_payment_reversal_component_id`. El movimiento entrante se confirma únicamente cuando el dinero vuelve efectivamente a la cuenta/caja; no basta el rechazo o la solicitud. Fuente única y exclusión transaccional caja/fondos.
+- **Club:** ampliar `loyalty_point_ledger` con `source_sale_reversal_id`; la reversión enlaza además `reversal_of_ledger_entry_id` al asiento `sale_earn` original del mismo socio/venta. La reversión integral compensa el asiento una sola vez; puntos ya gastados siguen la deuda negativa y recuperaciones del ledger. No se reactiva un lote vencido ni se crea un lote sustituto. Si el socio no estaba adherido o la venta no generó puntos, no se inserta asiento artificial.
+
+### 7.4 Integridad y unicidad
+
+- Los movimientos de caja/fondos apuntan al componente fuente; ningún componente guarda FK inversa al ledger. Para cada nuevo tipo de fuente se añade FK compuesta tenant-safe, sucursal cuando aplique, CHECK de exclusividad por tipo y UNIQUE parcial por fuente. Una misma porción no puede generar cash y fund movement simultáneamente.
+- `sale_reversal_items` se deriva de los renglones inventariables de la venta y exige igualdad de cantidades, producto, unidad, sucursal y costo snapshot con el original. El total de detalles no puede superar ni omitir renglones inventariables de la venta cancelada.
+- Los componentes de reembolso no pueden superar el saldo de cada componente original; se bloquean los componentes en orden determinista y el acumulado de reembolsos confirmados no puede superar el cobro neto atribuible a la venta.
+- Todas las FK incluyen `business_id`; B/H incluye `branch_id` donde la relación sea de misma sucursal. Las claves candidatas de las tablas padre deben estar declaradas antes de referenciarlas. Índices de soporte en todas las FK hijas.
+- Los ledgers permanecen append-only. La fuente del asiento compensatorio es siempre un documento/detalle tipado; no se agregan `source_type/source_id` polimórficos ni referencias inversas desde los componentes.
+- Las transacciones de dominio bloquean en orden determinista el documento padre, renglones/componentes originales, obligaciones, créditos, balances de inventario y sesión/cuenta de fondos. Aprobación, consumo, asientos, actualización de proyecciones y outbox se confirman atómicamente.
+
+### 7.5 Estado del cotejo
+
+Queda definido el contrato de relaciones para los ledgers enumerados. Antes de DDL todavía deben formalizarse las claves candidatas y columnas exactas en cada diccionario, los códigos de permisos específicos y la fuente autoritativa de evidencia de entrega/retirada. El total documental de entidades es **199**, con matriz maestra e inventario físico a conciliar. No se ha ejecutado SQL ni creado tabla alguna.

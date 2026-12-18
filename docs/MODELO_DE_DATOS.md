@@ -1152,3 +1152,8 @@ Estas reglas son especificación documental y no implican tablas SQL, servicios,
 
 El detalle físico preliminar de `catalog_settings`, `catalog_products`, `catalog_product_media`, `web_orders`, `web_order_items`, `web_order_events`, `order_partial_proposals`, `stock_reservations`, `stock_reservation_items`, `stock_reservation_events`, `order_deliveries`, `order_delivery_items`, `delivery_sales`, `order_shipping_charges`, `order_shipping_allocations`, `recipes`, `recipe_items`, `production_orders`, `production_consumptions`, `production_outputs`, `combos` y `combo_items` se desarrolla en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). El documento mantiene el total de 193 entidades y establece snapshots inmutables, FK tenant/sucursal-safe, reservas sin movimiento físico, entregas parciales idempotentes, producción atómica y stock de combos excluyente (componentes o producto terminado). Es especificación preliminar, no DDL ni implementación.
 
+
+
+## Sincronización, dispositivos y operación offline
+
+Las entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se detallan en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). La revisión de integridad física, concurrencia, workers, revocaciones y 40 casos de aceptación está en [REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md](REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md). El inventario continúa en 193 entidades; se trata de especificación preliminar, no DDL ni implementación.

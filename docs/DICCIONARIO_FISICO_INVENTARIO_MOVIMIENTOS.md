@@ -508,10 +508,10 @@ El diccionario `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md` define `product_b
 
 1. Cada movimiento que afecte valuación debe tener un evento de costo asociado cuando corresponda. Los dos comparten tenant, sucursal, producto, origen, renglón e idempotencia/correlación.
 2. No todo movimiento genera necesariamente un impacto de costo; el servicio de dominio define la excepción y la documenta. Una reserva no genera evento de costo.
-3. Recepciones de compra generan movimiento positivo y evento `purchase_receipt`; ventas generan movimiento negativo y evento `sale_issue`; transferencia genera `transfer_out` en origen y `transfer_in` en destino; ajustes usan `adjustment`; compensaciones usan `reversal` o evento de ajuste específico según el dominio.
+3. Las recepciones de compra de productos tracks_stock=true generan movimiento positivo y evento `purchase_receipt`; productos tracks_stock=false conservan el detalle/costo snapshot sin ledgers de inventario/valuación. Ventas generan movimiento negativo y evento `sale_issue`; transferencia genera `transfer_out` en origen y `transfer_in` en destino; ajustes usan `adjustment`; compensaciones usan `reversal` o evento de ajuste específico según el dominio.
 4. Una transferencia conserva el costo contable de origen. El evento destino usa ese snapshot; no recalcula el costo al promedio previo de destino.
 5. Si una salida produce stock negativo bajo promedio ponderado, se conserva el último promedio válido y se crea la capa provisional vinculada al movimiento. Una recepción posterior regulariza las capas FIFO sin reescribir ventas ni movimientos.
-6. Las devoluciones solo afectan costo/stock al confirmarse físicamente y deben referenciar el documento original. Las reglas detalladas se completarán en los diccionarios de compras/ventas.
+6. Las devoluciones físicas de proveedor solo se admiten en v1 para productos tracks_stock=true; al estado dispatched generan movimiento negativo y evento de costo, y deben referenciar el documento original. Para tracks_stock=false no se crea salida ficticia; el tratamiento comercial/financiero se registra por su dominio separado.
 7. Actualizar saldo físico, proyección de costo, eventos de costo y registros de regularización necesarios es una transacción indivisible. No se admite éxito parcial.
 8. El orden de bloqueo debe ser determinista (por tenant, sucursal y producto) para evitar deadlocks entre operaciones de varios productos.
 

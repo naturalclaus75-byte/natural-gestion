@@ -251,3 +251,17 @@ La especificación se considerará lista para pasar a DDL cuando todas las entid
 - El soporte a datos comerciales requiere concesión just-in-time temporal y auditada; la administración de facturación SaaS no concede acceso a datos de negocio.
 
 Casos mínimos de prueba: aislamiento de facturas/pagos entre tenants; rechazo de escrituras en suspensión/cancelación por API directa; grants expirados y reloj manipulado; idempotencia de webhooks; exportación con alcance correcto; restauración tenant-level sin alterar otros; y reconciliación del estado contractual tras restaurar. Especificación relacionada: [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md). No son políticas SQL ejecutables.
+
+
+## 14. Cierre RLS para identidad, titularidad y recuperación
+
+La revisión [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md) precisa las reglas que deben convertirse en políticas y pruebas:
+
+- users, permissions, auth_sessions y registered_devices son globales; no reciben business_id ficticio ni políticas tenant genéricas. El usuario consulta su propia identidad, sesiones y dispositivos; los servicios de seguridad revocan según privilegio separado.
+- business_memberships, roles, asignaciones, alcances, invitaciones y registros de dispositivos por comercio se filtran por tenant exacto y autorización vigente. La API valida permiso y sucursal además de RLS.
+- business_ownership_periods y ownership_transfer_requests son tenant-scoped; escritura solo por servicio transaccional de dominio. No se concede titularidad mediante rol ordinario.
+- business_recovery_cases y auxiliares son G/X de plataforma: no son accesibles a roles comerciales ni por RLS tenant. Acceso solo a servicio/revisores asignados y cada lectura se audita.
+- Las FK compuestas deben impedir que actor, membresía, usuario, dispositivo o sucursal pertenezcan a titulares distintos.
+- Reingreso de membresía es transición explícita auditada; no se restauran roles/alcances revocados.
+
+No hay políticas SQL ejecutables ni pruebas PostgreSQL implementadas.

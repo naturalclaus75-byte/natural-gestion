@@ -308,7 +308,7 @@ Restricciones y reglas:
 ## 14. Recepción física de devoluciones de clientes
 
 El registro de devolución no es prueba de que la mercadería volvió al local. Se requiere un evento de recepción física vinculado a cada renglón que retorna:
-- `sale_return_receipts` — ámbito B/H: `id`, `business_id`, `branch_id`, `sale_return_id`, `sale_return_item_id`, `quantity_received_base`, `condition_code`, `accepted_into_stock`, `received_by_membership_id`, `received_at`, `idempotency_key`, `correlation_id`.
+- `sale_return_receipts` — ámbito B/H: `id`, `business_id`, `branch_id`, `sale_return_id`, `sale_return_item_id`, `quantity_received_base`, `condition_code`, `accepted_into_stock`, `received_by_membership_id`, `received_at`, `idempotency_key`, `correlation_id`. El movimiento de inventario referencia la recepción mediante FK tipada; no se guarda un movement_id inverso.
 - UNIQUE por comercio/clave idempotente; FK compuestas a devolución y al par `(sale_return_id,sale_return_item_id)` para demostrar que el detalle pertenece a esa devolución; FK a sucursal receptora.
 - La cantidad acumulada recibida no puede superar la cantidad devuelta pendiente de recepción.
 - Solo cantidad aceptada como utilizable genera movimiento positivo de inventario y evento de costo en la misma transacción. No reingresa stock si está dañada, vencida o descartada.

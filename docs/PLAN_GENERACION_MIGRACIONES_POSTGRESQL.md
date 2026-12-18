@@ -238,3 +238,8 @@ La secuencia documental específica de la cadena de compras → recepción/devol
 El cotejo confirmó `purchase_receipts.status='confirmed'`, `purchase_receipt_items.unit_cost_base_snapshot NUMERIC(20,6)` y `product_cost_events.unit_cost NUMERIC(20,6)`. La comparación unit_cost/snapshot es exacta en NUMERIC; no se impone fórmula sobre `value_delta` sin regla aprobada.
 
 Antes de escribir SQL deben cerrarse el modelo de privilegios/RLS de la función, la fórmula de `value_delta` si se valida, la valuación de devolución y los criterios de rendimiento. Las migraciones aplicadas serán inmutables, versionadas y ejecutadas por el migrador con rol de despliegue. M06 continúa bloqueado.
+
+
+## Decisión documental de seguridad del constraint trigger — 18/12/2026
+
+El modelo objetivo es una función SECURITY DEFINER estrictamente de solo lectura, propiedad de un rol técnico NOLOGIN sin BYPASSRLS ni ownership de tablas protegidas. El rol recibe SELECT mínimo y una política RLS exclusiva tenant-only, sin filtro de sucursal, para comprobar historia entre sucursales del mismo comercio. Runtime conserva RLS y alcance de sucursal; no recibe grants transversales ni DML sobre ledgers. La función usa search_path cerrado, referencias calificadas, sin SQL dinámico ni API/RPC. La decisión es condicional a pruebas PostgreSQL reales; si invoker resulta suficiente, se prefiere invoker. No se genera SQL ni se habilita M06. Detalle: `docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md`.

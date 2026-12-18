@@ -126,7 +126,7 @@ No se incluyen automáticamente en ninguna de las cinco plantillas:
 - Costos: `costs.sensitive.approve`; el acceso a costos requiere asignación expresa de `costs.read`.
 - Aprobaciones de inventario/caja: `inventory.adjust.approve`, `cash.manual_movement.approve`, `cash.adjust.approve`, `cash.reopen`.
 - Finanzas consolidadas o movimientos de fondos: `receivables.read_consolidated`, `payables.read_consolidated`, `funds.accounts.manage`, `funds.transfer`.
-- Pagos/créditos y reversos: `payments.credit.manage`, `payments.reverse`, `supplier_payments.reverse`, `purchases.cancel`, `sales.cancel`, `sales.returns.confirm`.
+- Pagos/créditos y reversos: `payments.credit.manage`, `payments.reverse`, `supplier_payments.reverse`, `purchases.cancel`, `sales.cancel`, `sales.returns.confirm`; las aprobaciones `sales.cancel.approve` y `supplier_payments.reverse.approve` tampoco se incluyen en plantillas.
 - Club sensible: `club.read_consolidated`, `club.earn.manual`, `club.redeem.cancel`, `club.points.adjust`, `club.history.export`, `club.audit.read`.
 - Exportaciones y columnas sensibles: `reports.export.*`, `reports.print.*`, `reports.read_consolidated.*`, `reports.sensitive.*`, `receivables.export`, `club.history.export`, `files.download`.
 - Backups: `backups.restore.approve`, `backups.restore.execute`; solicitar o consultar backups también requiere asignación expresa.
@@ -138,7 +138,7 @@ La exclusión no impide que el titular delegue algunos permisos cuando el catál
 ## 5. Notas de interpretación y controles adicionales
 
 - `sales.returns.create` permite iniciar una devolución; no confirmar su efecto. La confirmación queda fuera de las plantillas iniciales.
-- `sales.cancel`, `purchases.cancel`, `payments.reverse` y `supplier_payments.reverse` son acciones compensatorias y no se deducen de crear o confirmar documentos.
+- `sales.cancel`, `purchases.cancel`, `payments.reverse` y `supplier_payments.reverse` son acciones compensatorias y no se deducen de crear o confirmar documentos. `sales.cancel.approve` y `supplier_payments.reverse.approve` son permisos separados de aprobación previa; no conceden ejecución y solo pueden asignarse explícitamente por autoridad especial.
 - `inventory.adjust` permite el ajuste ordinario dentro de umbrales; si se requiere aprobación por monto, cantidad, diferencia o riesgo, debe intervenir `inventory.adjust.approve` con segregación configurada.
 - `cash.manual_movement` exige motivo y registro; superar umbral requiere `cash.manual_movement.approve`. El arqueo no modifica por sí solo el saldo.
 - `club.redeem` es online-only y requiere membresía/programa/recompensa vigentes, saldo y sucursal autorizada. No incluye acreditación manual ni reversión.

@@ -10,7 +10,7 @@
 
 Esta matriz transforma las relaciones descriptivas existentes en un contrato relacional verificable. Se adopta el principio de integridad por construcción: toda relación comercial debe demostrar que sus extremos pertenecen al mismo comercio y, cuando corresponda, a la misma sucursal o al mismo titular. La autorización de negocio sigue siendo adicional: una FK válida no concede permiso.
 
-La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades y la fuente de cobros iniciales una entidad adicional, elevando ambos inventarios a 200; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
+La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una adicional, elevando ambos inventarios a 201; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
 
 ### 1.1 Convenciones
 
@@ -529,7 +529,7 @@ No se creó DDL, backend, API, aplicación web/Android ni base de datos. No se m
 
 ## 13. Revisión física de identidad y gobierno
 
-La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. No agrega entidades a las 193 existentes. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).
+La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. Esa revisión no agrega entidades propias; el inventario global vigente es de 201. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).
 
 
 ## 14. Revisión física de suscripciones SaaS, facturación y continuidad
@@ -586,12 +586,12 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - La purga exige verificar todas las referencias y holds. Backup/restauración incluye manifiesto, hash, versión y reconciliación de objetos.
 - Impresión exige permiso equivalente a exportación y columnas sensibles. Acceso a archivo revalida autorización; URL/object key no es permiso.
 
-No se agregan entidades: 193 se mantienen. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.
+Esa revisión no agrega entidades propias; el inventario global vigente es de 201. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.
 
 
 ## 8. Pedidos, reservas, catálogo público, entregas, recetas, producción y combos
 
-El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Esta sección consolida las relaciones y restricciones esenciales; no agrega entidades al inventario de 193.
+El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Esta sección consolida las relaciones y restricciones esenciales; no agrega entidades propias; el inventario global vigente es de 201.
 
 | Entidad hija | Padre(s) | Cardinalidad / integridad exigida |
 |---|---|---|
@@ -655,11 +655,11 @@ El contrato físico completo está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE
 
 La auditoría [AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md](AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md) contrastó esta matriz con los 193 registros de la matriz maestra y el inventario RLS existentes en esa etapa, así como con los diccionarios y revisiones por dominio.
 
-En aquella etapa se confirmó igualdad exacta de 193 nombres de entidad entre matriz maestra e inventario RLS; las seis entidades de reversión agregadas posteriormente y `sale_payment_components` elevan el total vigente a 200. Se consolidan como contratos vigentes: referencias tipadas desde ledgers hacia sus detalles fuente; ausencia de FK inversas circulares desde componentes/documentos hacia movimientos; aplicaciones de crédito de proveedor registradas en `payable_applications` sin duplicar un asiento `credit_applied`; y FK redundante `purchase_id` en `purchase_receipt_items` para demostrar pertenencia del renglón a la compra de la recepción.
+En aquella etapa se confirmó igualdad exacta de 193 nombres de entidad entre matriz maestra e inventario RLS; las seis entidades de reversión agregadas posteriormente, `sale_payment_components` y `sale_fulfillment_events` elevan el total vigente a 201. Se consolidan como contratos vigentes: referencias tipadas desde ledgers hacia sus detalles fuente; ausencia de FK inversas circulares desde componentes/documentos hacia movimientos; aplicaciones de crédito de proveedor registradas en `payable_applications` sin duplicar un asiento `credit_applied`; y FK redundante `purchase_id` en `purchase_receipt_items` para demostrar pertenencia del renglón a la compra de la recepción.
 
 Las revisiones de inventario, costos y compras recibieron notas de reconciliación porque sus hallazgos iniciales de referencias polimórficas/componentes circulares ya estaban corregidos en los diccionarios vigentes. No deben tratarse como pendientes de diseño actuales. Continúan abiertos los cierres de tuplas FK, constraints agregadas/diferibles, reversos, RLS SQL y pruebas descritos en cada revisión específica y en la auditoría cruzada.
 
-La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades y la fuente de cobros iniciales agrega una entidad; ambos inventarios vigentes contienen 201. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
+La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una; ambos inventarios vigentes contienen 201. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
 
 
 ## 11. Contrato de reversión de devoluciones de ventas

@@ -291,27 +291,29 @@ El socio apunta a cliente del mismo comercio. El ledger es fuente autoritativa; 
 
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
-| catalog_settings | comercio | 1:1 |
-| catalog_products | catálogo, producto | UNIQUE comercio+producto |
-| catalog_product_media | publicación, stored_files | archivo privado del mismo tenant |
-| web_orders | comercio, sucursal/modalidad opcional, cliente/contacto | pedido; no es venta |
-| web_order_items | pedido, producto/presentación y snapshots | N:1 |
-| web_order_events | pedido y actor/sistema | append-only |
-| order_partial_proposals | pedido y renglones | historial propuesta/respuesta |
-| order_deliveries | pedido, sucursal y responsable | 1:N entregas parciales |
-| order_delivery_items | entrega, renglón pedido | acumulado ≤ aceptado |
-| delivery_sales | entrega, venta | UNIQUE comercio+entrega |
-| order_shipping_charges | pedido/entrega | snapshot tarifa |
-| order_shipping_allocations | cargo, entrega/venta | suma exacta sin duplicar importe |
-| recipes | comercio | catálogo versionado |
-| recipe_items | receta, producto/ingrediente | cantidades positivas |
-| production_orders | sucursal, receta/versión | ejecución de una sucursal |
-| production_consumptions | orden, ingrediente, movimiento inventario | consumo confirmado |
-| production_outputs | orden, producto, movimiento inventario | producción confirmada |
-| combos | comercio | composición versionada |
-| combo_items | combo, producto | FK tenant-safe; cantidades y orden |
+| catalog_settings | comercio | PK/UNIQUE business_id; configuración única por tenant |
+| catalog_products | catálogo, producto | UNIQUE (business_id,product_id); publicación explícita |
+| catalog_product_media | publicación, stored_files | FK compuestas; archivo y propietario del mismo tenant |
+| web_orders | comercio, sucursal opcional, cliente opcional | UNIQUE (business_id,idempotency_key); pedido no es venta; sucursal NULL solo hasta asignación |
+| web_order_items | pedido, producto/presentación/unidad | UNIQUE pedido+line_number; snapshots inmutables |
+| web_order_events | pedido, actor humano o servicio tipado | append-only; actor tenant-safe; idempotencia por evento |
+| order_partial_proposals | pedido y renglón | versión/grupo de propuesta; unicidad por renglón y respuesta |
+| order_deliveries | pedido, sucursal, responsable | 1:N; ordinal/idempotencia por pedido; sucursal de cumplimiento |
+| order_delivery_items | entrega, renglón pedido | UNIQUE entrega+renglón; acumulado entregado ≤ aceptado |
+| delivery_sales | entrega, venta | UNIQUE (business_id,delivery_id); FK tenant+sucursal |
+| order_shipping_charges | pedido/entrega | snapshot de tarifa y regla/version |
+| order_shipping_allocations | cargo, entrega/venta | UNIQUE de asignación; suma exacta y no duplicada bajo bloqueo |
+| recipes | comercio | versiones inmutables; UNIQUE comercio+código+versión |
+| recipe_items | receta versión, producto/unidad | FK tenant-safe; cantidades positivas y factor snapshot |
+| production_orders | sucursal, receta versión, producto resultante | ejecución de una sucursal; idempotencia |
+| production_consumptions | orden, ingrediente, movimiento inventario | FK compuestas; consumo y movimiento únicos |
+| production_outputs | orden, producto, movimiento inventario | FK compuestas; salida y movimiento únicos |
+| combos | comercio | versiones inmutables; UNIQUE comercio+código+versión |
+| combo_items | combo versión, producto/presentación | FK tenant-safe; cantidades, unidad y orden |
 
-Pedido web/WhatsApp no es venta automática. Entrega parcial puede originar su venta; UNIQUE en delivery_sales evita duplicar conversión. Reservas se vinculan a pedido/sucursal cuando se confirman; expirar libera reserva, no cancela pedido. Producción consume y genera stock atómicamente en una sucursal. Recetas, combos y snapshots conservan versiones.
+**Contratos obligatorios:** pedido público y aceptación no generan venta/cobro/stock por sí solos; la sucursal opcional solo es admisible antes de asignación y no amplía visibilidad RLS. Las fuentes de reserva deben ser FK tipadas (pedido o venta) con CHECK de exclusión, nunca source_type/source_id sin integridad. Las reservas se confirman bajo bloqueo de saldo y no son movimientos físicos. Entrega y venta deben coincidir en tenant y sucursal; UNIQUE por entrega impide conversión duplicada. Las cantidades acumuladas de propuestas, reservas, entregas y asignaciones requieren validación agregada transaccional. Producción consume y genera stock/costo atómicamente en una sucursal; el ledger de inventario referencia detalles tipados sin circularidad de inserción.
+
+**Pendientes bloqueantes:** definir el algoritmo de asignación del cargo de envío entre entregas parciales y decidir si el combo tiene stock como producto terminado o si descuenta sus componentes. Ver [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md).
 
 ### 3.10 SaaS, archivos, informes, notificaciones, auditoría y sincronización
 

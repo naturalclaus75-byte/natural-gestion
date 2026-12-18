@@ -321,3 +321,20 @@ No se incorporan informes programados ni envíos recurrentes automáticos a v1. 
 - Diccionarios físicos de ventas/clientes/cobros, compras/proveedores, inventario, catálogo/precios/costos, cajas/fondos y Club de Beneficios.
 
 **Estado final:** especificación física preliminar. No crea tablas, migraciones, consultas SQL, informes funcionales ni archivos descargables en producción.
+
+## 12. Cierre físico relacional de archivos, ejecuciones y exportaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) identifica 16 hallazgos FILE/REP y 34 casos de aceptación. Se mantienen las entidades existentes, pero antes del DDL deben cerrarse las claves y restricciones siguientes:
+
+- `stored_files`: PK `(id)), UNIQUE `(business_id,id)), unicidad del objeto físico por proveedor/bucket/object key/versión y vínculo propietario tipado o FK concreta. El object key es opaco y nunca autorización.
+- `report_runs`: PK `(id)), UNIQUE `(business_id,id)) y UNIQUE `(business_id,idempotency_key)); actor/membresía tenant-safe; definición, parámetros, corte y alcance inmutables.
+- `report_exports`: FK compuestas a ejecución y archivo del mismo tenant; clave idempotente propia. La misma ejecución puede producir distintos formatos o una nueva solicitud explícita, sin sobrescritura silenciosa.
+- `account_statement_exports`: FK compuestas a cliente y ejecución; cuando hay archivo, la FK debe demostrar que el artefacto corresponde a la misma ejecución, no solo al mismo tenant. NULL de exportación solo para consulta en pantalla.
+- Los estados de ejecución y artefacto son independientes. Un run completado puede tener una exportación fallida. `ready` exige objeto verificado.
+- Los snapshots de sucursales se validan en servidor, se conservan inmutables y no conceden acceso permanente; cada página, impresión y descarga revalida permisos actuales.
+- Los cortes multifuente requieren snapshot DB consistente o manifiesto de watermarks/secuencias por dominio. Un timestamp aislado no garantiza reproducibilidad.
+- Los workers necesitan claim/lease/heartbeat/reintentos idempotentes; se reutilizan las entidades existentes, sin cola paralela.
+- La impresión queda sujeta a los mismos permisos de exportación y columnas sensibles para evitar eludir controles desde el navegador.
+- Storage privado, metadatos y objeto tienen controles separados. Las URLs firmadas son capacidades portadoras; si no hay revocación inmediata del proveedor, se documenta el TTL residual o se usa proxy.
+
+La expiración del binario no elimina la ejecución ni la auditoría. `stored_files` solo purga tras comprobar todas las referencias, dependencias de importación, holds legales y backups. La restauración valida manifiesto/hash entre base y objetos. Se mantienen pendientes proveedor/región, cifrado/llaves, antimalware, TTL, retención, watermarks, RLS SQL y pruebas. No es DDL ni implementación.

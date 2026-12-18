@@ -522,3 +522,28 @@ No se creó DDL, backend, API, aplicación web/Android ni base de datos. No se m
 ## 13. Revisión física de identidad y gobierno
 
 La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. No agrega entidades a las 193 existentes. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).
+
+
+## 14. Revisión física de suscripciones SaaS, facturación y continuidad
+
+La revisión [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) cierra documentalmente las relaciones del plano de control. Se consideran obligatorios los siguientes contratos:
+
+- `subscription_plans`: clave única por código y versión; una versión publicada es inmutable y cada período referencia la versión contratada.
+- `subscriptions`: FK contractual a businesses; UNIQUE parcial por comercio para todos los estados no finalizados, no solo `active`.
+- `subscription_periods`: FK compuesta a suscripción/comercio; intervalos semiabiertos sin solapamiento por comercio, incluso entre distintas suscripciones.
+- `subscription_invoices`: FK compuesta a período, contrato y comercio; numeración única por emisor/serie/tipo/número; una factura base por período.
+- `subscription_payments`: referencia externa única por proveedor/cuenta/ambiente; idempotencia y conciliación verificada.
+- `subscription_payment_applications`: FK compuestas a pago y factura del mismo comercio; moneda compatible; importes positivos; sumas controladas con locks y validación transaccional.
+- `subscription_events`: historial append-only, actor/principal tipado, secuencia e idempotencia; actualización de estado y evento en una transacción.
+- `subscription_notices`: deduplicación por evento/tenant/tipo/destinatario/versión; notificaciones materializadas en X/T y entregas por canal sin duplicar estado de proveedor.
+- `subscription_access_grants`: FK tenant-safe a dispositivo registrado, secuencia, firma y expiración ≤72 h.
+- `subscription_retention_jobs/events`: claim/lease, exclusión de ejecuciones activas, lotes idempotentes y eventos append-only.
+- `subscription_backup_jobs`: reutilizar motor de jobs de infraestructura si existe; no duplicarlo.
+
+El plano G/H y G/X de plataforma no recibe RLS tenant genérica ni se expone directamente al runtime comercial. La proyección tenant es solo lectura y se obtiene mediante API/servicio autorizado. Los pagos SaaS no se registran en cajas, fondos, cuentas corrientes ni ledgers de comercios.
+
+**Invariante crítico de continuidad:** el estado contractual, suspensión, cancelación y revocaciones provienen del plano de control independiente. Restaurar datos de un tenant no puede reactivar un contrato, membresía, permiso, dispositivo o grant revocado. La restauración se realiza en staging aislado, valida referencias y archivos y luego reconcilia el estado de control.
+
+**Límite probatorio offline:** el reloj local, una firma del grant y una secuencia local no demuestran por sí solos tiempo absoluto. Si no existe evidencia temporal confiable que ubique una operación antes de la suspensión efectiva, debe quedar en revisión y no confirmarse automáticamente.
+
+Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. Esta incorporación no crea DDL ni cambia la matriz maestra de 193 entidades.

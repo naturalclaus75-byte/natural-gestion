@@ -339,14 +339,13 @@ Restricciones:
 | `delivery_confirmation_method` | TEXT | Sí | `recipient_otp`, `recipient_signature` o `carrier_proof` |
 | `evidence_file_id` | UUID | Sí | Archivo privado de evidencia, si corresponde |
 | `evidence_sha256` | CHAR(64) | Sí | Hash del archivo/evidencia |
-| `recipient_verification_challenge_id` | UUID | Sí | Challenge OTP verificado por servidor |
 | `external_carrier_reference` | TEXT | Sí | Identificador verificable del transportista |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
 - UNIQUE `(business_id,id)`, UNIQUE `(business_id,idempotency_key)`, UNIQUE `(business_id,web_order_id,delivery_number)`.
 - FK compuestas a pedido, sucursal y membresías. Sucursal igual a la sucursal asignada al pedido y a la reserva consumida/venta.
-- CHECK de modalidad y estados/timestamps coherentes. Si `status='delivered'`, `delivered_at`, `confirmed_by_membership_id` y `delivery_confirmation_method` son obligatorios. `recipient_otp` exige challenge verificado; `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. No almacenar códigos OTP ni tratar una marca libre como evidencia.
+- CHECK de modalidad y estados/timestamps coherentes. Si `status='delivered'`, `delivered_at`, `confirmed_by_membership_id` y `delivery_confirmation_method` son obligatorios. `recipient_signature` exige archivo privado + SHA-256; `carrier_proof` exige referencia externa o archivo privado + SHA-256. No almacenar códigos OTP ni tratar una marca libre como evidencia.
 - Una entrega confirmada es inmutable. Corrección mediante reversión/compensación. `delivery_sales` solo se crea después de esta confirmación probatoria; su vínculo a una venta es evidencia de que la mercadería fue entregada y bloquea la cancelación integral por `sale_reversals`.
 - Pedido queda `delivered` solo cuando todos los renglones aceptados están entregados o cancelados expresamente.
 

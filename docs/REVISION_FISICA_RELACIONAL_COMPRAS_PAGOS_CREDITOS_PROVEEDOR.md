@@ -212,3 +212,10 @@ La comparación con `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` vige
 - `supplier_credit_ledger` utiliza referencias tipadas a pagos y devoluciones, con CHECK por tipo; no define `source_type/source_id/source_line_id` polimórficos.
 
 La resolución es documental, no SQL. Permanecen pendientes los tipos/check definitivos de fuentes externas, la reversión de pagos/aplicaciones/devoluciones/créditos, constraints agregadas de recepción/devolución/componentes/aplicaciones/costos, RLS ejecutable y pruebas de concurrencia. Esta nota actualiza el estado sin eliminar el registro histórico de los hallazgos.
+
+
+## 5. Disparadores y aprobación de compras/pagos
+
+Las compras, discrepancias de recepción, devoluciones a proveedor, cancelaciones con efectos y reversiones de pagos se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). La evaluación utiliza importe final en moneda funcional snapshot, cantidad/unidad base, valor de inventario al costo snapshot y estado de recepción/obligación. La devolución física no crea por sí sola un crédito financiero.
+
+La aprobación se vincula al documento de compra, devolución, recepción/discrepancia, pago o aplicación tipada correspondiente. No se agrega una referencia polimórfica como fuente de integridad ni se duplica la aplicación en `supplier_credit_ledger`. Una reversión aprobada sigue generando compensación y preserva el original.

@@ -147,3 +147,12 @@ Las filas originales de movimientos y eventos son append-only. Una compensación
 Las tuplas y los índices anteriores quedan especificados documentalmente. Antes de DDL se debe revisar el catálogo PostgreSQL vacío/real, confirmar que no haya constraints con nombres o columnas incompatibles, implementar el trigger, y ejecutar las pruebas. No se generó SQL de migración ni se declara que exista backend.
 
 **M06 permanece bloqueado** hasta completar DDL, pruebas, RLS, concurrencia, rollback e inspección de planes.
+
+
+## 10. Diseño diferible y concurrencia — 18/12/2026
+
+La especificación operativa del trigger, la cobertura de eventos por tabla, la resolución OLD/NEW, la política de inmutabilidad, los locks previos, la prevención de carreras y las pruebas se desarrolla en [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md).
+
+El trigger diferido valida el estado final pero no reemplaza la serialización. Los servicios deben bloquear cabeceras, detalles, saldos y proyecciones en orden determinístico antes de mutar; runtime no recibe DML directo sobre ledgers. El trigger se complementa con guardas inmediatas, FK, CHECK e índices UNIQUE parciales. Las pruebas concurrentes deben usar dos sesiones PostgreSQL reales.
+
+Esta addenda no modifica las cinco FK ni los cinco índices definidos en este manifiesto. No se generó DDL, función ni trigger; M06 permanece bloqueado.

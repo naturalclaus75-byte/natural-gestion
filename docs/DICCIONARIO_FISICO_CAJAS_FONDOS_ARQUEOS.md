@@ -283,7 +283,7 @@ Reglas:
 Entidad de detalle — expense_payment_components:
 - id, business_id, branch_id, expense_payment_id, payment_method_id.
 - method_name_snapshot, method_type_snapshot, amount, currency_code, external_reference nullable, component_sequence.
-- cash_movement_id nullable, fund_movement_id nullable, fund_account_id nullable.
+- fund_account_id nullable. No almacena `cash_movement_id` ni `fund_movement_id`: los ledgers de caja/fondos apuntan al componente como fuente.
 - created_at, created_by_membership_id.
 
 Reglas:

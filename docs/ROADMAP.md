@@ -619,3 +619,9 @@ Especificación: [ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2
 ### Seguridad del constraint trigger de recepciones/devoluciones — 18/12/2026
 
 Se cerró documentalmente el modelo objetivo de ejecución: función SECURITY DEFINER de solo lectura, propietaria de un rol técnico NOLOGIN sin BYPASSRLS ni propiedad de tablas, con SELECT limitado y política RLS tenant-only en las siete tablas de validación. La lectura transversal interna no amplía el alcance de sucursal del runtime. Se mantienen pendientes la definición física del rol, políticas/grants SQL, ACL, pruebas PostgreSQL y revisión independiente. No hay implementación y M06 permanece bloqueado. Ver `docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md`.
+
+### Harness sintético de RLS y constraint trigger — 18/12/2026
+
+Se incorporó `tests/postgresql/rls_integrity_harness/` para probar en una base descartable el patrón de roles NOLOGIN, RLS/FORCE RLS, políticas permisivas/restrictivas, lectura tenant-wide del validador, aislamiento por sucursal del runtime, denegación DML y rechazo diferido. La fixture es sintética, no está ejecutada y no constituye prueba de las tablas físicas.
+
+Se añadió además una demostración de que las GUC personalizadas pueden ser suplantadas por un rol con SQL arbitrario. El contexto GUC presupone conexión exclusiva de la API autenticada y ausencia de SQL arbitrario/inyección. Si se requiere resistencia a runtime comprometido, debe rediseñarse el mecanismo de contexto antes del DDL. M06 permanece bloqueado.

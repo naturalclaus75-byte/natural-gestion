@@ -224,7 +224,7 @@ Restricciones:
 
 Restricciones:
 - FK `(business_id,purchase_id,receipt_id)` a recepción y `(business_id,purchase_id,purchase_item_id,product_id)` a renglón de compra; requieren claves candidatas equivalentes en padres.
-- FK tenant-safe a producto, unidad, movimiento y evento de costo. La compra redundante hace declarativa la coincidencia recepción/renglón/producto.
+- FK tenant-safe a producto, unidad y evento de costo. El movimiento positivo referencia este detalle mediante `inventory_movements.purchase_receipt_item_id`; el detalle no guarda FK inversa al movimiento. La compra redundante hace declarativa la coincidencia recepción/renglón/producto.
 - CHECK cantidades no negativas, factor mayor que cero y `quantity_accepted_base + quantity_rejected_base = quantity_presented * conversion_factor_snapshot` luego de conversión/precisión del servidor.
 - La cantidad aceptada es la única que genera movimiento positivo y evento de costo. Lo rechazado no ingresa al stock disponible.
 - La recepción puede aceptar parcialmente una entrega. Si la cantidad rechazada se acepta posteriormente, se registra un evento/recepción correctiva separado; no se modifica el detalle confirmado.
@@ -331,7 +331,7 @@ Campos:
 - `purchase_receipt_item_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`, `product_id UUID NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `purchase_id` es redundante para garantizar con FK compuestas que devolución, compra y detalle de recepción pertenecen a la misma cadena.
 - `quantity_returned_base NUMERIC(24,9) NOT NULL`, `unit_cost_origin_snapshot NUMERIC(20,6) NOT NULL`.
-- `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`. El movimiento negativo referencia este detalle mediante `inventory_movements.purchase_return_item_id`; el detalle no guarda FK inversa al movimiento.
 
 Restricciones y reglas:
 - FK `(business_id,return_id,purchase_id)` a devolución; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a la cadena de recepción/renglón; FK a producto, unidad, movimiento y evento de costo. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.

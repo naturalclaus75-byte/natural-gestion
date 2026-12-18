@@ -629,3 +629,6 @@ Aplican las claves candidatas e índices de §32 del diccionario de ventas: `sal
 
 Las FK a detalles históricos y al historial de política usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Este contrato no es DDL ni implementación.
 
+### 21.5 Índice de soporte de FK para renglones de venta
+
+Como `sale_item_id` admite dos tipos de evento, los dos índices UNIQUE parciales por tipo no cubren por sí solos todas las filas que participan de la FK. Se agrega además un índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL` para soportar la FK completa y las búsquedas/restricciones referenciales. Los UNIQUE parciales separados siguen imponiendo cardinalidad máxima uno por `sale_issue` y uno por `negative_stock_provisional`; no se reemplazan entre sí.

@@ -60,6 +60,7 @@ Consultar:
 - [Auditoría de cobertura de columnas — identidad y tenancy](docs/AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md)
 - [Auditoría de cobertura de columnas — catálogo, precios y costos](docs/AUDITORIA_COBERTURA_COLUMNAS_CATALOGO_PRECIOS_COSTOS_2026-12-18.md)
 - [Auditoría de cobertura de columnas — inventario, conteos, reservas y transferencias](docs/AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md)
+- [Auditoría de cobertura — compras, proveedores, recepciones, devoluciones y pagos](docs/AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md)
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Revisión física relacional de identidad y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)
@@ -161,3 +162,10 @@ Define catálogo de controles, versiones inmutables por comercio, reglas por per
 
 
 **Evidencia de entrega:** la cancelación integral de una venta solo procede con prueba de no entrega para todos sus renglones. La ausencia de registros no se interpreta como mercadería en custodia; las ventas web ya vinculadas a una entrega confirmada no se cancelan por este flujo. La especificación suma ocho entidades nuevas en esta etapa; total documental 201. No hay DDL ni implementación.
+
+
+### Auditoría documental del lote 4 — compras y proveedores
+
+Se cotejaron las 18 entidades de compras/proveedores entre matriz maestra, inventario físico/RLS, matriz de relaciones y diccionario. Se corrigió el índice de discrepancias para no referenciar un estado inexistente que se deriva de eventos; se completaron los campos físicos de aprobación en resoluciones, cierres, devoluciones y pagos; y se precisó el alcance de RLS por sucursal, cuenta corriente consolidada y reversión. Persisten decisiones contables/comerciales, constraints agregadas, pruebas y RLS ejecutable. Ver [auditoría de cobertura del lote 4](docs/AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md).
+
+El inventario global vigente es de **202 entidades**. La cobertura 18/18 es nominal/documental y no implica que el esquema PostgreSQL, DDL, backend, API o módulos de NaturalGestion estén implementados.

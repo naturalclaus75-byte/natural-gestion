@@ -260,3 +260,19 @@ Controles:
 - La administración de tarifa no concede permiso para asignar o cobrar un cargo; consultar cargo no concede permiso de exportar datos sensibles.
 - La respuesta del cliente en el portal no equivale a una acción de usuario interno ni concede permisos de membresía.
 - El worker puede ejecutar solo transiciones técnicas predeterminadas y auditadas; no hereda permisos generales de administrador.
+
+
+## 12. Permisos atómicos de dispositivos y resolución de sincronización
+
+Se agregan al catálogo de permisos propuestos, sin asignarlos automáticamente a roles:
+
+- consultar dispositivos propios;
+- registrar/vincular dispositivo a comercio;
+- cambiar alcance de sucursales de dispositivo;
+- revocar dispositivo o credencial de sincronización;
+- consultar estado y resultado de operaciones sincronizadas;
+- consultar conflictos de sincronización;
+- resolver conflicto comercial por dominio;
+- reintentar/reprocesar operación técnica fallida, solo mediante servicio y sin duplicar efectos.
+
+La revocación de dispositivo, la resolución de conflicto comercial y el reintento técnico son acciones distintas. Un usuario no puede forzar aceptación de una operación rechazada por permisos, suscripción o integridad. La resolución requiere alcance de sucursal y permiso del dominio afectado; si afecta venta/cobro/caja/stock se mantienen además sus permisos respectivos.

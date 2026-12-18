@@ -202,3 +202,14 @@ El algoritmo queda listo para pasar a especificación de migración cuando:
 - se demuestre rollback total, idempotencia, RLS y ausencia de doble efecto/sobreconsumo en dos sesiones.
 
 **Estado actual:** algoritmo documental. No se generó SQL ejecutable, función PL/pgSQL, trigger, migración ni pruebas PostgreSQL. M06 permanece bloqueado.
+
+
+## 13. Contrato de ejecución y seguridad — 18/12/2026
+
+La función de trigger se diseña como `SECURITY DEFINER` de solo lectura, con propietario técnico lógico `ng_integrity_validator`, sujeto al contrato específico de seguridad. Esta excepción permite verificar historia de todas las sucursales del tenant confiable sin ampliar la lectura del rol runtime, que permanece limitado por sucursal.
+
+El propietario será NOLOGIN, sin SUPERUSER/BYPASSRLS, no propietario de tablas protegidas, sin membresía heredable desde runtime y con SELECT únicamente sobre las siete tablas consultadas. Una política RLS exclusiva del validador limita la lectura a business_id del contexto local confiable; RLS continúa habilitado y forzado. La función no modifica tablas ni proyecciones.
+
+La implementación deberá fijar search_path, calificar objetos, evitar SQL dinámico, validar tenant de OLD/NEW y rechazar contexto ausente o inconsistente. No habrá invocación API/RPC ni EXECUTE comercial. La selección es condicional: si pruebas reales demuestran que SECURITY INVOKER alcanza para validar la historia completa sin ampliar el RLS runtime, se prefiere invoker.
+
+Ver [Contrato de seguridad de la función constraint trigger](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). No se genera código SQL ni se implementa función alguna; M06 sigue bloqueado.

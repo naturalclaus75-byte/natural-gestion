@@ -122,6 +122,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `sale_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_returns` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_reversals` | B/H | B + H | Expediente integral de cancelación; solo antes de entrega/retirada acreditada; aprobación y ejecución por servicio; append-only al confirmar. |
+| `sale_reversal_items` | B/H | B + H | Detalle de todos los renglones originales; fuente de movimientos/eventos compensatorios para productos inventariables. |
+| `sale_reversal_refund_components` | B/H | B + H | Distribución de reintegro por componente original; fuente de salida de caja/fondos, nunca ambas. |
 | `receivable_adjustments` | H/T | H + tenant/cliente | Asiento compensatorio de obligación; lectura consolidada con permiso; INSERT por servicio; UPDATE/DELETE denegados. |
 | `sale_return_items` | B/H | B + H | Lectura/escritura según sucursal y operación; movimientos confirmados append-only, corrección por reversión. |
 | `sale_item_tax_snapshots` | B/H | B + H | Snapshots administrativos inmutables; no constituyen comprobantes fiscales. |
@@ -467,7 +469,7 @@ Las escrituras del Club mantienen append-only y RLS por comercio/sucursal. `loya
 
 ## Club de Beneficios — perfil físico y permisos de escritura (cierre documental 18-12-2026)
 
-El inventario contiene 197 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
+El inventario contiene 199 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
 
 - `loyalty_programs`: T; SELECT con permiso de configuración/consulta Club; INSERT/UPDATE solo administración autorizada; DELETE físico denegado.
 - `loyalty_program_events`: H/T; SELECT con permiso de auditoría/configuración; INSERT solo por transición de programa validada; UPDATE/DELETE denegados.
@@ -506,4 +508,9 @@ La extensión de metadatos de aprobación no cambia la clasificación T/B/H/X ni
 
 ### RLS de cancelaciones y reversiones de documentos financieros
 
-El inventario incorpora cuatro entidades: `sale_reversals` (B/H), `receivable_adjustments` (H/T), `supplier_payment_reversals` (B/H) y `supplier_payment_reversal_components` (B/H). Todas quedan bajo RLS habilitado/forzado, FK tenant-safe y alcance de sucursal; lectura consolidada exige permiso explícito. Las escrituras se realizan exclusivamente mediante servicios de dominio; las filas confirmadas son append-only y UPDATE/DELETE runtime están denegados. La reversión de venta requiere evidencia autoritativa de no entrega/retirada; la reversión de pago conserva sucursal pagadora y proveedor, y no acredita fondos hasta el movimiento real. Aprobación, consumo y efectos se ejecutan atómicamente. Predicados SQL, grants y pruebas PostgreSQL siguen pendientes.
+El inventario incorpora seis entidades para reversos: `sale_reversals`, `sale_reversal_items`, `sale_reversal_refund_components`, `receivable_adjustments`, `supplier_payment_reversals` y `supplier_payment_reversal_components`. Todas quedan bajo RLS habilitado/forzado, FK tenant-safe y alcance de sucursal; lectura consolidada exige permiso explícito. Las escrituras se realizan exclusivamente mediante servicios de dominio; las filas confirmadas son append-only y UPDATE/DELETE runtime están denegados. La reversión de venta requiere evidencia autoritativa de no entrega/retirada; la reversión de pago conserva sucursal pagadora y proveedor, y no acredita fondos hasta el movimiento real. Aprobación, consumo y efectos se ejecutan atómicamente. Predicados SQL, grants y pruebas PostgreSQL siguen pendientes.
+
+
+### RLS y perfiles de detalles fuente de reversión
+
+`sale_reversal_items` y `sale_reversal_refund_components` son B/H, con `business_id` y `branch_id` obligatorios, FK compuestas a la cabecera y a los renglones/componentes originales del mismo comercio y sucursal. Lectura exige permiso de consulta de reversos y alcance de sucursal; INSERT solo por servicio de dominio con autorización vigente. Confirmados append-only, sin UPDATE/DELETE runtime. Los ledgers de inventario, costo, caja y fondos mantienen sus propias políticas; solo las funciones transaccionales pueden insertar los efectos y cada ledger referencia el detalle como fuente tipada. El total de entidades queda en 199. SQL RLS/grants y pruebas de rol continúan pendientes.

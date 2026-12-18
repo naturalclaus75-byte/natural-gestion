@@ -2,7 +2,7 @@
 
 **Fecha:** 17 de diciembre de 2026.  
 **Estado:** especificación relacional de cierre documental; requiere revisión técnica antes del DDL.  
-**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión documentados el 18/12/2026, la matriz e inventario vigentes contienen 199 entidades.  
+**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión y la fuente de cobros iniciales de venta documentados el 18/12/2026, la matriz e inventario vigentes contienen 200 entidades.  
 **Alcance:** PK/FK, unicidad, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia, borrado y cobertura de entidades.  
 **No es:** SQL ejecutable, migración, prueba PostgreSQL ni aprobación del DDL.
 
@@ -10,7 +10,7 @@
 
 Esta matriz transforma las relaciones descriptivas existentes en un contrato relacional verificable. Se adopta el principio de integridad por construcción: toda relación comercial debe demostrar que sus extremos pertenecen al mismo comercio y, cuando corresponda, a la misma sucursal o al mismo titular. La autorización de negocio sigue siendo adicional: una FK válida no concede permiso.
 
-La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades y elevó ambos inventarios a 199; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
+La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades y la fuente de cobros iniciales una entidad adicional, elevando ambos inventarios a 200; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
 
 ### 1.1 Convenciones
 
@@ -176,6 +176,7 @@ Transferencias tienen dos sucursales y una pertenencia comercial. Validar cada e
 | purchase_return_items | devolución, renglón recibido | salida limitada a cantidad aceptada/disponible |
 | payables | compra/documento financiero | obligación por documento según política |
 | supplier_payments | proveedor, sucursal pagadora, componentes | pago independiente |
+| sale_payment_components | venta, medio habilitado, caja/fondo | cobro inicial; fuente de caja/fondos, incluso sin cliente |
 | supplier_payment_components | pago, medio, caja/fondo | suma = total |
 | supplier_payment_reversals | pago original, proveedor, sucursal y moneda | total/parcial; acumulado no supera pago ni componentes |
 | supplier_payment_reversal_components | reversión y componente original | importe por componente; fuente de reintegro de fondos |
@@ -202,7 +203,7 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 | receivables | venta, cliente | obligación única según venta |
 | receivable_payments | cliente, sucursal receptora, actor | cobro independiente idempotente |
 | payment_components | cobro, medio habilitado, caja/fondo | componentes suman cobro |
-| receivable_applications | cobro, obligación, reversión de venta cuando aplica | N:M; aplicaciones compensatorias append-only |
+| receivable_applications | cobro posterior o componente inicial de venta, obligación, reversión | N:M; aplicaciones compensatorias append-only |
 | customer_credit_ledger | cliente, origen, cancelación de venta, aplicación/reversión | ledger append-only consolidado |
 | sale_returns | venta, cliente, sucursal de gestión | parcial/total |
 | sale_reversals | venta confirmada, cliente, sucursal | cancelación integral pre-entrega, una confirmada por venta |
@@ -244,7 +245,7 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 | cash_sessions | caja, sucursal y usuario apertura | histórico; una no finalizada por caja |
 | cash_session_events | sesión | append-only |
 | cash_session_closures | sesión | snapshot inmutable |
-| cash_movements | caja/sesión, fuente financiera tipada, componentes de reintegro/reversión | ledger append-only; fuente no duplica efecto |
+| cash_movements | caja/sesión, fuente financiera tipada, cobros iniciales y componentes de reintegro/reversión | ledger append-only; fuente no duplica efecto |
 | cash_counts | sesión | número único por sesión |
 | cash_count_items | arqueo, medio/denominación | detalle; no modifica saldo |
 | cash_count_adjustments | arqueo, aprobación y movimiento publicado | un ajuste aprobado genera un movimiento |
@@ -253,7 +254,7 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 | payment_methods | comercio | catálogo T |
 | branch_payment_methods | sucursal, medio | N:M; único sucursal+medio |
 | fund_accounts | comercio y alcance sucursal/global | cuentas financieras |
-| fund_movements | cuenta, fuente tipada, componentes de reintegro/reversión | ledger append-only separado de efectivo |
+| fund_movements | cuenta, fuente tipada, cobros iniciales y componentes de reintegro/reversión | ledger append-only separado de efectivo |
 | fund_transfers | cuenta origen/destino | mismo comercio; cuentas distintas |
 | cash_fund_transfers | caja, cuenta fondos y sucursal | transferencia por etapas |
 | settlements | cuenta/operador | liquidación independiente |
@@ -509,7 +510,7 @@ La cobertura se basa en las 199 entidades vigentes de la matriz maestra y sus pe
 - Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
 - Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.
 - Inventario: inventory_balances, inventory_movements, inventory_adjustments/items, stock_counts/items, stock_reservations/items/events, stock_transfers/items, stock_transfer_dispatches/items, stock_transfer_receipts/items, stock_transfer_discrepancies, stock_transfer_charges y allocations.
-- Compras/ventas/cuentas: suppliers, purchases/items, purchase_receipts/items, discrepancies/events, purchase_item_closures, purchase_returns/items, clients, sales/items, sale_returns/items, sale_reversals/items/refund_components, receivable_adjustments, sale_item_tax_snapshots, sale_discount_allocations, sale_return_receipts, business_credit_policies, client_credit_settings, credit_policy_events, credit_authorizations, payment_promises/receivables/events, account_statement_exports, receivables, receivable_payments, payment_components, receivable_applications, customer_credit_ledger, payables, supplier_payments/components, supplier_payment_reversals/components, payable_applications, supplier_credit_ledger, expenses, expense_payments, expense_allocations y acquisition_cost_allocations.
+- Compras/ventas/cuentas: suppliers, purchases/items, purchase_receipts/items, discrepancies/events, purchase_item_closures, purchase_returns/items, clients, sales/items, sale_payment_components, sale_returns/items, sale_reversals/items/refund_components, receivable_adjustments, sale_item_tax_snapshots, sale_discount_allocations, sale_return_receipts, business_credit_policies, client_credit_settings, credit_policy_events, credit_authorizations, payment_promises/receivables/events, account_statement_exports, receivables, receivable_payments, payment_components, receivable_applications, customer_credit_ledger, payables, supplier_payments/components, supplier_payment_reversals/components, payable_applications, supplier_credit_ledger, expenses, expense_payments, expense_allocations y acquisition_cost_allocations.
 - Caja/fondos: cash_registers, cash_sessions/events/closures, cash_movements, cash_counts/items, cash_count_adjustments, internal_cash_transfers/events, payment_methods, branch_payment_methods, fund_accounts/movements, fund_transfers, cash_fund_transfers, settlements/items/adjustments y expense_payment_components.
 - Club: loyalty_programs/events, loyalty_memberships/events, loyalty_point_lots, loyalty_point_ledger, loyalty_lot_consumptions, loyalty_rewards, loyalty_redemptions/events y loyalty_point_expiration_runs.
 - Catálogo público/producción: catalog_settings, catalog_products/media, web_orders/items/events, order_partial_proposals, order_deliveries/items, delivery_sales, order_shipping_charges/allocations, recipes/items, production_orders/consumptions/outputs, combos y combo_items.
@@ -781,14 +782,14 @@ Esta sección cierra el cotejo físico con los ledgers existentes. Los expedient
 ### 13.1 Venta cancelada
 
 - `sale_reversals(business_id,branch_id,original_sale_id)` → `sales(business_id,branch_id,id)`. Clave candidata adicional `(business_id,client_id,id)` para vínculos nominativos del crédito y Club; venta anónima no admite crédito a favor.
-- `sale_reversal_items(business_id,branch_id,sale_reversal_id,original_sale_id,original_sale_item_id,product_id)` → cabecera y `sale_items` de la misma venta, sucursal y producto. UNIQUE por `(business_id,sale_reversal_id,original_sale_item_id)`; cada renglón original aparece exactamente una vez en la cancelación integral.
+- `sale_reversal_items` tiene dos FK independientes y tenant-safe: `(business_id,branch_id,sale_reversal_id,original_sale_id)` → cabecera `sale_reversals`, y `(business_id,branch_id,original_sale_id,original_sale_item_id,product_id)` → `sale_items` de la misma venta/sucursal/producto. UNIQUE por `(business_id,sale_reversal_id,original_sale_item_id)`; cada renglón original aparece exactamente una vez.
 - `sale_reversal_items.original_inventory_movement_id` → `inventory_movements(business_id,branch_id,product_id,id)` del `sale_issue` original; `original_cost_event_id` → `product_cost_events(business_id,branch_id,product_id,id)` del evento de costo original. Ambos NULL solo si `tracks_stock_snapshot=false` o el dominio no genera ese evento por regla explícita.
 - `inventory_movements.sale_reversal_item_id` → `sale_reversal_items(business_id,branch_id,id,product_id)`; además `reversal_of_movement_id` → movimiento original del mismo producto/sucursal. `movement_type='sale_reversal'` exige ambas referencias y signo positivo. UNIQUE parcial por detalle.
 - `product_cost_events.sale_reversal_item_id` → detalle de reversión; `reversal_of_event_id` → evento `sale_issue` original del mismo producto/sucursal; `inventory_movement_id` → movimiento positivo compensatorio. UNIQUE parcial por detalle. La cantidad/valor compensa snapshot original, no recostea el pasado.
 - `receivable_adjustments(business_id,client_id,receivable_id,sale_reversal_id)` → cliente, obligación original y cabecera de reversión del mismo comercio. UNIQUE por reversión. La obligación original no se edita.
 - `receivable_applications.application_kind='reverse'` conserva `payment_id`, `receivable_id`, `client_id` y sucursales originales; `reversal_of_application_id` → aplicación original; `sale_reversal_id` → reversión que ordena la compensación. Importe positivo con signo derivado del tipo; locks impiden sobre-reversión.
 - `customer_credit_ledger.source_sale_reversal_id` → reversión de venta del mismo `business_id/client_id`; evento `sale_cancellation_credit_issued` solo cuando la resolución sea crédito. Si es reintegro, no se crea crédito.
-- `sale_reversal_refund_components.original_payment_id` → `receivable_payments(business_id,original_payment_branch_id,id,client_id)` y `sale_reversal_id` → cabecera; `branch_id` es sucursal de ejecución. El importe se limita a aplicaciones compensadas de ese cobro contra la obligación revertida más remanente no aplicado asignado explícitamente. `cash_movements` o `fund_movements` apuntan a `sale_reversal_refund_component_id`, dirección `out`; no ambos. El reintegro se ejecuta en la sucursal de la venta en v1.
+- `sale_reversal_refund_components` admite exactamente una fuente tipada: `original_sale_payment_component_id` (cobro inicial) o `original_payment_id` + `original_application_id` (cobro posterior aplicado a la venta). El importe se limita al componente inicial no reintegrado o a la aplicación compensada, respectivamente. `cash_movements` o `fund_movements` apuntan a `sale_reversal_refund_component_id`, dirección `out`; no ambos. El reintegro se ejecuta en la sucursal de la venta en v1.
 - `loyalty_point_ledger.source_sale_reversal_id` → reversión del mismo comercio/cliente/venta; `reversal_of_ledger_entry_id` → `sale_earn` original del mismo socio. Índice UNIQUE parcial impide dos reversiones de puntos por la misma cancelación/socio.
 
 ### 13.2 Pago a proveedor revertido
@@ -808,4 +809,12 @@ Esta sección cierra el cotejo físico con los ledgers existentes. Los expedient
 5. Aprobación, consumo, asiento compensatorio, movimiento de inventario/costo/caja/fondos/Club, proyecciones y outbox se confirman en una única transacción lógica idempotente.
 6. RLS, permisos de sucursal y autorización de dominio son controles independientes; las FK impiden cruces de tenant, pero no conceden acceso.
 
-El inventario maestro y RLS actualizado contiene 199 entidades. Esta matriz continúa siendo especificación documental; no hay DDL, políticas SQL ni pruebas PostgreSQL ejecutadas.
+El inventario maestro y RLS actualizado contiene 200 entidades. Esta matriz continúa siendo especificación documental; no hay DDL, políticas SQL ni pruebas PostgreSQL ejecutadas.
+
+
+### 13.1.1 Cobros iniciales de venta
+
+- `sale_payment_components(business_id,branch_id,sale_id,id)` → `sales(business_id,branch_id,id)`; FK a medio habilitado y, según medio, a `cash_sessions` o `fund_accounts`. UNIQUE por venta/secuencia e idempotencia.
+- `cash_movements.sale_payment_component_id` y `fund_movements.sale_payment_component_id` → componente del mismo comercio/sucursal; CHECK/XOR por tipo de movimiento y UNIQUE parcial impiden doble efecto. El componente no almacena FK inversa.
+- `receivable_applications.application_source_type='sale_payment_component'` exige `sale_payment_component_id` y `payment_id NULL`; la fuente `receivable_payment` exige `payment_id` y componente inicial NULL. Una aplicación de componente inicial solo puede reducir la obligación de la misma venta. Las ventas anónimas no generan obligación ni aplicación; el cobro queda respaldado por el componente y el ledger de caja/fondos.
+- `sale_reversal_refund_components.refund_source_type='sale_payment_component'` exige `original_sale_payment_component_id`; `refund_source_type='receivable_application'` exige `original_payment_id` y `original_application_id`. Los dos grupos son mutuamente excluyentes. El importe reintegrado no supera la porción cobrada y atribuible a la venta; el medio de salida se elige explícitamente y el ledger de caja/fondos referencia al detalle.

@@ -149,9 +149,9 @@ La restauración es tenant-level y no puede revertir el estado contractual autor
 
 ### 3.10 Comunicaciones y notificaciones
 
-- Todo envío de WhatsApp que requiera autorización comercial debe tener **aprobación individual previa por mensaje**, con vista previa del contenido/destinatario y registro del autorizador, fecha, destinatario y resultado. Activar el canal o una plantilla no habilita envíos automáticos.
+- **Todo aviso o mensaje por WhatsApp requiere aprobación individual previa por mensaje**, sin excepción por tener el canal activado, ser alerta, plantilla, campaña o envío automatizado. Debe mostrar vista previa del contenido/destinatario y registrar autorizador, fecha, destinatario y resultado. No se habilitan envíos automáticos.
 - No se permite convertir una aprobación de canal, campaña o lote en autorización general para futuros mensajes.
-- Las alertas técnicas y operativas que usen WhatsApp respetan consentimiento, destinatarios autorizados, snapshot de destinatarios y configuración de canal; cualquier aviso comercial individual conserva su aprobación propia.
+- Las alertas técnicas, operativas y comerciales que se entreguen por WhatsApp también requieren aprobación individual previa. Se respetan consentimiento, destinatarios autorizados, snapshot de destinatarios y configuración de canal.
 - Reintentos de entrega del mismo mensaje aprobado usan la misma clave/idempotencia y contenido aprobado. Un cambio de destinatario o contenido exige nueva aprobación.
 - `notifications.send.approve` no puede ser satisfecho por el mismo actor que solicita/envía el mensaje cuando la política exige separación.
 

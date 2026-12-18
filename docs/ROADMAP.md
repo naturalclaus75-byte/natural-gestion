@@ -573,8 +573,8 @@ Manifiesto: [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_CO
 
 - [x] Documentar eventos INSERT/UPDATE/DELETE, resolución OLD/NEW y validación final al COMMIT.
 - [x] Separar validación diferida de serialización concurrente; definir locks previos, orden determinístico, append-only y guardas de mutabilidad.
-- [x] Especificar compensaciones y 25 pruebas transaccionales, de concurrencia, rollback, RLS e índices.
-- [ ] Cotejar política de costos para productos no inventariables, estados definitivos de devolución y claves de bloqueo de proyección de costos.
+- [x] Especificar compensaciones y 32 pruebas transaccionales, de concurrencia, rollback, RLS e índices.
+- [x] Cerrar política de productos no inventariables, estados de devolución y claves exactas de bloqueo de proyecciones; la valuación monetaria de devoluciones queda como decisión contable independiente.
 - [ ] Generar DDL, implementar funciones/guardas/constraint triggers y ejecutar pruebas PostgreSQL con dos sesiones.
 - [ ] Validar RLS, rollback, idempotencia, EXPLAIN y criterios de rendimiento antes de habilitar M06.
 

@@ -253,3 +253,14 @@ Se mantienen como invariantes transaccionales: compensación de deuda sin doble 
 
 La definición de columnas, tipos, nulabilidad, claves, estados de membresía/entrega e índices queda cerrada documentalmente. Permanecen pendientes: fórmula comercial de acumulación (base elegible, pagos parciales, exclusiones y redondeo), predicados SQL y grants RLS, implementación de constraints agregadas/procedimientos, DDL y pruebas PostgreSQL reales. No se habilita el DDL por el mero cierre de esta especificación.
 
+
+
+## 11. Cierre de fórmula comercial de acumulación — 18 de diciembre de 2026
+
+La fórmula queda definida en §21 del diccionario físico del Club. La regla se devenga una sola vez al confirmar una venta, no por cada cobro. Base: suma de `sale_items.taxable_base` de renglones elegibles, neta de descuentos y antes de impuestos. Fórmula v1: `FLOOR(base × points_per_amount_unit / currency_amount_unit)`, aplicada una vez al total de la venta; mínimo y exclusiones de productos/categorías pertenecen al snapshot versionado.
+
+La venta requiere cliente con membresía activa y programa activo. Ventas sin cliente socio, membresía suspendida/inactiva o programa inactivo no acumulan ni se acreditan retroactivamente. Ventas de contado, crédito o pago parcial con la misma base generan los mismos puntos. Cobros, pagos posteriores, medios mixtos, anticipos y aplicaciones de crédito no generan asientos Club.
+
+Una venta elegible produce un asiento `sale_earn` único por venta/membresía, `source_sale_id` informado y `source_sale_item_id NULL`; conserva base, regla y versión. El débito de devolución se calcula contra la base elegible neta devuelta acumulada, con redondeo HALF_UP y ajuste final exacto; cada renglón de devolución guarda `eligible_base_reversed`. La recuperación sale de los lotes originales y el faltante crea deuda de puntos.
+
+La fórmula queda cerrada documentalmente. Resta implementar los predicados, la unicidad, el cálculo y la transacción atómica; no existe código SQL ni prueba ejecutada.

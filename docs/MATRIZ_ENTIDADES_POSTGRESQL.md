@@ -51,7 +51,7 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 | `registered_devices` | G/X | `id`; UNIQUE(`user_id,device_public_id`) | Dispositivo aleatorio por instalación, revocable; no usa ID de hardware |
 | `role_permission_events` | H/T | `id` | Eventos append-only de concesión/revocación de permisos de rol |
 | `membership_scope_events` | H/T | `id` | Historial append-only de cambios de modo y sucursales asignadas |
-| `business_settings` | T | PK(`business_id,key`) | Configuración exclusiva del comercio |
+| `business_settings` | T | PK(`business_id,key`) | Configuración exclusiva del comercio; incluye `functional_currency_code` ISO 4217 validado, ARS predeterminado para comercios argentinos |
 | `branch_settings` | B | PK(`business_id,branch_id,key`) | Solo parámetros expresamente sobrescribibles por sucursal |
 
 **Titularidad, invitaciones y seguridad:** los períodos de titularidad, transferencias, invitaciones, recuperación excepcional, sesiones y dispositivos se detallan físicamente en [DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md](DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md). El expediente de recuperación es de plataforma y no se abre a roles comerciales.
@@ -251,7 +251,6 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `subscription_plans` (formaliza `plans`) | G | `id`; código/versionado único | Catálogo global de prestaciones, límites, precio y vigencia; no duplicar `plans` |
 | `subscription_plans` | G plataforma | `id`; código/versión única | Catálogo versionado de planes SaaS, lectura de campos publicables y escritura exclusiva de plataforma |
 | `subscriptions` | G/H plataforma (asociada a tenant) | `id`; una vigente por comercio | Estado contractual autoritativo en plano de control; `business_id` identifica el comercio pero no concede escritura/RLS tenant directa; proyección de consulta tenant-safe |
 | `subscription_periods` | G/H plataforma | `id`; no solapamiento por suscripción | Períodos mensuales, plan/precio/moneda/beneficios snapshot y vencimiento; acceso tenant mediante servicio/proyección |
@@ -343,7 +342,6 @@ No bloquean esta matriz conceptual, pero deben resolverse o parametrizarse antes
 
 | Entidad/configuración | Ámbito | Requisito y restricción |
 |---|---|---|
-| `business_settings.functional_currency_code` | T | Código ISO 4217 o catálogo validado; obligatorio; ARS predeterminado para comercios argentinos |
 | `currency_definitions` | G | Catálogo de códigos admitidos, escala monetaria y metadatos de moneda |
 | Documentos comerciales y financieros | T/B | Persisten `currency_code` e importes originales; en v1 deben coincidir con moneda funcional vigente del comercio |
 | Historial de moneda funcional | H/T | Cambio autorizado, auditado y con vigencia; sin reexpresión automática de operaciones históricas |

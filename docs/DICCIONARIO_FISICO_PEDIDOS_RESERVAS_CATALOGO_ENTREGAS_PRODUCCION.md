@@ -736,3 +736,25 @@ Todas las FK utilizadas para integridad entre tenants deben tener índice en el 
 ### 5.1.1 Evidencia de entrega y relación con reversión de ventas
 
 `order_deliveries` es la fuente autoritativa para entregas originadas en pedidos web. El método y la evidencia se conservan en la misma cabecera inmutable; los archivos son privados, se acceden por permiso y se valida SHA-256 al recuperar. `delivery_sales` enlaza la entrega confirmada con la venta y la sucursal. Si existe ese puente, la venta se considera entregada; no se admite cancelación integral, sino el flujo de devolución si la mercadería retorna. Las ventas directas sin `web_order` usan `sale_fulfillment_events` del diccionario de ventas, con evidencia por renglón. La ausencia de evidencia no equivale a no entrega.
+
+
+## 11. Claves candidatas para ledgers de producción — 18/12/2026
+
+Se agregan claves candidatas exactas a las fuentes ya definidas en §7.4 y §7.5, sin reemplazar sus restricciones de unicidad funcional:
+
+- `production_consumptions`: UNIQUE `(business_id,branch_id,product_id,id)`.
+- `production_outputs`: UNIQUE `(business_id,branch_id,product_id,id)`.
+
+Las FK de los ledgers quedan fijadas así:
+
+- `inventory_movements(business_id,branch_id,product_id,production_consumption_id)` → `production_consumptions(business_id,branch_id,product_id,id)`.
+- `inventory_movements(business_id,branch_id,product_id,production_output_id)` → `production_outputs(business_id,branch_id,product_id,id)`.
+- `product_cost_events(business_id,branch_id,product_id,production_consumption_id)` → `production_consumptions(business_id,branch_id,product_id,id)`.
+- `product_cost_events(business_id,branch_id,product_id,production_output_id)` → `production_outputs(business_id,branch_id,product_id,id)`.
+
+En ambos ledgers, los índices hijos de estas fuentes son UNIQUE parciales por la tupla completa, con predicado de la columna fuente correspondiente `IS NOT NULL). Cada detalle de consumo y cada detalle de salida produce como máximo un movimiento y un evento de costo de su tipo. No se agrega FK inversa en el detalle fuente.
+
+Un constraint trigger diferible/servicio transaccional valida que la orden, la versión de receta y el detalle correspondan al mismo tenant y sucursal; que el producto del consumo sea el ingrediente de `recipe_item_id`, o el producto de salida corresponda a la orden; que la unidad usada sea `products.base_unit_id`; que el consumo genere signo negativo y la salida signo positivo solo por `quantity_usable_base`; y que movimiento/evento compartan fuente, producto, sucursal y cantidad normalizada. Los ledgers no duplican `production_order_id` ni `recipe_item_id`.
+
+Todas las FK a fuentes históricas usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Las claves candidatas y reglas aquí descritas no crean constraints desplegadas ni sustituyen las pruebas PostgreSQL.
+

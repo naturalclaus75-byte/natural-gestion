@@ -561,7 +561,7 @@ Especificación: [Cierre documental de la cadena recepción/devolución → inve
 ### Manifiesto FK/índices de recepción, devolución e inventario — 18/12/2026
 
 - [x] Enumerar las cinco FK exactas y sus tuplas hija/padre.
-- [x] Derivar cinco índices UNIQUE parciales hijos con orden y predicado exactos.
+- [x] Derivar cuatro índices UNIQUE parciales por fuente y un índice no único para la FK del evento al movimiento, con orden y predicado exactos.
 - [x] Corregir la validación de unidad: product_cost_events no tiene base_unit_id; se deriva de products.base_unit_id.
 - [ ] Generar DDL/migraciones y comprobar claves candidatas, FK e índices en PostgreSQL.
 - [ ] Implementar y probar constraint trigger diferible, RLS, rollback, concurrencia y EXPLAIN.

@@ -43,12 +43,13 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 - `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.
+- `sale_payment_components`: `(business_id,branch_id,id)`, `(business_id,branch_id,sale_id,id)` y `(business_id,branch_id,sale_id,component_sequence,id)`.
 - `receivable_applications`: `(business_id,client_id,id)`.
 - `customer_credit_ledger`: `(business_id,client_id,id)`.
 - `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
 - `sale_reversals`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_sale_id)`, `(business_id,branch_id,id,original_sale_id,client_id)` y `(business_id,client_id,id)`.
 - `sale_reversal_items`: `(business_id,branch_id,id)`, `(business_id,sale_reversal_id,original_sale_item_id,id)` y `(business_id,branch_id,id,product_id)`.
-- `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,original_payment_branch_id,original_payment_id,id)`.
+- `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,refund_sequence,id)`.
 - `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.
 - `payment_promises`: `(business_id,client_id,id)`.
 - `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
@@ -222,13 +223,13 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`.
 - `payment_branch_id UUID NOT NULL`, `receivable_branch_id UUID NOT NULL`.
-- `payment_id UUID NOT NULL`, `receivable_id UUID NOT NULL`, `client_id UUID NOT NULL`.
+- `application_source_type TEXT NOT NULL` (`receivable_payment`/`sale_payment_component`), `payment_id UUID NULL`, `sale_payment_component_id UUID NULL`, `receivable_id UUID NOT NULL`, `client_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `applied_at TIMESTAMPTZ NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`.
 - `created_by_membership_id UUID NOT NULL`, `application_kind TEXT NOT NULL` (`apply`/`reverse`), `reversal_of_application_id UUID NULL`, `sale_reversal_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas: `(business_id,payment_branch_id,payment_id,client_id)` al cobro y `(business_id,receivable_branch_id,receivable_id,client_id)` a la obligación; ambas sucursales y la membresía se validan en el mismo comercio. Esto hace declarativa la coincidencia de cliente.
+- FK compuestas: `(business_id,payment_branch_id,payment_id,client_id)` al cobro posterior o `(business_id,payment_branch_id,sale_id,sale_payment_component_id)` al componente de cobro inicial, según `application_source_type`; `(business_id,receivable_branch_id,receivable_id,client_id)` a la obligación. CHECK/XOR exige exactamente la fuente correspondiente; ambas sucursales y la membresía se validan en el mismo comercio. Para `sale_payment_component`, la venta del componente debe ser la venta de la obligación.
 - UNIQUE `(business_id,idempotency_key)`; FK autorreferente `(business_id,client_id,reversal_of_application_id)` a la aplicación original. La aplicación debe tener clave candidata `(business_id,client_id,id)`.
 - CHECK `amount > 0`; `application_kind='apply'` exige `reversal_of_application_id` y `sale_reversal_id` NULL; `application_kind='reverse'` exige ambos vínculos al asiento original y al expediente de cancelación, conserva el mismo pago/obligación/cliente y se interpreta con signo opuesto al original. La cantidad siempre se almacena positiva; el signo económico deriva del tipo. No se permite revertir una reversión.
 - La suma aplicada neta y las reversiones acumuladas no pueden superar el importe disponible del cobro ni el saldo pendiente de la obligación. Se validan bajo locks de ambos extremos.
@@ -681,4 +682,17 @@ Si la resolución es `customer_credit`, se inserta un único `customer_credit_le
 
 `sale_reversal_items` es B/H y contiene `id`, `business_id`, `branch_id`, `sale_reversal_id`, `original_sale_id`, `original_sale_item_id`, `product_id`, `tracks_stock_snapshot`, `quantity_base`, `base_unit_id`, `unit_cost_snapshot`, `original_inventory_movement_id`, `original_cost_event_id`, `created_at`, `idempotency_key` y `correlation_id`. UNIQUE por comercio/reversión/renglón original; FK compuestas aseguran que el renglón pertenece a la venta original y coincide en sucursal/producto. Una reversión integral debe incluir todos los renglones de la venta, también los no inventariables.
 
-`sale_reversal_refund_components` es B/H y contiene `id`, `business_id`, `branch_id` (ejecución), `sale_reversal_id`, `original_payment_branch_id`, `original_payment_id`, `refund_payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id` y `created_at`. FK a cobro original con `original_payment_branch_id`; FK a sesión/cuenta con sucursal de ejecución. UNIQUE por comercio/reversión/cobro original/secuencia e idempotencia. La suma reintegrada acumulada por componente no supera el importe cobrado y no reintegrado.
+`sale_reversal_refund_components` es B/H y contiene `id`, `business_id`, `branch_id` (ejecución), `sale_reversal_id`, `original_payment_branch_id NULL`, `original_payment_id NULL`, `original_application_id NULL`, `original_sale_payment_component_id NULL`, `refund_source_type`, `refund_sequence`, `refund_payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id` y `created_at`. FK a cobro original con `original_payment_branch_id`; FK a sesión/cuenta con sucursal de ejecución. UNIQUE por comercio/reversión/cobro original/secuencia e idempotencia. La suma reintegrada acumulada por componente no supera el importe cobrado y no reintegrado.
+
+
+## 33. Cobros iniciales de venta — `sale_payment_components`
+
+**Ámbito:** B/H. Fuente tipada de importes recibidos en el momento de confirmar una venta, incluidas ventas mostrador sin cliente. No sustituye `receivable_payments` ni `payment_components`, que siguen representando cobros posteriores de cuenta corriente.
+
+Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `sale_id UUID NOT NULL`, `component_sequence INTEGER NOT NULL`, `payment_method_id UUID NOT NULL`, `method_name_snapshot TEXT NOT NULL`, `method_type_snapshot TEXT NOT NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `cash_session_id UUID NULL`, `fund_account_id UUID NULL`, `external_reference TEXT NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Claves y reglas: UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,sale_id,component_sequence)` y `(business_id,branch_id,sale_id,id)`. FK compuestas a venta, medio habilitado, sesión/caja o cuenta de fondos. `amount > 0`; efectivo exige sesión abierta de la sucursal y `fund_account_id NULL`; medio bancario/electrónico exige cuenta de fondos válida y `cash_session_id NULL`; nunca ambos. La suma de componentes coincide con el importe pagado al confirmar. Venta sin cliente debe quedar totalmente pagada; venta nominativa puede quedar parcialmente pagada y el resto se refleja en su obligación. Cada componente genera como máximo un movimiento entrante en `cash_movements` o `fund_movements`, que lo referencia como fuente; no existe FK inversa.
+
+Para venta nominativa, `receivable_applications` registra la aplicación inicial con `application_source_type='sale_payment_component'`; el componente solo puede aplicarse a la obligación de su propia venta. Para venta sin cliente no se crea aplicación ni cuenta corriente nominativa. Los cobros posteriores siguen usando `receivable_payments` y `payment_components`.
+
+La cancelación usa `sale_reversal_refund_components` con `refund_source_type='sale_payment_component'` para el cobro inicial, o `refund_source_type='receivable_application'` para un cobro posterior aplicado a esa venta. El reintegro se limita al importe atribuible y no reintegrado; caja/fondos apuntan al detalle de reintegro.

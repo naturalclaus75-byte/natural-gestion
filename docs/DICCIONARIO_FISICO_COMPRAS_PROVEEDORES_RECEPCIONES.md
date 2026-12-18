@@ -315,8 +315,7 @@ Se incorpora `purchase_item_closures` como registro append-only de cierre de sal
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,return_number)`; UNIQUE `(business_id,idempotency_key)`.
-- FK tenant-safe a sucursal, proveedor, compra y membresías.
-- Proveedor y compra deben coincidir.
+- FK a sucursal y membresías; FK `(business_id,supplier_id,purchase_id)` a `purchases(business_id,supplier_id,id)` asegura que proveedor y compra coinciden.
 - Solo borradores pueden editarse/cancelarse. Despachada es inmutable.
 - La devolución puede ser parcial o total y puede requerir varios documentos de devolución para una compra.
 - El despacho físico genera decremento de inventario y evento de costo en la misma transacción. La salida requiere existencia física disponible y respeta reservas activas; no se permite despachar mercadería que ya no está en la sucursal.
@@ -362,7 +361,7 @@ Restricciones y reglas:
 
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,purchase_id)` para una obligación primaria por compra; UNIQUE `(business_id,idempotency_key)`.
-- FK compuesta `(business_id,origin_branch_id,purchase_id,supplier_id)` a la compra, además de membresía. La obligación se crea solo al confirmar compra con `financial_effect=true`; no se crea por pedido/remito sin efecto financiero.
+- FK compuesta `(business_id,origin_branch_id,supplier_id,purchase_id)` a `purchases(business_id,branch_id,supplier_id,id)`, además de membresía. La obligación se crea solo al confirmar compra con `financial_effect=true`; no se crea por pedido/remito sin efecto financiero.
 - El importe original es inmutable. Saldo pendiente = importe original menos aplicaciones confirmadas más reversiones/ajustes compensatorios aplicables.
 - `status` es proyección derivada y reconciliable, no fuente del saldo. Un estado `settled` exige saldo cero; `cancelled/reversed` exige compensación completa y trazable.
 - La cuenta corriente no se separa por sucursal: todas las obligaciones del mismo proveedor y comercio se agregan, conservando `origin_branch_id` para informes y permisos.

@@ -444,3 +444,17 @@ La política especial se dirige solo a ese rol y solo para SELECT. No se amplía
 La política debe verificar el contexto tenant local confiable y la igualdad de business_id con OLD/NEW. No basta añadir una política sin evaluar la composición con políticas permisivas y restrictivas existentes. RLS queda habilitado y forzado. La excepción no autoriza lectura cross-tenant ni acceso comercial consolidado.
 
 El detalle de roles, privilegios, algoritmo, ACL y pruebas está en [contrato de seguridad de la función constraint trigger](CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). Es una especificación documental; no existen roles, políticas SQL ni funciones implementadas.
+
+## 19. Harness de pruebas y frontera de confianza GUC
+
+Se incorpora `tests/postgresql/rls_integrity_harness/`, fixture sintética y aislada que prueba:
+- runtime con tenant/sucursal limitados;
+- visibilidad transversal del rol técnico dentro de un mismo tenant;
+- política restrictiva tenant-only combinada con políticas permisivas;
+- RLS/FORCE RLS, ausencia de DML del validador y ausencia de EXECUTE directo del runtime;
+- trigger diferido que rechaza cambio estructural ante historia de otra sucursal;
+- limpieza de contexto al terminar la transacción.
+
+La fixture contiene una demostración explícita: una GUC personalizada puede ser cambiada por un rol con SQL arbitrario. Por ello, el contexto GUC solo es confiable si la conexión SQL queda bajo control exclusivo de la API autenticada y no se expone SQL al cliente. No resiste por sí mismo a un runtime comprometido/inyección SQL. Si ese escenario está dentro del modelo de amenaza, la estrategia de contexto debe rediseñarse antes del DDL.
+
+Los scripts son sintéticos, no reproducen el esquema físico completo, no fueron ejecutados y no habilitan M06. Instrucciones: `tests/postgresql/rls_integrity_harness/README.md`.

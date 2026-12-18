@@ -178,3 +178,8 @@ Esta etapa está completada documentalmente. No habilita DDL ni implementación;
 - [ ] Incorporar formalmente campos, claves y constraints al diccionario/inventario RLS; cerrar estados/permisos y ejecutar pruebas PostgreSQL.
 
 La decisión está cerrada a nivel documental; no es DDL ni implementación. Los demás pendientes de ventas/cobros permanecen abiertos.
+
+
+- [x] Incorporar campos y relaciones de reversión al diccionario de ventas y a la matriz relacional, manteniendo las 193 entidades.
+- [x] Documentar el alcance RLS y el permiso específico de reversión; los predicados SQL y la matriz final de permisos siguen pendientes.
+- [ ] Cerrar estados/permisos definitivos, constraints agregadas/diferibles y ejecutar pruebas PostgreSQL.

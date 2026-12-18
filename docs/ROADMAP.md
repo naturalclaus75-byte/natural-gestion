@@ -86,7 +86,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
 - [ ] Especificar protocolo de sincronización: orden, idempotencia, respuestas, reintentos y resolución de conflictos por dominio.
 - [ ] Crear matriz de invariantes con pruebas positivas, negativas y de concurrencia.
-- [~] Ejecutar auditoría cruzada integral del modelo en `docs/AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md`; se corrigieron contradicciones de SaaS, estado del comercio, grupos de destinatarios, notificaciones y auditoría global. Pendiente cierre de FK/constraints, mapeo de permisos, RLS SQL y pruebas antes de DDL.
+- [x] Ejecutar auditoría cruzada integral del modelo en `docs/AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md`; se corrigieron contradicciones de SaaS, estado del comercio, grupos de destinatarios, notificaciones y auditoría global.
+- [~] Elaborar matriz integral de relaciones, FK, constraints e invariantes en `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`; se establecieron patrones tenant-safe y controles transaccionales por dominio. Pendiente cierre columna por columna, referencias tipadas, predicados RLS SQL y pruebas antes del DDL.
 - [~] Definir políticas RLS por entidad y operación (inventario de entidades y perfiles iniciales actualizado, incluidas las estructuras de gobierno de identidad; faltan predicados SQL, migraciones y pruebas con el rol runtime).
 - [ ] Aprobar formalmente el alcance de la primera versión.
 

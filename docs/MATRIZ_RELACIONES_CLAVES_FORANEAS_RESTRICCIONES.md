@@ -849,4 +849,4 @@ El inventario maestro y RLS actualizado contiene 201 entidades. Esta matriz cont
 - Para ventas web, `order_deliveries.status='delivered'` exige fecha, responsable y método/evidencia verificados. `delivery_sales` es el puente tenant/sucursal entre entrega y venta; su existencia impide `sale_reversals`. La confirmación de entrega web es inmutable y sus pruebas quedan en `order_deliveries`, no duplicadas en eventos de venta.
 - Los archivos de prueba son privados y se consultan mediante servicio autorizado; la evidencia no otorga permiso de cancelación. `sales.cancel` y `sales.cancel.approve` siguen sujetos a política, segregación y alcance.
 
-El total vigente de la matriz maestra y el inventario RLS es **201 entidades**. No hay DDL ni tablas implementadas.
+El total vigente de la matriz maestra y el inventario RLS es **202 entidades**. La cobertura nominal del dominio de compras/proveedores comprende 18 entidades, incluidas las dos entidades tipadas de reversión de pagos; su auditoría está en `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`. No hay DDL ni tablas implementadas.

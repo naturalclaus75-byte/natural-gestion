@@ -323,7 +323,7 @@ Los conjuntos propuestos son de privilegio mínimo, no se asignan automáticamen
 
 ## 16. Clasificación técnica de los códigos
 
-Los flags `is_special`, `is_delegable`, el ámbito y la política de segregación propuestos para los 200 códigos concretos se encuentran en [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md). La matriz es normativa documental: no concede permisos, no reemplaza la autoridad del delegante ni las restricciones de alcance, y no habilita permisos especiales por pertenecer a una plantilla. Los códigos `platform.*` permanecen fuera del catálogo tenant.
+Los flags `is_special`, `is_delegable`, el ámbito y la política de segregación propuestos para los 202 códigos concretos se encuentran en [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md). La matriz es normativa documental: no concede permisos, no reemplaza la autoridad del delegante ni las restricciones de alcance, y no habilita permisos especiales por pertenecer a una plantilla. Los códigos `platform.*` permanecen fuera del catálogo tenant.
 
 
 ## 14. Permisos separados de aprobación para reversos

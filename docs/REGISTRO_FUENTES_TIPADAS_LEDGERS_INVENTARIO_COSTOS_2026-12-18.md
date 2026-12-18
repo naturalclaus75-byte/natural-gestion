@@ -174,3 +174,6 @@ Las FK históricas se especifican `ON DELETE RESTRICT ON UPDATE RESTRICT`. No se
 
 Quedan cerradas documentalmente las claves candidatas y tuplas de venta, recepción de devolución cliente, producción, regularización y política descritas en §9. Esto no significa que estén creadas en PostgreSQL. Siguen pendientes el inventario completo de FK de sucursal/producto/unidad/membresía/dispositivo, índices de soporte de todas las demás relaciones, CHECK/XOR exhaustivos, defaults/acciones por constraint, RLS/ACL y pruebas ejecutadas. M06 permanece bloqueado.
 
+### 9.3 Índice de soporte completo para la FK de `sale_item_id` en costos
+
+Además de los dos índices UNIQUE parciales por `event_type`, `product_cost_events` requiere un índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL`. La FK cubre ambos tipos de evento y el índice de soporte debe cubrir todas las filas no nulas; los índices parciales por tipo solo imponen la cardinalidad de cada efecto y no sustituyen ese índice general.

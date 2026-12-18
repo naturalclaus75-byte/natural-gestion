@@ -208,7 +208,7 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 | sale_returns | venta, cliente, sucursal de gestión | parcial/total |
 | sale_reversals | venta confirmada, cliente, sucursal | cancelación integral pre-entrega, una confirmada por venta |
 | sale_reversal_items | reversión, renglón original, producto y movimiento/costo originales | detalle completo; fuente de inventario/costo compensatorio |
-| sale_reversal_refund_components | reversión, componente de cobro original | distribución de reintegro; fuente de caja/fondos |
+| sale_reversal_refund_components | reversión, cobro inicial o aplicación posterior | distribución de reintegro; fuente de caja/fondos |
 | sale_return_items | devolución, renglón vendido | acumulado ≤ cantidad válida vendida |
 | sale_return_receipts | devolución, sucursal receptora | recepción física; solo usable ingresa stock |
 | business_credit_policies | comercio | versiones y vigencia |
@@ -655,11 +655,11 @@ El contrato físico completo está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE
 
 La auditoría [AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md](AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md) contrastó esta matriz con los 193 registros de la matriz maestra y el inventario RLS existentes en esa etapa, así como con los diccionarios y revisiones por dominio.
 
-En aquella etapa se confirmó igualdad exacta de 193 nombres de entidad entre matriz maestra e inventario RLS; las seis entidades de reversión agregadas posteriormente elevan el total vigente a 199. Se consolidan como contratos vigentes: referencias tipadas desde ledgers hacia sus detalles fuente; ausencia de FK inversas circulares desde componentes/documentos hacia movimientos; aplicaciones de crédito de proveedor registradas en `payable_applications` sin duplicar un asiento `credit_applied`; y FK redundante `purchase_id` en `purchase_receipt_items` para demostrar pertenencia del renglón a la compra de la recepción.
+En aquella etapa se confirmó igualdad exacta de 193 nombres de entidad entre matriz maestra e inventario RLS; las seis entidades de reversión agregadas posteriormente y `sale_payment_components` elevan el total vigente a 200. Se consolidan como contratos vigentes: referencias tipadas desde ledgers hacia sus detalles fuente; ausencia de FK inversas circulares desde componentes/documentos hacia movimientos; aplicaciones de crédito de proveedor registradas en `payable_applications` sin duplicar un asiento `credit_applied`; y FK redundante `purchase_id` en `purchase_receipt_items` para demostrar pertenencia del renglón a la compra de la recepción.
 
 Las revisiones de inventario, costos y compras recibieron notas de reconciliación porque sus hallazgos iniciales de referencias polimórficas/componentes circulares ya estaban corregidos en los diccionarios vigentes. No deben tratarse como pendientes de diseño actuales. Continúan abiertos los cierres de tuplas FK, constraints agregadas/diferibles, reversos, RLS SQL y pruebas descritos en cada revisión específica y en la auditoría cruzada.
 
-La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades y actualiza ambos inventarios a 199. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
+La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades y la fuente de cobros iniciales agrega una entidad; ambos inventarios vigentes contienen 200. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
 
 
 ## 11. Contrato de reversión de devoluciones de ventas

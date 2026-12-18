@@ -38,7 +38,8 @@
 Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dominio; no reemplazan la PK `id`:
 
 - `sales`: `(business_id,branch_id,id)`, `(business_id,branch_id,client_id,id)` y `(business_id,client_id,id)` para referencias de crédito/Club que deben validar titular sin depender de la sucursal.
-- `sale_items`: `(business_id,branch_id,sale_id,id)` y `(business_id,sale_id,id)` para referenciar el renglón original aunque la devolución se gestione en otra sucursal.
+- `sale_items`: `(business_id,branch_id,sale_id,id)`, `(business_id,sale_id,id)` y `(business_id,branch_id,sale_id,id,product_id)` para validar producto y renglón en las FK fuente.
+- `sale_reversals`: además `(business_id,branch_id,id,original_sale_id)` para validar que cada detalle pertenezca a la venta cancelada.
 - `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.

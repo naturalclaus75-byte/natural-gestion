@@ -78,6 +78,8 @@ Consultar:
 - [Revisión física relacional de archivos, informes, consultas y exportaciones](docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md)
 - [Revisión física relacional de pedidos, reservas, catálogo online, entregas y producción](docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md)
 - [Diccionario físico de pedidos, reservas, catálogo online, entregas, recetas, producción y combos](docs/DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md)
+- [Revisión física relacional de sincronización, colas y operación offline](docs/REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md)
+- [Diccionario físico de sincronización, dispositivos, colas y operación offline](docs/DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md)
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
 - [Revisión física relacional de auditoría, seguridad, alertas y notificaciones](docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md)
 - [Diccionario físico de suscripciones, facturación SaaS y continuidad operativa](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md)

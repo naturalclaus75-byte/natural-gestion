@@ -859,3 +859,9 @@ El total vigente de la matriz maestra y el inventario RLS es **202 entidades**. 
 ## 21. Invariantes agregadas del dominio de compras y proveedores
 
 Las invariantes multi-fila de recepción/cierre, devolución física, obligaciones, pagos mixtos, aplicaciones, crédito, reversión parcial y asignación de costos se especifican en [CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md](CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md). Este contrato distingue CHECK/UNIQUE/FK locales de los límites agregados que requieren locks, servicios transaccionales y, cuando corresponda, constraint triggers diferibles. No equivale a SQL ejecutable ni cierra las decisiones contables/comerciales pendientes.
+
+## 22. Cotejo físico explícito de FK — cadena de compras
+
+El diccionario `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`, §24, ahora enumera columnas hijas → columnas padre para compra, renglones, recepción, detalle, diferencias, eventos, cierres y devoluciones, y deriva los índices hijos requeridos.
+
+El cierre es parcial y condicionado: no se presume que una FK de tenant valide sucursal/permiso; la recepción en sucursal alternativa se autoriza en servicio; la diferencia debe coincidir con la sucursal de recepción; y el vínculo a movimientos de inventario/costo requiere validar sucursal, producto, unidad y cantidad. Las claves de catálogos y ciertas claves candidatas extendidas siguen pendientes de cotejo con sus diccionarios maestros. La matriz no autoriza DDL.

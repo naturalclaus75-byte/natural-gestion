@@ -579,7 +579,7 @@ La decisión completa se documenta en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_IN
 - Se agregan claves candidatas UNIQUE (business_id,id) a purchase_receipt_items y purchase_return_items para que ambas FK fuente sean tenant-safe y construibles.
 - Constraint trigger diferible compara sucursal de cabecera, producto, unidad base, cantidad y signo entre detalle, movimiento y evento; exige que el evento apunte al movimiento de esa misma fuente.
 - Para recepción, el evento usa cantidad positiva igual a la aceptada y el costo snapshot de recepción. Para devolución, usa cantidad negativa igual a la despachada y el snapshot de costo de origen; la política de valuación de devoluciones sigue pendiente de aprobación.
-- Un detalle físico que requiere costo no puede confirmar sin su movimiento y evento; no se admite evento sin movimiento ni duplicación por fuente. Todo se confirma junto con las proyecciones.
+- Un detalle físico de recepción/devolución de producto tracks_stock=true requiere movimiento y evento correlacionados; no se admite evento sin movimiento ni duplicación por fuente. Para tracks_stock=false, el costo snapshot de adquisición no genera evento de valuación de inventario ni actualiza product_branch_cost_state. Todo efecto inventariable se confirma junto con sus proyecciones.
 
 La definición es documental; no hay FK/triggers desplegados. La validación de las tuplas y pruebas PostgreSQL sigue bloqueando M06.
 

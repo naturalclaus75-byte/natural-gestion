@@ -87,7 +87,7 @@ Reglas:
 
 Campos: id, business_id, branch_id, cash_register_id, cash_session_id, movement_number BIGINT, movement_type, direction (in/out), amount, currency_code, occurred_at_server, created_by_membership_id, description, reason_code, payment_method_id nullable, FK fuente concreta nullable (payment_component_id, sale_payment_component_id, supplier_payment_component_id, sale_reversal_refund_component_id, supplier_payment_reversal_component_id, expense_payment_component_id, internal_cash_transfer_event_id, cash_fund_transfer_id, cash_count_adjustment_id, reversal_of_cash_movement_id), device_id/local_sequence/occurred_at_device nullable, idempotency_key, created_at.
 
-Tipos: opening_float, customer_collection, supplier_payment, expense_payment, manual_income, manual_withdrawal, transfer_dispatch, transfer_receipt, reversal, cash_count_adjustment.
+Tipos: opening_float, customer_collection, customer_sale_payment, customer_sale_refund, supplier_payment, supplier_payment_refund, expense_payment, manual_income, manual_withdrawal, transfer_dispatch, transfer_receipt, reversal, cash_count_adjustment.
 
 Reglas:
 - amount > 0; direction debe ser coherente con tipo.
@@ -511,3 +511,12 @@ Cada FK es compuesta tenant-safe, con sucursal obligatoria cuando el componente 
 ### 12.2 Cobro inicial de venta como fuente de caja/fondos
 
 `cash_movements` y `fund_movements` incorporan `sale_payment_component_id` como FK fuente tipada de entrada por cobro en el momento de confirmar una venta. El componente pertenece a `sales` y a una sucursal; efectivo exige sesión abierta y genera `cash_movements`, medio bancario/electrónico utiliza `fund_movements` y cuenta válida. No se registra el mismo componente en ambos ledgers. `sale_payment_components` no almacena FK inversa; cada ledger referencia al detalle como fuente con índice UNIQUE parcial por componente. Este anclaje permite registrar ventas mostrador sin cliente sin crear un cliente ficticio ni una cuenta corriente.
+
+
+### 12.3 CHECK de tipo y dirección para nuevas fuentes
+
+- `sale_payment_component_id` exige `movement_type='customer_sale_payment'` y `direction='in'`.
+- `sale_reversal_refund_component_id` exige `movement_type='customer_sale_refund'` y `direction='out'`.
+- `supplier_payment_reversal_component_id` exige `movement_type='supplier_payment_refund'` y `direction='in'`.
+
+En `fund_movements` se usan los mismos códigos de efecto económico con dirección equivalente; el ledger de fondos no registra efectivo físico. Cada fuente es exclusiva y el importe/moneda/sucursal se comparan con el componente. CHECK por tipo y UNIQUE parcial por fuente evitan que un componente produzca otro movimiento de caja/fondos.

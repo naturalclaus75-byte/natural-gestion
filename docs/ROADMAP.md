@@ -313,3 +313,18 @@ Esta conciliación sigue siendo documental. No se creó ni modificó DDL, SQL, b
 - [ ] Completar constraints, índices, triggers, grants y predicados RLS; luego generar DDL y ejecutar pruebas PostgreSQL.
 
 Detalle: [Conciliación física del catálogo de permisos](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). La etapa sigue siendo documental: no hay DDL, backend ni autorización desplegada.
+
+
+## Políticas versionadas de segregación — especificación documental completada
+
+- [x] Separar la clasificación global del permiso, la política efectiva versionada del comercio y la aprobación de una operación concreta.
+- [x] Definir catálogo cerrado de clases de control y reglas de endurecimiento: un comercio nunca puede debilitar el mínimo de plataforma.
+- [x] Especificar raíz tenant, versiones inmutables, reglas por permiso, vigencias, aprobación, hash de contenido y auditoría.
+- [x] Definir evaluación de umbrales, moneda/unidad, actor distinto, invalidación por cambios, expiración, idempotencia y fail-closed.
+- [x] Separar las políticas de segregación de las políticas de escalamiento de alertas.
+- [ ] Validar los 200 permisos y mapear cada operación a su clase mínima de control.
+- [ ] Aprobar umbrales iniciales por operación, moneda y unidad.
+- [ ] Cerrar persistencia de aprobaciones por dominio y el caso de comercios unipersonales.
+- [ ] Incorporar entidades al inventario físico, cerrar constraints/RLS/grants y luego generar DDL y pruebas PostgreSQL.
+
+Detalle: [Registro versionado de políticas de segregación](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). Especificación documental; no hay tablas, motor de aprobación ni SQL desplegados.

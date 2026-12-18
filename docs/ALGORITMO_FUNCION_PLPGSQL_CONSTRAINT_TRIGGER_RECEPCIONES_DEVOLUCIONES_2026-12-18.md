@@ -75,7 +75,7 @@ Para cada `(business_id, purchase_receipt_item_id)`:
 8. Exigir `inventory_movements.quantity_delta_base = purchase_receipt_items.quantity_accepted_base` y que ambos sean estrictamente positivos.
 9. Resolver el evento de costo por su FK fuente tipada. Exigir `event_type='purchase_receipt'`, mismo tenant/sucursal/producto y `inventory_movement_id` igual al ID del movimiento resuelto.
 10. Exigir `product_cost_events.quantity_delta = inventory_movements.quantity_delta_base` y valor positivo.
-11. Comparar el snapshot monetario del evento con `unit_cost_base_snapshot` del detalle de recepción, usando la precisión/escala monetaria canónica definida en el diccionario. No recalcular desde `product_branch_cost_state`, costo promedio posterior ni precio de lista.
+11. Comparar `product_cost_events.unit_cost` con `purchase_receipt_items.unit_cost_base_snapshot`. Ambos campos están definidos como `NUMERIC(20,6)`, por lo que la comparación se realiza sobre el valor decimal almacenado, sin tolerancia flotante ni conversión a binary float. No recalcular desde `product_branch_cost_state`, costo promedio posterior ni precio de lista. El campo `value_delta NUMERIC(24,6)` también existe, pero el diccionario no fija aquí una ecuación de importe para esta validación; no inferir `quantity_delta * unit_cost` dentro del trigger hasta que esa regla monetaria esté aprobada.
 12. Si falta una contraparte, hay más de una, o alguna dimensión no coincide, emitir error de integridad y abortar el COMMIT.
 
 El movimiento y el evento se buscan por su FK fuente tipada y tenant. No se acepta encontrar “algún movimiento” del mismo producto/sucursal: debe ser exactamente el movimiento de ese detalle.
@@ -184,11 +184,11 @@ Las rutinas internas deben ser privadas al esquema de dominio y no concederse a 
 
 ## 12. Decisiones que no se deben inventar durante el DDL
 
-Antes de convertir este algoritmo a SQL ejecutable, se debe cotejar en los diccionarios la columna/estado exacto que marca una recepción como confirmada, el nombre real del snapshot monetario del evento de costo, y la escala/tolerancia de comparación monetaria. Este documento no introduce nombres de columnas no acreditados.
+El cotejo físico confirmó que la cabecera usa `purchase_receipts.status='confirmed'`, con `confirmed_at` y `confirmed_by_membership_id`; el snapshot está en `purchase_receipt_items.unit_cost_base_snapshot NUMERIC(20,6)` y el costo unitario del evento en `product_cost_events.unit_cost NUMERIC(20,6)`. La comparación de esos dos campos es decimal exacta a escala seis, sin tolerancia de punto flotante. `product_cost_events.value_delta NUMERIC(24,6)` está documentado, pero su ecuación de validación para recepción no está definida en los contratos inspeccionados y no se debe inferir.
 
 La fórmula monetaria de valuación de devolución inventariable sigue pendiente. El trigger solo valida que el evento negativo corresponde a la cantidad, fuente y movimiento correctos; no decide el importe de valuación.
 
-Los umbrales de EXPLAIN, volumen representativo y latencia siguen pendientes. También permanecen obligatorias las 32 pruebas del diseño principal y las pruebas reales con dos sesiones PostgreSQL.
+La fórmula monetaria de `value_delta` para esta validación y la valuación monetaria de devoluciones inventariables siguen fuera de alcance. Los umbrales de EXPLAIN, volumen representativo y latencia siguen pendientes. También permanecen obligatorias las 32 pruebas del diseño principal y las pruebas reales con dos sesiones PostgreSQL.
 
 ## 13. Criterio de aceptación
 

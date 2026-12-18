@@ -259,7 +259,7 @@ El contrato documental está cerrado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BE
 - [x] Mantener Propietario derivado de titularidad y usar el rol reservado de sistema `titular_operativo` para materializar su conjunto comercial.
 - [x] Definir excepciones por operación, online, de uso único y auditadas; no son grants permanentes.
 - [x] Elaborar la propuesta documental de distribución inicial de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta en `docs/MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`; falta validación de flags, aprobación formal y materialización mediante asignaciones explícitas.
-- [x] Elaborar clasificación documental exhaustiva de 200 códigos concretos con `is_special`, `is_delegable`, ámbito y controles de segregación en `docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`.
+- [x] Elaborar clasificación documental exhaustiva de 202 códigos concretos con `is_special`, `is_delegable`, ámbito y controles de segregación en `docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md`.
 - [ ] Conciliar clasificación con diccionario físico, aprobar políticas de segregación y materializar flags/ámbitos en `permissions` y catálogo de plataforma separado.
 - [ ] Implementar servicios de delegación, evaluación efectiva, RLS/grants y pruebas anti-escalamiento.
 
@@ -280,7 +280,7 @@ El avance es documental. No hay DDL, backend, API ni permisos efectivos configur
 
 ### Clasificación técnica del catálogo de permisos — 18 de diciembre de 2026
 
-- [x] Clasificar 200 códigos concretos: especialidad, delegabilidad, ámbito `tenant`/`branch`/`self`/`contextual`/`platform` y control de segregación.
+- [x] Clasificar 202 códigos concretos: especialidad, delegabilidad, ámbito `tenant`/`branch`/`self`/`contextual`/`platform` y control de segregación.
 - [x] Separar permisos de plataforma y limitar recursos propios al sujeto autenticado.
 - [x] Definir controles acumulativos para informes, columnas sensibles, archivos, operaciones compensatorias y aprobaciones.
 - [ ] Conciliar la matriz con el diccionario físico de identidad/gobierno y cerrar representación de reportes parametrizados.
@@ -308,7 +308,7 @@ Esta conciliación sigue siendo documental. No se creó ni modificó DDL, SQL, b
 - [x] Definir metadatos adicionales del catálogo: `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`.
 - [x] Elegir catálogo global único con separación `tenant/platform` y FK compuesta que impide asociar permisos de plataforma desde `role_permissions`.
 - [x] Definir mecanismo documental de rol reservado mediante `system_role_key` y origen controlado de asignación/concesión.
-- [x] Especificar el registro versionado de políticas y asignar clase mínima a los 200 permisos.
+- [x] Especificar el registro versionado de políticas y asignar clase mínima a los 202 permisos.
 - [ ] Definir umbrales por operación/moneda/unidad y cerrar las reglas de aprobación por dominio.
 - [ ] Cerrar representación de permisos parametrizados de informes sin comodines.
 - [ ] Completar constraints, índices, triggers, grants y predicados RLS; luego generar DDL y ejecutar pruebas PostgreSQL.
@@ -323,7 +323,7 @@ Detalle: [Conciliación física del catálogo de permisos](CONCILIACION_FISICA_C
 - [x] Especificar raíz tenant, versiones inmutables, reglas por permiso, vigencias, aprobación, hash de contenido y auditoría.
 - [x] Definir evaluación de umbrales, moneda/unidad, actor distinto, invalidación por cambios, expiración, idempotencia y fail-closed.
 - [x] Separar las políticas de segregación de las políticas de escalamiento de alertas.
-- [x] Conciliar los 200 permisos y asignar su clase mínima en `docs/MATRIZ_SEGREGACION_POR_PERMISO.md` (propuesta documental; faltan reglas de dominio, umbrales y aprobación formal).
+- [x] Conciliar los 202 permisos y asignar su clase mínima en `docs/MATRIZ_SEGREGACION_POR_PERMISO.md` (propuesta documental; faltan reglas de dominio, umbrales y aprobación formal).
 - [ ] Aprobar umbrales iniciales por operación, moneda y unidad.
 - [ ] Cerrar persistencia de aprobaciones por dominio y el caso de comercios unipersonales.
 - [ ] Incorporar entidades al inventario físico, cerrar constraints/RLS/grants y luego generar DDL y pruebas PostgreSQL.
@@ -332,7 +332,7 @@ Detalle: [Registro versionado de políticas de segregación](REGISTRO_VERSIONADO
 
 
 ### Matriz explícita de segregación por permiso — 18 de diciembre de 2026
-- [x] Cotejar los 200 códigos canónicos, sin faltantes, adicionales ni duplicados, y asignar clase mínima de control.
+- [x] Cotejar los 202 códigos canónicos, sin faltantes, adicionales ni duplicados, y asignar clase mínima de control.
 - [x] Reservar `second_actor_always` y `two_approvers` sin asignación actual cuando no existe fundamento para imponerlos universalmente.
 - [ ] Definir disparadores/umbrales por operación, moneda y unidad; persistencia de aprobaciones por dominio y excepción unipersonal.
 Detalle: `docs/MATRIZ_SEGREGACION_POR_PERMISO.md`. Avance documental; no hay motor ni autorización implementados.
@@ -378,7 +378,8 @@ Detalle: [Contratos tipados de cancelación y reversión](CONTRATOS_TIPADOS_REVE
 - [x] Anclar reintegros de cliente y proveedor a caja/fondos mediante detalles de componente, sin FK inversa y con exclusividad entre ambos ledgers.
 - [x] Anclar reversión de puntos al asiento `sale_earn` original en el ledger del Club.
 - [x] Conciliar matriz de FK, matriz maestra e inventario RLS: 200 entidades, nombres idénticos.
-- [ ] Incorporar permisos específicos al catálogo de 200 permisos y actualizar su clasificación técnica.
+- [x] Incorporar `sales.cancel.approve` y `supplier_payments.reverse.approve` al catálogo y clasificación de segregación; 202 códigos, sin asignarlos por defecto a plantillas.
+- [ ] Cerrar evidencia autoritativa de entrega/retirada de ventas y su relación tipada con los documentos antes del DDL.
 - [ ] Definir evidencia autoritativa de entrega/retirada y sus relaciones con ventas antes de permitir cancelación física.
 - [ ] Generar DDL, RLS SQL, servicios transaccionales y pruebas PostgreSQL después de cerrar los bloqueantes.
 

@@ -246,3 +246,8 @@ El preflight determina que aún falta consolidar las definiciones físicas compl
 - [Auditoría de invariantes cuantitativos de los ledgers](docs/AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md): separa invariantes de cantidad/correlación de las decisiones monetarias aún pendientes. La fórmula de diferencia por capa es candidata y no una aprobación contable. No hay DDL ni ejecución PostgreSQL; M06 permanece bloqueado.
 
 Nota de precisión cuantitativa: la auditoría distingue el movimiento físico total de venta de la partición de valuación entre `sale_issue` (porción cubierta) y `negative_stock_provisional` (porción descubierta). Las ecuaciones monetarias para recepción, venta y regularización son propuestas técnicas pendientes de aprobación contable, moneda snapshot y redondeo; no son DDL ni implementación.
+
+### Auditoría cuantitativa de ajustes, transferencias y reversiones
+
+- [Auditoría cuantitativa de ajustes, transferencias y reversiones](docs/AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md): fija relaciones de cantidad para ajustes revalidados, transferencias parciales y compensaciones; separa tránsito de stock de sucursal y mantiene abiertos los criterios monetarios no aprobados.
+- La revisión es documental. No hay DDL, cambios en PostgreSQL ni ejecución del harness. M06 continúa bloqueado.

@@ -50,7 +50,7 @@ La matriz maestra y el inventario RLS contienen 193 entidades cada uno, sin falt
 
 ### 2.2 Identidad y membresías
 
-- business_memberships relaciona users con businesses; UNIQUE por (business_id,user_id).
+- business_memberships relaciona users con businesses; UNIQUE por (business_id,user_id). La fila es estable durante la vida del tenant: un reingreso posterior a revocación se procesa como transición explícita auditada de esa misma membresía, sin restaurar roles ni alcances anteriores. No crear una segunda fila que contradiga la unicidad.
 - Toda relación a una membresía conserva business_id y, cuando corresponda, user_id para asegurar que la identidad coincide.
 - membership_roles, membership_branch_scopes, membership_branches, invitaciones, titularidad y grupos de notificación referencian membresías del mismo comercio.
 - role_permissions referencia un rol del mismo comercio y un permiso del catálogo global. El permiso global no lleva business_id.
@@ -99,6 +99,8 @@ users, permissions, auth_sessions y registered_devices son globales. business_re
 **Declarativas:** email normalizado único; códigos de sucursal/rol por comercio; token_hash único; CHECK de estados/vigencias; UNIQUE parcial para titular vigente y solicitud abierta.
 
 **Transaccionales:** onboarding crea comercio, sucursal principal, membresía y titularidad atómicamente. Transferencia bloquea comercio y período vigente, comprueba que el titular no cambió, cierra período anterior y abre el nuevo. La unicidad parcial evita dos titulares, pero no garantiza por sí sola que siempre exista uno. Proteger además la última membresía administrativa operativa.
+
+**Cierre físico de identidad y gobierno:** consultar [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md). Para titularidad, transferencias, sesiones, dispositivos y actores membership, las FK deben probar coincidencia entre tenant, membresía e identidad mediante claves compuestas; las restricciones de alcance requieren garantía transaccional; y la contradicción del ciclo de vida de membresías queda resuelta documentalmente como una fila estable por usuario/comercio con reingreso explícito y auditado. La vinculación durable issuer+subject queda pendiente de elegir proveedor de identidad.
 
 ### 3.2 Catálogo, unidades, precios y costos
 
@@ -515,3 +517,8 @@ La documentación permite establecer patrones de integridad tenant-safe y reglas
 El siguiente paso es una revisión columna por columna de los diccionarios físicos, empezando por ventas/cobros/créditos, compras/pagos, cajas/fondos, inventario/transferencias y Club; completar claves candidatas y referencias tipadas; sincronizar matriz e inventario RLS; y luego preparar constraints/migraciones. Solo después corresponde escribir y probar SQL en una base de pruebas.
 
 No se creó DDL, backend, API, aplicación web/Android ni base de datos. No se modificó Natural Claus.
+
+
+## 13. Revisión física de identidad y gobierno
+
+La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. No agrega entidades a las 193 existentes. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).

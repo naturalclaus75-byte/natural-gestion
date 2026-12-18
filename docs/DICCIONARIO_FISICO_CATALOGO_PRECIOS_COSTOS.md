@@ -405,17 +405,18 @@ Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
 - `event_type TEXT NOT NULL`: `purchase_receipt`, `sale_issue`, `adjustment`, `transfer_in`, `transfer_out`, `negative_stock_provisional`, `negative_stock_regularization`, `reversal`, `policy_transition`.
 - `quantity_delta NUMERIC(24,9) NOT NULL`; `unit_cost NUMERIC(20,6) NULL`; `value_delta NUMERIC(24,6) NOT NULL`.
-- `source_type TEXT NOT NULL`; `source_id UUID NOT NULL`; `source_line_id UUID NULL`.
+- `purchase_receipt_item_id UUID NULL`, `sale_item_id UUID NULL`, `sale_return_receipt_id UUID NULL`, `purchase_return_item_id UUID NULL`, `inventory_adjustment_item_id UUID NULL`, `stock_transfer_dispatch_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`, `negative_stock_cost_regularization_item_id UUID NULL`, `costing_policy_history_id UUID NULL`.
+- `inventory_movement_id UUID NULL`: movimiento físico correlacionado cuando el evento afecta stock. `reversal_of_event_id UUID NULL` referencia el evento compensado.
 - `idempotency_key TEXT NOT NULL`; `sequence_number BIGINT NOT NULL`; `occurred_at TIMESTAMPTZ NOT NULL`; `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`; `reason TEXT NULL`; `reversal_of_event_id UUID NULL`.
 
 Restricciones:
 - UNIQUE `(business_id,id)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,product_id,sequence_number)`.
-- FK compuestas a sucursal, producto y membresía; FK autorreferente tenant-safe para reverso.
-- CHECK `event_type` y reglas de signo validadas por tipo.
+- FK compuestas a sucursal, producto y membresía; FK tipadas a la fuente compatible con `event_type`; FK a `inventory_movement_id` por comercio/sucursal/producto; FK autorreferente tenant-safe para reverso.
+- CHECK `event_type`, fuente tipada exclusiva y reglas de signo validadas por tipo. No se admite `source_type/source_id/source_line_id` polimórfico.
 - No UPDATE/DELETE de eventos confirmados; corrección por evento compensatorio.
 - El servicio de dominio aplica evento, actualiza proyección y saldo de inventario dentro de una transacción idempotente.
-- Un evento de costo no sustituye el movimiento de inventario; ambos deben compartir referencias de origen y confirmarse atómicamente cuando una operación afecte stock y valuación.
+- Un evento de costo no sustituye el movimiento de inventario; ambos comparten la fuente tipada y se confirman atómicamente. La FK está en el evento de costo hacia el movimiento; el movimiento no guarda FK inversa al evento.
 
 ## 18. Capas de costo provisional por stock negativo — `negative_stock_cost_layers`
 
@@ -440,7 +441,7 @@ Restricciones:
 
 **Cabecera — ámbito H/B:**
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `product_id UUID NOT NULL`.
-- `receipt_source_type TEXT NOT NULL`, `receipt_source_id UUID NOT NULL`, `receipt_source_line_id UUID NOT NULL`.
+- `purchase_receipt_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`. CHECK exige exactamente una fuente tipada; ambas deben corresponder a la sucursal/producto regularizados.
 - `received_quantity NUMERIC(24,9) NOT NULL`, `quantity_applied_to_negative NUMERIC(24,9) NOT NULL`, `quantity_entering_positive_stock NUMERIC(24,9) NOT NULL`.
 - `receipt_unit_cost NUMERIC(20,6) NOT NULL`, `total_cost_difference NUMERIC(24,6) NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `created_by_membership_id UUID NULL`.
@@ -450,7 +451,7 @@ Restricciones:
 - `quantity_regularized NUMERIC(24,9) NOT NULL`, `provisional_unit_cost NUMERIC(20,6) NOT NULL`, `receipt_unit_cost NUMERIC(20,6) NOT NULL`, `cost_difference NUMERIC(24,6) NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones:
-- FK compuestas a sucursal/producto, recepción fuente, capa y cabecera.
+- FK compuestas a sucursal/producto, una de las recepciones fuente tipadas, capa y cabecera. No se admite `receipt_source_type/receipt_source_id/receipt_source_line_id` polimórfico.
 - UNIQUE `(business_id,idempotency_key)` en cabecera; UNIQUE por regularización/capa en detalle, o índice único según la granularidad aprobada.
 - CHECK cantidades positivas y `received_quantity = quantity_applied_to_negative + quantity_entering_positive_stock` dentro de tolerancia decimal definida.
 - La suma regularizada por capa nunca supera `original_quantity`; se calcula contra los detalles confirmados y se valida bloqueando la capa y la recepción en la transacción.
@@ -533,7 +534,7 @@ Reglas transversales:
 - Definir si se permitirán varias listas comerciales simultáneas además de la lista principal; la estructura admite varias, pero la política de selección debe aprobarse.
 - Definir precisión final por dimensión/unidad y tolerancias de conversión.
 - Definir procedimiento determinista de transición entre último costo y promedio ponderado, incluyendo stock negativo existente.
-- Completar referencias FK a tablas de inventario y recepción cuando se aprueben sus diccionarios físicos.
+- Cerrar las FK tipadas a detalles de inventario/recepción conforme a `REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; quedan pendientes constraints agregadas y pruebas.
 - Convertir esta especificación a DDL, índices, triggers/procedimientos estrictamente necesarios, políticas RLS y pruebas automatizadas.
 - Revisar con contabilidad el tratamiento de ajustes de valuación por regularización de stock negativo antes de producción.
 

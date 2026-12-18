@@ -25,10 +25,10 @@ Se define abajo el contrato de claves y las correcciones documentales. No se amp
 | `purchases` | `(business_id,supplier_id,id)` | Compra y proveedor |
 | `purchases` | `(business_id,branch_id,supplier_id,id)` | Cadena completa para obligación |
 | `purchase_items` | `(business_id,purchase_id,id,product_id)` | Renglón, compra y producto |
-| `purchase_receipts` | `(business_id,id,purchase_id)` | Recepción y compra, sucursal receptora independiente |
-| `purchase_receipt_items` | `(business_id,receipt_id,id,purchase_item_id,product_id)` | Detalle, recepción y renglón original |
+| `purchase_receipts` | `(business_id,purchase_id,id)` | Recepción y compra, sucursal receptora independiente |
+| `purchase_receipt_items` | `(business_id,receipt_id,id,purchase_item_id)` y `(business_id,purchase_id,id,purchase_item_id,product_id)` | Detalle, recepción, compra y renglón original |
 | `purchase_receipt_discrepancies` | `(business_id,receipt_id,id,receipt_item_id,purchase_item_id)` | Diferencia de la línea exacta |
-| `purchase_returns` | `(business_id,branch_id,id,purchase_id,supplier_id)` | Devolución, sucursal, compra y proveedor |
+| `purchase_returns` | `(business_id,branch_id,id,purchase_id,supplier_id)`, `(business_id,purchase_id,id)` y `(business_id,supplier_id,id)` | Devolución, sucursal, compra y proveedor |
 | `purchase_return_items` | `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)` | Detalle físico y origen |
 | `payables` | `(business_id,origin_branch_id,id,supplier_id,currency_code)` | Obligación y titular/moneda |
 | `supplier_payments` | `(business_id,branch_id,id,supplier_id,currency_code)` | Pago y titular/moneda |
@@ -57,8 +57,8 @@ Las claves con `branch_id` nullable requieren diseño específico: una FK compue
 Una recepción puede ejecutarse en sucursal distinta de la sucursal asignada a la compra, siempre dentro del mismo comercio y con permiso para esa sucursal. Por ello:
 - `purchase_receipts(business_id,purchase_id)` → compra; clave candidata `(business_id,purchase_id,id)` para sus detalles.
 - `purchase_receipts(business_id,branch_id)` → sucursal receptora.
-- El detalle debe demostrar que su `purchase_item_id` pertenece a la misma compra de su `receipt_id`, y que `product_id` coincide con el producto del renglón. El detalle actual no contiene `purchase_id`; se recomienda añadir `purchase_id UUID NOT NULL` como columna redundante de integridad, con FK compuestas a recepción y renglón. Alternativamente, constraint trigger diferible. No dejarlo solo a la API.
-- `accepted_movement_id` y `cost_event_id` deben ser ambos NULL en borrador/no aceptado y ambos NOT NULL al confirmar cantidad aceptada positiva. Cada detalle aceptado debe tener exactamente un movimiento de inventario y evento de costo correlacionado.
+- `purchase_receipt_items` incorpora `purchase_id UUID NOT NULL` redundante para integridad. FK `(business_id,purchase_id,receipt_id)` a `purchase_receipts(business_id,purchase_id,id)` y `(business_id,purchase_id,purchase_item_id,product_id)` a `purchase_items(business_id,purchase_id,id,product_id)` aseguran la cadena completa.
+- `cost_event_id` se vincula al detalle. El movimiento de inventario apunta al detalle mediante FK tipada `purchase_receipt_item_id`; no hay FK inversa `accepted_movement_id`. La cantidad aceptada positiva exige movimiento y evento de costo en la misma transacción.
 - La diferencia debe apuntar al detalle de recepción y al mismo renglón de compra. Las FK deben asegurar `receipt_id`, `receipt_item_id` y `purchase_item_id` como una cadena única.
 - Las sumas aceptadas/rechazadas, acumulado recibido y cierres de cantidad pendiente requieren locks del renglón y validación transaccional.
 

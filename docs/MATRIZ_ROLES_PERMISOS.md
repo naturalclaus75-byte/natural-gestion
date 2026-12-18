@@ -216,3 +216,22 @@ Los permisos se deben asignar por alcance tenant/sucursal y probar con casos neg
 ## 12. Precisión de permisos para impresión de informes
 
 La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) confirma que imprimir un informe desde la interfaz no debe convertirse en una vía para eludir el permiso de exportación. La acción de impresión requiere el permiso de exportación correspondiente al informe y formato de presentación, además de los permisos vigentes para columnas sensibles y alcance de sucursales. Consultar el informe en pantalla no concede impresión, exportación ni descarga. La descarga conserva un permiso separado y vuelve a validar autorización vigente. No se agrega un permiso general que permita imprimir datos sensibles por fuera del dominio.
+
+
+## 13. Precisión de permisos para pedidos, reservas, entregas y producción
+
+La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) exige separar, como mínimo, las siguientes acciones atómicas, todas sujetas al tenant y al alcance de sucursal:
+
+- Catálogo: consultar configuración; activar/desactivar; publicar/despublicar productos; administrar medios editoriales.
+- Pedidos: consultar bandeja general o por sucursal; consultar detalle/contacto; cambiar estado; aceptar; rechazar; cancelar; asignar/reasignar sucursal.
+- Atención parcial: crear propuesta; modificar antes de enviar; enviar propuesta; registrar/consultar respuesta del cliente.
+- Reservas: crear al aceptar; consultar; renovar con confirmación del cliente; liberar; ejecutar expiración por servicio; consumir al entregar. La expiración automática no es un permiso operativo de usuario.
+- Entregas: preparar; registrar entrega parcial; confirmar entrega; cancelar remanente; convertir entrega en venta.
+- Envío: administrar modalidades, zonas y tarifas; consultar cargos; aprobar excepciones de tarifa; asignar cargos entre entregas/ventas.
+- Recetas y combos: consultar; crear/versionar; publicar versión; desactivar; administrar componentes.
+- Producción: consultar órdenes; crear/editar borrador; confirmar ejecución; registrar consumos, mermas y salidas; revertir mediante compensación.
+- Acceso público: no es un permiso de panel. Los endpoints públicos solo permiten las operaciones expresamente expuestas y no conceden acceso a registros internos.
+
+Consultar pedidos no concede permiso para ver datos personales completos; consultar una entrega no concede convertirla en venta; administrar catálogo no concede producir; y el permiso de producción no concede modificar recetas ni costos. La conversión de entrega en venta requiere los permisos de entrega y venta que correspondan y se valida transaccionalmente. Las acciones de reserva/entrega no pueden superar la sucursal autorizada ni el estado del pedido.
+
+Los códigos definitivos, la asignación por rol plantilla y las excepciones autorizables siguen pendientes de cierre del catálogo atómico. No se implementaron permisos.

@@ -288,3 +288,15 @@ El avance es documental. No hay DDL, backend, API ni permisos efectivos configur
 - [ ] Materializar catálogo/flags, delegación y evaluación efectiva; completar RLS/grants y pruebas anti-escalamiento.
 
 La clasificación es documental. No se creó DDL, seed, función ni autorización ejecutable.
+
+
+### Conciliación de permisos con el modelo físico — 18 de diciembre de 2026
+
+- [x] Verificar que `permissions` es catálogo global con código único y `role_permissions` proyección tenant-scoped.
+- [x] Documentar restricciones para bloquear permisos `platform` y permisos no delegables en roles comerciales ordinarios.
+- [x] Separar la autoridad de gobierno del Propietario (derivada de titularidad) de los permisos comerciales del rol reservado `titular_operativo`.
+- [x] Incorporar requisitos de ámbito y metadatos al diccionario físico y al inventario RLS, sin agregar entidades.
+- [ ] Cotejar si los campos propuestos ya existen en el diccionario completo; cerrar tipos, checks, índices y mecanismo de protección del rol reservado.
+- [ ] Diseñar DDL y predicados RLS/grants; ejecutar pruebas PostgreSQL de delegación, roles múltiples, aislamiento y autoelevación.
+
+Esta conciliación sigue siendo documental. No se creó ni modificó DDL, SQL, backend o autorización desplegada.

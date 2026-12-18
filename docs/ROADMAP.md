@@ -308,7 +308,8 @@ Esta conciliación sigue siendo documental. No se creó ni modificó DDL, SQL, b
 - [x] Definir metadatos adicionales del catálogo: `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`.
 - [x] Elegir catálogo global único con separación `tenant/platform` y FK compuesta que impide asociar permisos de plataforma desde `role_permissions`.
 - [x] Definir mecanismo documental de rol reservado mediante `system_role_key` y origen controlado de asignación/concesión.
-- [ ] Diseñar registro versionado de políticas de segregación y umbrales por operación.
+- [x] Especificar el registro versionado de políticas y asignar clase mínima a los 200 permisos.
+- [ ] Definir umbrales por operación/moneda/unidad y cerrar las reglas de aprobación por dominio.
 - [ ] Cerrar representación de permisos parametrizados de informes sin comodines.
 - [ ] Completar constraints, índices, triggers, grants y predicados RLS; luego generar DDL y ejecutar pruebas PostgreSQL.
 
@@ -322,9 +323,16 @@ Detalle: [Conciliación física del catálogo de permisos](CONCILIACION_FISICA_C
 - [x] Especificar raíz tenant, versiones inmutables, reglas por permiso, vigencias, aprobación, hash de contenido y auditoría.
 - [x] Definir evaluación de umbrales, moneda/unidad, actor distinto, invalidación por cambios, expiración, idempotencia y fail-closed.
 - [x] Separar las políticas de segregación de las políticas de escalamiento de alertas.
-- [ ] Validar los 200 permisos y mapear cada operación a su clase mínima de control.
+- [x] Conciliar los 200 permisos y asignar su clase mínima en `docs/MATRIZ_SEGREGACION_POR_PERMISO.md` (propuesta documental; faltan reglas de dominio, umbrales y aprobación formal).
 - [ ] Aprobar umbrales iniciales por operación, moneda y unidad.
 - [ ] Cerrar persistencia de aprobaciones por dominio y el caso de comercios unipersonales.
 - [ ] Incorporar entidades al inventario físico, cerrar constraints/RLS/grants y luego generar DDL y pruebas PostgreSQL.
 
 Detalle: [Registro versionado de políticas de segregación](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). Especificación documental; no hay tablas, motor de aprobación ni SQL desplegados.
+
+
+### Matriz explícita de segregación por permiso — 18 de diciembre de 2026
+- [x] Cotejar los 200 códigos canónicos, sin faltantes, adicionales ni duplicados, y asignar clase mínima de control.
+- [x] Reservar `second_actor_always` y `two_approvers` sin asignación actual cuando no existe fundamento para imponerlos universalmente.
+- [ ] Definir disparadores/umbrales por operación, moneda y unidad; persistencia de aprobaciones por dominio y excepción unipersonal.
+Detalle: `docs/MATRIZ_SEGREGACION_POR_PERMISO.md`. Avance documental; no hay motor ni autorización implementados.

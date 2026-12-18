@@ -2,7 +2,7 @@
 
 **Fecha:** 17 de diciembre de 2026.  
 **Estado:** especificación relacional de cierre documental; requiere revisión técnica antes del DDL.  
-**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión, la fuente de cobros iniciales y el historial de cumplimiento de venta documentados el 18/12/2026, la matriz e inventario vigentes contienen 201 entidades.  
+**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión, la fuente de cobros iniciales y el historial de cumplimiento de venta documentados el 18/12/2026, el inventario llegó a 201 entidades; el lote 3 incorporó después una entidad de eventos de discrepancia de transferencias, por lo que el total vigente es 202.  
 **Alcance:** PK/FK, unicidad, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia, borrado y cobertura de entidades.  
 **No es:** SQL ejecutable, migración, prueba PostgreSQL ni aprobación del DDL.
 
@@ -10,7 +10,7 @@
 
 Esta matriz transforma las relaciones descriptivas existentes en un contrato relacional verificable. Se adopta el principio de integridad por construcción: toda relación comercial debe demostrar que sus extremos pertenecen al mismo comercio y, cuando corresponda, a la misma sucursal o al mismo titular. La autorización de negocio sigue siendo adicional: una FK válida no concede permiso.
 
-La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una adicional, elevando ambos inventarios a 201; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
+La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una adicional, elevando ambos inventarios a 201; el lote 3 agregó una entidad adicional y el total vigente es 202; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
 
 ### 1.1 Convenciones
 
@@ -525,7 +525,7 @@ No se crea una tabla o columna nueva solo para resolver un vacío sin revisar di
 
 ## 11. Cobertura documental
 
-La cobertura se basa en las 201 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
+La cobertura se basa en las 202 entidades vigentes de la matriz maestra y sus perfiles RLS. Las familias cubiertas son:
 
 - Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
 - Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.
@@ -549,7 +549,7 @@ No se creó DDL, backend, API, aplicación web/Android ni base de datos. No se m
 
 ## 13. Revisión física de identidad y gobierno
 
-La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. Esa revisión no agrega entidades propias; el inventario global vigente es de 201. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).
+La revisión específica de identidad, tenancy y gobierno documenta claves candidatas, FK tenant-safe, correspondencia usuario-membresía, ciclo de vida de membresías, titularidad, transferencias, invitaciones, sesiones, dispositivos, recuperación y RLS. Sus hallazgos ID-01 a ID-12 y pendientes bloqueantes se consideran parte de esta matriz antes del DDL. Esa revisión no agrega entidades propias; el inventario global vigente es de 202. Documento: [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md).
 
 
 ## 14. Revisión física de suscripciones SaaS, facturación y continuidad
@@ -574,7 +574,7 @@ El plano G/H y G/X de plataforma no recibe RLS tenant genérica ni se expone dir
 
 **Límite probatorio offline:** el reloj local, una firma del grant y una secuencia local no demuestran por sí solos tiempo absoluto. Si no existe evidencia temporal confiable que ubique una operación antes de la suspensión efectiva, debe quedar en revisión y no confirmarse automáticamente.
 
-Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. La revisión SaaS original no creó DDL ni agregó entidades en su alcance; el inventario global vigente posterior es de 201 entidades.
+Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. La revisión SaaS original no creó DDL ni agregó entidades en su alcance; el inventario global vigente posterior es de 202 entidades.
 
 ## 15. Revisión física de auditoría, seguridad, alertas y notificaciones
 
@@ -589,7 +589,7 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Proyección de alerta e historial atómicos; estados de entrega independientes de atención.
 - Reutilización de `notifications`/`notification_deliveries` y de `report_runs`/`report_exports`; no duplicar colas ni exportaciones.
 
-En la revisión de ese dominio no se agregaron entidades; el inventario global vigente es de 201. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
+En la revisión de ese dominio no se agregaron entidades; el inventario global vigente es de 202. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
 
 ## 16. Cierre relacional de archivos, informes y exportaciones
 
@@ -606,12 +606,12 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - La purga exige verificar todas las referencias y holds. Backup/restauración incluye manifiesto, hash, versión y reconciliación de objetos.
 - Impresión exige permiso equivalente a exportación y columnas sensibles. Acceso a archivo revalida autorización; URL/object key no es permiso.
 
-Esa revisión no agrega entidades propias; el inventario global vigente es de 201. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.
+Esa revisión no agrega entidades propias; el inventario global vigente es de 202. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.
 
 
 ## 8. Pedidos, reservas, catálogo público, entregas, recetas, producción y combos
 
-El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Esta sección consolida las relaciones y restricciones esenciales; no agrega entidades propias; el inventario global vigente es de 201.
+El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Esta sección consolida las relaciones y restricciones esenciales; no agrega entidades propias; el inventario global vigente es de 202.
 
 | Entidad hija | Padre(s) | Cardinalidad / integridad exigida |
 |---|---|---|
@@ -679,7 +679,7 @@ En aquella etapa se confirmó igualdad exacta de 193 nombres de entidad entre ma
 
 Las revisiones de inventario, costos y compras recibieron notas de reconciliación porque sus hallazgos iniciales de referencias polimórficas/componentes circulares ya estaban corregidos en los diccionarios vigentes. No deben tratarse como pendientes de diseño actuales. Continúan abiertos los cierres de tuplas FK, constraints agregadas/diferibles, reversos, RLS SQL y pruebas descritos en cada revisión específica y en la auditoría cruzada.
 
-La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una; ambos inventarios vigentes contienen 201. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
+La auditoría original no agregaba entidades ni autorizaba DDL. La posterior etapa de reversos agrega seis entidades, la fuente de cobros iniciales una y el historial de cumplimiento una; ambos inventarios vigentes contienen 202. La igualdad de inventarios es documental; no equivale a comprobar tablas reales en PostgreSQL.
 
 
 ## 11. Contrato de reversión de devoluciones de ventas
@@ -714,7 +714,7 @@ El contrato [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CAN
 - Locks por canje, membresía, asiento y lotes; idempotencia por comercio/operación; constraints agregadas mediante procedimiento transaccional o constraint trigger diferible. No basta CHECK por fila.
 - Beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. No se genera movimiento de caja ni crédito monetario.
 
-Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra vigente conserva 201 entidades.
+Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra vigente conserva 202 entidades.
 
 
 ## 13. Cierre físico de ledger, deuda y lotes del Club
@@ -829,7 +829,7 @@ Esta sección cierra el cotejo físico con los ledgers existentes. Los expedient
 5. Aprobación, consumo, asiento compensatorio, movimiento de inventario/costo/caja/fondos/Club, proyecciones y outbox se confirman en una única transacción lógica idempotente.
 6. RLS, permisos de sucursal y autorización de dominio son controles independientes; las FK impiden cruces de tenant, pero no conceden acceso.
 
-El inventario maestro y RLS actualizado contiene 201 entidades. Esta matriz continúa siendo especificación documental; no hay DDL, políticas SQL ni pruebas PostgreSQL ejecutadas.
+El inventario maestro y RLS actualizado contiene 202 entidades. Esta matriz continúa siendo especificación documental; no hay DDL, políticas SQL ni pruebas PostgreSQL ejecutadas.
 
 
 ### 13.1.1 Cobros iniciales de venta
@@ -850,3 +850,8 @@ El inventario maestro y RLS actualizado contiene 201 entidades. Esta matriz cont
 - Los archivos de prueba son privados y se consultan mediante servicio autorizado; la evidencia no otorga permiso de cancelación. `sales.cancel` y `sales.cancel.approve` siguen sujetos a política, segregación y alcance.
 
 El total vigente de la matriz maestra y el inventario RLS es **202 entidades**. La cobertura nominal del dominio de compras/proveedores comprende 18 entidades, incluidas las dos entidades tipadas de reversión de pagos; su auditoría está en `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`. No hay DDL ni tablas implementadas.
+
+
+## 21. Invariantes agregadas del dominio de compras y proveedores
+
+Las invariantes multi-fila de recepción/cierre, devolución física, obligaciones, pagos mixtos, aplicaciones, crédito, reversión parcial y asignación de costos se especifican en [CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md](CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md). Este contrato distingue CHECK/UNIQUE/FK locales de los límites agregados que requieren locks, servicios transaccionales y, cuando corresponda, constraint triggers diferibles. No equivale a SQL ejecutable ni cierra las decisiones contables/comerciales pendientes.

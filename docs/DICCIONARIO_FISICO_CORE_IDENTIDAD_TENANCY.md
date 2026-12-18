@@ -345,3 +345,14 @@ La revisión física complementaria [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANC
 - El proveedor de identidad y la vinculación durable issuer+subject siguen pendientes; no se vinculan cuentas por coincidencia de email.
 
 Esta sección complementa el diccionario; no es SQL ni implementación.
+
+
+## 15. Conciliación del catálogo global y rol reservado
+
+La definición columna por columna de permisos se concilia en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). La tabla existente ya contiene `description`, `is_active`, `created_at` e `is_sensitive`; no deben duplicarse ni confundirse. `is_sensitive` permanece independiente de `is_special`.
+
+Se agregan documentalmente a `permissions`: `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`. Se conserva un único catálogo global. `role_permissions` incorpora `permission_catalog_scope='tenant'` y FK compuesta hacia `permissions(id,catalog_scope)`, de modo que no pueda asociar códigos del plano de plataforma.
+
+Para distinguir el rol reservado del titular de las plantillas ordinarias, `roles` incorpora `system_role_key` (NULL o `titular_operativo`), con unicidad parcial por comercio. `membership_roles` y `role_permissions` incorporan origen controlado de asignación/concesión para distinguir administración tenant de proyección de sistema. Triggers/servicios deben impedir toda asignación, edición o composición manual del rol reservado y verificar titularidad vigente.
+
+Estas son decisiones de especificación; todavía no hay DDL ni triggers ejecutables.

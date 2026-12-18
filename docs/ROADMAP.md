@@ -79,11 +79,11 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir RPO/RTO objetivo y consistencia entre base de datos y archivos.
 - [ ] Definir personalización de marca por comercio.
 
-- [x] Revisar físicamente archivos, informes, consultas, exportaciones, snapshots de estados de cuenta, almacenamiento privado, permisos, RLS, retención y restauración en `docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md`; 16 hallazgos, 34 casos de aceptación, 193 entidades sin cambios. Pendientes de DDL, proveedor/cifrado/antimalware, watermarks, RLS SQL y pruebas.
-- [x] Revisar físicamente pedidos, reservas, catálogo online, entregas parciales, conversión a ventas, cargos de envío, recetas, producción y combos en `docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; 16 hallazgos y 32 casos de aceptación, sin agregar entidades (193).
+- [x] Revisar físicamente archivos, informes, consultas, exportaciones, snapshots de estados de cuenta, almacenamiento privado, permisos, RLS, retención y restauración en `docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md`; 16 hallazgos, 34 casos de aceptación, 193 entidades sin cambios al cierre de esa revisión histórica. El total vigente posterior es 201. Pendientes de DDL, proveedor/cifrado/antimalware, watermarks, RLS SQL y pruebas.
+- [x] Revisar físicamente pedidos, reservas, catálogo online, entregas parciales, conversión a ventas, cargos de envío, recetas, producción y combos en `docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; 16 hallazgos y 32 casos de aceptación, sin agregar entidades en esa etapa (193); el total vigente posterior es 201.
 - [x] Crear el diccionario físico preliminar de las 22 entidades de pedidos, reservas, catálogo público, entregas, cargos de envío, recetas, producción y combos en `docs/DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; especifica columnas, tipos, claves, constraints, índices, RLS/permisos, contratos transaccionales y 32 pruebas. Se adopta prorrateo proporcional de envío con residual en última entrega y stock de combos por componentes por defecto; falta validación técnica, DDL, RLS ejecutable, workers y pruebas PostgreSQL.
-- [x] Revisar físicamente auditoría, accesos sensibles, alertas, políticas versionadas, destinatarios, grupos, notificaciones, entregas, permisos y RLS en `docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`; 18 hallazgos, 34 casos de aceptación y 193 entidades sin cambios. Pendientes de DDL, catálogo de principales, columnas/FK exactas, RLS SQL, proveedores y pruebas.
-- [x] Revisar físicamente sincronización, colas, dispositivos, cursores, operaciones, conflictos, revocaciones, consistencia y workers en `docs/REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md`; 20 hallazgos y 40 casos de aceptación, sin agregar entidades (193).
+- [x] Revisar físicamente auditoría, accesos sensibles, alertas, políticas versionadas, destinatarios, grupos, notificaciones, entregas, permisos y RLS en `docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`; 18 hallazgos, 34 casos de aceptación y 193 entidades sin cambios al cierre de esa etapa. El total vigente posterior es 201. Pendientes de DDL, catálogo de principales, columnas/FK exactas, RLS SQL, proveedores y pruebas.
+- [x] Revisar físicamente sincronización, colas, dispositivos, cursores, operaciones, conflictos, revocaciones, consistencia y workers en `docs/REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md`; 20 hallazgos y 40 casos de aceptación, sin agregar entidades en esa etapa (193); el total vigente posterior es 201.
 - [x] Crear diccionario físico preliminar de las cuatro entidades existentes de sincronización en `docs/DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md`; define columnas, constraints, índices, pull/push/ACK, idempotencia, conflictos, seguridad, observabilidad y recuperación. Pendientes DDL, librería SQLite/cifrado, parámetros operativos, workers y pruebas reales.
 
 ## 2.4 Cierre de especificación y aprobación técnica
@@ -194,7 +194,7 @@ La decisión está cerrada a nivel documental; no es DDL ni implementación. Los
 - [ ] Cerrar columnas/tipos/CHECK exactos para cantidades restauradas y no restaurables, FK compuestas y constraints agregadas/diferibles.
 - [ ] Cerrar estados definitivos de entrega, predicados SQL/grants RLS y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
 
-La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad implementada. La matriz maestra y el inventario RLS deben permanecer conciliados en 193 entidades.
+La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad implementada. La matriz maestra y el inventario RLS deben permanecer conciliados; el total vigente posterior es 201 entidades.
 
 
 ## Cierre documental de desglose del ledger y lotes del Club — 18 de diciembre de 2026
@@ -207,7 +207,7 @@ La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad 
 - [ ] Completar todas las columnas/FK compuestas de las 11 entidades Club, estados de entrega y membresía suspendida.
 - [ ] Cerrar predicados RLS/grants, constraints diferibles o procedimientos transaccionales y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
 
-El desglose y sus invariantes están definidos documentalmente. No hay DDL, código ni funcionalidades implementadas; el modelo conserva 193 entidades.
+El desglose y sus invariantes quedaron definidos documentalmente en esa etapa, con 193 entidades. Las adiciones posteriores elevan el inventario vigente a 201. No hay DDL, código ni funcionalidades implementadas.
 
 
 ## Cierre documental físico del Club — 18 de diciembre de 2026
@@ -221,7 +221,7 @@ El desglose y sus invariantes están definidos documentalmente. No hay DDL, cód
 - [ ] Implementar predicados SQL/grants RLS y constraints agregadas o procedimientos transaccionales equivalentes.
 - [ ] Ejecutar pruebas PostgreSQL de aislamiento, concurrencia, idempotencia, expiración y rollback.
 
-El cierre es documental y no autoriza todavía el DDL. Se mantiene el inventario de 193 entidades y no existe backend/SQL funcional del Club.
+El cierre fue documental y no autorizó DDL; en esa etapa el inventario era de 193 entidades. Las adiciones posteriores elevan el total vigente a 201. No existe backend/SQL funcional del Club.
 
 
 ## Fórmula comercial de acumulación del Club — cierre 18-12-2026

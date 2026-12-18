@@ -368,6 +368,10 @@ Los códigos de autorización de todos los módulos se centralizan en [CATALOGO_
 - `loyalty_point_expiration_runs` es X/T: no se expone a roles comerciales ordinarios. Worker acotado al tenant reclamado y permiso técnico específico; sin BYPASSRLS.
 - Consulta consolidada exige `club.read_consolidated`; no se infiere de poder consultar saldo ni de pertenecer a cualquier sucursal del comercio.
 
+- La ficha, saldo e historial dentro del alcance de sucursal requieren `club.read`. La consulta consolidada requiere además `club.read_consolidated` y se limita a las sucursales autorizadas.
+- La exportación del historial requiere `club.history.export` además de la lectura Club aplicable, autorización de columnas/datos sensibles y alcance; imprimir o descargar un archivo no se deriva de este permiso.
+- Los eventos técnicos/administrativos del Club requieren `club.audit.read`; este permiso no habilita lectura de datos comerciales subyacentes ni escritura operativa.
+
 ### 17.2 Predicados de escritura y mutabilidad
 
 - Membresías: INSERT/UPDATE solo para transición de estado/identificador con `club.membership.manage`, tenant exacto y validación de unicidad telefónica; eventos se insertan en la misma transacción. No DELETE.

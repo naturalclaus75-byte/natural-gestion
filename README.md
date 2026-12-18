@@ -142,10 +142,13 @@ La conciliación evita duplicar columnas existentes, distingue sensibilidad de d
 Define catálogo de controles, versiones inmutables por comercio, reglas por permiso/operación, umbrales, aprobación independiente, auditoría y prohibición de debilitar el mínimo de plataforma. Es una especificación, no una implementación. Los umbrales iniciales, la persistencia de aprobaciones por dominio y el caso de comercios unipersonales siguen pendientes.
 
 
-**Segregación de funciones:** se documentó una clase mínima para cada uno de los 200 permisos del catálogo. Los umbrales por operación, las reglas completas por dominio y la persistencia de aprobaciones siguen pendientes. La matriz es una especificación, no una implementación.
+**Segregación de funciones:** se documentó una clase mínima para cada uno de los 202 permisos del catálogo. Los umbrales por operación, las reglas completas por dominio y la persistencia de aprobaciones siguen pendientes. La matriz es una especificación, no una implementación.
 
 
 **Disparadores de aprobación:** se especificaron reglas por dominio y el tratamiento de comercios unipersonales. Los importes, cantidades, volúmenes y ventanas anti-fraccionamiento iniciales aún requieren aprobación comercial. No existe todavía motor de aprobación ni implementación técnica.
 
 
 **Cotejo físico de aprobaciones:** se identificaron los campos existentes y las extensiones mínimas por dominio. Se reutilizan expedientes tipados, se agrega evidencia de versión/regla/hash/vencimiento/consumo donde falta y se separa aprobación de ejecución. Se definieron siete entidades tipadas para cancelación integral de venta, cobros iniciales y reversión total/parcial de pago a proveedor; el inventario pasa a 200 entidades. Se cotejaron sus FK con inventario, costos, cobros/créditos, pagos/aplicaciones, caja/fondos y Club. Se incorporó `sale_payment_components` para respaldar cobros de ventas mostrador sin cliente, sin crear clientes ficticios. Siguen pendientes los permisos específicos, evidencia autoritativa de entrega/retirada, parámetros comerciales y cierre técnico. No hay DDL ni motor implementados.
+
+
+**Permisos de reversión:** se separaron `sales.cancel` de `sales.cancel.approve` y `supplier_payments.reverse` de `supplier_payments.reverse.approve`. El catálogo y las matrices quedan con 202 códigos; los permisos de aprobación no conceden ejecución y no se incluyen en las plantillas iniciales. Sigue siendo especificación documental, sin grants ni RLS desplegados.

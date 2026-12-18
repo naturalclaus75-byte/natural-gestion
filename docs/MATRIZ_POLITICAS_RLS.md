@@ -417,3 +417,19 @@ La distribución de permisos ordinarios para Administrador, Encargado, Vendedor/
 La clasificación propuesta por código está en [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md). Los predicados RLS deben aplicar el ámbito `tenant`, `branch`, `self`, `contextual` o `platform` además del permiso y los predicados de dominio. `self` requiere propiedad derivada del sujeto autenticado; `contextual` resuelve el alcance del recurso sin comodines; `platform` nunca se evalúa desde una membresía tenant. Los flags documentales todavía deben conciliarse con el diccionario físico y materializarse en SQL/grants y pruebas runtime.
 
 **Transferencias y discrepancias:** `stock_transfers` no tiene una sucursal única. Cada acción debe comprobar el alcance de `origin_branch_id` y/o `destination_branch_id`; el despacho se autoriza sobre origen, la recepción sobre destino y la conciliación de diferencias valida el alcance requerido por la fuente tipada. `stock_transfer_discrepancies` conserva el hecho de detección sin UPDATE/DELETE; `stock_transfer_discrepancy_events` es un ledger H/B append-only escrito únicamente por servicio transaccional.
+
+## 20. Compras, proveedores, obligaciones, pagos y reversiones
+
+La especificación física del dominio está en `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`; el cotejo de cobertura está en `AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md`. Para aplicar RLS y autorización de dominio se establecen estos límites:
+
+- `suppliers`: T, agenda compartida del comercio. SELECT/INSERT/UPDATE según permiso de proveedores; la baja es lógica y no oculta historia financiera.
+- `purchases`, `purchase_items`, `purchase_receipts`, `purchase_receipt_items`, diferencias, eventos de resolución, cierres y devoluciones: B/H. Cada lectura y mutación valida tenant, sucursal concreta y permiso de la acción. Una recepción alternativa requiere alcance sobre la sucursal receptora; una devolución requiere alcance sobre la sucursal que despacha.
+- `payables`: conserva `origin_branch_id`; la consulta consolidada por proveedor/comercio requiere permiso financiero consolidado. La sucursal de origen no se reemplaza por la sucursal pagadora.
+- `supplier_payments`, componentes y reversiones: autorización sobre la sucursal pagadora original. Una reversión no se autoriza por el permiso de pago ordinario; requiere el permiso específico de reversión y su aprobación separada cuando la política la exija.
+- `payable_applications`: la aplicación entre sucursales exige simultáneamente permiso sobre la sucursal pagadora, acceso a la obligación de origen y permiso consolidado explícito. La fuente, la obligación, proveedor y moneda deben coincidir.
+- `supplier_credit_ledger`: H/T, cuenta corriente consolidada por comercio/proveedor; lectura y aplicación requieren permiso financiero. No se concede UPDATE/DELETE directo al runtime.
+- `acquisition_cost_allocations`: H/B; solo servicio transaccional de costos autorizado puede insertar asignaciones o reversos, con acceso a la recepción y al gasto fuente.
+- Todas las entidades confirmadas/ledger son append-only. La corrección se realiza por eventos o asientos compensatorios tipados; las cabeceras operativas solo admiten cambios antes de confirmar.
+- Los expedientes que requieren aprobación conservan solicitante, aprobador, fecha, versión/regla/hash/vencimiento/consumo. El ejecutor/confirmador no sustituye al aprobador. La aprobación se valida y consume atómicamente con el efecto.
+
+RLS filtra tenant y, cuando corresponde, sucursal. La API/servicio transaccional sigue siendo responsable de comprobar saldos, acumulados, moneda, coincidencia de proveedor, idempotencia, locks y permisos consolidados. Este apartado es especificación: no existen aún políticas SQL, grants ni pruebas PostgreSQL desplegadas.

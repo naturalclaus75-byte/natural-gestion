@@ -600,3 +600,32 @@ product_branch_cost_state se bloquea por su PK exacta (business_id,branch_id,pro
 Para products.tracks_stock=false, una recepción conserva el unit_cost_base_snapshot del detalle, pero no crea product_cost_events ni actualiza product_branch_cost_state: esta proyección representa valuación de inventario, no el costo general de toda adquisición. El reconocimiento como gasto/costo no inventariable se resuelve por el dominio financiero/de gastos y sus reglas propias. En v1 no se admite devolución física de stock para estos productos.
 
 La política monetaria de valuación de devoluciones de productos inventariables sigue pendiente: el trigger verifica vínculo, signo y cantidad, mientras que el método de costeo vigente y el snapshot de origen deben aplicarse según una decisión separada.
+
+
+## 21. Tuplas fuente exactas de producción, regularización y política — 18/12/2026
+
+Esta sección complementa y prevalece sobre las notas generales de §17–§19 que remitían a una definición futura de tuplas para algunas fuentes.
+
+### 21.1 Fuentes de producción
+
+`product_cost_events` incorpora las columnas nullable `production_consumption_id UUID` y `production_output_id UUID`. Se incorporan también `production_consumption` y `production_output` al catálogo cerrado de `event_type`.
+
+- `production_consumption` exige exclusivamente `production_consumption_id` y FK `(business_id,branch_id,product_id,production_consumption_id)` → `production_consumptions(business_id,branch_id,product_id,id)`.
+- `production_output` exige exclusivamente `production_output_id` y FK `(business_id,branch_id,product_id,production_output_id)` → `production_outputs(business_id,branch_id,product_id,id)`.
+- Índices hijos UNIQUE parciales sobre cada tupla completa, con su columna fuente `IS NOT NULL`. Una fuente de producción origina como máximo un evento de costo del tipo correspondiente.
+- El evento de consumo es negativo; el evento de salida capitaliza únicamente `quantity_usable_base`. La validación diferible coteja sucursal, producto, orden, receta/unidad base, cantidad y movimiento correlacionado. No se agrega FK inversa en los detalles.
+
+### 21.2 Regularización de stock negativo
+
+La FK y la clave candidata del detalle quedan fijadas en [REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md](REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md) §9.1: FK tenant-safe `(business_id,negative_stock_cost_regularization_item_id)` a `negative_stock_cost_regularization_items(business_id,id)`, UNIQUE parcial en el ledger y validación diferible que recorre detalle → cabecera → capa/recepción para comprobar tenant/sucursal/producto/cantidad. No se duplican sucursal ni producto en el detalle.
+
+### 21.3 Transición de política
+
+`costing_policy_history` declara UNIQUE `(business_id,id)`; `product_cost_events` usa FK `(business_id,costing_policy_history_id)` y un índice hijo no único `(business_id,costing_policy_history_id,branch_id,product_id)` parcial por no NULL. La transición tiene alcance comercio y puede originar eventos para múltiples pares producto/sucursal; la correspondencia del evento con el conjunto realmente afectado se valida en el servicio/trigger. No imponer unicidad por historial.
+
+### 21.4 Reglas de fuentes de venta y devolución
+
+Aplican las claves candidatas e índices de §32 del diccionario de ventas: `sale_items` con UNIQUE `(business_id,branch_id,product_id,id)`; `sale_return_receipts` con UNIQUE `(business_id,id)` y validación diferible de producto derivado, sucursal receptora, condición y cantidad. Los índices parciales por tipo de evento permiten un `sale_issue` y un `negative_stock_provisional` independientes para el mismo renglón, y un solo evento `customer_return` por recepción utilizable.
+
+Las FK a detalles históricos y al historial de política usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Este contrato no es DDL ni implementación.
+

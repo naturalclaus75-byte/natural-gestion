@@ -278,3 +278,7 @@ Se detecta una carencia documental concreta: los módulos de pedidos, catálogo,
 - DDL, triggers, RLS SQL, índices definitivos, workers y pruebas PostgreSQL concurrentes.
 
 **Resultado:** la revisión documental cierra criterios relacionales mínimos y registra 16 hallazgos y 32 casos de aceptación. No agrega entidades a las 193 existentes y no genera SQL ni funcionalidad ejecutable.
+
+## Cierre documental posterior — diccionario físico
+
+El diccionario físico preliminar se incorporó en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Desarrolla las 22 entidades existentes sin altas. Para cerrar dos huecos funcionales del contrato se adoptan como defaults documentales: (a) prorrateo proporcional del cargo de envío por subtotal neto de mercadería entregada, con ajuste de redondeo en la última entrega; (b) stock de combos por componentes, con modo alternativo de producto terminado para combos previamente elaborados. Estos defaults requieren validación en pruebas de aceptación y no deben interpretarse como implementación. Los pendientes técnicos (DDL, constraints diferibles, RLS ejecutable, workers y pruebas PostgreSQL) continúan abiertos.

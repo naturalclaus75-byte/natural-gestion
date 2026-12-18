@@ -17,6 +17,8 @@ Se cotejaron:
 
 Cobertura nominal del dominio: **19/19 entidades** presentes en la matriz maestra y el inventario RLS; las 16 entidades con definición física directa están en el diccionario de inventario y las 3 entidades de reservas están detalladas en el diccionario de pedidos/reservas. Esto acredita presencia y cotejo documental, no cierre de cada restricción ejecutable ni prueba en PostgreSQL.
 
+El inventario global de la matriz maestra y el inventario RLS queda en **202 entidades** tras incorporar `stock_transfer_discrepancy_events`; el lote revisado representa 19 de esas entidades.
+
 ## 2. Hallazgos y correcciones aplicadas
 
 ### INV-COL-01 — Proyección de saldos sin FK explícita al último movimiento

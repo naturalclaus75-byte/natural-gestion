@@ -170,12 +170,17 @@ No se almacenan secretos ni copias completas de datos comerciales. El evento ref
 ## 10. Pendientes explícitos antes del DDL
 
 1. [x] Conciliar los 200 códigos con su clase mínima en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Esta asignación es documental; falta validar las reglas concretas por dominio y sus disparadores.
-2. Definir umbrales iniciales por operación, moneda y unidad con criterios comerciales aprobados; no inventar valores.
-3. Cerrar el contrato de aprobaciones persistidas por cada dominio y sus FK concretas, sin referencias polimórficas sin integridad.
-4. Definir si las aprobaciones de configuración de políticas tendrán segundo autorizador obligatorio en todos los comercios o excepción formal para comercios unipersonales.
+2. Definir valores iniciales de umbrales por operación, moneda/unidad y ventanas anti-fraccionamiento con criterios comerciales aprobados; no inventar valores.
+3. [~] Definir anclajes tipados y campos lógicos de aprobación por dominio en `MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`; cotejar campos existentes, FK concretas y alteraciones exactas antes del DDL.
+4. [x] Definir el tratamiento unipersonal: puede publicar cambios que solo endurezcan la política con autenticación reciente, diff y auditoría; no puede autoaprobar operaciones que exijan segundo actor. El flujo extraordinario de plataforma queda separado y pendiente solo si el producto lo requiere.
 5. Definir tipos PostgreSQL, FK compuestas, índices, triggers, grants, RLS, aislamiento y estrategia de migración.
 6. Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, no autoaprobación, no debilitamiento y revocación concurrente.
 
 **Límite:** esta entrega no crea tablas, SQL, triggers, políticas RLS, endpoints ni motor de aprobación. Es una especificación para revisión física y aprobación antes de implementar.
 
 La asignación explícita de clase mínima a cada permiso se encuentra en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Las clases `second_actor_always` y `two_approvers` permanecen disponibles, pero no se asignan a códigos actuales sin fundamento funcional que justifique imponerlas universalmente.
+
+
+## 11. Matriz operativa de disparadores y persistencia
+
+La asignación de disparadores por dominio, métricas, transiciones que siempre requieren aprobación, reglas anti-fraccionamiento, anclajes tipados de persistencia y tratamiento unipersonal se desarrolla en [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). No fija umbrales comerciales numéricos y no crea DDL.

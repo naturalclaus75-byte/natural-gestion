@@ -930,3 +930,6 @@ Claves candidatas padre: `sale_items(business_id,branch_id,product_id,id)`, `sal
 
 Los CHECK/XOR exhaustivos, los índices de las FK no listadas aquí, RLS/ACL y el catálogo físico de constraints siguen pendientes. Esta matriz describe el contrato requerido, no una base ya desplegada.
 
+### 15.1 Índice de soporte de FK con múltiples tipos de evento
+
+Para `product_cost_events.sale_item_id`, la FK abarca tanto `sale_issue` como `negative_stock_provisional`. Se requiere índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL` para cubrir todas las filas referenciantes, más dos índices UNIQUE parciales por `event_type` para imponer un efecto máximo de cada tipo. Los índices parciales separados no sustituyen el índice general de soporte de FK.

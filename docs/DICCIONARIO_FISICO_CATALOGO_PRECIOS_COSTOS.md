@@ -554,3 +554,8 @@ Los `product_cost_events` ya conservan creador, motivo, fuente tipada, idempoten
 ### 17.1 Integración con cancelación integral de venta
 
 Cada renglón inventariable de `sale_reversal_items` produce como máximo un `product_cost_events` de `event_type='reversal'`, con FK `sale_reversal_item_id` y `reversal_of_event_id` al evento `sale_issue` original. El evento referencia mediante `inventory_movement_id` al movimiento positivo `sale_reversal` recién confirmado. Cantidad y valor compensan los snapshots del evento original, sin recalcular el costo histórico. La FK fuente es tenant/sucursal/producto-safe; índice UNIQUE parcial por `sale_reversal_item_id` impide duplicar el impacto. Renglones no inventariables no crean evento de costo. La actualización de proyección, evento y movimiento es atómica.
+
+
+### 17.2 Claves candidatas para reversión de costo
+
+`product_cost_events` declara UNIQUE `(business_id,branch_id,product_id,id)` para que `sale_reversal_items.original_cost_event_id` y `reversal_of_event_id` validen el mismo comercio, sucursal y producto. `sale_reversal_items` conserva la clave `(business_id,branch_id,id,product_id)`. La FK del evento compensatorio a `sale_reversal_items` y la FK autorreferente al evento original se verifican conjuntamente; el evento original debe ser el `sale_issue` generado por el mismo `original_sale_item_id`. UNIQUE parcial por `(business_id,sale_reversal_item_id)` impide duplicar el efecto de costo.

@@ -569,7 +569,7 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Proyección de alerta e historial atómicos; estados de entrega independientes de atención.
 - Reutilización de `notifications`/`notification_deliveries` y de `report_runs`/`report_exports`; no duplicar colas ni exportaciones.
 
-En la revisión de ese dominio no se agregaron entidades; el inventario global vigente es de 199. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
+En la revisión de ese dominio no se agregaron entidades; el inventario global vigente es de 200. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
 
 ## 16. Cierre relacional de archivos, informes y exportaciones
 

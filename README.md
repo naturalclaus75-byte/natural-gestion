@@ -172,3 +172,7 @@ Define catálogo de controles, versiones inmutables por comercio, reglas por per
 Se cotejaron las 18 entidades de compras/proveedores entre matriz maestra, inventario físico/RLS, matriz de relaciones y diccionario. Se corrigió el índice de discrepancias para no referenciar un estado inexistente que se deriva de eventos; se completaron los campos físicos de aprobación en resoluciones, cierres, devoluciones y pagos; y se precisó el alcance de RLS por sucursal, cuenta corriente consolidada y reversión. Se formalizaron además las ecuaciones de acumulados, locks, reversión y prorrateo en [contratos de integridad agregada](docs/CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md). Persisten decisiones contables/comerciales, FK/constraints/servicios ejecutables, pruebas y RLS SQL. Ver [auditoría de cobertura del lote 4](docs/AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md).
 
 El inventario global vigente es de **202 entidades**. La cobertura 18/18 es nominal/documental y no implica que el esquema PostgreSQL, DDL, backend, API o módulos de NaturalGestion estén implementados.
+
+### Cotejo de tuplas FK e índices
+
+- [Cotejo de tuplas FK e índices de compras, inventario, costos y fondos](docs/COTEJO_TUPLAS_FK_INDICES_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md): distingue relaciones verificadas de tuplas todavía abreviadas; la matriz inicial de índices no es aún un manifiesto final.

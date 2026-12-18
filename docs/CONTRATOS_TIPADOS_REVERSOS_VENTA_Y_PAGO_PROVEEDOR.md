@@ -151,7 +151,7 @@ Un renglón por cada `sale_item` de la venta, inventariable o no, para acreditar
 
 ### 7.2 `sale_reversal_refund_components` — B/H
 
-Detalle de reintegros monetarios de una cancelación cuyo `settlement_resolution='refund_to_customer'`. Campos: `id`, `business_id`, `branch_id` (sucursal de ejecución), `sale_reversal_id`, `original_payment_branch_id`, `original_payment_component_id`, `payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id`, `created_at`. La FK del componente original utiliza `original_payment_branch_id`; la sesión/cuenta usa la sucursal de ejecución. Cada componente original puede ser reembolsado hasta su importe no reintegrado; el importe total debe conciliar con cobros netos que se resuelven por reintegro. Se conserva el medio compatible con el componente original, sin obligar a que el reembolso use el mismo instrumento si la operación real se autoriza y documenta como excepción. El reembolso en efectivo exige sesión abierta de sucursal; reintegro electrónico/bancario exige cuenta de fondos válida. La solicitud no acredita el reintegro.
+Detalle de reintegros monetarios de una cancelación cuyo `settlement_resolution='refund_to_customer'`. Campos: `id`, `business_id`, `branch_id` (sucursal de ejecución), `sale_reversal_id`, `original_payment_branch_id`, `original_payment_id`, `refund_refund_payment_method_id`, `refund_fund_account_id`, `refund_cash_session_id`, `amount`, `currency_code`, `idempotency_key`, `correlation_id`, `created_at`. La FK del cobro original utiliza `original_payment_branch_id`; la sesión/cuenta usa la sucursal de ejecución. Cada cobro original puede distribuirse en uno o más componentes de reintegro. El importe por cobro no puede superar la suma de aplicaciones compensadas a la obligación de esa venta más cualquier importe no aplicado asignado explícitamente a la venta. El medio de reintegro se elige y autoriza de forma explícita; no se presume que deba coincidir con el medio original. El reembolso en efectivo exige sesión abierta de sucursal; reintegro electrónico/bancario exige cuenta de fondos válida. La solicitud no acredita el reintegro.
 
 ### 7.3 FK concretas por ledger
 
@@ -179,3 +179,6 @@ Queda definido el contrato de relaciones para los ledgers enumerados. Antes de D
 
 
 **Restricción de sucursal del reintegro al cliente:** en v1 el reintegro se ejecuta en la sucursal de la venta cancelada, con autorización de alcance sobre la sucursal original. El componente de cobro original conserva `original_payment_branch_id` y puede provenir de otra sucursal del mismo comercio; la cuenta/sesión de salida pertenece a la sucursal de ejecución. No se presume que la sucursal de cobro y la de reintegro sean iguales.
+
+
+La atribución de un reintegro a un cobro se calcula desde las aplicaciones originales que se revierten contra la obligación de la venta cancelada; si el mismo cobro cubrió otras obligaciones, solo se considera la porción de esa venta. Todo remanente no aplicado debe estar asignado explícitamente al expediente antes de poder reintegrarse. No se prorratea silenciosamente entre medios de pago.

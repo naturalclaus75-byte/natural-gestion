@@ -337,3 +337,13 @@ No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el
 - **Producción:** órdenes y detalles limitados a sucursal autorizada; confirmación inserta consumos/salidas/movimientos/costos en transacción; históricos sin UPDATE/DELETE runtime.
 - **Workers:** ejecución acotada a tenant/sucursal del trabajo reclamado, lease vigente e idempotencia; sin BYPASSRLS ni contexto heredado.
 - **Combos:** no exponer composición interna si la publicación no lo habilita; cada versión utiliza un solo modo de stock, components o finished_product.
+
+
+## Políticas RLS específicas — sincronización y dispositivos
+
+- `business_device_registrations`: aislamiento por business_id; el usuario solo ve registros vinculados a su identidad/membresía. Operaciones de alta, cambio de sucursal y revocación pasan por API; la revocación invalida grants y credenciales asociadas.
+- `device_sync_cursors`: no lectura/escritura directa desde SQL del cliente. Servicio de sincronización establece contexto de tenant/dispositivo autenticado y solo permite streams allowlist. Cursor y secuencia se validan en backend.
+- `sync_operations`: el endpoint inserta bajo tenant/dispositivo resueltos desde sesión y registro confiable. Payload no puede seleccionar tenant/actor/sucursal; lectura del resultado se limita al dispositivo y permisos correspondientes. Payload/hash/clave/secuencia son inmutables.
+- `sync_conflicts`: lectura por permiso y sucursal; resolución por permiso atómico, con actor y decisión auditados. Ningún usuario puede modificar diagnóstico original ni borrar conflicto.
+- Los workers recuperan tenant, dispositivo, actor y alcance desde registros confiables, reclaman trabajo con lease y operan en transacciones con RLS. No BYPASSRLS ni contexto heredado.
+- Las políticas RLS SQL y pruebas negativas con rol runtime siguen pendientes.

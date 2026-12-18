@@ -219,3 +219,10 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Seguridad del constraint trigger de recepciones/devoluciones
 
 - [Contrato de seguridad de la función constraint trigger](docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): define la excepción SECURITY DEFINER de solo lectura, el rol técnico sin login, RLS tenant-only, separación del runtime y pruebas de aislamiento. Es diseño pre-DDL; no hay roles, políticas ni funciones implementados y M06 continúa bloqueado.
+
+### Pruebas PostgreSQL sintéticas de RLS y trigger diferido
+
+- [Harness RLS/constraint trigger](tests/postgresql/rls_integrity_harness/README.md): fixture aislada, scripts de instalación, pruebas positivas, rechazo diferido esperado, demostración del límite GUC y limpieza.
+- Los scripts no fueron ejecutados y no son migraciones ni DDL productivo.
+- La GUC personalizada no es credencial: el patrón requiere que solo la API autenticada controle la conexión SQL; si se exige resistencia a SQL arbitrario/runtime comprometido, se debe rediseñar el contexto antes de DDL.
+- M06 continúa bloqueado.

@@ -213,3 +213,43 @@ El Club tiene definido documentalmente el desglose del ledger: los créditos ord
 Antes del DDL permanecen el cierre de todas las columnas/FK de las 11 entidades, estados definitivos de entrega, RLS SQL, constraints agregadas ejecutables y pruebas PostgreSQL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
+
+
+## 10. Cierre de columnas, estados, índices y límites de las once entidades — 18 de diciembre de 2026
+
+Se completa el contrato columna por columna de las once entidades existentes. El detalle canónico de columnas, tipos, nulabilidad, claves, CHECK e índices está en la sección 20 del diccionario físico Club. Esta revisión conserva el mismo inventario y establece las siguientes relaciones compuestas:
+
+1. `loyalty_programs`: PK/UNIQUE `(business_id,id)`, UNIQUE `(business_id)`; programa único por comercio.
+2. `loyalty_program_events`: FK `(business_id,program_id)` al programa y FK del actor a `business_memberships`; unicidad de idempotencia y versión.
+3. `loyalty_memberships`: FK `(business_id,client_id)` a `clients`; UNIQUE comercio/cliente y teléfono normalizado parcial entre estados activos.
+4. `loyalty_membership_events`: FK comercio/membresía y actor; secuencia append-only, idempotente.
+5. `loyalty_point_ledger`: FK comercio/membresía/cliente; sucursal y actor cuando correspondan; referencias tipadas a ventas, devoluciones, canjes, lotes, expiraciones y asiento revertido. FK autorreferente conserva comercio y membresía.
+6. `loyalty_point_lots`: FK a membresía/cliente y al asiento positivo que asignó puntos a lote; un lote por asiento fuente en v1.
+7. `loyalty_lot_consumptions`: FK a lote, membresía/cliente, asiento y evento; autorreferencia al consumo original. La porción no restaurable es la única que admite `ledger_entry_id NULL`.
+8. `loyalty_redemptions`: FK a sucursal, membresía/cliente, recompensa opcional y actor; cabecera única por solicitud idempotente.
+9. `loyalty_redemption_events`: FK a canje, sucursal, actores y evento previo del mismo canje; historial de entrega/reversión.
+10. `loyalty_rewards`: catálogo tenant-scoped con código único por comercio.
+11. `loyalty_point_expiration_runs`: UNIQUE comercio/ventana e idempotency key; cursor y lease reanudables.
+
+### 10.1 Estados funcionales cerrados
+
+- Membresía activa: puede acumular y canjear, sujeto a programa y demás reglas.
+- Membresía suspendida: conserva saldo/lotes/historial; no acumula ni canjea. Consulta interna solo con permiso y alcance. Los vencimientos siguen su curso normal.
+- Membresía inactiva: baja lógica, sin acumulación ni canje; conserva historia y saldo histórico. Reactivación explícita y auditada, sin reactivar lotes vencidos.
+- Canje: estados de cabecera `confirmed`, `pending_delivery`, `partially_delivered`, `delivered`, `cancelled`, `rejected`, `partially_reversed`, `reversed`. Los eventos append-only registran transición, unidades y autorización. Un canje rechazado no tiene débito; un canje confirmado tiene un débito único.
+- Entrega física: reversión únicamente de unidades no entregadas/cancelables o físicamente recuperadas y aceptadas. La integración con inventario se registra mediante los movimientos existentes, sin tabla nueva.
+- Entrega digital: una vez emitida/activada/consumida no admite reversión ordinaria. La cancelación de unidades aún no emitidas se autoriza y registra.
+- La suspensión posterior no invalida ni revierte automáticamente canjes confirmados; bloquea nuevos canjes. Toda reversión posterior mantiene límites, permisos e idempotencia del contrato vigente.
+
+### 10.2 Índices y unicidad
+
+Se establecen los índices de búsqueda por comercio/membresía/fecha, comercio/sucursal/estado/fecha, vencimiento FEFO, estado/lease del worker, teléfono activo y referencias de origen no nulas indicados en la sección 20. Los índices de soporte FK se crean donde no exista índice cuyo prefijo cubra la misma FK. Se prohíbe duplicar índices equivalentes. Claves idempotentes únicas por comercio; fuentes de venta/devolución/canje/run y lote con unicidad parcial cuando corresponda.
+
+### 10.3 Invariantes y controles no reducibles a CHECK
+
+Se mantienen como invariantes transaccionales: compensación de deuda sin doble aplicación; saldo disponible de lote no negativo; suma de consumos/recoveries/expiraciones/restauraciones dentro de puntos originales; reversión acumulada dentro del consumo original; un único débito por canje; un único vencimiento efectivo por lote; evento de entrega y movimiento de inventario atómicos cuando corresponda. Requieren locks deterministas y constraint trigger diferible o procedimiento equivalente con rollback integral.
+
+### 10.4 Pendientes que permanecen abiertos
+
+La definición de columnas, tipos, nulabilidad, claves, estados de membresía/entrega e índices queda cerrada documentalmente. Permanecen pendientes: fórmula comercial de acumulación (base elegible, pagos parciales, exclusiones y redondeo), predicados SQL y grants RLS, implementación de constraints agregadas/procedimientos, DDL y pruebas PostgreSQL reales. No se habilita el DDL por el mero cierre de esta especificación.
+

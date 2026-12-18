@@ -40,7 +40,7 @@ Para `purchase_receipt_items` con cantidad aceptada positiva:
 
 - Debe existir exactamente un `inventory_movements` de tipo `purchase_receipt`, con `purchase_receipt_item_id` igual al detalle.
 - Debe existir exactamente un `product_cost_events` de tipo `purchase_receipt`, con `purchase_receipt_item_id` igual al mismo detalle y `inventory_movement_id` igual al movimiento anterior.
-- Los tres registros deben coincidir en `business_id`, `branch_id`, `product_id` y `base_unit_id). La sucursal se resuelve desde `purchase_receipts.branch_id`; el producto y unidad desde el detalle y su cadena al renglón de compra/producto.
+- El detalle y el movimiento deben coincidir en `business_id`, `branch_id`, `product_id` y `base_unit_id`. La sucursal se resuelve desde `purchase_receipts.branch_id`; el producto y unidad desde el detalle y su cadena al renglón de compra/producto. El evento de costo no tiene columna de unidad: esta se deriva de `products.base_unit_id`.
 - `inventory_movements.quantity_delta_base` debe ser positivo y exactamente igual a `purchase_receipt_items.quantity_accepted_base`.
 - `product_cost_events.quantity_delta` debe ser positivo e igual a la cantidad aceptada y a `inventory_movements.quantity_delta_base`.
 - El costo unitario del evento se toma del snapshot de costo base de la recepción, no de un costo recalculado desde la proyección. La valuación/proyección resultante aplica la política vigente del comercio.
@@ -52,7 +52,7 @@ Para `purchase_return_items` con cantidad despachada positiva:
 
 - Debe existir exactamente un `inventory_movements` de tipo `supplier_return_dispatch`, con `purchase_return_item_id` igual al detalle.
 - Debe existir exactamente un `product_cost_events` de tipo `supplier_return`, con `purchase_return_item_id` igual al mismo detalle y `inventory_movement_id` igual al movimiento.
-- Los tres registros deben coincidir en comercio, sucursal de despacho, producto y unidad base. La sucursal se resuelve desde `purchase_returns.branch_id`; producto/unidad/cantidad/costo snapshot se resuelven desde `purchase_return_items` y su detalle de recepción fuente.
+- El detalle y el movimiento deben coincidir en comercio, sucursal de despacho, producto y unidad base. La sucursal se resuelve desde `purchase_returns.branch_id`; producto/unidad/cantidad/costo snapshot se resuelven desde `purchase_return_items` y su detalle de recepción fuente. La unidad del evento de costo se deriva de `products.base_unit_id`; el evento no tiene una columna `base_unit_id`.
 - `inventory_movements.quantity_delta_base` debe ser negativo y su valor absoluto exactamente igual a `purchase_return_items.quantity_returned_base`.
 - `product_cost_events.quantity_delta` debe representar la misma salida física con signo negativo y coincidir exactamente con `inventory_movements.quantity_delta_base`.
 - El evento conserva el costo snapshot de origen definido por la política de valuación de devoluciones; no se recalcula usando el costo actual del producto.
@@ -69,7 +69,7 @@ Por cada fuente afectada, comprobar:
 
 1. El documento fuente está confirmado/despachado según corresponda y el detalle pertenece a esa cabecera.
 2. La sucursal del ledger es la sucursal de la cabecera fuente. En recepción, se permite sucursal alternativa respecto de la compra si fue autorizada; no se exige igualdad entre sucursal de compra y sucursal receptora.
-3. Comercio, producto y unidad base coinciden entre detalle, movimiento y evento.
+3. Comercio y producto coinciden entre detalle, movimiento y evento. La unidad base se valida comparando el detalle, `products.base_unit_id` y el movimiento; `product_cost_events` no contiene `base_unit_id`.
 4. Signo y magnitud del movimiento corresponden a la cantidad normalizada del detalle.
 5. Cantidad, signo y movimiento correlacionado del evento de costo coinciden con el movimiento físico.
 6. Existe un único movimiento por detalle fuente y un único evento de costo por detalle fuente para estos tipos de evento. No debe existir movimiento sin evento ni evento sin movimiento cuando la fuente requiere efecto físico/costo.
@@ -113,7 +113,7 @@ No se considera cerrado el manifiesto de índices hasta cotejar cada FK exacta, 
 2. Movimiento de recepción en sucursal distinta de la cabecera: rechazo al COMMIT.
 3. Producto o unidad diferente entre detalle y movimiento: rechazo.
 4. Cantidad o signo distinto del detalle aceptado: rechazo.
-5. Evento de costo con fuente distinta, movimiento distinto, sucursal/producto/unidad/cantidad divergente: rechazo.
+5. Evento de costo con fuente o movimiento distinto, sucursal/producto/cantidad divergente: rechazo; la unidad se comprueba entre detalle, producto y movimiento.
 6. Detalle aceptado positivo sin movimiento o sin evento de costo: rechazo al COMMIT.
 7. Detalle rechazado/cero con movimiento o evento: rechazo.
 8. Devolución despachada en sucursal distinta de su cabecera: rechazo.
@@ -132,7 +132,7 @@ No se considera cerrado el manifiesto de índices hasta cotejar cada FK exacta, 
 
 Este documento resuelve la decisión de diseño: FK tipadas unidireccionales, FK de costo a movimiento y constraint trigger diferible para igualdad de sucursal/producto/unidad/cantidad y existencia coordinada de efectos. No declara que las FK, triggers o índices estén creados.
 
-La decisión ya fue incorporada como addenda en los tres diccionarios, la matriz FK, la matriz de índices, el contrato de integridad agregada, la auditoría, el plan de migraciones, el roadmap y el README. Antes de desbloquear M06 aún se debe materializar el manifiesto definitivo de índices, implementar el trigger diferible y generar fixtures para ejecutar las pruebas PostgreSQL. La política de valuación de devoluciones, los tipos de corrección y las fuentes tipadas de gastos capitalizables siguen siendo decisiones separadas y no quedan resueltas aquí.
+La decisión ya fue incorporada como addenda en los tres diccionarios, la matriz FK, la matriz de índices, el contrato de integridad agregada, la auditoría, el plan de migraciones, el roadmap y el README. El manifiesto exacto quedó documentado: cuatro índices UNIQUE parciales por fuente y un índice no único para la FK del evento al movimiento. Antes de desbloquear M06 aún se debe implementar el trigger diferible y generar fixtures para ejecutar las pruebas PostgreSQL. La política de valuación de devoluciones, los tipos de corrección y las fuentes tipadas de gastos capitalizables siguen siendo decisiones separadas y no quedan resueltas aquí.
 
 
 

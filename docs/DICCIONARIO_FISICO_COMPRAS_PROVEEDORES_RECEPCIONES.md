@@ -44,8 +44,8 @@ Claves UNIQUE adicionales necesarias para las FK de cadena:
 - `purchase_return_items`: `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`.
 - `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
 - `supplier_payments`: `(business_id,branch_id,id,supplier_id,currency_code)`.
-- `supplier_payment_components`: `(business_id,branch_id,id)`. 
-- `supplier_payment_reversals`: `(business_id,branch_id,id,supplier_id,currency_code)` y `(business_id,id)`.
+- `supplier_payment_components`: `(business_id,branch_id,id)` y `(business_id,branch_id,supplier_payment_id,id)`. 
+- `supplier_payment_reversals`: `(business_id,branch_id,id,supplier_id,currency_code)`, `(business_id,branch_id,id,original_supplier_payment_id,supplier_id,currency_code)` y `(business_id,id)`.
 - `supplier_payment_reversal_components`: `(business_id,branch_id,id)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id,id)`.
 - `supplier_credit_ledger`: `(business_id,supplier_id,id,currency_code)`.
 - `payable_applications`: `(business_id,supplier_id,id)`.

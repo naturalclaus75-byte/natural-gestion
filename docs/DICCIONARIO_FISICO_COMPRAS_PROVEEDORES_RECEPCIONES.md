@@ -218,7 +218,6 @@ Restricciones:
 | `quantity_accepted_base` | NUMERIC(24,9) | No | Cantidad aceptada para inventario |
 | `quantity_rejected_base` | NUMERIC(24,9) | No | Cantidad rechazada/no aceptada |
 | `unit_cost_base_snapshot` | NUMERIC(20,6) | No | Costo de adquisición por unidad base |
-| `accepted_movement_id` | UUID | Sí | Movimiento positivo generado |
 | `cost_event_id` | UUID | Sí | Evento de costo generado |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 

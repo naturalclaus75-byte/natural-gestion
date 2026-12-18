@@ -345,3 +345,12 @@ Detalle: `docs/MATRIZ_SEGREGACION_POR_PERMISO.md`. Avance documental; no hay mot
 - [ ] Aprobar umbrales monetarios/cantidades/volúmenes, monedas/unidades y ventanas anti-fraccionamiento por operación.
 - [ ] Cotejar campo por campo las aprobaciones ya existentes con el contrato lógico y cerrar FK/constraints/índices/triggers/RLS y pruebas PostgreSQL.
 Detalle: `docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`. La especificación es documental; no hay motor de aprobación implementado.
+
+
+### Cotejo físico de campos de aprobación — 18 de diciembre de 2026
+- [x] Revisar los campos de solicitante, aprobador, ejecutor, fechas, motivos e idempotencia ya definidos en ventas/créditos, compras/proveedores, caja/fondos, inventario, costos, Club, informes y notificaciones.
+- [x] Definir un contrato mínimo común de evidencia: versión de política, regla, hash canónico, vencimiento y consumo, con FK tenant-safe.
+- [x] Reutilizar expedientes existentes y evitar tabla universal polimórfica; separar aprobador de ejecutor/confirmador.
+- [ ] Resolver el anclaje tipado de cancelación de venta confirmada y reversión de pago a proveedor.
+- [ ] Cotejar nombres/claves definitivas de report_exports, notification_deliveries, restauraciones e import jobs; cerrar constraints/FK/índices/RLS y pruebas.
+Detalle: `docs/COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md`. Sigue pendiente DDL e implementación.

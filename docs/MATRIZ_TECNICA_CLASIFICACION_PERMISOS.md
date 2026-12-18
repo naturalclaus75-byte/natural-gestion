@@ -310,7 +310,7 @@ La matriz técnica propone los metadatos `is_special`, `is_delegable`, `scope_ty
 
 ## 8. Correspondencia con el catálogo físico
 
-La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz no cambia los 200 códigos ni su clasificación y no constituye seed SQL.
+La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz contiene los 202 códigos canónicos y su clasificación y no constituye seed SQL.
 
 
 ## 9. Matriz explícita de clases de segregación

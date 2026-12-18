@@ -2,7 +2,7 @@
 
 **Fecha:** 18 de diciembre de 2026  
 **Estado:** plan técnico documental; no contiene SQL ejecutable ni crea objetos de base de datos.  
-**Base:** auditoría integral pre-DDL, matriz maestra de 201 entidades, inventario RLS, matriz de relaciones/FK, diccionarios físicos y contratos transaccionales vigentes en main.
+**Base:** auditoría integral pre-DDL, matriz maestra de 202 entidades, inventario RLS, matriz de relaciones/FK, diccionarios físicos y contratos transaccionales vigentes en main.
 
 ## 1. Objetivo y límites
 
@@ -69,9 +69,9 @@ Estos puntos deben cerrarse documentalmente o mediante una decisión técnica ap
 7. **Reservas e inventario:** cerrar las invariantes agregadas de reservas, stock disponible, transferencias y movimientos concurrentes.
 8. **SaaS e infraestructura:** proveedor de pagos, numeración fiscal, anclaje de ciclo mensual, moneda cruzada, evidencia temporal offline, RPO/RTO, proveedor/región, cifrado y custodia de claves. Lo que no sea imprescindible para el primer esquema debe quedar explícitamente diferido, no simulado.
 9. **RLS ejecutable:** convertir perfiles y matrices en predicados SQL, grants, roles y pruebas negativas/positivas para todas las entidades. La matriz documental por sí sola no habilita el despliegue.
-10. **Cierre de columnas y claves:** cada una de las 201 entidades debe tener diccionario físico completo, PK, UNIQUE candidatas, FK, nulabilidad, defaults, CHECK, índices, política de mutabilidad y perfil RLS sin referencias abiertas.
+10. **Cierre de columnas y claves:** cada una de las 202 entidades debe tener diccionario físico completo, PK, UNIQUE candidatas, FK, nulabilidad, defaults, CHECK, índices, política de mutabilidad y perfil RLS sin referencias abiertas.
 
-La auditoría del 18/12/2026 aprobó el cotejo de 201 entidades y 202 permisos, pero no declara resueltos estos bloqueantes.
+La auditoría del 18/12/2026 aprobó el cotejo previo de 201 entidades y 202 permisos; el inventario vigente incorpora ahora una entidad adicional, pero no declara resueltos estos bloqueantes.
 
 ## 5. Orden propuesto por dependencias
 

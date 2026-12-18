@@ -491,3 +491,8 @@ Este documento define una propuesta física preliminar. No crea tablas, migracio
 Los movimientos manuales, ajustes de arqueo, reaperturas, transferencias de caja/fondos y cambios de cuentas se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Los disparadores monetarios usan importe absoluto en moneda snapshot; diferencias de arqueo/transferencia conservan monto original y acumulado. La reapertura de sesión exige aprobación independiente siempre. Despacho y recepción de transferencias son transiciones distintas y no se consideran aprobadas por el mismo acto.
 
 La autorización se conserva en el movimiento, ajuste, cierre/reapertura o transferencia tipada que produce el efecto, con FK a sesión/cuenta/sucursal y snapshot/hash del contenido aprobado. Los umbrales numéricos permanecen pendientes; no se aceptan aprobaciones huérfanas ni autoaprobación.
+
+
+## 29. Cotejo de campos de aprobación
+
+Se reutiliza `cash_count_adjustments` como expediente de aprobación, incluidos solicitante, aprobador, fechas y estado; se amplía con versión/regla/hash/vencimiento/consumo. Los movimientos manuales, si activan umbral, conservan el aprobador en la fila append-only de `cash_movements`. Las transferencias internas usan el evento append-only `approved`; `fund_transfers` y `cash_fund_transfers` necesitan separar aprobador de confirmador/despachador. El detalle de extensiones y FK está en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

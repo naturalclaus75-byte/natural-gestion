@@ -410,3 +410,8 @@ Estos son predicados y casos de prueba de especificación. No existen políticas
 ## 18. Aplicación de plantillas iniciales de permisos
 
 La distribución de permisos ordinarios para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta está documentada en [MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md](MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md). RLS debe combinar el permiso atómico exigido por la operación con tenant, sucursal, membresía vigente, estado SaaS y predicados de dominio. La pertenencia a una plantilla no reemplaza esos predicados. Los permisos especiales y de plataforma no se infieren por plantilla. La matriz es documental; los predicados SQL, grants y pruebas runtime siguen pendientes.
+
+
+## 19. Flags y ámbito del catálogo de permisos
+
+La clasificación propuesta por código está en [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md). Los predicados RLS deben aplicar el ámbito `tenant`, `branch`, `self`, `contextual` o `platform` además del permiso y los predicados de dominio. `self` requiere propiedad derivada del sujeto autenticado; `contextual` resuelve el alcance del recurso sin comodines; `platform` nunca se evalúa desde una membresía tenant. Los flags documentales todavía deben conciliarse con el diccionario físico y materializarse en SQL/grants y pruebas runtime.

@@ -572,3 +572,9 @@ Esta precisión es especificación de arquitectura y no implica implementación.
 La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) cierra documentalmente las fronteras entre libro de auditoría, alertas derivadas, atención, escalamiento y entregas multicanal. Se reutiliza el motor general de notificaciones y exportaciones; los grupos no otorgan permisos. Los actores de servicio, ámbitos globales y tenant, workers y proveedores externos quedan segregados. La revisión mantiene 193 entidades y no agrega tablas.
 
 Los contratos físicos, RLS SQL, outbox/claim, proveedores, secuencia verificable y pruebas siguen pendientes. Esta precisión es arquitectura documental, no implementación.
+
+## Frontera física de archivos e informes
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) establece que los metadatos `stored_files` y el objeto binario tienen controles separados: buckets privados, object keys opacas y acceso a través de un servicio que valida tenant, vínculo propietario, permisos, sucursal y vigencia. Las ejecuciones y artefactos usan `report_runs`/`report_exports`; el estado de cuenta mantiene snapshot especializado sin duplicar archivo. La paginación de informes multifuente necesita un corte consistente o manifiesto de watermarks por dominio. Los workers operan con claim/lease e idempotencia. La restauración verifica manifiestos y hashes entre base de datos y objetos.
+
+Proveedor/región, cifrado/llaves, antimalware, RPO/RTO y políticas de URL firmada siguen pendientes. Esta frontera es especificación documental, no almacenamiento ni servicio implementado.

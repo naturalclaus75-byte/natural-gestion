@@ -160,7 +160,7 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `supplier_payment_reversals` | B/H | `id`; idempotencia única | Reversión total/parcial de pago confirmado; compensa aplicaciones, créditos y fondos |
 | `supplier_payment_reversal_components` | B/H | `id` | Importe revertido por componente original; fuente tipada de reintegro a caja/fondos |
 | `payable_applications` | H/T | `id`; idempotencia única | Aplicación de pago/crédito a obligación; conserva sucursal pagadora y de origen |
-| `supplier_credit_ledger` | H/T | `id`; idempotencia única | Anticipos, excedentes, notas de crédito, aplicaciones, reintegros y reversos |
+| `supplier_credit_ledger` | H/T | `id`; idempotencia única | Anticipos, excedentes, notas de crédito, reintegros y reversos; las aplicaciones se registran en `payable_applications` |
 | `expenses` | T/B | `id` | Gasto de comercio o imputado a sucursal, con fuente única |
 | `expense_payments` | B/H | `id` | Pagos parciales y medios |
 | `expense_allocations` | H/T | `id` | Distribución de gasto entre sucursales o costos sin duplicar gasto |

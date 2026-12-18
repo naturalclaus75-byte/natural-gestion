@@ -300,3 +300,16 @@ La clasificación es documental. No se creó DDL, seed, función ni autorizació
 - [ ] Diseñar DDL y predicados RLS/grants; ejecutar pruebas PostgreSQL de delegación, roles múltiples, aislamiento y autoelevación.
 
 Esta conciliación sigue siendo documental. No se creó ni modificó DDL, SQL, backend o autorización desplegada.
+
+
+## Conciliación física del catálogo de permisos — completada documentalmente
+
+- [x] Cotejar el diccionario existente: evitar duplicar `description`, `is_active` y `created_at`; mantener `is_sensitive` separado de `is_special`.
+- [x] Definir metadatos adicionales del catálogo: `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`.
+- [x] Elegir catálogo global único con separación `tenant/platform` y FK compuesta que impide asociar permisos de plataforma desde `role_permissions`.
+- [x] Definir mecanismo documental de rol reservado mediante `system_role_key` y origen controlado de asignación/concesión.
+- [ ] Diseñar registro versionado de políticas de segregación y umbrales por operación.
+- [ ] Cerrar representación de permisos parametrizados de informes sin comodines.
+- [ ] Completar constraints, índices, triggers, grants y predicados RLS; luego generar DDL y ejecutar pruebas PostgreSQL.
+
+Detalle: [Conciliación física del catálogo de permisos](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). La etapa sigue siendo documental: no hay DDL, backend ni autorización desplegada.

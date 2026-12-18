@@ -6,11 +6,11 @@ base="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 
-echo "[1/4] Instalando fixture aislada..."
+echo "[1/5] Instalando fixture aislada..."
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$base/00_setup.sql"
-echo "[2/4] Ejecutando pruebas positivas..."
+echo "[2/5] Ejecutando pruebas positivas..."
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$base/01_positive.sql"
-echo "[3/4] Verificando rechazo diferido esperado..."
+echo "[3/5] Verificando rechazo diferido esperado..."
 if psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$base/02_expected_rejection.sql" >"$out" 2>&1; then
   cat "$out"; echo "ERROR: operación inválida aceptada." >&2; exit 1
 fi

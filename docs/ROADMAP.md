@@ -535,7 +535,9 @@ El cotejo documental no habilita M06 ni genera DDL.
 - [x] Derivar los prefijos candidatos de índices hijos de esas relaciones.
 - [x] Cotejar claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros; corregir el orden de la FK de presentación.
 - [x] Definir como ruta primaria la FK directa de diferencias al detalle de recepción, sin duplicar la referencia al renglón como FK.
-- [ ] Declarar la clave candidata (business_id,branch_id,id) de diferencias y cerrar la coincidencia de sucursal recepción/diferencia/evento y la cadena a movimientos de inventario/costo.
-- [ ] Derivar el manifiesto final y probar constraints, índices, concurrencia y RLS en PostgreSQL.
+- [x] Declarar UNIQUE (business_id,branch_id,id) en recepciones y diferencias; imponer por FK la igualdad de sucursal recepción/diferencia/evento.
+- [x] Eliminar purchase_item_id redundante de diferencias y derivar renglón/producto desde el detalle recibido.
+- [ ] Cerrar la cadena a movimientos de inventario/costo y derivar el manifiesto final de índices.
+- [ ] Probar constraints, índices, concurrencia y RLS en PostgreSQL.
 
 El apartado documental no equivale a constraints desplegadas ni habilita M06.

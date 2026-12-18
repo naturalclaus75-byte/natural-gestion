@@ -483,3 +483,8 @@ Los permisos de sucursal no se heredan por compartir saldo. El acceso consolidad
 ## 9. Aplicación de metadatos del catálogo global de permisos
 
 La clasificación por código se encuentra en [MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md](MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md). La tabla global `permissions` conserva catálogo y metadatos; `role_permissions` solo puede asociar permisos comerciales activos y delegables conforme al servicio de gobierno. El rol reservado `titular_operativo` se compone exclusivamente por mecanismo de sistema; nunca se permite que una API tenant inserte permisos no delegables. Los códigos `platform.*` no pueden aparecer en roles/membresías tenant. Los predicados RLS deben combinar permiso, tenant, sucursal, sujeto propio cuando aplique y recurso contextual. Estos son requisitos documentales; no hay constraints SQL ni políticas ejecutables desplegadas.
+
+
+### 9.1 Restricción estructural del catálogo tenant
+
+La tabla global `permissions` conserva un único catálogo, pero distingue `catalog_scope='tenant'` y `catalog_scope='platform'`. La proyección `role_permissions` solo admite `permission_catalog_scope='tenant'` y referencia `permissions(id,catalog_scope)` mediante FK compuesta; así, la separación no depende únicamente de filtros de aplicación. El servicio debe validar además `is_active`, delegabilidad, autoridad del actor y ámbito. El rol reservado `titular_operativo` se protege con `system_role_key` y orígenes de asignación/concesión controlados, según [la conciliación física](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Estas restricciones aún son documentales, no políticas SQL desplegadas.

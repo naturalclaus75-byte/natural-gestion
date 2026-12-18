@@ -176,3 +176,7 @@ El inventario global vigente es de **202 entidades**. La cobertura 18/18 es nomi
 ### Cotejo de tuplas FK e índices
 
 - [Cotejo de tuplas FK e índices de compras, inventario, costos y fondos](docs/COTEJO_TUPLAS_FK_INDICES_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md): distingue relaciones verificadas de tuplas todavía abreviadas; la matriz inicial de índices no es aún un manifiesto final.
+
+### Cierre explícito de FK de compras y recepciones
+
+El diccionario físico de compras incorpora en §24 las tuplas de la cadena compra → renglón → recepción → detalle → diferencias/cierres/devoluciones y sus índices hijos candidatos. El cierre es parcial: claves de catálogos, claves candidatas extendidas, sucursal de diferencias y vínculos con inventario/costos aún requieren cotejo/decisión. Consultar la auditoría de cobertura del lote 4 y la matriz de relaciones.

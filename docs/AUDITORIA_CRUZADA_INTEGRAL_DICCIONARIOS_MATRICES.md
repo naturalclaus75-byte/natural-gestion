@@ -170,3 +170,10 @@ La auditoría cruzada documental confirma igualdad entre matriz maestra e invent
 Se incorporó [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) y se vinculó desde el diccionario de ventas, la revisión relacional de ventas y la matriz relacional. El pendiente 6.1 de reversión de devoluciones queda **definido documentalmente**: documento compensatorio total/parcial sin entidad nueva, crédito revertido sin salida de caja, reversión física solo con mercadería disponible, costo y Club en sus ledgers respectivos, no reactivar lotes vencidos y atomicidad integral.
 
 La etapa no cierra implementación: todavía deben incorporarse formalmente los campos/claves a diccionarios y matrices, definir estados/permisos finales y construir/probar DDL, constraints agregadas, locks y transacciones PostgreSQL. El resto de pendientes de 6.1 (CHECK, saldos/proyecciones, RLS y pruebas) continúa abierto.
+
+
+### Incorporación física del contrato de reversión — 18 de diciembre de 2026
+
+Los campos y relaciones del contrato de reversión de devoluciones quedaron incorporados formalmente como extensiones de entidades existentes en `DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md`, `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` e `INVENTARIO_FISICO_Y_PERFILES_RLS.md`. La matriz RLS documenta el alcance de comercio/sucursal y la exigencia de permiso atómico específico, manteniendo pendientes los predicados SQL y las pruebas. No se incorporó ninguna entidad: la matriz maestra permanece sin cambios y el total esperado sigue siendo 193.
+
+El roadmap marca completada la incorporación documental de campos/relaciones y el alcance RLS. Siguen pendientes el cierre de estados/permisos, constraints agregadas/diferibles y pruebas PostgreSQL.

@@ -82,8 +82,9 @@ Una desactivación impide nuevas altas, acreditaciones y canjes ordinarios segú
 Cada asiento debe contener:
 
 - Identificador, comercio, socio y membresía.
-- Tipo de movimiento: acreditación por compra, acreditación manual, débito por canje, expiración, reversión de acreditación, reversión de canje o ajuste compensatorio autorizado.
-- Cantidad firmada de puntos; unidad entera, no monetaria.
+- `entry_type`: `sale_earn`, `manual_earn`, `redemption_debit`, `expiration_debit`, `sale_return_reversal`, `redemption_reversal`, `manual_adjustment_credit` o `manual_adjustment_debit`.
+- `points_delta BIGINT` firmado y distinto de cero; unidad entera, no monetaria.
+- Desglose no negativo y obligatorio: `points_applied_to_debt`, `points_allocated_to_new_lots`, `points_recovered_from_lots`, `points_debt_created` y `points_restored_to_existing_lots`. El CHECK por tipo define qué campos pueden ser distintos de cero y concilia su suma con `points_delta`.
 - Fecha efectiva y fecha de registro del servidor.
 - Sucursal de origen cuando la operación se origina en una sucursal.
 - Usuario/actor, dispositivo/origen técnico cuando aplique y motivo.
@@ -101,14 +102,14 @@ Cada crédito que genere puntos disponibles crea un lote, vinculado al asiento d
 - Cantidad acreditada originalmente.
 - Fecha de acreditación y fecha de vencimiento calculada al crear el lote.
 - Plazo aplicado y versión de configuración.
-- Cantidad consumida, revertida y expirada como resultados derivados de movimientos relacionados.
+- Cantidad consumida, recuperada por reversión de venta, restaurada por reversión de canje y expirada como resultados derivados de movimientos relacionados.
 - Estado derivado: disponible, parcialmente consumido, agotado, vencido o revertido.
 
 No se modifica la fecha de vencimiento de un lote existente cuando cambie la configuración. Un lote vencido no se reactiva. Las porciones consumidas y las porciones revertidas deben poder rastrearse sin sobrescribir la cantidad original.
 
 ### 6.3 Consumos FEFO
 
-Cada débito por canje genera uno o varios registros en loyalty_lot_consumptions. La selección se ordena determinísticamente por:
+Cada débito por canje genera uno o varios registros `record_kind=redemption_consumption` en `loyalty_lot_consumptions`. La misma entidad registra recuperaciones y restauraciones compensatorias mediante nuevos registros append-only tipados. La selección se ordena determinísticamente por:
 
 1. Fecha de vencimiento ascendente.
 2. Fecha de creación del lote ascendente.
@@ -173,7 +174,7 @@ Orden de tratamiento:
 5. Las futuras acreditaciones compensan primero el saldo negativo pendiente. Solo el excedente genera un lote nuevo disponible con vencimiento calculado desde esa nueva acreditación.
 6. Los puntos que ya vencieron no se reactivan. La reversión de una devolución no debe borrar vencimientos ni reescribir lotes: se registra un movimiento compensatorio explícito conforme a la política de reversión.
 
-El saldo negativo es una deuda de puntos interna al Club, no una deuda monetaria ni una cuenta corriente comercial. No genera intereses, mora ni bloqueo de ventas por sí mismo.
+El saldo negativo es una deuda de puntos interna al Club, no una deuda monetaria ni una cuenta corriente comercial. No genera intereses, mora ni bloqueo de ventas por sí mismo. La deuda pendiente se deriva como `SUM(points_debt_created) - SUM(points_applied_to_debt)`; nunca se guarda como saldo editable.
 
 El crédito monetario reconocido por una devolución permanece exclusivamente en customer_credit_ledger. La reversión de puntos se registra exclusivamente en loyalty_point_ledger. Ningún movimiento de uno de esos ledgers debe duplicar ni sustituir al otro.
 
@@ -317,7 +318,15 @@ Esta sección concreta las claves y relaciones que deberán materializarse en el
 
 ### 19.4 Acreditación con saldo negativo
 
-La transacción de acreditación bloquea el saldo lógico del socio. Primero compensa la deuda de puntos; solo el excedente genera lote disponible. La porción compensatoria y la porción acreditada disponible deben ser distinguibles en el ledger para que la suma de lotes no sobrestime el saldo utilizable. No se permite crear un lote por puntos que cancelan saldo negativo.
+La transacción de acreditación bloquea la membresía/saldo lógico del socio y serializa toda otra operación de puntos de esa membresía. Para cada asiento positivo ordinario (`sale_earn`, `manual_earn` o `manual_adjustment_credit`) se registran en el mismo renglón:
+
+- `points_delta > 0`: total de puntos de la acreditación.
+- `points_applied_to_debt`: porción aplicada a cancelar deuda previa.
+- `points_allocated_to_new_lots`: excedente que genera un lote.
+
+Debe cumplirse `points_delta = points_applied_to_debt + points_allocated_to_new_lots`. El primer componente reduce la deuda y no crea lote; el segundo crea exactamente un lote en la misma transacción, con `points_original = points_allocated_to_new_lots` y vencimiento calculado según la regla snapshot vigente. Si el excedente es cero, no se crea lote. No se admite saldo de deuda negativo ni asignación superior a la deuda pendiente al tomar el lock.
+
+La reversión de una acreditación por devolución/anulación registra un asiento negativo `sale_return_reversal` o `manual_adjustment_debit`. Se recupera primero disponibilidad del lote original asociado, registrando filas `record_kind=return_recovery`; el remanente que ya no está disponible se registra como `points_debt_created`. Debe cumplirse `-points_delta = points_recovered_from_lots + points_debt_created`. La devolución comercial no se bloquea. Si parte de la acreditación original se aplicó a deuda y por ello nunca creó lote, esa parte también integra `points_debt_created` al revertirse; no se inventa un lote ni se consume un lote posterior.
 
 ### 19.5 Pendiente específico de reversión de canje
 

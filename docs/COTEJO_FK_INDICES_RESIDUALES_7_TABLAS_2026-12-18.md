@@ -169,8 +169,8 @@ Los diccionarios maestros ahora fijan las claves candidatas y tuplas que estaban
 
 ### Tuplas cerradas documentalmente en esta actualización
 
-- `inventory_movements.sale_item_id` → `sale_items` por `(business_id,branch_id,product_id,id)); UNIQUE parcial hijo por la misma tupla.
-- `inventory_movements.sale_return_receipt_id` → `sale_return_receipts` por `(business_id,id)); UNIQUE parcial hijo y trigger diferible para derivar producto/unidad y validar sucursal receptora/cantidad/condición.
+- `inventory_movements.sale_item_id` → `sale_items` por `(business_id,branch_id,product_id,id)`; UNIQUE parcial hijo por la misma tupla.
+- `inventory_movements.sale_return_receipt_id` → `sale_return_receipts` por `(business_id,id)`; UNIQUE parcial hijo y trigger diferible para derivar producto/unidad y validar sucursal receptora/cantidad/condición.
 - Fuentes `production_consumption_id` y `production_output_id` en ambos ledgers por `(business_id,branch_id,product_id,id)), UNIQUE parcial hijo por cada detalle.
 - `product_cost_events.negative_stock_cost_regularization_item_id` → detalle por `(business_id,id)), UNIQUE parcial hijo y trigger diferible por la ruta cabecera/capa/recepción.
 - `product_cost_events.costing_policy_history_id` → historial por `(business_id,id)), índice hijo no único por tenant/historial/sucursal/producto y validación del alcance efectivo.
@@ -182,7 +182,7 @@ La cardinalidad de eventos de venta se separa por tipo: `sale_issue` y `negative
 1. Cerrar todas las FK e índices hijos de sucursal, producto, unidad, membresía y dispositivo en ambos ledgers y tablas maestras.
 2. Cerrar la FK de imagen de producto a `stored_files`, incluyendo propietario tipado.
 3. Cerrar las FK de `approval_policy_version_id` y `approval_policy_rule_id` en recepciones/devoluciones.
-4. Completar CHECK/XOR exhaustivos por cada `movement_type` y `event_type`, incluyendo nuevas fuentes de producción y combinaciones de reversión.
+4. Convertir a expresiones SQL ejecutables las matrices CHECK/XOR ya cerradas documentalmente, y validar signos/cantidades/reversos parciales.
 5. Cotejar índices hijos restantes, acciones referenciales constraint por constraint, defaults, constraints nombradas, grants/ACL y predicados RLS SQL.
 6. Resolver dependencias monetarias pendientes y ejecutar fixture fiel/pruebas PostgreSQL.
 

@@ -254,6 +254,9 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `subscription_retention_events` | G/H plataforma | `id`; append-only | Evidencia de exportación, bloqueo, conservación, anonimización y baja |
 | `subscription_adjustments` | G/H plataforma (opcional) | `id`; referencia contractual | Créditos/descuentos/notas de plataforma, si se aprueban |
 | `subscription_backup_jobs` | G/X (opcional) | `id`; reutilizar jobs comunes si existen | Seguimiento técnico de backups/restauraciones; no duplicar motor de jobs |
+
+**Cierre relacional de suscripciones:** la tabla anterior es el inventario conceptual, no basta como contrato de FK. Aplicar [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md): UNIQUE parcial de contrato por comercio para todos los estados no finalizados; períodos sin solapamiento por comercio; factura vinculada al período/contrato/tenant; pagos únicos por proveedor/cuenta/ambiente; aplicaciones con FK compuestas a pago y factura del mismo comercio, moneda y sumas controladas; eventos atómicos con transición; avisos idempotentes; grants tenant-dispositivo ≤72 h; jobs de retención con claim/lease. El estado contractual y las revocaciones son autoritativos en el plano de control y no se revierten al restaurar un tenant. No agregar entidades ni alterar el conteo de 193 sin una revisión formal de la matriz.
+
 | `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
 | `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
 | `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |

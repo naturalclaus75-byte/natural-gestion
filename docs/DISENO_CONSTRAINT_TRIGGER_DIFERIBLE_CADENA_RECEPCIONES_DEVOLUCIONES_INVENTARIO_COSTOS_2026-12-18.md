@@ -318,3 +318,12 @@ El recorrido operativo de OLD/NEW, la resolución tenant-safe de fuentes afectad
 El algoritmo no introduce DML correctivo ni locks tardíos: consulta el estado final, valida ambas direcciones y aborta ante cualquier divergencia. Se explicitan además los puntos que deben cotejarse antes del SQL ejecutable: campo/estado exacto de recepción confirmada, columna monetaria real del evento y precisión de comparación. La fórmula monetaria de devolución continúa fuera de alcance.
 
 Este agregado es especificación algorítmica pre-DDL. No existe función PL/pgSQL, trigger, migración ni prueba PostgreSQL implementada; M06 permanece bloqueado.
+
+
+## 14. Especificación de migración pre-SQL — 18/12/2026
+
+El cotejo físico confirmó los campos exactos: recepción `status='confirmed'`, `confirmed_at`, `confirmed_by_membership_id`; costo snapshot de recepción `purchase_receipt_items.unit_cost_base_snapshot NUMERIC(20,6)`; costo unitario de evento `product_cost_events.unit_cost NUMERIC(20,6)`. La comparación de costo unitario es decimal exacta a escala 6. `value_delta NUMERIC(24,6)` existe, pero no se inventa una ecuación de validación.
+
+La secuencia de claves candidatas, cinco FK, cinco índices hijos, CHECK/XOR, guardas, función diferida, triggers por tabla, pruebas, RLS y verificación de catálogos queda desarrollada en [ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md).
+
+La especificación no es SQL ejecutable. Permanecen pendientes la fórmula monetaria de devolución, la ecuación de `value_delta`, el modelo de ejecución de la función frente a RLS/privilegios y los umbrales de rendimiento. M06 continúa bloqueado.

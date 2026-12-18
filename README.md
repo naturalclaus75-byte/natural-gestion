@@ -71,6 +71,7 @@ Consultar:
 - [Diccionario físico de cajas, fondos, arqueos y liquidaciones](docs/DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md)
 - [Revisión física relacional de cajas, fondos y liquidaciones](docs/REVISION_FISICA_RELACIONAL_CAJAS_FONDOS_LIQUIDACIONES.md)
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
+- [Revisión física relacional del Club de Beneficios](docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Diccionario físico de auditoría, accesos sensibles y alertas de seguridad](docs/DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md)
 - [Diccionario físico de suscripciones, facturación SaaS y continuidad operativa](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md)

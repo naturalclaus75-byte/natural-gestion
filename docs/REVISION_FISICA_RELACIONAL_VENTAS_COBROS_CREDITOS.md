@@ -225,3 +225,10 @@ Se incorpora a `sale_return_items` el snapshot `eligible_base_reversed NUMERIC(2
 El ledger Club registra un `sale_return_reversal` por renglón devuelto con `source_sale_id`, `source_sale_return_item_id`, `reversal_of_ledger_entry_id` al único asiento `sale_earn` original y `eligible_base_snapshot` igual al snapshot de base elegible devuelta. La clave idempotente es única por comercio/renglón de devolución/efecto Club. Los puntos a revertir se determinan por diferencia entre objetivo acumulado HALF_UP y reversión previa, bajo lock del asiento original. No se crea asiento Club si la venta no generó puntos.
 
 Cobros, aplicaciones de pago y aplicaciones de crédito no son fuentes de puntos; solo venta confirmada y devolución confirmada generan los efectos definidos. El resto de ventas/cobros no cambia.
+
+
+## 9. Disparadores y expediente de aprobación
+
+Las cancelaciones de ventas confirmadas, confirmaciones de devoluciones con impacto económico/físico, reversiones y excepciones de crédito se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). La exposición de crédito se evalúa después de la operación e incluye obligaciones relacionadas y deuda vencida luego del plazo de gracia vigente; no se usa únicamente el importe aislado de la venta.
+
+La autorización de crédito continúa en `credit_authorizations`, vinculada a venta/cliente/sucursal y consumible una sola vez. Las demás aprobaciones deben quedar vinculadas a la venta, devolución, cobro, aplicación o asiento de crédito concreto con FK tenant-safe y snapshot/hash; `audit_events` registra el hecho, pero no sustituye la integridad del dominio. No se permite aprobación posterior ni autoaprobación cuando el disparador exige segundo actor.

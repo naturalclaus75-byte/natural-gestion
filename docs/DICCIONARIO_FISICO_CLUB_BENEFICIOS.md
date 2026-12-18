@@ -337,3 +337,98 @@ La reversión de acreditación por devolución crea débito por el total de punt
 ### 19.6 Integridad agregada y concurrencia
 
 Las sumas por lote, consumo original, evento de reversión y deuda no se garantizan con CHECK por fila. Cada operación bloquea membresía y lotes/consumos afectados en orden determinista, calcula remanentes y registra asientos y filas en una única transacción. Se requiere constraint trigger diferible o procedimiento transaccional equivalente para impedir asignación superior a deuda, consumo/recuperación/expiración/restauración excesivos, doble reversión y divergencia de conciliación. Idempotencia y rollback integral son obligatorios.
+
+
+## 20. Cierre físico columna por columna de las once entidades
+
+Esta sección consolida la definición de columnas. Es la referencia normativa más reciente para el Club y prevalece sobre menciones anteriores que indicaban que faltaba definirlas. Tipos PostgreSQL propuestos: UUID para identificadores; BIGINT para puntos/cantidades enteras; NUMERIC(18,4) para importes o cantidades comerciales cuando correspondan; TIMESTAMPTZ para instantes; DATE para fechas de vigencia; BOOLEAN para indicadores; TEXT para códigos/motivos; JSONB solo para snapshots/configuración versionada. Todas las tablas tienen PK `(business_id,id)`, salvo que se indique una clave adicional. `business_id` e `id` son NOT NULL. No se admiten referencias polimórficas.
+
+### 20.1 `loyalty_programs` — configuración única del comercio
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `status TEXT NOT NULL` (active/inactive), `name TEXT NOT NULL`, `currency_code CHAR(3) NOT NULL` (solo informativo; los puntos no son dinero), `earning_rule_version BIGINT NOT NULL`, `earning_rule_config JSONB NOT NULL`, `expiration_months INTEGER NOT NULL DEFAULT 12`, `redemption_enabled BOOLEAN NOT NULL DEFAULT TRUE`, `category_rule_config JSONB NULL`, `effective_from TIMESTAMPTZ NOT NULL`, `effective_to TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- PK `(business_id,id)`; UNIQUE `(business_id)` mantiene un único programa por comercio.
+- CHECK: `expiration_months > 0`; `effective_to IS NULL OR effective_to > effective_from`; estado dentro del conjunto indicado.
+- Índice: (business_id,status). Los cambios publicados se versionan mediante eventos; no se sobrescriben snapshots históricos.
+
+### 20.2 `loyalty_program_events` — historial de configuración
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `program_id UUID NOT NULL`, `event_type TEXT NOT NULL`, `program_version BIGINT NOT NULL`, `before_snapshot JSONB NULL`, `after_snapshot JSONB NOT NULL`, `reason TEXT NOT NULL`, `created_by_membership_id UUID NOT NULL`, `idempotency_key TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- FK `(business_id,program_id)` → `loyalty_programs`; FK `(business_id,created_by_membership_id)` → `business_memberships` (mismo comercio).
+- UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,program_id,program_version)`. Índice (business_id,program_id,recorded_at DESC).
+
+### 20.3 `loyalty_memberships` — socio vinculado al cliente
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `client_id UUID NOT NULL`, `identifier_original TEXT NOT NULL`, `identifier_normalized TEXT NOT NULL`, `status TEXT NOT NULL` (active/suspended/inactive), `joined_at TIMESTAMPTZ NOT NULL`, `suspended_at TIMESTAMPTZ NULL`, `inactivated_at TIMESTAMPTZ NULL`, `status_reason TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- FK `(business_id,client_id)` → `clients(business_id,id)`; UNIQUE `(business_id,client_id)`; UNIQUE `(business_id,client_id,id)`.
+- UNIQUE parcial `(business_id,identifier_normalized)` WHERE status='active'. CHECK status válido y teléfono normalizado no vacío.
+- Índices (business_id,status,joined_at DESC), (business_id,client_id). El valor original se conserva para presentación; el normalizado sirve para búsqueda/unicidad.
+
+### 20.4 `loyalty_membership_events` — historial de estado del socio
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `membership_id UUID NOT NULL`, `event_type TEXT NOT NULL` (joined/activated/suspended/reactivated/inactivated), `previous_status TEXT NULL`, `new_status TEXT NOT NULL`, `reason TEXT NOT NULL`, `created_by_membership_id UUID NOT NULL`, `idempotency_key TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a membresía y actor dentro del mismo comercio. UNIQUE `(business_id,idempotency_key)`.
+- Índices (business_id,membership_id,recorded_at DESC), (business_id,event_type,recorded_at DESC).
+
+### 20.5 `loyalty_point_ledger` — libro inmutable
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `membership_id UUID NOT NULL`, `client_id UUID NOT NULL`, `branch_id UUID NULL`, `entry_type TEXT NOT NULL`, `points_delta BIGINT NOT NULL`, `points_applied_to_debt BIGINT NOT NULL DEFAULT 0`, `points_allocated_to_new_lots BIGINT NOT NULL DEFAULT 0`, `points_recovered_from_lots BIGINT NOT NULL DEFAULT 0`, `points_debt_created BIGINT NOT NULL DEFAULT 0`, `points_restored_to_existing_lots BIGINT NOT NULL DEFAULT 0`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`, `actor_membership_id UUID NULL`, `reason TEXT NOT NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NULL`, `rule_version_snapshot BIGINT NULL`, `rule_snapshot JSONB NULL`, `eligible_base_snapshot NUMERIC(18,4) NULL`, `source_sale_id UUID NULL`, `source_sale_item_id UUID NULL`, `source_sale_return_id UUID NULL`, `source_sale_return_item_id UUID NULL`, `source_redemption_id UUID NULL`, `source_expiration_run_id UUID NULL`, `source_point_lot_id UUID NULL`, `reversal_of_ledger_entry_id UUID NULL`.
+- FK compuestas a membresía/cliente, sucursal, actor, venta/renglón, devolución/renglón, canje, run, lote y asiento revertido; cada FK incluye `business_id` y, cuando aplique, `membership_id/client_id`. FK autorreferente `(business_id,membership_id,reversal_of_ledger_entry_id)` → `(business_id,membership_id,id)`.
+- UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,membership_id,id)`; índices (business_id,membership_id,recorded_at DESC), (business_id,client_id,recorded_at DESC), parciales por source IDs no nulos y (business_id,source_point_lot_id,entry_type).
+- CHECK `points_delta <> 0`; componentes no negativos; ecuaciones por `entry_type` ya definidas en §19.3. UPDATE/DELETE ordinarios denegados.
+
+### 20.6 `loyalty_point_lots` — lotes de crédito
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `membership_id UUID NOT NULL`, `client_id UUID NOT NULL`, `source_ledger_entry_id UUID NOT NULL`, `points_original BIGINT NOT NULL`, `credited_at TIMESTAMPTZ NOT NULL`, `expires_at TIMESTAMPTZ NOT NULL`, `expiry_months_snapshot INTEGER NOT NULL`, `rule_version_snapshot BIGINT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a membresía/cliente y al asiento origen del mismo comercio/socio. UNIQUE `(business_id,source_ledger_entry_id)`; UNIQUE `(business_id,membership_id,id)`.
+- CHECK `points_original > 0`, `expiry_months_snapshot > 0`, `expires_at > credited_at`. Índices (business_id,membership_id,expires_at,credited_at,id), (business_id,client_id,expires_at), (business_id,source_ledger_entry_id).
+- No se almacena saldo disponible editable ni estado autoritativo; ambos se derivan.
+
+### 20.7 `loyalty_lot_consumptions` — distribución y compensaciones por lote
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `membership_id UUID NOT NULL`, `client_id UUID NOT NULL`, `point_lot_id UUID NOT NULL`, `ledger_entry_id UUID NULL`, `redemption_event_id UUID NULL`, `record_kind TEXT NOT NULL`, `reverses_consumption_id UUID NULL`, `points_consumed BIGINT NOT NULL`, `reason_code TEXT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a lote, membresía/cliente, asiento del mismo socio y evento de canje; FK autorreferente `(business_id,membership_id,reverses_consumption_id)` → consumo original. `ledger_entry_id` solo puede ser NULL en `redemption_nonrestorable`.
+- CHECK `points_consumed > 0`; CHECK de combinaciones permitidas por record_kind. UNIQUE parcial para evitar duplicar la misma asignación débito/lote/record_kind/origen. Índices (business_id,point_lot_id,recorded_at), (business_id,membership_id,recorded_at DESC), (business_id,ledger_entry_id) WHERE ledger_entry_id IS NOT NULL, (business_id,reverses_consumption_id) WHERE reverses_consumption_id IS NOT NULL.
+- Las sumas y límites acumulados se validan transaccionalmente, no mediante CHECK aislado.
+
+### 20.8 `loyalty_redemptions` — cabecera del canje
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `branch_id UUID NOT NULL`, `membership_id UUID NOT NULL`, `client_id UUID NOT NULL`, `reward_id UUID NULL`, `reward_description_snapshot TEXT NOT NULL`, `reward_type_snapshot TEXT NOT NULL` (physical/digital/service), `points_required BIGINT NOT NULL`, `benefit_quantity NUMERIC(18,4) NOT NULL DEFAULT 1`, `status TEXT NOT NULL` (confirmed/pending_delivery/partially_delivered/delivered/cancelled/rejected/partially_reversed/reversed), `idempotency_key TEXT NOT NULL`, `created_by_membership_id UUID NOT NULL`, `confirmed_at TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a sucursal, membresía/cliente, recompensa (nullable) y actor, todas tenant-safe. UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,id)`.
+- CHECK puntos y cantidad positivos. Índices (business_id,membership_id,created_at DESC), (business_id,branch_id,status,created_at DESC), (business_id,reward_id,created_at DESC) WHERE reward_id IS NOT NULL.
+
+### 20.9 `loyalty_redemption_events` — estados, entrega y reversión
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `redemption_id UUID NOT NULL`, `event_type TEXT NOT NULL` (confirmed/delivery_started/delivery_partial/delivered/cancelled/rejected/reversal_requested/reversed), `reversal_of_event_id UUID NULL`, `benefit_quantity_affected NUMERIC(18,4) NOT NULL DEFAULT 0`, `points_affected BIGINT NOT NULL DEFAULT 0`, `points_restored BIGINT NOT NULL DEFAULT 0`, `points_not_restored BIGINT NOT NULL DEFAULT 0`, `reason_code TEXT NULL`, `reason TEXT NOT NULL`, `idempotency_key TEXT NOT NULL`, `created_by_membership_id UUID NOT NULL`, `authorized_by_membership_id UUID NULL`, `branch_id UUID NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a canje, evento previo del mismo canje, sucursal y actores. UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,redemption_id,id)`.
+- CHECK cantidades no negativas; en reversión `points_affected = points_restored + points_not_restored`; evento no reversor tiene puntos de reversión en cero. Índices (business_id,redemption_id,recorded_at), (business_id,branch_id,recorded_at DESC), (business_id,event_type,recorded_at DESC).
+- No se crea entidad de entrega: la secuencia de eventos registra cantidades entregadas/canceladas/revertidas. Si la recompensa física mueve inventario, el evento referencia el movimiento existente mediante vínculo tipado incorporado al contrato de integración, sin inventar una tabla Club.
+
+### 20.10 `loyalty_rewards` — catálogo de recompensas
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `code TEXT NOT NULL`, `name TEXT NOT NULL`, `description TEXT NULL`, `reward_type TEXT NOT NULL` (physical/digital/service), `points_cost BIGINT NOT NULL`, `benefit_quantity NUMERIC(18,4) NOT NULL DEFAULT 1`, `status TEXT NOT NULL` (active/inactive), `valid_from TIMESTAMPTZ NULL`, `valid_to TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- UNIQUE `(business_id,code)`; UNIQUE `(business_id,id)`. CHECK `points_cost > 0`, cantidad positiva y vigencia coherente. Índices (business_id,status,valid_from,valid_to), (business_id,name).
+- Ediciones posteriores no alteran el snapshot de recompensas ya canjeadas.
+
+### 20.11 `loyalty_point_expiration_runs` — worker reanudable
+
+- Columnas: `business_id UUID NOT NULL`, `id UUID NOT NULL`, `window_key TEXT NOT NULL`, `cutoff_at TIMESTAMPTZ NOT NULL`, `cursor_payload JSONB NULL`, `status TEXT NOT NULL` (pending/running/completed/failed), `claimed_at TIMESTAMPTZ NULL`, `heartbeat_at TIMESTAMPTZ NULL`, `completed_at TIMESTAMPTZ NULL`, `processed_lots BIGINT NOT NULL DEFAULT 0`, `expired_points BIGINT NOT NULL DEFAULT 0`, `error_summary TEXT NULL`, `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- UNIQUE `(business_id,window_key)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,id)`. CHECK contadores no negativos y transiciones válidas. Índices (business_id,status,heartbeat_at), (business_id,cutoff_at).
+- Cada débito de expiración referencia run y lote; unicidad por lote impide repetir el efecto aunque el worker se recupere.
+
+### 20.12 Estados de membresía, entrega y elegibilidad
+
+- `active`: permite acumular y canjear si el programa/recompensa están habilitados y se cumplen las demás validaciones.
+- `suspended`: conserva puntos, deuda, lotes y todo el historial; bloquea nuevas acreditaciones ordinarias y canjes. Permite consulta por usuarios internos con permiso Club y alcance. No confisca ni vence anticipadamente puntos por la suspensión; los vencimientos normales por lote continúan.
+- `inactive`: baja lógica voluntaria/administrativa; conserva datos y puntos para auditoría, pero bloquea nuevas acreditaciones y canjes. Reactivación explícita y auditada vuelve a habilitar la membresía; no reinicia lotes ni vencimientos.
+- La entrega de una recompensa se registra en eventos del canje: confirmada, pendiente, parcial, entregada, cancelada o revertida. Solo se revierten unidades no entregadas/cancelables o unidades físicas recuperadas y aceptadas. Lo digital emitido/activado/consumido no se revierte por el flujo ordinario. Los puntos restaurados se limitan a la porción elegible y al lote original aún vigente; porción vencida queda como no restaurable.
+- La suspensión/inactividad no altera un canje ya confirmado ni su entrega en curso; impide nuevos canjes. Una cancelación/reversión posterior requiere autorización específica y sigue el contrato de reversión.
+
+### 20.13 Índices, permisos y límites técnicos
+
+- Toda FK compuesta debe tener índice de soporte en columnas hijas; no crear índices duplicados que compartan prefijo y cubran el mismo patrón.
+- Índices parciales por fuentes no nulas para impedir doble contabilización; unicidad idempotente por comercio en cada flujo.
+- Lecturas consolidadas requieren permiso Club consolidado; lectura de una sucursal se limita a esa sucursal. El saldo calculado no otorga permiso para ver movimientos de otras sucursales.
+- Runtime no recibe INSERT directo en ledger, lotes, consumos ni eventos. Escrituras exclusivamente mediante transacciones de dominio con contexto tenant/sucursal validado. UPDATE/DELETE de hechos confirmados denegados.
+- Constraints agregadas, límites por suma y locks se implementarán mediante constraint triggers diferibles o procedimientos transaccionales equivalentes; CHECK/UNIQUE no se presentan como sustituto de esas validaciones.
+- Esta especificación no fija aún la fórmula comercial final de acumulación (base elegible, pagos parciales, exclusiones y redondeo). Los campos snapshot y configuración permiten parametrizarla, pero no autorizan una regla implícita. La fórmula debe aprobarse antes de DDL.
+

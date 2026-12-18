@@ -79,7 +79,9 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir RPO/RTO objetivo y consistencia entre base de datos y archivos.
 - [ ] Definir personalización de marca por comercio.
 
-### 2.4 Cierre de especificación y aprobación técnica
+#- [x] Revisar físicamente auditoría, accesos sensibles, alertas, políticas versionadas, destinatarios, grupos, notificaciones, entregas, permisos y RLS en `docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`; 18 hallazgos, 34 casos de aceptación y 193 entidades sin cambios. Pendientes de DDL, catálogo de principales, columnas/FK exactas, RLS SQL, proveedores y pruebas.
+
+## 2.4 Cierre de especificación y aprobación técnica
 
 - [ ] Resolver los pendientes funcionales y contradicciones detectadas en la documentación.
 - [ ] Completar casos de uso y criterios de aceptación por módulo.

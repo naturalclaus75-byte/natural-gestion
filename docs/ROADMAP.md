@@ -519,3 +519,12 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md
 - [ ] Ejecutar pruebas de concurrencia, idempotencia, rollback, RLS y permisos consolidados con PostgreSQL real.
 
 Evidencia: [AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md](AUDITORIA_COBERTURA_COMPRAS_PROVEEDORES_RECEPCIONES_PAGOS_2026-12-18.md) y [CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md](CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md). Cobertura nominal 18/18; el total global permanece en 202 entidades. El lote queda revisado documentalmente, no habilitado para DDL ni implementación.
+
+### Cotejo de tuplas FK e índices (18/12/2026)
+
+- [x] Separar tuplas FK explícitas de relaciones descritas en forma abreviada.
+- [ ] Completar columnas hijas/padre, orden, nullability y CHECK/XOR de todas las FK auditadas.
+- [ ] Derivar el manifiesto final de índices de soporte desde las FK completas.
+- [ ] Validar creación de constraints, planes EXPLAIN, concurrencia, rollback y RLS en PostgreSQL.
+
+El cotejo documental no habilita M06 ni genera DDL.

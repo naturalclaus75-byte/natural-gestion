@@ -31,7 +31,7 @@ En cada entidad tipada que pueda requerir aprobación, incorporar solo si no exi
 
 Reglas de integridad:
 1. Los cinco campos son NULL si no se requirió aprobación.
-2. Si se requirió y se aprobó, versión, regla, hash, aprobador y fecha de aprobación deben estar presentes; el vencimiento debe ser posterior a la aprobación y el consumo no puede precederla.
+2. Si se requirió y se aprobó, versión, regla, hash, aprobador y fecha de aprobación deben estar presentes. Si la regla define `approval_validity_seconds`, el vencimiento debe ser posterior a la aprobación; si no define plazo, `approval_expires_at` queda NULL. El consumo es NULL mientras el expediente siga pendiente y se completa al confirmar el efecto; nunca puede preceder a la aprobación.
 3. Una autorización pendiente no puede producir ledger, stock, caja, crédito, puntos, obligación, entrega ni envío.
 4. Una aprobación solo puede consumirse una vez. La unicidad/idempotencia existente se conserva y se complementa con control transaccional.
 5. El hash incluye los datos que cambian el riesgo o efecto: tenant, sucursal(es), documento y líneas, importe/moneda, cantidad/unidad, contraparte, beneficiario/destino, medio/cuenta, puntos/lotes, contenido/destinatario, según el dominio. Excluye datos volátiles no materiales.

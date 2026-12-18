@@ -111,3 +111,12 @@ Los nombres de columnas de origen son propuestas físicas y deberán integrarse 
 4. Convertir estas decisiones en DDL y pruebas PostgreSQL solo después de cerrar las políticas RLS generales pendientes.
 
 **Límite de esta entrega:** no se creó SQL ejecutable, migración, backend, API, seed ni autorización desplegada. Esta conciliación es especificación física para la siguiente revisión.
+
+
+## 7. Registro versionado de políticas de segregación
+
+Se cierra la especificación en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). La columna `permissions.segregation_policy` referencia un catálogo global y cerrado de clases de control. Las reglas efectivas se configuran en versiones tenant, con umbrales y aprobaciones por permiso/operación. Los comercios pueden endurecer la base de plataforma, nunca debilitarla. Las versiones publicadas son inmutables y cada operación conserva la versión evaluada.
+
+Se distingue expresamente este mecanismo de `security_alert_policy_versions`, que gobierna escalamiento de alertas y no aprobación transaccional. Se reutiliza `audit_events` para trazabilidad, pero cada dominio debe conservar la autorización operativa vinculada a su transacción.
+
+La definición documental está cerrada; permanecen pendientes los valores iniciales por operación/moneda, el contrato de aprobaciones por dominio y la decisión de segundo autorizador para comercios unipersonales. No hay DDL ni motor desplegado.

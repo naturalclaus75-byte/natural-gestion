@@ -205,3 +205,7 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 - Se fijaron los estados de devolución draft/dispatched/cancelled y los requisitos del despacho final.
 - Se fijaron las PK exactas de inventory_balances y product_branch_cost_state y el orden de locks, incluyendo el bloqueo previo de products.
 - La valuación monetaria de devoluciones sigue pendiente como decisión separada. El diseño continúa siendo pre-DDL; M06 no se desbloquea.
+
+### Algoritmo de la función PL/pgSQL del trigger diferible — 18/12/2026
+
+- [Algoritmo de validación diferida para recepciones y devoluciones](docs/ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): detalla resolución OLD/NEW, fan-out de cabeceras/productos, validación bilateral de fuentes y ledgers, estado final y límites de concurrencia. Es especificación pre-DDL; no hay función, trigger ni migración implementados. M06 sigue bloqueado.

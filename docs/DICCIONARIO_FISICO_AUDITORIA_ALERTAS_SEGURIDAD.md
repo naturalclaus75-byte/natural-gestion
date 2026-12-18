@@ -322,3 +322,8 @@ Las políticas de segregación transaccional tienen especificación independient
 ## 13. Aprobaciones individuales de entregas WhatsApp
 
 La entrega WhatsApp requiere autorización individual previa sobre el mensaje y destinatario exactos. `notification_deliveries` es el anclaje tipado por canal/destinatario y debe conservar solicitante, aprobador/fecha, hash del contenido y destinatario, versión/regla, vencimiento y consumo. Un reintento mantiene la misma clave/hash; cualquier cambio de contenido o destinatario requiere una nueva entrega y aprobación. La activación del canal o plantilla no autoriza envíos automáticos. Las extensiones se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).
+
+
+## 13. Aprobaciones individuales de entregas WhatsApp
+
+La entrega WhatsApp requiere autorización individual previa sobre el mensaje y destinatario exactos. `notification_deliveries` es el anclaje tipado por canal/destinatario y debe conservar solicitante, aprobador/fecha, hash del contenido y destinatario, versión/regla, vencimiento y consumo. Un reintento mantiene la misma clave/hash; cualquier cambio de contenido o destinatario requiere una nueva entrega y aprobación. La activación del canal o plantilla no autoriza envíos automáticos. Las extensiones se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

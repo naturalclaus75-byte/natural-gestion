@@ -674,3 +674,18 @@ Para el contrato [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISIC
 - `loyalty_point_ledger.reversal_of_ledger_entry_id` apunta al asiento del mismo comercio/socio; lotes vencidos no se reactivan.
 
 Las sumas de reversión son invariantes entre filas y exigen locks más constraint trigger diferible o procedimiento transaccional. La compensación monetaria, física, de costo y puntos debe confirmar atómicamente; no hay salida de caja. No se agrega entidad. La definición documental no reemplaza DDL ni pruebas.
+
+
+## 12. Relaciones y restricciones del reverso de canjes del Club
+
+El contrato [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CANJES_CLUB.md) se aplica sobre entidades existentes, sin alta de tablas:
+
+- El asiento compensatorio de `loyalty_point_ledger` referencia mediante `reversal_of_ledger_entry_id` al débito original de canje del mismo comercio, socio y membresía; `source_redemption_id` debe coincidir con el canje del débito.
+- Cada fila compensatoria de `loyalty_lot_consumptions` referencia el consumo original y el mismo lote, socio y comercio. La suma restaurada/no restaurable por consumo no supera `points_consumed` original menos compensaciones previas.
+- Solo la porción cuyo lote original permanece vigente puede aumentar puntos disponibles. La porción vencida queda trazada y no computa en saldo, no crea lote sustituto y no altera `expires_at`.
+- La reversión de canje y sus eventos se vinculan al canje original en `loyalty_redemption_events`; los eventos y consumos originales son append-only.
+- La elegibilidad de la reversión se limita a la porción de beneficio no entregada/cancelable o físicamente recuperada y aceptada. La restauración de puntos y el movimiento de inventario requerido confirman atómicamente.
+- Locks por canje, membresía, asiento y lotes; idempotencia por comercio/operación; constraints agregadas mediante procedimiento transaccional o constraint trigger diferible. No basta CHECK por fila.
+- Beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. No se genera movimiento de caja ni crédito monetario.
+
+Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra conserva 193 entidades.

@@ -723,18 +723,19 @@ El asiento de reversión referencia el original mediante FK autorreferente tenan
 - Valores permitidos de `record_kind`: `redemption_consumption`, `return_recovery`, `redemption_restoration`, `redemption_nonrestorable`.
 - FK compuestas: (a) lote al mismo comercio/membresía/cliente; (b) asiento al mismo comercio/membresía; (c) evento al canje del mismo comercio; (d) autorreferencia al consumo original del mismo comercio/membresía. Un trigger/procedimiento valida además que el consumo original y su compensación refieran al mismo `point_lot_id`.
 - `redemption_consumption` exige `ledger_entry_id` de tipo `redemption_debit`; `return_recovery` exige asiento `sale_return_reversal` o `manual_adjustment_debit`; `redemption_restoration` exige asiento `redemption_reversal`, evento y consumo original; `redemption_nonrestorable` exige evento, consumo original, `reason_code='original_lot_expired'` y `ledger_entry_id IS NULL`.
-- UNIQUE idempotente por operación/lote/tipo y por evento/consumo compensado. La porción no restaurable no genera asiento positivo de ledger.
+- UNIQUE por `(business_id,ledger_entry_id,point_lot_id,record_kind)` cuando hay ledger; UNIQUE por `(business_id,redemption_event_id,reverses_consumption_id,record_kind)` para filas sin ledger. La porción no restaurable no genera asiento positivo de ledger.
 - La disponibilidad por lote se deriva: puntos originales menos consumos de canje, recuperaciones por devoluciones/ajustes y expiraciones, más restauraciones de canje vigentes. Las filas no restaurables no afectan disponibilidad.
 
 ### 13.3 Eventos de reversión
 
-`loyalty_redemption_events` registra `event_type`, `reversal_of_event_id`, `benefit_quantity_affected`, `points_affected`, `points_restored`, `points_not_restored`, `reason_code`, `idempotency_key`, actor, autorizador y timestamps. La cabecera original `loyalty_redemptions` no se duplica para crear un reverso: los eventos describen cancelación, reversión parcial/total o rechazo.
+`loyalty_redemption_events` registra `event_type`, `reversal_of_event_id`, `benefit_quantity_affected`, `points_affected`, `points_restored`, `points_not_restored`, `reason_code`, `idempotency_key`, actor, autorizador y timestamps. FK compuesta `(business_id,redemption_id)` a la cabecera del mismo comercio y FK autorreferente `(business_id,redemption_id,reversal_of_event_id)` al evento previo del mismo canje. CHECK de reversión: `points_affected = points_restored + points_not_restored`; para eventos no reversores, los tres campos de puntos son cero. La cabecera original `loyalty_redemptions` no se duplica para crear un reverso: los eventos describen cancelación, reversión parcial/total o rechazo.
 
 ### 13.4 Conciliación agregada
 
 - Deuda pendiente por membresía = `SUM(points_debt_created) - SUM(points_applied_to_debt)`; nunca negativa.
 - Crédito ordinario: `points_delta = points_applied_to_debt + points_allocated_to_new_lots); solo la porción asignada a lote crea `loyalty_point_lots`.
 - Débito por devolución: `-points_delta = points_recovered_from_lots + points_debt_created`; la recuperación solo toca lote(s) originales vinculados a la acreditación revertida.
+- En reversión de canje, `points_restored` del evento coincide con `points_delta` del asiento `redemption_reversal` y con la suma de filas `redemption_restoration`; `points_not_restored` coincide con las filas `redemption_nonrestorable` y no tiene asiento positivo.
 - Reversión de canje: el asiento positivo es igual a `points_restored_to_existing_lots); la suma de restauración y no restaurable por consumo no supera el consumo original. Solo se restaura en lote original vigente.
 - Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente. La conciliación con `SUM(points_delta)` descuenta expiraciones efectivas aún no contabilizadas por el worker; una vez insertado `expiration_debit`, no se descuentan de nuevo.
 - Locks de membresía y lotes en orden determinista, idempotencia y validación transaccional serializan las operaciones. CHECK por fila no basta para los límites agregados; se exige constraint trigger diferible o procedimiento transaccional equivalente.

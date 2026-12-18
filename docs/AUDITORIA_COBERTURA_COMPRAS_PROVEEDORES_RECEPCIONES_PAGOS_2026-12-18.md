@@ -6,9 +6,9 @@
 
 ## 1. Dictamen ejecutivo
 
-El dominio contiene **19 entidades nominales**. Las 19 aparecen en la matriz maestra y en el inventario físico/RLS; también están relacionadas en la matriz de FK. El diccionario físico contiene apartados específicos para las 19 entidades, incluidas las dos entidades de reversión de pagos incorporadas posteriormente.
+El dominio contiene **18 entidades nominales**. Las 19 aparecen en la matriz maestra y en el inventario físico/RLS; también están relacionadas en la matriz de FK. El diccionario físico contiene apartados específicos para las 19 entidades, incluidas las dos entidades de reversión de pagos incorporadas posteriormente.
 
-La cobertura nominal es completa (**19/19**), pero eso no equivale a cierre físico definitivo. Hay campos descritos en formato abreviado, restricciones agregadas que dependen de transacciones/locks y decisiones contables/comerciales pendientes. No se autoriza generar DDL por esta auditoría.
+La cobertura nominal es completa (**18/18**), pero eso no equivale a cierre físico definitivo. Hay campos descritos en formato abreviado, restricciones agregadas que dependen de transacciones/locks y decisiones contables/comerciales pendientes. No se autoriza generar DDL por esta auditoría.
 
 ## 2. Cobertura nominal cruzada
 
@@ -33,7 +33,7 @@ La cobertura nominal es completa (**19/19**), pero eso no equivale a cierre fís
 | `supplier_payment_reversals` | Sí | Sí | §29.1 | Cubierta |
 | `supplier_payment_reversal_components` | Sí | Sí | §29.2 | Cubierta |
 
-**Control de conteo:** 18 filas de la tabla anterior más la entidad `supplier_payment_reversal_components` = 19. No se agrega ninguna entidad nueva en este lote. El total global vigente continúa en **202 entidades**.
+**Control de conteo:** La tabla enumera las 18 entidades del dominio, incluidas las dos entidades de reversión de pagos. No se agrega ninguna entidad nueva en este lote. El total global vigente continúa en **202 entidades**.
 
 ## 3. Correcciones realizadas al diccionario
 
@@ -62,7 +62,7 @@ Los campos comunes son `approval_policy_version_id`, `approval_policy_rule_id`, 
 
 ## 5. Cobertura RLS y seguridad
 
-Las 19 entidades figuran en el inventario físico con su ámbito T/B/H. La política general establece:
+Las 18 entidades figuran en el inventario físico con su ámbito T/B/H. La política general establece:
 
 - Proveedores como agenda compartida por comercio; acceso por permiso.
 - Compras, recepciones, devoluciones y sus detalles bajo tenant y alcance de sucursal.

@@ -130,6 +130,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `sales` | B/H | `id`; UNIQUE idempotencia y número por sucursal | Documento interno de una sucursal; snapshots; confirmación atómica con inventario/costo y obligación |
 | `sale_items` | B/H | `id`; UNIQUE(`business_id,sale_id,line_number`) | Snapshot de producto/presentación, unidad, cantidad, costo, precio, descuentos e impuestos |
 | `sale_returns` | B/H | `id`; idempotencia única | Devolución parcial/total vinculada a venta; crédito del mismo cliente |
+| `sale_reversals` | B/H | `id`; UNIQUE por venta revertida e idempotencia | Cancelación integral de venta confirmada, solo antes de entrega/retirada; expediente compensatorio tipado |
+| `receivable_adjustments` | H/T | `id`; UNIQUE por reversión de venta e idempotencia | Asiento compensatorio append-only de obligación por cancelación integral; no mueve caja |
 | `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido; snapshots y disposición física |
 | `sale_item_tax_snapshots` | B/H | `id` | Snapshot administrativo de tasas/bases por renglón; no fiscal |
 | `sale_discount_allocations` | B/H | `id` | Asignación de descuentos por renglón mediante mayores restos |
@@ -150,6 +152,8 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `payables` | B | `id`; UNIQUE(`business_id,purchase_id`) | Obligación por documento financiero; cuenta corriente consolidada por proveedor/comercio |
 | `supplier_payments` | B/H | `id`; idempotencia única | Pago independiente; permite aplicar a varias obligaciones y generar crédito excedente |
 | `supplier_payment_components` | B/H | `id` | Medios de pago; suma igual al total; caja/fondos de sucursal pagadora |
+| `supplier_payment_reversals` | B/H | `id`; idempotencia única | Reversión total/parcial de pago confirmado; compensa aplicaciones, créditos y fondos |
+| `supplier_payment_reversal_components` | B/H | `id` | Importe revertido por componente original; fuente tipada de reintegro a caja/fondos |
 | `payable_applications` | H/T | `id`; idempotencia única | Aplicación de pago/crédito a obligación; conserva sucursal pagadora y de origen |
 | `supplier_credit_ledger` | H/T | `id`; idempotencia única | Anticipos, excedentes, notas de crédito, aplicaciones, reintegros y reversos |
 | `expenses` | T/B | `id` | Gasto de comercio o imputado a sucursal, con fuente única |
@@ -845,7 +849,7 @@ Se reutilizan `stored_files` para importaciones, medios, adjuntos y exportacione
 
 El diccionario físico preliminar [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) desarrolla las entidades ya incluidas en esta matriz: `catalog_settings`, `catalog_products`, `catalog_product_media`, `web_orders`, `web_order_items`, `web_order_events`, `order_partial_proposals`, `order_deliveries`, `order_delivery_items`, `delivery_sales`, `order_shipping_charges`, `order_shipping_allocations`, `stock_reservations`, `stock_reservation_items`, `stock_reservation_events`, `recipes`, `recipe_items`, `production_orders`, `production_consumptions`, `production_outputs`, `combos` y `combo_items`.
 
-No se agrega ninguna entidad: el total continúa en **193**. Las claves compuestas deben asegurar coincidencia de tenant y sucursal entre pedido, renglón, reserva, entrega, venta, movimiento, receta, orden de producción y producto. Las reservas no mueven stock físico; las entregas parciales generan ventas independientes idempotentes; la producción consume ingredientes y genera salida en una sola transacción. Los combos descuentan componentes por defecto o SKU terminado, nunca ambos. El detalle de columnas, índices, RLS y pruebas está en el diccionario enlazado; sigue pendiente DDL y validación PostgreSQL.
+Se agregan cuatro entidades tipadas para cerrar cancelación de venta y reversión de pago a proveedor: el total pasa de **193 a 197**. Las demás relaciones y contratos permanecen sin cambios. Las claves compuestas deben asegurar coincidencia de tenant y sucursal entre pedido, renglón, reserva, entrega, venta, movimiento, receta, orden de producción y producto. Las reservas no mueven stock físico; las entregas parciales generan ventas independientes idempotentes; la producción consume ingredientes y genera salida en una sola transacción. Los combos descuentan componentes por defecto o SKU terminado, nunca ambos. El detalle de columnas, índices, RLS y pruebas está en el diccionario enlazado; sigue pendiente DDL y validación PostgreSQL.
 
 
 ## 18. Contrato de sincronización offline

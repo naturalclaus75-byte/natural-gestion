@@ -123,8 +123,8 @@ La acreditación se ejecuta como parte del flujo de confirmación de venta o com
 
 - Solo participan ventas confirmadas y elegibles según la regla vigente.
 - La base de cálculo se determina con snapshots de la venta; no se recalcula usando precios o reglas actuales.
-- La política debe establecer si se acumula sobre importe efectivamente pagado o sobre importe elegible de la venta confirmada. La regla exacta debe quedar versionada antes del DDL; no se debe inferir del estado de cuenta.
-- Los cobros parciales, pagos posteriores y aplicaciones de crédito no deben generar acreditaciones duplicadas. La decisión sobre el momento de elegibilidad se implementará con un único evento de negocio y una clave idempotente.
+- La política de base elegible y momento de devengamiento queda cerrada en §21: importe neto elegible de venta confirmada, independientemente de pagos; no se infiere del estado de cuenta.
+- Los cobros parciales, pagos posteriores y aplicaciones de crédito no generan nuevas acreditaciones; la venta confirmada es el único evento de acumulación, con unicidad e idempotencia según §21.
 - El asiento de puntos referencia venta, sucursal, versión de regla y cálculo detallado.
 - La acreditación crea lote con el vencimiento fijado por la configuración vigente al momento del crédito.
 - Una venta sin cliente asociado o cuyo cliente no sea socio no genera puntos.
@@ -493,3 +493,6 @@ Si la base no alcanza `minimum_eligible_base`, el resultado es cero. No hay redo
 - Devolución que revierte el 50 % de la base elegible de una venta de 10 puntos: objetivo acumulado 5 puntos; una devolución total posterior lleva el acumulado a 10, nunca a 11.
 - Si los 10 puntos originales ya se consumieron, la devolución completa se confirma y genera deuda por los puntos no recuperables; las futuras acreditaciones cancelan esa deuda antes de crear lotes.
 
+
+
+**Alcance de implementación:** la fórmula está cerrada como especificación. No se ha creado SQL, DDL, backend ni pruebas ejecutables; esos trabajos permanecen en el roadmap.

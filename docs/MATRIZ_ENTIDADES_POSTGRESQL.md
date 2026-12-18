@@ -4,6 +4,8 @@
 **Ámbito:** multiempresa y multisucursal desde la primera versión.  
 **Regla común:** las tablas tenant-scoped incorporan `business_id`; las de sucursal incorporan además `branch_id`. Las relaciones comerciales usan FK compuestas para impedir cruces entre comercios. UUID como PK salvo catálogos globales controlados. Importes `NUMERIC`, cantidades `NUMERIC` según unidad; fechas en UTC.
 
+La matriz de relaciones, claves foráneas, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia y borrado se desarrolla en [MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md](MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md). Ese documento no reemplaza esta lista maestra ni constituye DDL.
+
 ## 1. Convenciones de ámbito y ciclo de vida
 
 | Código | Ámbito | Claves de pertenencia |

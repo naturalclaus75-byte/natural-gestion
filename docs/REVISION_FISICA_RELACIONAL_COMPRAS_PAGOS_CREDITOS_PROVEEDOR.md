@@ -98,9 +98,9 @@ La forma actual `application_source_type + application_source_id` no permite una
 - `supplier_payment_id UUID NULL`.
 - `supplier_credit_entry_id UUID NULL`.
 - CHECK exige exactamente una de las dos referencias y coherencia con `application_source_type` si se conserva como discriminador.
-- FK de pago incluye `business_id,source_branch_id,supplier_id,currency_code`.
-- FK de crédito incluye `business_id,supplier_id,currency_code`.
-- FK de obligación incluye `business_id,payable_origin_branch_id,supplier_id,currency_code`.
+- FK de pago: `(business_id,source_branch_id,supplier_payment_id,supplier_id,currency_code)` → `supplier_payments(business_id,branch_id,id,supplier_id,currency_code)`.
+- FK de crédito: `(business_id,supplier_id,supplier_credit_entry_id,currency_code)` → `supplier_credit_ledger(business_id,supplier_id,id,currency_code)`.
+- FK de obligación: `(business_id,payable_origin_branch_id,payable_id,supplier_id,currency_code)` → `payables(business_id,origin_branch_id,id,supplier_id,currency_code)`.
 - El proveedor debe ser el mismo en fuente y obligación. La moneda debe coincidir.
 - `reversal_of_application_id` referencia aplicación original del mismo comercio/proveedor; no se permite revertir una reversión ni superar acumulativamente el importe original.
 - La fuente y la obligación se bloquean en orden determinista. La suma aplicada no supera el saldo de obligación, pago ni crédito.
@@ -108,8 +108,8 @@ La forma actual `application_source_type + application_source_id` no permite una
 ### 3.7 Ledger de créditos de proveedor: fuentes tipadas y no duplicación
 
 La combinación actual `source_type/source_id/source_line_id` es polimórfica y no asegura integridad referencial. Reemplazarla por referencias tipadas:
-- `source_supplier_payment_id UUID NULL` para anticipo/excedente.
-- `source_purchase_return_id UUID NULL` y, si aplica por línea, `source_purchase_return_item_id UUID NULL` para crédito reconocido por devolución.
+- `source_supplier_payment_id UUID NULL` para anticipo/excedente; FK `(business_id,origin_branch_id,source_supplier_payment_id,supplier_id,currency_code)` → `supplier_payments(business_id,branch_id,id,supplier_id,currency_code)`.
+- `source_purchase_return_id UUID NULL` y, si aplica por línea, `source_purchase_return_item_id UUID NULL` para crédito reconocido por devolución; FK `(business_id,supplier_id,source_purchase_return_id)` → `purchase_returns(business_id,supplier_id,id)`, con trigger para verificar que el detalle pertenece a esa devolución.
 - `external_document_reference TEXT NULL` para nota de crédito o documento externo del proveedor; es referencia documental externa, no FK a una entidad interna.
 - `reversal_of_entry_id UUID NULL` FK autorreferente tenant/proveedor/moneda.
 - CHECK por `entry_type` define qué fuente es obligatoria y qué combinación está permitida. Ajuste manual exige actor, permiso, motivo y evidencia.

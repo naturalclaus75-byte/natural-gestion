@@ -177,3 +177,11 @@ Se documentó la decisión de diseño en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES
 La solución acordada documentalmente conserva FK tipadas unidireccionales, agrega claves candidatas UNIQUE (business_id,id) a los detalles de recepción y devolución, mantiene FK del evento de costo al movimiento por tenant/sucursal/producto y define constraint trigger diferible para contexto y cantidades. No se crean enlaces inversos ni referencias polimórficas. Se listaron los índices hijos requeridos y las pruebas bloqueantes.
 
 Este cierre es de diseño, no de ejecución. Las pruebas PostgreSQL, RLS, triggers e índices físicos siguen pendientes; M06 continúa bloqueado.
+
+
+
+## 11. Precisión de tuplas e índices de cadena física — 18/12/2026
+
+El manifiesto exacto se encuentra en [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Quedaron enumeradas las cuatro FK tipadas hacia detalles fuente y la FK de evento de costo a movimiento, con las cinco tuplas hijas y sus índices UNIQUE parciales correspondientes.
+
+Se aclara que product_cost_events no tiene base_unit_id: la unidad se deriva de products.base_unit_id y se valida contra el detalle y el movimiento. No se agrega columna inexistente ni se atribuye a una FK una garantía de unidad/cantidad que no proporciona. La igualdad de sucursal, producto, unidad, signo y cantidad y la existencia coordinada permanecen a cargo del trigger diferible.

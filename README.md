@@ -101,3 +101,6 @@ Consultar:
 
 - [Cierre físico columna por columna del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md) §20.
 - [Revisión física relacional y estados del Club](docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md) §10.
+
+
+**Fórmula comercial del Club cerrada documentalmente:** puntos sobre la base neta elegible de la venta confirmada, una sola vez; los cobros parciales y aplicaciones de crédito no duplican acumulación; devoluciones revierten puntos proporcionalmente con snapshots y redondeo acumulado. Ver §21 de [Diccionario físico del Club](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md) y §30 de [Diccionario de ventas](docs/DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md).

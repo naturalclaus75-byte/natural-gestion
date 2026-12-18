@@ -258,3 +258,8 @@ Las operaciones descritas como «auditoría obligatoria» sin exigencia explíci
 - Cerrar constraints, índices, triggers, grants, RLS, concurrencia y pruebas PostgreSQL.
 
 **Límite:** esta matriz no crea DDL, seeds, endpoints, servicios ni motor desplegado. La asignación es una especificación documental previa a implementación.
+
+
+## 6. Disparadores operativos
+
+La clase mínima de cada permiso se concreta en disparadores, métricas y persistencia de aprobación por dominio en [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Esa matriz no asigna importes ni cantidades iniciales: deben aprobarse por operación, moneda/unidad y ventana antes de habilitar reglas condicionales.

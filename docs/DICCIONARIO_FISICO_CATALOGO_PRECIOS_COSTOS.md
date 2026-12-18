@@ -42,7 +42,7 @@ Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - FK `(business_id,parent_id)` a `categories(business_id,id)`.
 - CHECK nombre no vacío y `parent_id IS NULL OR parent_id <> id`.
-- Índices únicos parciales separados para categorías raíz (`parent_id IS NULL`) y categorías hijas (`parent_id IS NOT NULL`), usando `business_id,parent_id,name_normalized` y excluyendo bajas lógicas. Así no se depende del tratamiento de NULL de una restricción UNIQUE.
+- Índices únicos parciales separados y con claves distintas: categorías raíz `(business_id,name_normalized) WHERE parent_id IS NULL AND deleted_at IS NULL`; categorías hijas `(business_id,parent_id,name_normalized) WHERE parent_id IS NOT NULL AND deleted_at IS NULL`. El índice de raíces no incluye `parent_id`, porque los NULL repetidos no se consideran iguales en un UNIQUE ordinario de PostgreSQL.
 - La API impide ciclos en la jerarquía y no permite asignar como padre una categoría eliminada.
 - Desactivar una categoría no desactiva ni elimina sus productos. La reasignación de productos es una operación separada y auditada.
 
@@ -116,8 +116,9 @@ Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - FK compuestas a ambas unidades y a membresía creadora.
 - CHECK `from_unit_id <> to_unit_id`, `factor > 0`, `valid_to IS NULL OR valid_to > valid_from`.
-- Índice por comercio/unidades/vigencia; no puede haber dos conversiones vigentes contradictorias para el mismo par y sentido.
-- La API valida misma dimensión, consistencia de conversiones inversas y ausencia de ciclos con factores incompatibles. No inferir conversión entre dimensiones diferentes.
+- Índice por comercio/unidades/vigencia.
+- No puede haber dos conversiones solapadas para el mismo par y sentido: exigir exclusión temporal sobre `(business_id,from_unit_id,to_unit_id,tstzrange(valid_from,valid_to,'[)'))` o mecanismo serializado equivalente, con `valid_to NULL` como intervalo abierto. Si se implementa `EXCLUDE USING gist` sobre UUID/tiempo, documentar y habilitar la extensión PostgreSQL necesaria (`btree_gist`) en el plan de migraciones.
+- La API/servicio valida misma dimensión, consistencia de conversiones inversas y ausencia de ciclos con factores incompatibles bajo bloqueo transaccional de las unidades involucradas. No inferir conversión entre dimensiones diferentes.
 - Cambiar un factor crea nueva vigencia; no se reescriben conversiones utilizadas por documentos anteriores.
 - Cada producto conserva su unidad base. La cantidad operativa se normaliza a esa unidad y cada documento conserva la unidad/cantidad original y el factor aplicado.
 
@@ -148,6 +149,7 @@ Restricciones:
 Restricciones:
 - PK `id`; UNIQUE `(business_id,id)`.
 - FK compuestas a categoría y unidad de medida.
+- `image_file_id`, cuando no sea NULL, debe tener FK compuesta `(business_id,image_file_id)` a `stored_files(business_id,id)` y validar que el objeto esté asociado al comercio y al propósito de imagen de producto. Esta FK queda bloqueada hasta que el diccionario de archivos formalice `UNIQUE(business_id,id)` y la relación tipada de propietario.
 - Índices únicos parciales por comercio para `sku_normalized` y `barcode_normalized` cuando no sean NULL y el producto no esté eliminado; CHECK para mantener original y normalizado coherentes.
 - CHECK nombre no vacío.
 - El código de barras puede repetirse en comercios distintos; no se fuerza unicidad global.
@@ -255,7 +257,7 @@ Restricciones:
 - FK compuestas a lista y membresías actoras.
 - CHECK de estados y vigencia.
 - El contenido de una versión publicada (renglones y metadatos comerciales) es inmutable; al publicar una sucesora solo puede fijarse una vez el `effective_to` de la versión anterior.
-- No pueden existir dos versiones publicadas solapadas; `effective_from` debe ser estrictamente creciente por lista.
+- No pueden existir dos versiones publicadas solapadas; `effective_from` debe ser estrictamente creciente por lista. Formalizar EXCLUDE temporal por `(business_id,price_list_id,tstzrange(effective_from,effective_to,'[)')) WHERE status='published'`, o demostrar mecanismo serializable equivalente. Si se usa GiST sobre claves UUID, resolver `btree_gist` en el plan de migraciones.
 - La publicación es transaccional: bloquear la lista, validar secuencia y renglones, fijar el fin temporal previo, publicar la nueva y emitir historial; todo o nada. Dos publicaciones concurrentes deben serializarse por lista.
 - Una versión usada por ventas offline permanece disponible para auditar el snapshot sincronizado.
 
@@ -279,7 +281,7 @@ Restricciones:
 - FK compuestas a versión y producto. La presentación usa FK `(business_id,product_id,presentation_id)` a `product_presentations(business_id,product_id,id)` para garantizar correspondencia producto/presentación.
 - Unicidad por `(business_id,price_list_version_id,product_id,presentation_id)`; como PostgreSQL trata NULL como distinto, se requieren índices únicos parciales separados para precio base y precio por presentación.
 - CHECK `unit_price >= 0`.
-- La moneda debe coincidir con la moneda funcional del comercio al publicar la versión.
+- `currency_code` referencia el código global de `currency_definitions` (que debe exponer clave candidata UNIQUE por código). La moneda debe coincidir con `business_settings.functional_currency_code` al publicar la versión; esa igualdad entre tablas se valida dentro de la transacción de publicación, no mediante CHECK de fila.
 - Las filas de una versión publicada no se actualizan ni eliminan. El precio nuevo se incorpora en otra versión.
 - Precio sugerido, precio manual y precio publicado son conceptos distintos; el precio de esta tabla es el publicado para esa versión.
 
@@ -304,6 +306,7 @@ Restricciones:
 - FK compuestas a sucursal, versión y producto. La presentación usa FK `(business_id,product_id,presentation_id)` a `product_presentations(business_id,product_id,id)`.
 - Índices únicos parciales equivalentes para NULL/no NULL de presentación.
 - CHECK `unit_price >= 0`.
+- `currency_code` referencia `currency_definitions(code)` y debe coincidir con la moneda funcional del comercio en la publicación, validada transaccionalmente.
 - Solo existe una excepción efectiva por sucursal/producto/presentación y período de versión.
 - Resolver precio efectivo: excepción vigente de sucursal, si existe; en su defecto, precio general de la misma versión. Nunca modificar el precio general al cargar una excepción.
 - El contenido de versión y sus excepciones publicadas son inmutables; solo se permite fijar una vez el fin temporal de la versión anterior. Correcciones mediante nueva versión/evento.
@@ -392,6 +395,7 @@ Restricciones:
 Restricciones:
 - PK `(business_id,branch_id,product_id)`.
 - FK compuestas a sucursal y producto.
+- FK compuesta `(business_id,branch_id,product_id,last_cost_event_id)` a `product_cost_events(business_id,branch_id,product_id,id)` cuando `last_cost_event_id` no sea NULL; la clave candidata del evento se declara en §17.2.
 - CHECK de valores no negativos para componentes de valor; la cantidad física se mantiene en `inventory_balances`, no se duplica aquí.
 - Esta tabla no es fuente de verdad histórica; se reconstruye/reconcilia desde eventos de costo y movimientos de inventario.
 - El método efectivo se obtiene de la política vigente del comercio. No se configura una política distinta por sucursal.
@@ -411,7 +415,7 @@ Campos:
 - `created_by_membership_id UUID NULL`; `reason TEXT NULL`; `reversal_of_event_id UUID NULL`.
 
 Restricciones:
-- UNIQUE `(business_id,id)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,product_id,sequence_number)`.
+- UNIQUE `(business_id,id)`; UNIQUE `(business_id,idempotency_key)`; UNIQUE `(business_id,branch_id,product_id,sequence_number)`; UNIQUE `(business_id,branch_id,product_id,id)` como clave candidata para referencias tenant/sucursal/producto-safe.
 - FK compuestas a sucursal, producto y membresía; FK tipadas a la fuente compatible con `event_type`; FK a `inventory_movement_id` por comercio/sucursal/producto; FK autorreferente tenant-safe para reverso. Para `event_type='reversal'` por cancelación de venta, exigir además `sale_reversal_item_id` y `reversal_of_event_id` del evento original del mismo producto/sucursal/venta.
 - CHECK `event_type`, fuente tipada exclusiva y reglas de signo validadas por tipo. No se admite `source_type/source_id/source_line_id` polimórfico.
 - No UPDATE/DELETE de eventos confirmados; corrección por evento compensatorio.
@@ -534,6 +538,9 @@ Reglas transversales:
 - Confirmar nomenclatura final de unidad canónica y catálogo de unidades inicial.
 - Definir reglas de recargo por presentación, fórmula de precio sugerido, ámbito de porcentajes y redondeo del precio sugerido. Hasta entonces, el sugerido es un cálculo derivado y nunca reemplaza un precio manual/publicado.
 - Definir si se permitirán varias listas comerciales simultáneas además de la lista principal; la estructura admite varias, pero la política de selección debe aprobarse.
+- Completar la FK de `products.image_file_id` cuando el diccionario de archivos cierre la clave candidata tenant-safe y la relación de propietario.
+- Formalizar la FK de `currency_code` de precios e historial al catálogo global y la validación contra moneda funcional de `business_settings` en publicación.
+- Definir la moneda snapshot de los eventos/capas de costo para preservar interpretación histórica ante un eventual cambio de moneda funcional; no asumir que el valor numérico por sí solo identifica su unidad monetaria.
 - Definir precisión final por dimensión/unidad y tolerancias de conversión.
 - Definir procedimiento determinista de transición entre último costo y promedio ponderado, incluyendo stock negativo existente.
 - Cerrar las FK tipadas a detalles de inventario/recepción conforme a `REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; quedan pendientes constraints agregadas y pruebas.

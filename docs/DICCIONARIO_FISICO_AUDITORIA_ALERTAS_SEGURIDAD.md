@@ -317,3 +317,8 @@ La revisión identifica 18 hallazgos AUD-01 a AUD-18 y 34 casos de aceptación. 
 Las entidades `security_alert_policies` y `security_alert_policy_versions` de este documento gobiernan severidad, escalamiento, etapas y destinatarios de alertas. **No** gobiernan aprobación de ventas, pagos, ajustes, devoluciones ni otras operaciones comerciales.
 
 Las políticas de segregación transaccional tienen especificación independiente en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). Ambas familias reutilizan `audit_events` como libro append-only, pero mantienen versiones, reglas y ciclo de vida separados. Una alerta puede informar de una infracción o anomalía; no aprueba ni sustituye la autorización de la operación.
+
+
+## 13. Aprobaciones individuales de entregas WhatsApp
+
+La entrega WhatsApp requiere autorización individual previa sobre el mensaje y destinatario exactos. `notification_deliveries` es el anclaje tipado por canal/destinatario y debe conservar solicitante, aprobador/fecha, hash del contenido y destinatario, versión/regla, vencimiento y consumo. Un reintento mantiene la misma clave/hash; cualquier cambio de contenido o destinatario requiere una nueva entrega y aprobación. La activación del canal o plantilla no autoriza envíos automáticos. Las extensiones se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

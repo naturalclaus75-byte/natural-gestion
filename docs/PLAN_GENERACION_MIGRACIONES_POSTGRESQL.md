@@ -194,3 +194,11 @@ Se podrá comenzar a escribir migraciones solo cuando:
 ## Cierre explícito de FK de compras y recepciones
 
 El diccionario físico de compras §24 y §31 enumera las tuplas de la cadena compra/renglón/recepción/detalle/diferencia/cierre/devolución. Se cotejaron las claves tenant-safe maestras, se corrigió el orden de la FK de presentación y se cerró documentalmente la integridad de sucursal: UNIQUE (business_id,branch_id,id) en recepciones y diferencias; FK de diferencia a recepción con sucursal incluida; FK de eventos a diferencia con sucursal incluida; y referencia directa al detalle sin purchase_item_id redundante. Se preserva la recepción autorizada en sucursal alternativa a la compra. Este avance es documental y no desbloquea M06. Siguen pendientes la consistencia del resto de claves extendidas, la cadena con movimientos de inventario/costo, los índices hijos definitivos y las pruebas PostgreSQL.
+
+
+
+## Integración recepción/devolución con inventario y costo — 18/12/2026
+
+La decisión de diseño se consolida en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): FK tipadas desde movimientos/eventos hacia detalles de recepción/devolución; claves candidatas tenant-safe en los detalles; FK de evento de costo a movimiento por comercio/sucursal/producto; y constraint trigger diferible para igualdad de sucursal/producto/unidad/cantidad y existencia coordinada de ambos ledgers. No hay referencias inversas desde documentos ni FK polimórficas.
+
+Antes de M06 se deben materializar las FK e índices exactos, escribir y probar el trigger diferible, cubrir los 18 casos de aceptación del contrato, verificar RLS y EXPLAIN, y comprobar rollback/idempotencia/concurrencia. La decisión documental no genera DDL ni desbloquea M06.

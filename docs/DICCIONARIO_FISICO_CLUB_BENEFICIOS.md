@@ -430,7 +430,7 @@ Esta sección consolida la definición de columnas. Es la referencia normativa m
 - Lecturas consolidadas requieren permiso Club consolidado; lectura de una sucursal se limita a esa sucursal. El saldo calculado no otorga permiso para ver movimientos de otras sucursales.
 - Runtime no recibe INSERT directo en ledger, lotes, consumos ni eventos. Escrituras exclusivamente mediante transacciones de dominio con contexto tenant/sucursal validado. UPDATE/DELETE de hechos confirmados denegados.
 - Constraints agregadas, límites por suma y locks se implementarán mediante constraint triggers diferibles o procedimientos transaccionales equivalentes; CHECK/UNIQUE no se presentan como sustituto de esas validaciones.
-- Esta especificación no fija aún la fórmula comercial final de acumulación (base elegible, pagos parciales, exclusiones y redondeo). Los campos snapshot y configuración permiten parametrizarla, pero no autorizan una regla implícita. La fórmula debe aprobarse antes de DDL.
+- La fórmula comercial de acumulación, incluidos base elegible, cobros parciales, exclusiones, redondeo y reversiones proporcionales, quedó cerrada en §21 (decisión 18-12-2026). Esta sección conserva solo los límites técnicos de implementación; §21 prevalece sobre cualquier mención histórica anterior.
 
 
 

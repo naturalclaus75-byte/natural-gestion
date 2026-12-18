@@ -765,3 +765,11 @@ La igualdad `quantity_after = quantity_before + quantity_delta_base` se comprueb
 El catálogo de tipos y el XOR de fuentes quedan cerrados documentalmente. Las validaciones de compensación acumulada, elegibilidad, snapshots y correlación son reglas transaccionales/trigger, no pueden reducirse al CHECK de nulidad.
 
 Esta definición no es DDL ejecutado. Los nombres de constraints, índices físicos efectivos, acciones de FK restantes, RLS/ACL y pruebas PostgreSQL siguen pendientes.
+
+## 10. Auditoría cuantitativa complementaria — 18/12/2026
+
+La revisión de invariantes de ajustes, transferencias y reversiones se consolida en [AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md](AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md).
+
+Se explicita como relación de control por renglón de transferencia: cantidad despachada = cantidad aceptada recibida + diferencias resueltas + cantidad en tránsito. La recepción parcial solo incrementa el stock de destino por la cantidad aceptada; las diferencias abiertas permanecen en tránsito y el tránsito no integra disponibilidad de sucursal. En ajustes, la diferencia se calcula contra el saldo revalidado bajo lock, no contra el snapshot inicial de preparación. Las compensaciones físicas se registran como nuevos movimientos opuestos vinculados al original.
+
+Estas precisiones son invariantes documentales de cantidad. No cierran la valuación monetaria de ajustes/diferencias, la regularización de capas negativas mediante transferencias ni el redondeo de reversos parciales. No son DDL ni implementación.

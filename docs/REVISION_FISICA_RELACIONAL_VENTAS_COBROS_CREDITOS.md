@@ -55,7 +55,7 @@ Las claves de tablas con `client_id` nullable pueden tener semántica de unicida
 
 ### 3.2 Obligación y cobro
 
-- `receivables(business_id,branch_id,sale_id,client_id)` → `sales(business_id,branch_id,id,client_id)`. Esto impide que la obligación cambie el cliente o sucursal del documento original.
+- `receivables(business_id,branch_id,client_id,sale_id)` → `sales(business_id,branch_id,client_id,id)`. La clave candidata de sales debe conservar ese orden. Esto impide que la obligación cambie el cliente o sucursal del documento original.
 - La unicidad `UNIQUE(business_id,sale_id)` mantiene como máximo una obligación por venta.
 - `receivables(business_id,client_id)` y `receivable_payments(business_id,client_id)` → `clients(business_id,id)`.
 - `receivable_payments(business_id,branch_id,cash_register_id,cash_session_id)` → sesión exacta, con CHECK de nulidad conjunta de caja/sesión.
@@ -121,7 +121,7 @@ La unicidad idempotente y el bloqueo por cliente/crédito origen evitan doble ac
 
 ### 3.7 Autorizaciones y promesas
 
-- `credit_authorizations(business_id,branch_id,sale_id,client_id)` debe apuntar a la misma venta nominativa y sucursal; autorización consumible una sola vez.
+- `credit_authorizations(business_id,branch_id,client_id,sale_id)` debe apuntar a `sales(business_id,branch_id,client_id,id)`; autorización consumible una sola vez.
 - `payment_promises(business_id,client_id)` → cliente; UNIQUE parcial `(business_id,client_id)` donde status=active.
 - `payment_promise_receivables(business_id,promise_id,client_id)` → promesa y `(business_id,receivable_id,client_id)` → obligación. La asociación nunca genera movimiento financiero.
 - El cálculo de cumplimiento suma aplicaciones netas reales a obligaciones asociadas, cada porción una sola vez. El índice único de promesa activa no reemplaza la serialización al crear/transicionar.

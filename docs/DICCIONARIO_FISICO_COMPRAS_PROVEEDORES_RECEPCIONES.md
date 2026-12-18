@@ -825,7 +825,7 @@ La clave candidata de `purchase_receipts` debe ser exactamente `UNIQUE(business_
 | `purchase_receipt_discrepancy_events` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL si no hubo aprobación previa. |
 | `purchase_receipt_discrepancy_events` | `(business_id,branch_id,reversal_of_event_id)` | `purchase_receipt_discrepancy_events(business_id,branch_id,id)` | NULL salvo reversión; autorreferencia tenant/sucursal. |
 
-**Corrección de precisión:** el texto previo decía FK compuestas a recepción, detalle y renglón, pero no enumeraba las tuplas. Para evitar una FK redundante e inconsistente, la referencia primaria debe ser al detalle de recepción y la compra/renglón se deriva de ese detalle. Si se conserva además `purchase_item_id` en la diferencia como snapshot de integridad, el detalle debe exponer UNIQUE `(business_id,receipt_id,id,purchase_item_id)` y la FK debe usar exactamente ese orden. La sucursal de la diferencia debe coincidir con la sucursal de la recepción mediante FK compuesta ampliada o constraint trigger diferible; no basta una FK independiente a `branches`.
+**Corrección de precisión:** la diferencia no almacena `purchase_item_id`; el renglón y el producto se derivan del detalle recibido. La FK `(business_id,branch_id,receipt_id)` a `purchase_receipts(business_id,branch_id,id)` fuerza igualdad de sucursal sin impedir que la recepción use una sucursal alternativa autorizada respecto de la compra. La FK del evento `(business_id,branch_id,discrepancy_id)` a `purchase_receipt_discrepancies(business_id,branch_id,id)` conserva esa misma sucursal. Así, la cadena recepción → diferencia → evento queda validada por FK, sin trigger para esta igualdad.
 
 ### 24.4 Cierres de renglón
 
@@ -859,7 +859,7 @@ La FK de devolución a compra/proveedor no demuestra que la sucursal de despacho
 Por cada FK anterior se requiere índice del lado hijo cuyo prefijo sea la tupla FK, en el mismo orden. En particular, el cierre final debe verificar al menos:
 
 - `purchase_items(business_id,purchase_id)`;
-- `purchase_receipts(business_id,purchase_id)` y `purchase_receipts(business_id,branch_id)`;
+- `purchase_receipts(business_id,purchase_id)` y `purchase_receipts(business_id,branch_id,id)`;
 - `purchase_receipt_items(business_id,purchase_id,receipt_id)` y `purchase_receipt_items(business_id,purchase_id,purchase_item_id,product_id)`;
 - `purchase_receipt_discrepancies(business_id,branch_id,receipt_id)` y `(business_id,receipt_id,receipt_item_id)`;
 - `purchase_receipt_discrepancy_events(business_id,branch_id,discrepancy_id)`;

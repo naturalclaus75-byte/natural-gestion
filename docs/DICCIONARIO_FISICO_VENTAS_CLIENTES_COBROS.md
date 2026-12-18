@@ -38,7 +38,7 @@
 Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dominio; no reemplazan la PK `id`:
 
 - `sales`: `(business_id,branch_id,id)` y `(business_id,branch_id,client_id,id)`.
-- `sale_items`: `(business_id,branch_id,sale_id,id)`.
+- `sale_items`: `(business_id,branch_id,sale_id,id)` y `(business_id,sale_id,id)` para referenciar el renglón original aunque la devolución se gestione en otra sucursal.
 - `receivables`: `(business_id,branch_id,id,client_id)` y `(business_id,client_id,id)`.
 - `receivable_payments`: `(business_id,branch_id,id,client_id)`.
 - `payment_components`: `(business_id,branch_id,id)`.
@@ -50,7 +50,7 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 - `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
 
 FK de compatibilidad obligatorias:
-- Obligación → venta: `(business_id,branch_id,sale_id,client_id)` referencia la misma tupla en `sales`.
+- Obligación → venta: `(business_id,branch_id,client_id,sale_id)` referencia `sales(business_id,branch_id,client_id,id)`.
 - Componente → cobro: `(business_id,branch_id,payment_id)` referencia `receivable_payments(business_id,branch_id,id)`.
 - Aplicación → cobro y obligación: cada FK incluye `business_id`, la sucursal correspondiente y `client_id`; ambas deben resolver al mismo cliente.
 - Ledger de crédito → cliente, cobro, devolución, venta, obligación y asientos fuente: las FK incluyen `business_id,client_id`.

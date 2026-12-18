@@ -381,7 +381,7 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Ejecuciones/destinatarios: worker con contexto confiable; consulta según relación/permiso; no admitir tenant/actor/destinatario arbitrario desde payload.
 - Notificaciones/entregas: tenant y destinatario validados; preferencias propias; consulta de entregas según relación con notificación/alerta; proveedores sin acceso a tablas.
 
-RLS filtra tenant; la API debe validar sucursal, permiso y elegibilidad individual. Los workers recuperan el contexto desde registros confiables. Las políticas SQL y pruebas con rol runtime siguen pendientes. No se agregan entidades al inventario de 193.
+RLS filtra tenant; la API debe validar sucursal, permiso y elegibilidad individual. Los workers recuperan el contexto desde registros confiables. Las políticas SQL y pruebas con rol runtime siguen pendientes. Esta revisión no agrega entidades; el inventario global vigente es de 201.
 
 ## 16. Cierre de perfiles RLS para archivos, informes y exportaciones
 
@@ -520,7 +520,7 @@ El inventario incorpora ocho entidades nuevas para cobros, cumplimiento y revers
 
 ### RLS de cobros iniciales de venta
 
-`sale_payment_components` es B/H, con `business_id`, `branch_id` y FK compuesta a `sales` de la misma sucursal. Lectura requiere permiso de ventas/cobros y alcance de sucursal; INSERT solo por servicio de dominio al confirmar venta, con medio habilitado y sesión/cuenta compatible. Confirmado append-only; UPDATE/DELETE runtime denegados. Caja/fondos referencian el componente como fuente y mantienen su propio RLS; no se admite doble efecto en ambos ledgers. El total global de entidades asciende a 200.
+`sale_payment_components` es B/H, con `business_id`, `branch_id` y FK compuesta a `sales` de la misma sucursal. Lectura requiere permiso de ventas/cobros y alcance de sucursal; INSERT solo por servicio de dominio al confirmar venta, con medio habilitado y sesión/cuenta compatible. Confirmado append-only; UPDATE/DELETE runtime denegados. Caja/fondos referencian el componente como fuente y mantienen su propio RLS; no se admite doble efecto en ambos ledgers. El total global de entidades asciende a 201.
 
 
 ### RLS de evidencia de cumplimiento de ventas

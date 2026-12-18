@@ -277,3 +277,10 @@ La revisión columna por columna queda cerrada documentalmente en [CONCILIACION_
 Se elige un único catálogo global con separación explícita por `catalog_scope`. Una FK compuesta desde `role_permissions`, junto con el discriminador hijo restringido a `tenant`, bloquea estructuralmente permisos `platform`. El rol reservado se identifica con `system_role_key='titular_operativo'` y solo puede asignarse/componerse mediante origen de sistema vinculado al período de titularidad vigente.
 
 No se agregan entidades. Quedan pendientes el registro versionado de políticas de segregación, los permisos parametrizados de informes, la matriz definitiva de constraints/triggers/grants/RLS y las pruebas PostgreSQL. Esta revisión no contiene DDL ejecutable.
+
+
+## 17. Gobierno de políticas y comercios unipersonales
+
+El tratamiento unipersonal se define en [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). El titular único puede publicar cambios de política que solo endurezcan los controles si el servidor verifica el diff contra la política vigente y el mínimo de plataforma, exige autenticación reciente, motivo y auditoría. No puede autoaprobar elevaciones propias, excepciones comerciales ni operaciones que exijan un segundo actor.
+
+Si una operación protegida requiere segundo actor y no existe otra membresía humana elegible, permanece pendiente/bloqueada; no se crea un aprobador ficticio ni se usa personal de plataforma como aprobador comercial ordinario. La autoridad de titularidad continúa derivándose de `business_ownership_periods`; este mecanismo no convierte al Propietario en rol asignable ni concede grants permanentes.

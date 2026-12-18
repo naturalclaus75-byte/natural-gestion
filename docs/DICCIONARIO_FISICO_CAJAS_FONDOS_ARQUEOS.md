@@ -144,7 +144,7 @@ Reglas:
 
 **Ámbito:** B/H, registro inmutable de una decisión de regularización.
 
-Campos: id, business_id, branch_id, cash_count_id, adjustment_amount_signed, currency_code, status (requested/approved/rejected/posted/cancelled_by_reversal), reason, requested_by_membership_id, approved_by_membership_id nullable, requested_at, approved_at nullable, (sin FK inversa; `cash_movements` apunta al ajuste), idempotency_key, created_at.
+Campos: id, business_id, branch_id, cash_count_id, adjustment_amount_signed, currency_code, status (requested/approved/rejected/posted/cancelled_by_reversal), reason, requested_by_membership_id, approved_by_membership_id nullable, requested_at, approved_at nullable, idempotency_key, created_at.
 
 Reglas:
 - El ajuste referencia un arqueo cerrado/revisado y no modifica sus valores.
@@ -193,6 +193,7 @@ Campos: id, business_id, account_scope (business/branch), branch_id nullable con
 
 Reglas:
 - Cuenta business puede ser utilizada por sucursales autorizadas; cuenta branch solo desde su sucursal.
+- CHECK conjunto: `account_scope='business'` exige `branch_id IS NULL`; `account_scope='branch'` exige `branch_id IS NOT NULL` y FK a `branches(business_id,id)`. No depender de NULL en una FK compuesta para validar el alcance.
 - No se guardan credenciales, tokens ni claves secretas.
 - Cuenta cerrada conserva historia y no recibe movimientos nuevos.
 - Saldo derivado de fund_movements y partidas pendientes identificadas; saldo inicial es snapshot documentado.

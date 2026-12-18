@@ -183,7 +183,7 @@ No se incorporarán datos de negocio, credenciales reales, secretos ni funcional
 
 Se podrá comenzar a escribir migraciones solo cuando:
 - Los diez bloqueantes de la sección 4 estén cerrados o formalmente diferidos con alcance y responsable definidos.
-- El inventario de 201 entidades esté completo columna por columna.
+- El inventario de 202 entidades esté completo columna por columna.
 - Las 202 capacidades estén mapeadas a permisos, alcance, segregación y políticas RLS ejecutables.
 - La matriz de invariantes incluya casos positivos, negativos y concurrentes por dominio.
 - El entorno PostgreSQL objetivo, roles, esquemas, extensiones y estrategia de despliegue estén aprobados.

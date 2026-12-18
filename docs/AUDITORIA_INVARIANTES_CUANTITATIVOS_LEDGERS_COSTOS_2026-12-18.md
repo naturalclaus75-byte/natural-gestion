@@ -99,9 +99,7 @@ Para cada porción `q_i` asignada a una capa:
 
 La diferencia algebraica candidata es:
 
-[
-D_i^{raw} = q_i 	imes (c_{r,i} - c_{p,i})
-]
+`D_i_raw = q_i × (c_r,i - c_p,i)`.
 
 Y la diferencia total candidata:
 

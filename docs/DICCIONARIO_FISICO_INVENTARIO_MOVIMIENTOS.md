@@ -179,7 +179,7 @@ El ajuste es una operación de dominio con borrador editable y confirmación aut
 | `correlation_id` | UUID | No | Correlación |
 
 Restricciones:
-- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,adjustment_number)`; UNIQUE `(business_id,idempotency_key)`.
+- PK `id`; UNIQUE `(business_id,id)` y `(business_id,id,branch_id)`; UNIQUE `(business_id,branch_id,adjustment_number)`; UNIQUE `(business_id,idempotency_key)`. La clave con sucursal soporta FK exacta desde sus renglones.
 - FK compuestas a sucursal y membresías.
 - CHECK de estados y coherencia de timestamps/aprobadores; cuando no se requiere aprobación, los cinco campos comunes quedan NULL; cuando se requiere, versión/regla/hash/aprobador/approved_at son obligatorios y el consumo ocurre al confirmar.
 - FK tenant-safe a `business_segregation_policy_versions` y FK compuesta de regla a `business_segregation_policy_rules`, verificando que la regla pertenezca a la versión.
@@ -325,7 +325,7 @@ Una transferencia es un documento entre dos sucursales del mismo comercio. El de
 | `correlation_id` | UUID | No | Correlación |
 
 Restricciones:
-- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,transfer_number)`; unicidad idempotente por comando.
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,transfer_number)`; UNIQUE `(business_id,id,origin_branch_id)`, `(business_id,id,destination_branch_id)` y `(business_id,id,origin_branch_id,destination_branch_id)`; unicidad idempotente por comando.
 - FK compuestas `(business_id,origin_branch_id)` y `(business_id,destination_branch_id)` a `branches(business_id,id)`, además de las FK tenant-safe a membresías.
 - UNIQUE `(business_id,id,origin_branch_id,destination_branch_id)` como clave candidata para documentos hijos; UNIQUE `(business_id,id,origin_branch_id)` y `(business_id,id,destination_branch_id)` para validar por separado despachos y recepciones.
 - CHECK origen distinto de destino.
@@ -355,7 +355,7 @@ Restricciones:
 Restricciones:
 - UNIQUE `(business_id,transfer_id,product_id)` para una línea agregada por producto.
 - UNIQUE `(business_id,transfer_id,id,product_id,base_unit_id)` como clave candidata para los detalles de despacho/recepción.
-- FK compuesta `(business_id,transfer_id,product_id,base_unit_id)` a transferencia/renglón, producto y unidad; la sucursal origen/destino se hereda de la cabecera y se valida por FK compuesta.
+- FK `(business_id,transfer_id)` a cabecera, `(business_id,product_id)` a producto y `(business_id,base_unit_id)` a unidad base. La sucursal origen/destino se hereda de la cabecera y se valida en los documentos de despacho/recepción; no se presenta una FK de cuatro columnas contra una cabecera que no contiene producto ni unidad.
 - CHECK cantidades no negativas y `dispatched_quantity <= approved_quantity`.
 - `received_quantity + resolved_difference_quantity <= dispatched_quantity`; lo restante es tránsito pendiente.
 - El costo unitario snapshot se fija en el primer despacho y no se cambia en recepciones parciales.
@@ -370,7 +370,7 @@ Restricciones:
 - `dispatched_at TIMESTAMPTZ NOT NULL`, `dispatched_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,dispatch_number)`, UNIQUE `(business_id,idempotency_key)`.
-- FK compuesta `(business_id,transfer_id)` a `stock_transfers(business_id,id)` y `(business_id,origin_branch_id)` a la sucursal origen de la transferencia; FK a membresía.
+- FK compuesta `(business_id,transfer_id,origin_branch_id)` a `stock_transfers(business_id,id,origin_branch_id)` y FK a membresía.
 - UNIQUE `(business_id,id,transfer_id,origin_branch_id)` para enlazar detalles y mantener sucursal de origen.
 - Un despacho confirmado es inmutable.
 
@@ -393,7 +393,7 @@ Restricciones:
 - `received_at TIMESTAMPTZ NOT NULL`, `received_by_membership_id UUID NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,receipt_number)`, UNIQUE `(business_id,idempotency_key)`.
-- FK compuesta `(business_id,transfer_id)` a `stock_transfers(business_id,id)` y `(business_id,destination_branch_id)` a la sucursal destino de la transferencia; FK a membresía.
+- FK compuesta `(business_id,transfer_id,destination_branch_id)` a `stock_transfers(business_id,id,destination_branch_id)` y FK a membresía.
 - UNIQUE `(business_id,id,transfer_id,destination_branch_id)` para enlazar detalles y mantener sucursal de destino.
 - Cada recepción confirmada es inmutable; una transferencia admite varias recepciones parciales.
 
@@ -443,6 +443,7 @@ Restricciones y reglas:
 | `business_id` | UUID | No | Tenant |
 | `transfer_id` | UUID | No | Transferencia |
 | `discrepancy_id` | UUID | No | Hecho detectado |
+| `transfer_item_id` | UUID | No | Renglón de transferencia afectado |
 | `branch_id` | UUID | No | Sucursal donde se aplica la resolución |
 | `product_id` | UUID | No | Producto del renglón afectado |
 | `base_unit_id` | UUID | No | Unidad base del renglón |
@@ -450,7 +451,7 @@ Restricciones y reglas:
 | `reversal_of_event_id` | UUID | Sí | Evento de resolución original compensado |
 | `event_type` | TEXT | No | `resolution_confirmed`, `resolution_reversed`, `reopened` |
 | `resolution_code` | TEXT | No | Catálogo controlado de resolución |
-| `quantity_resolved` | NUMERIC(24,9) | No | Cantidad de la diferencia afectada por el evento |
+| `quantity_resolved` | NUMERIC(24,9) | Sí | Cantidad afectada; obligatoria y positiva para confirmar/revertir, NULL para reapertura |
 | `stock_transfer_receipt_item_id` | UUID | Sí | Recepción tardía que resuelve cantidad por ingreso físico |
 | `inventory_adjustment_item_id` | UUID | Sí | Ajuste autorizado que reconoce merma/pérdida cuando corresponda |
 | `stock_transfer_dispatch_item_id` | UUID | Sí | Despacho de una transferencia inversa para devolución física a origen |
@@ -462,10 +463,10 @@ Restricciones y reglas:
 | `notes` | TEXT | Sí | Observación no sensible |
 
 Restricciones:
-- UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)` y `(business_id,idempotency_key)`.
+- UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)`, `(business_id,discrepancy_id,id)` y `(business_id,idempotency_key)`. La tercera clave soporta la FK autorreferente de compensación.
 - FK compuestas a discrepancia `(business_id,transfer_id,discrepancy_id)`, renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`, sucursal y actor/membresía.
 - FK compuesta a recepción `(business_id,branch_id,product_id,stock_transfer_receipt_item_id)`, ajuste `(business_id,branch_id,product_id,inventory_adjustment_item_id)` o despacho `(business_id,branch_id,product_id,stock_transfer_dispatch_item_id)` según la fuente; cada una se activa solo para el tipo de resolución correspondiente.
-- CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una de las tres fuentes tipadas compatible con `resolution_code` (`late_receipt`, `recognized_loss` o `return_to_origin`); `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
+- CHECK por tipo: `resolution_confirmed` y `resolution_reversed` requieren `quantity_resolved > 0`; `reopened` requiere `quantity_resolved IS NULL`. `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code` (`late_receipt`, `recognized_loss` o `return_to_origin`); `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
 - La suma neta de eventos confirmados no supera la cantidad detectada ni la cantidad despachada pendiente del renglón. Se valida con lock de discrepancia y renglón.
 - Una resolución confirmada actualiza la proyección de estado de la discrepancia y el tránsito en la misma transacción que sus efectos físicos/contables. No edita la fila de detección.
 - No UPDATE/DELETE desde runtime; correcciones mediante evento compensatorio.

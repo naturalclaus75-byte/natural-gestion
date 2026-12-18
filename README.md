@@ -227,3 +227,12 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 - Los scripts no fueron ejecutados y no son migraciones ni DDL productivo.
 - La GUC personalizada no es credencial: el patrón requiere que solo la API autenticada controle la conexión SQL; si se exige resistencia a SQL arbitrario/runtime comprometido, se debe rediseñar el contexto antes de DDL.
 - M06 continúa bloqueado.
+
+
+### Seguridad e integridad de recepciones y devoluciones
+
+- [Plan de adaptación del harness a las siete tablas físicas](docs/PLAN_ADAPTACION_HARNESS_FISICO_RLS_RECEPCIONES_DEVOLUCIONES_2026-12-18.md)
+- [Preflight de completitud física de la fixture RLS de siete tablas](docs/PREFLIGHT_COMPLETITUD_FISICA_FIXTURE_RLS_7_TABLAS_2026-12-18.md)
+- [Harness sintético PostgreSQL de RLS e integridad](tests/postgresql/rls_integrity_harness/README.md)
+
+El preflight determina que aún falta consolidar las definiciones físicas completas antes de generar la fixture real. No hay ejecución PostgreSQL ni DDL productivo; M06 permanece bloqueado.

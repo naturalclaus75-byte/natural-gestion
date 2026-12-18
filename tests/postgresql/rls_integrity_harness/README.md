@@ -25,13 +25,14 @@ tests/postgresql/rls_integrity_harness/run.sh
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/postgresql/rls_integrity_harness/90_cleanup.sql
 ```
 
-El runner espera que `02_expected_rejection.sql` falle con SQLSTATE `23514` y el mensaje `NG_RLS_HARNESS_EXPECTED_REJECTION`. Si falla por permisos, resolución de objetos u otra causa, la prueba se considera fallida.
+El runner espera que `02_expected_rejection.sql` falle con SQLSTATE `23514` y el mensaje `NG_RLS_HARNESS_EXPECTED_REJECTION`, y que `04_expected_missing_context_rejection.sql` falle con SQLSTATE `42501` y el mensaje `NG_RLS_HARNESS_REJECTED`. Si cualquiera falla por permisos, resolución de objetos u otra causa, la prueba se considera fallida.
 
 ## Archivos
 
 - `00_setup.sql`: crea roles NOLOGIN, tablas sintéticas, RLS/FORCE RLS, políticas permisivas/restrictivas, grants mínimos, función SECURITY DEFINER y constraint trigger diferido.
 - `01_positive.sql`: alcance runtime, limpieza del contexto entre transacciones, lectura transversal del validador, ausencia de DML y operación válida sin historia.
 - `02_expected_rejection.sql`: operación inválida que debe rechazarse al forzar el constraint trigger.
+- `04_expected_missing_context_rejection.sql`: verifica que el trigger falle cerrado si no hay tenant en contexto.
 - `03_guc_spoof_boundary.sql`: demostración deliberada de que una GUC personalizada puede cambiarse desde SQL arbitrario.
 - `90_cleanup.sql`: elimina el esquema y roles exclusivos de la fixture.
 

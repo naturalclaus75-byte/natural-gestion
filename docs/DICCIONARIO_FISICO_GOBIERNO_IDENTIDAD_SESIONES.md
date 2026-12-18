@@ -428,3 +428,12 @@ Restricciones obligatorias:
 - Los permisos `self` requieren predicado de propiedad del sujeto autenticado; los `contextual` resuelven recurso/código y permisos subyacentes del lado servidor.
 
 No se agrega entidad. Los tipos exactos, constraints y FK deben conciliarse con el diccionario completo antes de escribir DDL.
+
+
+## 14. Conciliación física del catálogo y del rol reservado
+
+Se adopta como complemento normativo [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). La conciliación confirma que `permissions` ya contiene `description`, `is_active`, `created_at` e `is_sensitive`; este último no sustituye `is_special`.
+
+La tabla global agrega `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`. `role_permissions` queda restringida al catálogo tenant mediante discriminador constante y FK compuesta. El rol `titular_operativo` se identifica mediante `roles.system_role_key` y los orígenes controlados de asignación y concesión; solo el servicio de sistema puede proyectarlo sobre la membresía titular vigente.
+
+La definición versionada de políticas de segregación y el tratamiento físico de permisos parametrizados de informes siguen pendientes. No se agregan entidades en esta conciliación ni se genera DDL.

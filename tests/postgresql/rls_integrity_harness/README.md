@@ -25,7 +25,7 @@ tests/postgresql/rls_integrity_harness/run.sh
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/postgresql/rls_integrity_harness/90_cleanup.sql
 ```
 
-El runner espera que `02_expected_rejection.sql` falle con SQLSTATE `23514` y el mensaje `NG_RLS_HARNESS_EXPECTED_REJECTION`, y que `04_expected_missing_context_rejection.sql` falle con SQLSTATE `42501` y el mensaje `NG_RLS_HARNESS_REJECTED`. Si cualquiera falla por permisos, resolución de objetos u otra causa, la prueba se considera fallida. La prueba de contexto ausente ejecuta la actualización como administrador de la fixture para que RLS no filtre la fila antes de encolar el trigger; así se prueba específicamente la guarda fail-closed de la función.
+El runner ejecuta las dos pruebas negativas con `VERBOSITY=verbose` y exige simultáneamente el SQLSTATE exacto y el mensaje esperado: `02_expected_rejection.sql` debe fallar con `23514` y `NG_RLS_HARNESS_EXPECTED_REJECTION`; `04_expected_missing_context_rejection.sql`, con `42501` y `NG_RLS_HARNESS_REJECTED`. Si cualquiera falla por permisos, resolución de objetos u otra causa, la prueba se considera fallida. La prueba de contexto ausente ejecuta la actualización como administrador de la fixture para que RLS no filtre la fila antes de encolar el trigger; así se prueba específicamente la guarda fail-closed de la función.
 
 ## Archivos
 

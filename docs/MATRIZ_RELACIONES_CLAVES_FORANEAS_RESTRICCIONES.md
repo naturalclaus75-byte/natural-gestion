@@ -873,3 +873,17 @@ Los diccionarios fuente confirman las claves candidatas tenant-safe siguientes: 
 Por lo tanto, la FK de purchase_items a presentación debe respetar el orden (business_id,product_id,presentation_id) → (business_id,product_id,id). La tupla con presentation_id antes de product_id no está soportada por la UNIQUE declarada.
 
 Para diferencias de recepción, la FK primaria recomendada es (business_id,receipt_id,receipt_item_id) al detalle (business_id,receipt_id,id). Cualquier purchase_item_id redundante debe verificarse contra el detalle por constraint trigger diferible o servicio transaccional; no debe simularse una FK contra una clave candidata inexistente. Permanecen pendientes la coincidencia de sucursal de diferencia/recepción y la UNIQUE (business_id,branch_id,id) del padre de eventos, además de índices hijos finales.
+
+
+
+## 13. Cierre de relaciones tipadas recepción/devolución → inventario → costo — 18/12/2026
+
+La especificación normativa está en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md).
+
+- inventory_movements.purchase_receipt_item_id → purchase_receipt_items y inventory_movements.purchase_return_item_id → purchase_return_items, con claves candidatas padre UNIQUE (business_id,id) en ambos detalles.
+- product_cost_events.purchase_receipt_item_id y purchase_return_item_id referencian el mismo detalle fuente que su movimiento; inventory_movement_id referencia inventory_movements por (business_id,branch_id,product_id,id).
+- Dirección única: ledger → detalle fuente y evento de costo → movimiento. Ningún documento/detalle mantiene FK inversa a los ledgers.
+- Constraint trigger diferible al COMMIT compara la sucursal obtenida de la cabecera, producto, unidad, signo y cantidad normalizada; también exige existencia coordinada y unicidad lógica del movimiento/evento para cada fuente física aplicable.
+- La FK del evento al movimiento garantiza el contexto tenant/sucursal/producto del par, pero no reemplaza la validación del detalle fuente ni de cantidad/unidad.
+
+La matriz describe diseño requerido, no constraints creadas. M06 no se desbloquea hasta incorporar índices exactos y ejecutar las pruebas PostgreSQL.

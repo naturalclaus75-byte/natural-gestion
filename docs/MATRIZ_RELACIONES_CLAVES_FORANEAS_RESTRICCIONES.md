@@ -126,7 +126,15 @@ users, permissions, auth_sessions y registered_devices son globales. business_re
 | negative_stock_cost_regularizations | producto, sucursal y recepción/evento entrante | idempotencia única |
 | negative_stock_cost_regularization_items | regularización, capa provisional | N:M; regularizado no supera pendiente |
 
-FK de productos aseguran categoría y unidad base del mismo comercio. unit_definitions es global; units_of_measure es tenant. Versiones publicadas y snapshots de precio/costo son inmutables. Para precios por rango temporal usar EXCLUDE por lista/producto/presentación/alcance o serialización equivalente.
+FK de productos aseguran categoría y unidad base del mismo comercio. `unit_definitions` es global; `units_of_measure` es tenant. Versiones publicadas y snapshots de precio/costo son inmutables. Para precios por rango temporal usar EXCLUDE por lista/producto/presentación/alcance o serialización equivalente.
+
+**Cierre de claves candidatas e índices del dominio:**
+- Categorías raíz: UNIQUE parcial `(business_id,name_normalized)` con `parent_id IS NULL AND deleted_at IS NULL`. Categorías hijas: UNIQUE parcial `(business_id,parent_id,name_normalized)` con `parent_id IS NOT NULL AND deleted_at IS NULL`. No incluir `parent_id` en la clave del índice de raíces porque sus NULL no colisionan en UNIQUE ordinario.
+- Conversiones: impedir intervalos solapados por comercio, unidad origen, unidad destino y rango semiabierto; las conversiones inversas/ciclos incompatibles se validan bajo bloqueo transaccional.
+- Versiones publicadas: exclusión temporal por comercio/lista/rango de vigencia, o serialización demostrable al publicar; el índice de secuencia `(business_id,price_list_id,version_number)` no sustituye el control de solapamiento.
+- `product_branch_cost_state.last_cost_event_id`: FK compuesta `(business_id,branch_id,product_id,last_cost_event_id)` a la clave candidata `product_cost_events(business_id,branch_id,product_id,id)`.
+- `products.image_file_id`: FK tenant-safe a `stored_files(business_id,id)` queda condicionada a que el diccionario de archivos formalice esa clave candidata y el propietario tipado.
+- `product_prices.currency_code`, `branch_product_prices.currency_code` y los historiales de precio deben referenciar el catálogo global de monedas. La coincidencia con la moneda funcional de `business_settings` se verifica al publicar, en la misma transacción.
 
 **Transaccionales:** publicar versión completa y cerrar anterior atómicamente; impedir dos precios efectivos para mismo alcance e instante; aplicar excepción solo al producto/lista válidos; registrar costo y movimiento de inventario en una transacción; bloquear por producto+sucursal al recalcular promedio; regularizar capas negativas en orden sin recalcular ventas históricas.
 

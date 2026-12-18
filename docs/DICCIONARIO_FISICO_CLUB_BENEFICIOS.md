@@ -432,3 +432,64 @@ Esta sección consolida la definición de columnas. Es la referencia normativa m
 - Constraints agregadas, límites por suma y locks se implementarán mediante constraint triggers diferibles o procedimientos transaccionales equivalentes; CHECK/UNIQUE no se presentan como sustituto de esas validaciones.
 - Esta especificación no fija aún la fórmula comercial final de acumulación (base elegible, pagos parciales, exclusiones y redondeo). Los campos snapshot y configuración permiten parametrizarla, pero no autorizan una regla implícita. La fórmula debe aprobarse antes de DDL.
 
+
+
+## 21. Fórmula comercial de acumulación — decisión cerrada 18-12-2026
+
+### 21.1 Base y momento de devengamiento
+
+1. La acumulación se determina una sola vez al confirmar la venta, usando la membresía activa del cliente y el programa activo en ese instante. El evento de acumulación no espera cobros.
+2. La base elegible es la suma, en moneda funcional del comercio, de `sale_items.taxable_base` de los renglones elegibles. Este campo representa el importe neto del renglón después de descuentos de línea y de la asignación del descuento general, antes de impuestos.
+3. No forman parte de la base: impuestos, importes no pertenecientes a renglones de producto, cargos/recargos no configurados como productos elegibles, propinas, anticipos, cobros, pagos, intereses de financiación ni crédito monetario del cliente.
+4. Los descuentos reducen la base: se premia el importe neto efectivamente vendido, no el precio de lista. Una bonificación del 100 % deja base cero.
+5. Solo participan renglones de productos permitidos por la configuración versionada. La configuración puede excluir productos/categorías concretos; si un renglón no tiene clasificación confiable o no cumple una regla explícita de inclusión, se excluye. No se infiere elegibilidad de `tracks_stock_snapshot`.
+6. Venta sin cliente, cliente sin membresía, membresía suspendida/inactiva o programa inactivo: no acumula. La activación posterior no genera acreditación retroactiva.
+7. Una venta confirmada puede acumular aun cuando esté pendiente de pago o se haya vendido a crédito. El riesgo de incobrabilidad no altera la venta ni genera puntos adicionales al cobrar; la devolución/anulación confirmada revierte los puntos por su propio evento.
+
+### 21.2 Regla matemática, versión y redondeo
+
+La configuración versionada de `loyalty_programs.earning_rule_config` debe contener, como mínimo:
+- `currency_amount_unit`: importe positivo de moneda funcional que representa una unidad de acumulación.
+- `points_per_amount_unit`: cantidad positiva de puntos por unidad de importe.
+- `minimum_eligible_base`: base mínima de venta para acumular; cero si no se exige.
+- `included_product_ids` / `excluded_product_ids` y/o categorías incluidas/excluidas, sin contradicciones; exclusión prevalece sobre inclusión.
+- `rounding_mode`: v1 fijo `floor`, aplicado una sola vez al total elegible de la venta.
+
+Fórmula v1:
+`points_to_earn = FLOOR(eligible_base × points_per_amount_unit / currency_amount_unit)`.
+Si la base no alcanza `minimum_eligible_base`, el resultado es cero. No hay redondeo por renglón, cobro ni medio de pago. Los puntos son enteros `BIGINT`; el resultado se valida contra límites técnicos antes de insertar. No se permite configuración con tasa, unidad o mínimo negativos/cero donde deban ser positivos.
+
+### 21.3 Idempotencia y trazabilidad de una venta
+
+- Una venta elegible genera como máximo un asiento `sale_earn` por membresía/venta, con `source_sale_id` informado y `source_sale_item_id NULL`. El asiento conserva `eligible_base_snapshot`, versión y snapshot completo de regla; la suma elegible se calcula sobre los renglones confirmados.
+- La clave idempotente y una unicidad parcial por comercio/tipo/venta impiden duplicación por reintentos, pagos posteriores, sincronización offline o re-procesamiento del evento.
+- El crédito positivo cancela primero deuda de puntos previa: `points_applied_to_debt = MIN(points_to_earn,deuda_pendiente)`; solo el excedente se asigna a `points_allocated_to_new_lots` y crea un lote. Una venta que genera puntos pero solo cancela deuda no crea lote.
+- El cambio futuro de regla solo afecta ventas confirmadas después de su vigencia. Nunca recalcula ventas, asientos ni lotes históricos.
+
+### 21.4 Cobros parciales, medios mixtos y créditos comerciales
+
+- Cobros parciales, cobros en otra sucursal y cobros con varios medios no generan nuevos asientos Club ni modifican los puntos de la venta.
+- Cobrar una venta previamente confirmada, aplicar un anticipo o aplicar crédito a favor del cliente no acumula puntos por segunda vez. El crédito monetario no es un evento de venta nuevo.
+- El importe pendiente, el pago posterior o la cancelación de una obligación tampoco recalculan el asiento de acumulación.
+- El excedente cobrado registrado como crédito a favor no genera puntos por sí mismo. Cuando ese crédito se aplica a una venta futura, la nueva venta genera sus puntos una sola vez al confirmarse, según su base elegible.
+- Una venta de contado y una venta a crédito reciben el mismo cálculo si tienen idéntica base elegible, cliente socio activo y regla vigente.
+
+### 21.5 Devoluciones parciales/totales y anulaciones
+
+- Cada renglón devuelto debe conservar el importe de base elegible revertida en moneda funcional como snapshot `sale_return_items.eligible_base_reversed`. Para devolución parcial se prorratea la base elegible original del renglón por la cantidad devuelta; la última devolución que completa el renglón absorbe el residuo de redondeo monetario para que la suma revierta exactamente la base original. Descuentos e impuestos se toman de snapshots originales, nunca de precios actuales.
+- Para cada devolución confirmada, se acumula la base elegible revertida de los renglones, neta de reversiones de devolución. El objetivo acumulado de puntos a revertir es `ROUND_HALF_UP(points_original × eligible_base_reversed_cumulative / eligible_base_original)`, limitado a `points_original`. El asiento de la devolución registra solo la diferencia entre ese objetivo y los puntos ya revertidos. Una devolución total revierte exactamente todos los puntos originales; las devoluciones parciales no dependen del orden ni crean diferencias por fragmentación.
+- Si la venta no generó puntos (base cero, no socio, regla inactiva o exclusiones), la devolución no crea reversión Club.
+- La reversión retira puntos disponibles de los lotes creados por el asiento original; la porción ya consumida/no disponible crea deuda de puntos. No se usan lotes de compras posteriores. Los lotes vencidos no se reactivan. La devolución comercial no se bloquea por saldo insuficiente.
+- La reversión de una devolución confirmada revierte proporcionalmente el efecto Club que esa devolución había producido, usando el mismo snapshot y límites acumulados; no crea puntos nuevos por cobros ni reescribe el ledger original.
+- La reversión del documento de venta se procesa mediante el contrato de devolución/anulación aplicable; debe producir el mismo efecto Club que una devolución total de la base elegible, sin doble contabilización.
+
+### 21.6 Casos de aceptación
+
+- Venta elegible neta 10.000, unidad 1.000, 1 punto por unidad: 10 puntos, una vez al confirmar.
+- La misma venta cobrada en 2, 3 o más pagos: sigue generando 10 puntos en total.
+- Venta pagada con anticipo/crédito de cliente: mismos puntos que otra venta de igual base; la aplicación del crédito no agrega puntos aparte.
+- Venta con base elegible 9.999 y unidad 1.000: 9 puntos por `floor`; no se redondea a 10.
+- Venta con descuento que reduce base elegible de 10.000 a 8.500: 8 puntos.
+- Devolución que revierte el 50 % de la base elegible de una venta de 10 puntos: objetivo acumulado 5 puntos; una devolución total posterior lleva el acumulado a 10, nunca a 11.
+- Si los 10 puntos originales ya se consumieron, la devolución completa se confirma y genera deuda por los puntos no recuperables; las futuras acreditaciones cancelan esa deuda antes de crear lotes.
+

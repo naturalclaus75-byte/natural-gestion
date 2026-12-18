@@ -227,3 +227,11 @@ No se declara implementado el trigger ni se resuelve aquí la política contable
 La integridad agregada de la cadena de recepciones y devoluciones físicas se implementará conforme al [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El manifiesto fija cinco FK exactas, cuatro índices UNIQUE parciales por fuente y un índice no único para la FK del evento de costo al movimiento. La unidad de product_cost_events se deriva de products.base_unit_id; no se duplica base_unit_id en el evento. El trigger diferible valida la igualdad con detalle y movimiento, además de sucursal, producto, signo, cantidad y existencia coordinada.
 
 Este contrato sigue siendo especificación documental. No hay constraints, índices ni triggers desplegados; M06 permanece bloqueado hasta implementación y pruebas PostgreSQL.
+
+## 15. Claves de bloqueo precisas para inventario y costo — 18/12/2026
+
+Para la cadena recepción/devolución, la clase de lock de inventario corresponde a la PK de inventory_balances (business_id,branch_id,product_id); la clase de lock de costo corresponde a la PK de product_branch_cost_state (business_id,branch_id,product_id). El orden es inventario y luego costo, con claves ordenadas por comercio/sucursal/producto. Antes se bloquea la fila products por (business_id,product_id) para congelar base_unit_id y tracks_stock. Se conserva el orden general de §9: compra/renglones, recepción/devolución/detalles, producto, inventario, costo y luego restantes agregados.
+
+Si una fila de proyección no existe, se inicializa idempotentemente y se relee/bloquea en una sentencia posterior; no se considera bloqueada una fila inexistente. En READ COMMITTED, después de esperar un lock se relee en una nueva sentencia. Solo se bloquean las proyecciones para productos tracks_stock=true.
+
+El contrato de devolución física se limita a productos inventariables en v1; la política de valuación monetaria del evento de devolución continúa pendiente y no se deduce de estas claves de lock.

@@ -562,3 +562,20 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Reutilización de `notifications`/`notification_deliveries` y de `report_runs`/`report_exports`; no duplicar colas ni exportaciones.
 
 Se mantienen 193 entidades. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
+
+## 16. Cierre relacional de archivos, informes y exportaciones
+
+La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) precisa las relaciones antes del DDL:
+
+- `stored_files`: UNIQUE `(business_id,id)); unicidad del objeto físico por proveedor/bucket/key/versión. La referencia de propietario debe ser tipada o contar con FK concreta; un par polimórfico no es integridad suficiente.
+- `report_runs`: UNIQUE `(business_id,id)) y `(business_id,idempotency_key)); FK tenant-safe a actor/membresía con correspondencia usuario-membresía-comercio.
+- `report_exports`: FK `(business_id,report_run_id)` a ejecución y `(business_id,stored_file_id)` a archivo. Clave idempotente de exportación independiente.
+- `account_statement_exports`: FK tenant-safe a cliente y run. Cuando exista exportación, una FK compuesta debe demostrar coincidencia de tenant **y del mismo report_run**; no alcanza con que el archivo sea del mismo comercio.
+- El vínculo de un objeto a varios propietarios solo se admite si comparten tenant, sensibilidad, permisos y retención; no se comparte objeto entre tenants.
+- Snapshot de sucursales se valida en servidor y permanece inmutable; no se agrega tabla puente en esta etapa.
+- La paginación se liga a un corte lógico por snapshot DB o watermarks por dominio; no basta un timestamp.
+- Claim/lease e idempotencia impiden que workers creen dos artefactos. Estados de run y export son independientes.
+- La purga exige verificar todas las referencias y holds. Backup/restauración incluye manifiesto, hash, versión y reconciliación de objetos.
+- Impresión exige permiso equivalente a exportación y columnas sensibles. Acceso a archivo revalida autorización; URL/object key no es permiso.
+
+No se agregan entidades: 193 se mantienen. Se reutilizan `stored_files`, `report_runs`, `report_exports`, `account_statement_exports` y `audit_events`.

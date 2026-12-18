@@ -273,6 +273,7 @@ Campos:
 - `approved_at TIMESTAMPTZ NULL`: fecha de aprobación previa, distinta de `occurred_at` y `recorded_at`.
 - `resolution_code TEXT NULL`, `notes TEXT NULL`, `evidence_reference TEXT NULL`.
 - `actor_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`.
+- `approval_policy_version_id UUID NULL`, `approval_policy_rule_id UUID NULL`, `approval_payload_hash CHAR(64) NULL`, `approval_expires_at TIMESTAMPTZ NULL`, `approval_consumed_at TIMESTAMPTZ NULL`.
 - `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `reversal_of_event_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
@@ -292,6 +293,7 @@ Se incorpora `purchase_item_closures` como registro append-only de cierre de sal
 - `id UUID PK`, `business_id UUID NOT NULL`, `purchase_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`.
 - `quantity_closed_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `reason TEXT NULL`.
 - `closed_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `approved_at TIMESTAMPTZ NULL`, `closed_at TIMESTAMPTZ NOT NULL`.
+- `approval_policy_version_id UUID NULL`, `approval_policy_rule_id UUID NULL`, `approval_payload_hash CHAR(64) NULL`, `approval_expires_at TIMESTAMPTZ NULL`, `approval_consumed_at TIMESTAMPTZ NULL`.
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - FK tenant-safe a compra, renglón y membresías; CHECK cantidad positiva.
 - La suma recibida más la suma cerrada no puede superar cantidad ordenada. La validación se hace bajo bloqueo del renglón.

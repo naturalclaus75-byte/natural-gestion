@@ -239,3 +239,4 @@ El preflight determina que aún falta consolidar las definiciones físicas compl
 
 - [Manifiesto de columnas, claves y brechas RLS de las siete tablas](docs/MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md)
 - [Cotejo residual de FK e índices de las siete tablas](docs/COTEJO_FK_INDICES_RESIDUALES_7_TABLAS_2026-12-18.md)
+- [Registro de fuentes tipadas de los ledgers de inventario y costos](docs/REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md): detalla cada fuente por movement_type/event_type, sus tuplas candidatas, índices y brechas de sucursal/producto/unidad.

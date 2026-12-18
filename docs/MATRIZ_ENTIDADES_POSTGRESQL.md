@@ -33,10 +33,10 @@ Las filas de catálogo compartido no se duplican por sucursal. El acceso a una s
 | `branches` | B | `id`; UNIQUE(`business_id,code`) | FK tenant; UNIQUE(`business_id,id`); una principal activa por comercio |
 | `business_memberships` | T | `id`; UNIQUE(`business_id,user_id`) | FK a users y businesses; estado invitada/activa/suspendida/revocada |
 | `roles` | T | `id`; UNIQUE(`business_id,code`) | Roles plantilla o personalizados dentro del comercio |
-| `permissions` | G | `id`; UNIQUE(`code`) | Catálogo de permisos de plataforma |
+| `permissions` | G | `id`; UNIQUE(`code`) | Catálogo global único con `catalog_scope` (`tenant`/`platform`); separación estructural de permisos comerciales y de plataforma según `CONCILIACION_FISICA_CATALOGO_PERMISOS.md` |
 | `role_permissions` | T | PK compuesta(`business_id,role_id,permission_id`) | FK compuesta a roles; permiso global |
 | `membership_roles` | T/H | `id`; índice único parcial para vínculo vigente | Asignaciones con UUID propio, revocación lógica e historial; no admite Propietario |
-| `membership_branch_scopes` | T | PK(`membership_id`) | `all_branches` o `selected_branches`; un único modo vigente |
+| `membership_branch_scopes` | T | PK(`business_id,membership_id`) | `all_branches` o `selected_branches`; un único modo vigente; FK tenant-safe a membresía |
 | `membership_branches` | B | PK(`membership_id,branch_id`) | FK compuesta a membresía y sucursal del mismo tenant; solo para alcance seleccionado |
 | `business_ownership_periods` | T/H | `id`; índice único parcial por `business_id` con `valid_to IS NULL` | Historial de titularidad; máximo un titular vigente; período vinculado a membresía y usuario |
 | `business_invitations` | T/X | `id`; token_hash UNIQUE; idempotencia por comercio | Invitación de un uso, email normalizado, alcance propuesto, expiración y revocación |

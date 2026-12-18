@@ -547,3 +547,18 @@ El plano G/H y G/X de plataforma no recibe RLS tenant genérica ni se expone dir
 **Límite probatorio offline:** el reloj local, una firma del grant y una secuencia local no demuestran por sí solos tiempo absoluto. Si no existe evidencia temporal confiable que ubique una operación antes de la suspensión efectiva, debe quedar en revisión y no confirmarse automáticamente.
 
 Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. Esta incorporación no crea DDL ni cambia la matriz maestra de 193 entidades.
+
+## 15. Revisión física de auditoría, seguridad, alertas y notificaciones
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) complementa la matriz con los hallazgos AUD-01 a AUD-18. Antes del DDL son obligatorios:
+
+- Ámbitos excluyentes H/T y G/H de `audit_events`, claves tenant-safe y secuencia independiente/monotónica.
+- Actores humanos y de servicio tipados; correspondencia usuario-membresía-comercio y principal de servicio registrado.
+- Idempotencia de auditoría y referencias de recurso no polimórficas cuando se requiera integridad.
+- FK compuestas alerta-historial-política-versión-etapa-ejecución-destinatario, siempre dentro del mismo tenant.
+- Destinos de asignación tipados (usuario/membresía, rol o grupo), con exactamente uno; grupos no conceden permisos.
+- Unicidad de ejecuciones por ordinal y de destinatarios/notificaciones/entregas por usuario y canal; claim/lease para workers.
+- Proyección de alerta e historial atómicos; estados de entrega independientes de atención.
+- Reutilización de `notifications`/`notification_deliveries` y de `report_runs`/`report_exports`; no duplicar colas ni exportaciones.
+
+Se mantienen 193 entidades. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.

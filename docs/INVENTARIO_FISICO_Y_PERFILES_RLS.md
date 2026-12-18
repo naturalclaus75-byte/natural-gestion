@@ -459,3 +459,22 @@ La reversión de canjes reutiliza `loyalty_redemptions`, `loyalty_redemption_eve
 
 ### Cierre físico del ledger y lotes del Club
 Las escrituras del Club mantienen append-only y RLS por comercio/sucursal. `loyalty_point_ledger` incorpora desglose obligatorio entre puntos aplicados a deuda, asignados a lotes nuevos, recuperados de lotes, deuda creada y restaurados a lotes existentes; CHECK por tipo y función transaccional validan la conciliación. `loyalty_lot_consumptions` conserva registros tipados `redemption_consumption`, `return_recovery`, `redemption_restoration` y `redemption_nonrestorable`; esta última clase no tiene asiento positivo de ledger ni modifica disponibilidad. Las filas compensatorias referencian el consumo original y el mismo lote. La deuda se deriva de `points_debt_created - points_applied_to_debt`; no existe saldo editable. Se exige permiso específico para reversión de canje/ajuste y escritura solo por transacciones de dominio. Las restricciones agregadas, predicados SQL y pruebas de rol siguen pendientes de ejecución.
+
+
+## Club de Beneficios — perfil físico y permisos de escritura (cierre documental 18-12-2026)
+
+El inventario continúa en 193 entidades; el Club conserva exactamente once. Columnas, tipos, claves candidatas, índices y FK compuestas se especifican en `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` §20. Perfiles por entidad:
+
+- `loyalty_programs`: T; SELECT con permiso de configuración/consulta Club; INSERT/UPDATE solo administración autorizada; DELETE físico denegado.
+- `loyalty_program_events`: H/T; SELECT con permiso de auditoría/configuración; INSERT solo por transición de programa validada; UPDATE/DELETE denegados.
+- `loyalty_memberships`: T; SELECT/alta/activación/suspensión/reactivación/baja lógica con permisos atómicos; no DELETE físico. Suspensión/inactividad conserva puntos e historial.
+- `loyalty_membership_events`: H/T; SELECT según permiso Club/auditoría; INSERT por transición validada; UPDATE/DELETE denegados.
+- `loyalty_point_ledger`: H/T; SELECT por permiso y alcance; INSERT solo por transacción de dominio; UPDATE/DELETE denegados.
+- `loyalty_point_lots`: H/T; SELECT por permiso y alcance; INSERT junto con crédito que asigna puntos; UPDATE/DELETE denegados.
+- `loyalty_lot_consumptions`: H/T; SELECT por permiso y alcance; INSERT junto con canje, devolución o reversión autorizada; UPDATE/DELETE denegados.
+- `loyalty_redemptions`: B/H; SELECT por sucursal y permiso; creación/confirmación/cancelación solo por servicio de dominio. Hechos confirmados append-only.
+- `loyalty_redemption_events`: H/B; SELECT por alcance; INSERT por transición autorizada; UPDATE/DELETE denegados.
+- `loyalty_rewards`: T; SELECT para operación Club; INSERT/UPDATE con permiso de catálogo/recompensas; DELETE físico denegado, usar inactivación.
+- `loyalty_point_expiration_runs`: X/T; solo worker autorizado puede reclamar/actualizar lease, cursor y estado técnico; lectura técnica/auditoría acotada; nunca acceso runtime comercial directo para contabilizar puntos.
+
+Los permisos de sucursal no se heredan por compartir saldo. El acceso consolidado exige permiso explícito de consulta consolidada Club. Las operaciones de puntos son online y server-side; Android offline no crea canjes ni asientos Club.

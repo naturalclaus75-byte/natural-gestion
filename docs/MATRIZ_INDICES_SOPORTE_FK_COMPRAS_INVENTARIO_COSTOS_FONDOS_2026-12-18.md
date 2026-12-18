@@ -178,3 +178,19 @@ Consultar el contrato completo [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARI
 Índices hijos a incorporar al manifiesto final: inventory_movements(business_id,purchase_receipt_item_id) y (business_id,purchase_return_item_id) con predicados IS NOT NULL; product_cost_events(business_id,purchase_receipt_item_id) y (business_id,purchase_return_item_id) con predicados IS NOT NULL; y (business_id,branch_id,product_id,inventory_movement_id) con inventory_movement_id IS NOT NULL. Las UNIQUE parciales anti-duplicación por fuente se cotejan separadamente. No se consideran índices definitivos hasta comprobar la FK exacta, el orden, nullability y predicado.
 
 La sucursal/producto/unidad/cantidad se validan por constraint trigger diferible; no se intenta codificar cantidad firmada en una FK ni se crea UNIQUE sobre cantidades. Sigue pendiente el manifiesto completo y EXPLAIN.
+
+
+
+## 12. Manifiesto exacto de índices para recepción/devolución — 18/12/2026
+
+La sección anterior queda precisada por [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Índices hijos exactos:
+
+- inventory_movements UNIQUE (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL.
+- inventory_movements UNIQUE (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL.
+- product_cost_events UNIQUE (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL.
+- product_cost_events UNIQUE (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL.
+- product_cost_events UNIQUE (business_id,branch_id,product_id,inventory_movement_id) WHERE inventory_movement_id IS NOT NULL.
+
+Cada índice tiene las columnas de su FK en idéntico orden; al ser UNIQUE parcial también impide doble efecto por fuente o doble evento por movimiento. Claves candidatas padre requeridas: purchase_receipt_items(business_id,id) y purchase_return_items(business_id,id). No agregar base_unit_id a product_cost_events: su unidad es la unidad base del producto y se contrasta con detalle y movimiento mediante trigger diferible.
+
+Este manifiesto es una especificación previa a DDL. M06 sigue bloqueado hasta generar y probar las migraciones y verificar EXPLAIN.

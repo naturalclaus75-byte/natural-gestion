@@ -49,6 +49,8 @@ La selección definitiva de servicios, librerías y versiones se registrará en 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)
 - [Matriz inicial de roles y permisos](docs/MATRIZ_ROLES_PERMISOS.md)
+- [Matriz de permisos iniciales para plantillas de roles](docs/MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md)
+- [Catálogo atómico de permisos](docs/CATALOGO_ATOMICO_PERMISOS.md)
 - [Diccionario físico del núcleo de identidad y tenant](docs/DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md)
 - [Diccionario físico de gobierno de identidad, titularidad, invitaciones y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Identidad, titularidad y recuperación](docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)

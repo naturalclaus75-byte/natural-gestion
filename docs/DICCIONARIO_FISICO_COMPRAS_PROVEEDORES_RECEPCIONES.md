@@ -790,7 +790,7 @@ Esta sección enumera las relaciones cuya estructura puede derivarse de los camp
 | `purchases` | `(business_id,cancelled_by_membership_id)` | `business_memberships(business_id,id)` | NULL salvo cancelación. |
 | `purchase_items` | `(business_id,purchase_id)` | `purchases(business_id,id)` | NOT NULL; además se conserva la FK de cadena que valida tenant y producto: `(business_id,purchase_id,id,product_id)` → `purchase_items(business_id,purchase_id,id,product_id)` para referencias desde recepción. |
 | `purchase_items` | `(business_id,product_id)` | catálogo de productos del mismo comercio | NOT NULL; la tupla exacta del catálogo debe coincidir con su diccionario físico. |
-| `purchase_items` | `(business_id,presentation_id,product_id)` | relación producto-presentación del mismo comercio | NULL cuando no se informa presentación; CHECK exige los tres valores presentes o ausencia de presentación y usa la unidad base. La clave candidata exacta de la relación producto-presentación debe cotejarse con el diccionario de catálogo. |
+| `purchase_items` | `(business_id,product_id,presentation_id)` | `product_presentations(business_id,product_id,id)` | NULL cuando no se informa presentación; respaldada por UNIQUE `(business_id,product_id,id)`. CHECK exige coherencia entre presentación, producto y unidad base. |
 | `purchase_items` | `(business_id,base_unit_id)` | catálogo de unidades del mismo comercio | NOT NULL; verificar la clave candidata exacta en el diccionario de unidades. |
 
 La FK de cada renglón a la compra demuestra pertenencia y tenant. La FK de producto y la relación producto-presentación demuestran que los snapshots de presentación/unidad corresponden al producto; no sustituyen los CHECK de conversión y cantidades.
@@ -819,7 +819,7 @@ La clave candidata de `purchase_receipts` debe ser exactamente `UNIQUE(business_
 |---|---|---|---|
 | `purchase_receipt_discrepancies` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; debe coincidir con sucursal de la recepción por validación de cadena. |
 | `purchase_receipt_discrepancies` | `(business_id,receipt_id,receipt_item_id)` | `purchase_receipt_items(business_id,receipt_id,id)` | NOT NULL; requiere clave candidata exacta del detalle. |
-| `purchase_receipt_discrepancies` | `(business_id,receipt_id,receipt_item_id,purchase_item_id)` | detalle de recepción con la misma tupla | NOT NULL; usar una UNIQUE candidata explícita en el detalle si esta tupla se conserva como FK. |
+| `purchase_receipt_discrepancies` | — | — | No declarar FK adicional con `purchase_item_id`: el renglón se deriva del detalle recibido. Si el campo redundante se conserva, validar igualdad mediante constraint trigger diferible o servicio transaccional. |
 | `purchase_receipt_discrepancies` | `(business_id,detected_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
 | `purchase_receipt_discrepancy_events` | `(business_id,branch_id,discrepancy_id)` | `purchase_receipt_discrepancies(business_id,branch_id,id)` | NOT NULL; requiere UNIQUE candidata padre. |
 | `purchase_receipt_discrepancy_events` | `(business_id,actor_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
@@ -872,12 +872,11 @@ Los índices UNIQUE ya existentes pueden cubrir una FK únicamente cuando el pre
 
 ### 24.7 Acciones de cierre restantes
 
-1. Cotejar las claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros y fijar sus tuplas exactas.
-2. Resolver la referencia de diferencia a detalle: preferir FK directa al detalle y evitar duplicar compra/renglón salvo que se declare la UNIQUE extendida indicada.
-3. Declarar claves candidatas exactas de detalle de recepción para las FK de diferencias y de los padres de eventos/cierres.
-4. Resolver coincidencia de sucursal entre recepción/diferencia/evento mediante clave extendida o constraint trigger diferible.
-5. Derivar índices finales a partir de las FK elegidas, quitando índices duplicados o redundantes.
-6. No fijar DDL hasta terminar el cotejo y pruebas de integridad, borrado, concurrencia y RLS.
+1. Incorporar UNIQUE `(business_id,branch_id,id)` en `purchase_receipt_discrepancies` para respaldar la FK de eventos; verificar la clave en el diccionario tras definir la relación de sucursal.
+2. Resolver la coincidencia de sucursal entre recepción, diferencia y evento mediante clave extendida o constraint trigger diferible.
+3. Cerrar las claves candidatas de cadena de compras/recepciones/devoluciones contra sus FK definitivas y eliminar candidatas que no tengan consumidor real.
+4. Derivar y verificar índices del lado hijo para cada FK final, con columnas, orden y predicado exactos.
+5. Ejecutar pruebas de integridad, borrado, concurrencia y RLS antes de autorizar DDL.
 
 Este cierre enumera las relaciones de la cadena principal y señala explícitamente las relaciones aún condicionadas. No convierte descripciones previas en constraints desplegadas ni autoriza generar migraciones.
 

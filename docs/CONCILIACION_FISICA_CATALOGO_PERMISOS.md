@@ -2,7 +2,7 @@
 
 **Estado:** decisión de diseño documental; no es DDL ejecutable ni implementación.
 **Base revisada:** `DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md`, `DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md`, matrices de permisos y políticas RLS.
-**Objetivo:** conciliar los metadatos de los 200 permisos concretos con el esquema existente, impedir estructuralmente que permisos de plataforma entren en roles tenant y precisar la protección del rol reservado del titular sin crear entidades innecesarias.
+**Objetivo:** conciliar los metadatos de los 202 permisos concretos con el esquema existente, impedir estructuralmente que permisos de plataforma entren en roles tenant y precisar la protección del rol reservado del titular sin crear entidades innecesarias.
 
 ## 1. Resultado del cotejo
 
@@ -105,7 +105,7 @@ Los nombres de columnas de origen son propuestas físicas y deberán integrarse 
 
 **Pendiente antes del DDL:**
 
-1. [x] Especificar el registro versionado de políticas y mapear los 200 permisos a clases mínimas en `REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md` y `MATRIZ_SEGREGACION_POR_PERMISO.md`. Permanecen pendientes los umbrales, reglas por dominio y contrato de aprobaciones.
+1. [x] Especificar el registro versionado de políticas y mapear los 202 permisos a clases mínimas en `REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md` y `MATRIZ_SEGREGACION_POR_PERMISO.md`. Permanecen pendientes los umbrales, reglas por dominio y contrato de aprobaciones.
 2. Cerrar la representación de permisos parametrizados de informes mediante códigos concretos o relación cerrada permiso-recurso.
 3. Definir la matriz completa de CHECK, índices, triggers, grants y predicados RLS, incluyendo comportamiento de migraciones y concurrencia.
 4. Convertir estas decisiones en DDL y pruebas PostgreSQL solo después de cerrar las políticas RLS generales pendientes.
@@ -119,9 +119,21 @@ Se cierra la especificación en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](R
 
 Se distingue expresamente este mecanismo de `security_alert_policy_versions`, que gobierna escalamiento de alertas y no aprobación transaccional. Se reutiliza `audit_events` para trazabilidad, pero cada dominio debe conservar la autorización operativa vinculada a su transacción.
 
-La definición documental y la asignación de clase mínima a los 200 permisos están cerradas como propuesta; permanecen pendientes los valores iniciales por operación/moneda, las reglas completas por dominio, el contrato de aprobaciones por dominio y la decisión de segundo autorizador para comercios unipersonales. No hay DDL ni motor desplegado.
+La definición documental y la asignación de clase mínima a los 202 permisos están cerradas como propuesta; permanecen pendientes los valores iniciales por operación/moneda, las reglas completas por dominio, el contrato de aprobaciones por dominio y la decisión de segundo autorizador para comercios unipersonales. No hay DDL ni motor desplegado.
 
 
 La asignación de clase mínima para cada código está documentada en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md).
 
 La clase mínima por permiso y su activación concreta se documentan en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md) y [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Los umbrales comerciales y el cotejo final de campos de aprobación permanecen pendientes.
+
+
+## 8. Permisos separados de aprobación para reversos
+
+Se incorporan dos códigos al catálogo comercial:
+
+- `sales.cancel.approve`: autoriza aprobar la cancelación de una venta cuando la política exige segundo actor; no permite solicitar ni ejecutar la cancelación.
+- `supplier_payments.reverse.approve`: autoriza aprobar una reversión de pago a proveedor cuando la política exige segundo actor; no permite solicitar ni ejecutar la reversión.
+
+Se reutilizan `sales.cancel` y `supplier_payments.reverse` para la capacidad de solicitar/ejecutar el efecto compensatorio. La aprobación queda en permisos distintos, con `is_special=true`, alcance `branch` y segregación `second_actor_conditional`. Se delegan únicamente mediante autoridad especial explícita; no se incluyen por defecto en plantillas. El actor aprobador debe ser distinto del solicitante y del ejecutor. La aprobación no concede ejecución, ni la ejecución concede aprobación.
+
+El catálogo y la matriz técnica quedan con 202 códigos concretos. No se agrega entidad ni se cambia la estructura física de `permissions`; solo se amplía el catálogo de códigos y su clasificación documental. No es seed SQL ni autorización desplegada.

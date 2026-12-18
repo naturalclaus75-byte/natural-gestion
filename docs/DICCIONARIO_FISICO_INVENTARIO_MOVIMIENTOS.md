@@ -685,3 +685,9 @@ Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COST
 Índices hijos UNIQUE parciales: (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL; y (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL. Ambos evitan doble movimiento por detalle y cubren la tupla FK en su orden exacto.
 
 El movimiento conserva base_unit_id. El trigger contrasta esa unidad con la del detalle fuente y products.base_unit_id, además de sucursal de cabecera, producto, signo y cantidad. No se agrega referencia inversa desde el detalle.
+
+## 19. Cierre de elegibilidad y claves de proyección para recepciones/devoluciones — 18/12/2026
+
+Para esta cadena, solo products.tracks_stock=true participa en movimientos de inventario. Una recepción positiva de producto no inventariable conserva el detalle y costo snapshot, pero no crea movimiento, evento de costo ni fila/actualización de inventory_balances o product_branch_cost_state. En v1 tampoco se despacha devolución física de productos tracks_stock=false. Cambiar tracks_stock o base_unit_id con historia queda bloqueado salvo migración explícita.
+
+Las claves exactas de lock son las PK de ambas proyecciones: inventory_balances (business_id,branch_id,product_id) y product_branch_cost_state (business_id,branch_id,product_id). Se bloquean en ese orden y con las claves ordenadas; la fila products se bloquea antes para congelar unidad y tracks_stock. Si una proyección aún no tiene fila, se inicializa idempotentemente y se relee/bloquea en una sentencia posterior. El diseño detallado y las pruebas T26–T32 constan en DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md.

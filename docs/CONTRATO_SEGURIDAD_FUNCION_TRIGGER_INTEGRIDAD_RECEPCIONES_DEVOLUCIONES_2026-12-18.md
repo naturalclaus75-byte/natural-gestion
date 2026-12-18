@@ -114,6 +114,8 @@ Hasta entonces, la decisión es una arquitectura propuesta, no un control implem
 - PostgreSQL, CREATE FUNCTION y seguridad de SECURITY DEFINER: https://www.postgresql.org/docs/current/sql-createfunction.html
 - PostgreSQL, Trigger Behavior y rol de ejecución: https://www.postgresql.org/docs/current/trigger-definition.html
 - PostgreSQL, CREATE TRIGGER y diferibilidad: https://www.postgresql.org/docs/current/sql-createtrigger.html
+- PostgreSQL, SET y alcance transaccional de SET LOCAL: https://www.postgresql.org/docs/current/sql-set.html
+- PostgreSQL, parámetros personalizados de dos partes: https://www.postgresql.org/docs/current/runtime-config-custom.html
 
 ## 10. Límite de confianza del contexto GUC y harness de pruebas
 

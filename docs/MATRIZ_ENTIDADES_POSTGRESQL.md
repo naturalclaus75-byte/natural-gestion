@@ -223,6 +223,8 @@ La reversión de puntos ya gastados puede producir saldo negativo; futuras acred
 
 Reservas de 48 horas por defecto, configurables por comercio; se crean solo si el comercio las confirma al aceptar. Expiración libera remanente pero no cancela pedido. Cada entrega parcial puede originar una venta independiente.
 
+La revisión física [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) precisa FK tenant/sucursal, claves candidatas, idempotencia, snapshots, transacciones y controles agregados de estas entidades. No incorpora entidades nuevas: el inventario permanece en 193. Quedan bloqueados antes del DDL el algoritmo de distribución de cargos de envío entre entregas parciales y el tratamiento de stock de combos.
+
 ## 9. Producción y combos
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |

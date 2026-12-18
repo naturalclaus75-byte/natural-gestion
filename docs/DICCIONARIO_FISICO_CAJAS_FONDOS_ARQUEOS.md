@@ -503,7 +503,7 @@ Se reutiliza `cash_count_adjustments` como expediente de aprobación, incluidos 
 Se agregan dos fuentes tipadas a ambos ledgers, sin FK inversa desde el componente:
 
 - `sale_reversal_refund_component_id`: salida (`direction='out'`) por reintegro efectivo al cliente. En efectivo requiere sesión abierta de la sucursal de ejecución; en medio bancario/electrónico exige cuenta de fondos compatible. Solo se inserta cuando el reintegro se ejecuta realmente. No se genera si la resolución de la venta es crédito a favor.
-- `supplier_payment_reversal_component_id`: entrada (`direction='in'`) por reintegro efectivamente recibido del proveedor. La sucursal y cuenta deben respetar el alcance del componente y del pago original; una mera solicitud, rechazo informado sin acreditación ni asiento pendiente no se contabiliza como dinero recibido.
+- `supplier_payment_reversal_component_id`: entrada (`direction='in'`) únicamente cuando el detalle tenga `settlement_type='cash_refund'` y el dinero haya sido efectivamente recibido. Si `settlement_type='supplier_account_credit'`, no se crea movimiento de caja/fondos: el importe se registra como crédito positivo del proveedor para futuras compras. La sucursal y cuenta deben respetar el alcance del componente y del pago original; la solicitud no acredita dinero.
 
 Cada FK es compuesta tenant-safe, con sucursal obligatoria cuando el componente sea B/H, CHECK de exclusividad y UNIQUE parcial por fuente/efecto. Una fuente no puede generar simultáneamente `cash_movements` y `fund_movements`; la transacción de dominio valida ambos ledgers bajo bloqueo y clave idempotente. Los movimientos permanecen append-only y referencian al componente de reversión, nunca a la cabecera polimórfica.
 

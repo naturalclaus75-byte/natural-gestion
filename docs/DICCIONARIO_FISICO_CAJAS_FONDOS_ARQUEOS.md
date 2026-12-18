@@ -433,6 +433,8 @@ El cierre offline conserva efectivo contado y secuencia final. El servidor proce
 - settlement_items(settlement_id, payment_component_id) UNIQUE y equivalente para componente de proveedor.
 - expense_payment_components(expense_payment_id, component_number) UNIQUE.
 - FK compuestas para tenant, sucursal, caja, sesión, cuenta y documento fuente.
+Antes del DDL, elaborar inventario explícito de índices del lado hijo para cada FK de `cash_movements` y `fund_movements`: componentes de cobro/pago/reversión, ledger de crédito, liquidaciones/ajustes, transferencias, sucursal, caja/sesión, cuenta y membresía. Los índices UNIQUE parciales por fuente solo se consideran soporte cuando sus columnas y predicado coinciden con la relación concreta.
+- La exclusión entre `cash_movements` y `fund_movements` para una misma fuente es transversal a dos tablas; además de índices únicos parciales propios, requiere lock compartido y validación transaccional/constraint trigger diferible. No puede garantizarse con un UNIQUE ordinario aislado.
 - CHECK amount > 0; dirección/tipo coherentes; alcance de cuenta business/branch coherente; moneda consistente.
 
 ## 25. Pruebas de aceptación obligatorias

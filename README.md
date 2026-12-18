@@ -214,3 +214,8 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Especificación de migración FK y trigger — recepciones/devoluciones
 
 - [Especificación de migración PostgreSQL para FK y constraint trigger](docs/ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): ordena claves candidatas, FK, índices parciales, CHECK/XOR, función diferida, triggers, RLS y pruebas. Coteja los campos físicos de recepción y costo. Es pre-SQL: no contiene migraciones ejecutables ni habilita M06.
+
+
+### Seguridad del constraint trigger de recepciones/devoluciones
+
+- [Contrato de seguridad de la función constraint trigger](docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): define la excepción SECURITY DEFINER de solo lectura, el rol técnico sin login, RLS tenant-only, separación del runtime y pruebas de aislamiento. Es diseño pre-DDL; no hay roles, políticas ni funciones implementados y M06 continúa bloqueado.

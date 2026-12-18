@@ -133,3 +133,8 @@ Esta sección resuelve las tuplas fuente que habían quedado parciales en §5. P
 
 El evento `policy_transition` puede ser puramente valuatorio y no exige `inventory_movement_id`; el resto de su fuente tipada, motivo y efecto debe permanecer auditable. No se crea FK falsa que atribuya sucursal/producto al historial de política.
 
+## 10. Auditoría cuantitativa posterior — 18/12/2026
+
+La auditoría [AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md) precisa las igualdades de cantidad de venta cubierta/no cubierta, consumo FIFO de capas y reparto de recepción entre regularización y stock positivo. La diferencia de costo por capa se expresa como fórmula algebraica candidata, no como política contable aprobada.
+
+La auditoría mantiene abiertos el redondeo y moneda snapshot de valuación, `value_delta` por tipo, devolución inventariable, reversos parciales monetarios, transición entre métodos y regularización mediante transferencia entrante. No se debe traducir esos puntos a CHECK/trigger monetario definitivo hasta su aprobación. El avance es documental; no hay SQL ni ejecución PostgreSQL y M06 permanece bloqueado.

@@ -132,3 +132,10 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 Los eventos tenant y plataforma tienen ámbitos separados. Los permisos de auditoría no abren el dato consultado. Los grupos son listas de distribución, no roles. La atención de alerta crítica es una acción independiente y explícita. Workers y adaptadores de correo/WhatsApp no reciben credenciales privilegiadas ni acceso directo a tablas; procesan trabajos idempotentes con contexto recuperado desde registros confiables.
 
 La implementación de FK, RLS, outbox/claim, proveedores, claves y pruebas sigue pendiente. No se afirma que exista un motor operativo.
+
+
+## 11. Dispositivos registrados y protocolo offline
+
+La habilitación de un dispositivo dentro de cada comercio, los cursores de sincronización, las operaciones idempotentes y los conflictos se detallan en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). La identidad global del dispositivo no equivale a una autorización tenant: `business_device_registrations` valida la asociación con usuario, membresía, comercio y alcance de sucursales.
+
+La revocación server-side invalida el registro y las credenciales/grants asociados. La cola pendiente se conserva para evaluación individual; no se acepta automáticamente ni se elimina. El cliente no puede establecer tenant, membresía, actor, sucursal ni cursor autoritativo. Las cuatro entidades de sincronización siguen siendo propuestas documentales hasta DDL, RLS ejecutable y pruebas.

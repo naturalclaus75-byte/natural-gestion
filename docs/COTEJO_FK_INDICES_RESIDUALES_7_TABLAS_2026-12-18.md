@@ -1,0 +1,158 @@
+# Cotejo residual de FK e índices — siete tablas físicas
+
+**Fecha:** 18/12/2026  
+**Estado:** auditoría documental parcial, pre-DDL. Este documento separa tuplas explícitas, relaciones solo descritas y cierres pendientes. No acredita constraints ni índices desplegados.
+
+## 1. Alcance y criterio
+
+Se cotejan estas siete tablas: `products`, `purchase_receipts`, `purchase_receipt_items`, `purchase_returns`, `purchase_return_items`, `inventory_movements` y `product_cost_events`.
+
+Fuentes contrastadas:
+- `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md`, §§6 y 17.
+- `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`, §§6, 7, 10, 11 y 24.
+- `DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md`, §4.
+- `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`, especialmente §§3.11, 13 y 14, y el cierre de compras.
+- `MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md`.
+- `MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`.
+- `MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md`.
+
+**Reglas de lectura:**
+- “Tupla explícita” significa que las columnas hija y padre están documentadas en ese orden.
+- “Relación descrita” no equivale a una FK construible: faltan columnas, clave candidata, orden o referencia canónica.
+- “Índice requerido” es una derivación para el futuro DDL; no demuestra que el índice exista.
+- Para relaciones históricas/confirmadas se aplica como regla documental general `ON DELETE RESTRICT`, baja lógica y sin `ON UPDATE CASCADE`. La acción exacta de cada constraint debe quedar fijada en DDL; no se presume que una política general ya sea cláusula explícita en cada diccionario.
+- PostgreSQL no crea automáticamente índices en las columnas hijas de una FK.
+
+## 2. Inventario por tabla
+
+### 2.1 `products`
+
+| Relación | Estado de la tupla | Índice hijo requerido | Pendiente |
+|---|---|---|---|
+| Categoría del mismo comercio | Relación compuesta documentada; las columnas son `(business_id, category_id)` → `categories(business_id,id)` según el contrato tenant-safe | B-tree no único con ese orden; opcionalmente parcial si la FK es nullable | Verificar clave candidata padre exacta y definición final de categoría |
+| Unidad base del mismo comercio | Relación compuesta documentada; `(business_id, base_unit_id)` → `units_of_measure(business_id,id)` | B-tree no único con ese orden | Confirmar la variante física tenant de `units_of_measure` y su UNIQUE padre |
+| Archivo de imagen | **Bloqueada**: se propone `(business_id,image_file_id)` → `stored_files(business_id,id)` | No crear hasta cerrar relación | Falta formalizar UNIQUE padre y propietario/propósito tipado del archivo |
+
+Claves propias publicadas: PK `(id)`, UNIQUE `(business_id,id)`. Los índices parciales de SKU y código de barras no son índices de soporte de estas FK.
+
+### 2.2 `purchase_receipts`
+
+| Relación | Tupla hija → padre | Índice hijo requerido | Estado |
+|---|---|---|---|
+| Compra | `(business_id,purchase_id)` → `purchases(business_id,id)` | B-tree `(business_id,purchase_id)` | Tupla explícita |
+| Sucursal receptora | `(business_id,branch_id)` → `branches(business_id,id)` | B-tree `(business_id,branch_id)` | Tupla explícita |
+| Responsable receptor | `(business_id,received_by_membership_id)` → `business_memberships(business_id,id)` | B-tree `(business_id,received_by_membership_id)` | Tupla explícita |
+| Confirmador | `(business_id,confirmed_by_membership_id)` → `business_memberships(business_id,id)` | B-tree; considerar parcial por no NULL | Tupla explícita; FK nullable |
+| Aprobador | `(business_id,approved_by_membership_id)` → `business_memberships(business_id,id)` | B-tree; considerar parcial por no NULL | Tupla explícita; FK nullable |
+| Versión/regla de aprobación | No cerrada | No derivar todavía | Falta diccionario canónico de políticas y claves candidatas tenant-safe |
+
+Claves padre publicadas: UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,branch_id,receipt_number)`, `(business_id,idempotency_key)`. La recepción en sucursal alternativa autorizada respecto de la compra se valida en servicio; no debe agregarse una FK que fuerce igualdad con la sucursal de la compra.
+
+### 2.3 `purchase_receipt_items`
+
+| Relación | Tupla hija → padre | Índice hijo requerido | Estado |
+|---|---|---|---|
+| Cabecera de recepción | `(business_id,purchase_id,receipt_id)` → `purchase_receipts(business_id,purchase_id,id)` | B-tree con ese orden | Tupla explícita |
+| Renglón de compra y producto | `(business_id,purchase_id,purchase_item_id,product_id)` → `purchase_items(business_id,purchase_id,id,product_id)` | B-tree con ese orden | Tupla explícita; requiere clave candidata padre exacta |
+| Producto | `(business_id,product_id)` → `products(business_id,id)` | B-tree con ese orden | Tupla explícita |
+| Unidad base | `(business_id,base_unit_id)` → `units_of_measure(business_id,id)` | B-tree con ese orden | Tupla explícita |
+
+Claves candidatas documentadas/requeridas: `(business_id,receipt_id,id)`, `(business_id,purchase_id,id,purchase_item_id,product_id)` y UNIQUE `(business_id,id)` para ledgers fuente. La existencia de índices hijos no está acreditada. No duplicar un índice si uno existente cubre exactamente la FK y todas las filas aplicables.
+
+### 2.4 `purchase_returns`
+
+| Relación | Tupla hija → padre | Índice hijo requerido | Estado |
+|---|---|---|---|
+| Sucursal de despacho | `(business_id,branch_id)` → `branches(business_id,id)` | B-tree `(business_id,branch_id)` | Tupla explícita |
+| Compra y proveedor coincidentes | `(business_id,supplier_id,purchase_id)` → `purchases(business_id,supplier_id,id)` | B-tree con ese orden | Tupla explícita; requiere UNIQUE padre |
+| Creador | `(business_id,created_by_membership_id)` → `business_memberships(business_id,id)` | B-tree con ese orden | Tupla explícita |
+| Ejecutor del despacho | `(business_id,dispatched_by_membership_id)` → `business_memberships(business_id,id)` | B-tree; parcial por no NULL | Tupla explícita; nullable |
+| Aprobador | `(business_id,approved_by_membership_id)` → `business_memberships(business_id,id)` | B-tree; parcial por no NULL | Tupla explícita; nullable |
+| Versión/regla de aprobación | No cerrada | No derivar todavía | Falta clave canónica de política |
+
+Claves candidatas publicadas: UNIQUE `(business_id,id)`, `(business_id,branch_id,return_number)`, `(business_id,idempotency_key)`. La sucursal de despacho no se infiere de la sucursal de compra; el servicio valida stock y alcance.
+
+### 2.5 `purchase_return_items`
+
+| Relación | Tupla hija → padre | Índice hijo requerido | Estado |
+|---|---|---|---|
+| Cabecera de devolución | `(business_id,purchase_id,return_id)` → `purchase_returns(business_id,purchase_id,id)` | B-tree con ese orden | Tupla explícita |
+| Detalle de recepción/renglón/producto original | `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` → `purchase_receipt_items(business_id,purchase_id,id,purchase_item_id,product_id)` | B-tree con ese orden | Tupla explícita |
+| Producto | `(business_id,product_id)` → `products(business_id,id)` | B-tree con ese orden | Tupla explícita |
+| Unidad base | `(business_id,base_unit_id)` → `units_of_measure(business_id,id)` | B-tree con ese orden | Tupla explícita |
+
+Claves candidatas documentadas: UNIQUE `(business_id,return_id,id)`, UNIQUE `(business_id,id)` y la clave extendida de origen `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`. El índice hijo de cada FK aún debe cotejarse. La coincidencia de sucursal de la devolución con la sucursal del movimiento no la prueba esta cadena: se resuelve con trigger diferible/validación transaccional bajo locks.
+
+### 2.6 `inventory_movements`
+
+Relaciones tipadas conocidas por columnas:
+
+- Fuentes: `purchase_receipt_item_id`, `sale_item_id`, `sale_reversal_item_id`, `sale_return_receipt_id`, `purchase_return_item_id`, `inventory_adjustment_item_id`, `stock_transfer_dispatch_item_id`, `stock_transfer_receipt_item_id`, `production_consumption_id`, `production_output_id`.
+- Contexto: sucursal, producto, unidad base, membresía creadora y dispositivo de registro.
+- Reversión: `reversal_of_movement_id`.
+
+Tuplas exactas ya cerradas:
+
+| Relación | Tupla hija → padre | Índice hijo |
+|---|---|---|
+| Recepción de compra | `(business_id,purchase_receipt_item_id)` → `purchase_receipt_items(business_id,id)` | UNIQUE parcial `(business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL` |
+| Devolución a proveedor | `(business_id,purchase_return_item_id)` → `purchase_return_items(business_id,id)` | UNIQUE parcial `(business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL` |
+| Reverso del movimiento | `(business_id,branch_id,product_id,reversal_of_movement_id)` → `inventory_movements(business_id,branch_id,product_id,id)` | B-tree con las cuatro columnas; parcial por no NULL si se define como tal |
+
+Relaciones descritas pero **no aptas aún para DDL**: sucursal `(business_id,branch_id)`; producto `(business_id,product_id)`; unidad `(business_id,base_unit_id)`; membresía `(business_id,created_by_membership_id)`; dispositivo `device_registration_id`; y las ocho fuentes distintas de recepción/devolución. Para cada una faltan cotejar en su diccionario padre la clave candidata exacta, la tupla completa (en especial las que deben conservar branch/product/unit) y el índice hijo final. El vínculo del dispositivo debe demostrar coherencia entre registro tenant, usuario/membresía y dispositivo global; no se acepta una FK simple por UUID sin esa cadena.
+
+Claves candidatas de movimientos publicadas: UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,product_id,movement_sequence)` y `(business_id,branch_id,product_id,id)`. La FK de reversión no debe convertir la compensación en una modificación del movimiento original. No se impone unicidad simple sobre `reversal_of_movement_id` si se permiten compensaciones parciales.
+
+### 2.7 `product_cost_events`
+
+Fuentes tipadas documentadas: `purchase_receipt_item_id`, `sale_item_id`, `sale_reversal_item_id`, `sale_return_receipt_id`, `purchase_return_item_id`, `inventory_adjustment_item_id`, `stock_transfer_dispatch_item_id`, `stock_transfer_receipt_item_id`, `negative_stock_cost_regularization_item_id` y `costing_policy_history_id`. Además: producto, sucursal, membresía creadora, movimiento físico y reversión de evento.
+
+Tuplas exactas ya cerradas:
+
+| Relación | Tupla hija → padre | Índice hijo |
+|---|---|---|
+| Recepción de compra | `(business_id,purchase_receipt_item_id)` → `purchase_receipt_items(business_id,id)` | UNIQUE parcial `(business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL` |
+| Devolución a proveedor | `(business_id,purchase_return_item_id)` → `purchase_return_items(business_id,id)` | UNIQUE parcial `(business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL` |
+| Movimiento correlacionado | `(business_id,branch_id,product_id,inventory_movement_id)` → `inventory_movements(business_id,branch_id,product_id,id)` | INDEX no único `(business_id,branch_id,product_id,inventory_movement_id) WHERE inventory_movement_id IS NOT NULL` |
+| Reversión del evento | Relación autorreferente tenant/sucursal/producto descrita; columnas exactas de contexto aún deben cotejarse contra la clave candidata publicada | B-tree compuesto por definir; no imponer UNIQUE simple sin resolver compensaciones parciales |
+
+Relaciones descritas pero **no aptas aún para DDL**: sucursal, producto, membresía creadora y fuentes de venta, reversión de venta, devolución de cliente, ajuste, transferencia, regularización de stock negativo y transición de política. Faltan tuplas padre/hija exactas, claves candidatas y cotejo de índices hijos. La relación a movimiento sí está cerrada y es unidireccional; no se agrega FK inversa desde `inventory_movements`.
+
+**Unidad:** `product_cost_events` no tiene `base_unit_id`. No agregarla. Para eventos físicos, comparar `products.base_unit_id = source_item.base_unit_id = inventory_movements.base_unit_id` mediante la validación diferible especificada.
+
+Claves candidatas publicadas: UNIQUE `(business_id,id)`, `(business_id,idempotency_key)`, `(business_id,branch_id,product_id,sequence_number)` y `(business_id,branch_id,product_id,id)`.
+
+## 3. Índices hijos: consolidación y reglas
+
+1. Los cinco índices del manifiesto de cadena quedan identificados: cuatro UNIQUE parciales por detalle de recepción/devolución y uno no único para `product_cost_events.inventory_movement_id`.
+2. Para cada FK restante, crear o reutilizar un índice cuyo prefijo de columnas siga el orden exacto de la FK. La unicidad solo se agrega si la cardinalidad de dominio está expresamente definida.
+3. Para FK nullable, un índice parcial `WHERE columna_fk IS NOT NULL` puede reducir tamaño; el predicado debe cubrir todas las filas que la FK deba proteger. No usar un predicado que excluya filas válidas.
+4. Los índices UNIQUE operativos de idempotencia, secuencia o numeración no sustituyen un índice de soporte cuando no comienzan por la tupla FK exacta.
+5. No duplicar índices equivalentes. El cotejo final requiere catálogo PostgreSQL (`pg_constraint`, `pg_index`, `pg_class`, `pg_attribute`) y verificación de validez/indisponibilidad, además de `EXPLAIN` sobre consultas representativas.
+6. Los índices parciales de fuente de inventario/costo no deben extenderse a unicidad de reversos cuando el dominio admite compensaciones parciales.
+
+## 4. Acciones referenciales
+
+- Política documental por defecto: `ON DELETE RESTRICT` para maestros con historia, documentos confirmados, snapshots y ledgers; bajas lógicas en lugar de cascadas destructivas.
+- No usar `ON UPDATE CASCADE` para IDs, tenant o sucursal de hechos confirmados.
+- Para borradores/staging, cualquier `CASCADE` debe aprobarse por entidad y ciclo de retención; no se generaliza.
+- Las cinco FK del manifiesto de cadena especifican explícitamente `ON DELETE RESTRICT`. Para las demás, la acción debe escribirse en el DDL y verificarse con `pg_constraint.confdeltype/confupdtype`; no se presume implementada.
+
+## 5. Bloqueantes que permanecen
+
+1. Cerrar claves candidatas y tuplas compuestas de branch/product/unit/membership para las dos tablas ledger.
+2. Cerrar cadena de `device_registration_id` a través de `business_device_registrations`, `registered_devices` y membresía/usuario.
+3. Cerrar la FK de imagen de producto a `stored_files`, incluyendo propietario tipado.
+4. Cerrar las FK de `approval_policy_version_id` y `approval_policy_rule_id` en recepciones/devoluciones.
+5. Cerrar todas las fuentes de `inventory_movements` y `product_cost_events` con claves candidatas exactas, incluida la coherencia tenant/sucursal/producto y, cuando corresponda, unidad.
+6. Cerrar FK autorreferentes y de reversión sin impedir compensaciones parciales.
+7. Derivar y cotejar los índices hijos restantes desde las tuplas finales; no afirmar que los índices ya existen.
+8. Completar CHECK/XOR exhaustivos por `movement_type` y `event_type`, incluyendo todas las fuentes y combinaciones de reversión.
+9. Escribir las acciones ON DELETE/UPDATE constraint por constraint.
+10. Cotejar defaults, constraints nombradas, grants/ACL y predicados RLS SQL antes de generar fixture fiel.
+
+## 6. Dictamen
+
+El registro mejora la trazabilidad de las relaciones: identifica las tuplas explícitas y convierte las relaciones abreviadas en pendientes concretos por tabla. **No cierra el inventario total de FK ni el manifiesto final de índices** porque varias fuentes tipadas y dependencias de dispositivos/políticas/archivos carecen aún de tuplas padre-hija completas en los diccionarios.
+
+No se generó DDL, migración, función ni trigger. No se consultó ni modificó una base PostgreSQL. No se ejecutó el harness. M06 permanece bloqueado hasta completar el contrato físico, predicados RLS/ACL y pruebas reproducibles.

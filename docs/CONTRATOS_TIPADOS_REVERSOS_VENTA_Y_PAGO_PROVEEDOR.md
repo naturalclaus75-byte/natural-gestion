@@ -27,7 +27,7 @@ Campos propuestos:
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `confirmed_at TIMESTAMPTZ NULL`.
 
 Claves y relaciones:
-- PK `id`; UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,original_sale_id)`, `(business_id,branch_id,reversal_number)`, `(business_id,idempotency_key)`.
+- PK `id`; UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,branch_id,reversal_number)`, `(business_id,idempotency_key)`; índice UNIQUE parcial por `(business_id,original_sale_id)` solo para expedientes no terminales o confirmados que deban reservar la venta. Rechazados/caducados conservan historia sin bloquear una nueva solicitud.
 - FK compuesta `(business_id,branch_id,original_sale_id)` a la venta y FK a membresías del mismo comercio.
 - Solo una reversión confirmada por venta. Una solicitud rechazada/caducada no consume la unicidad de reversión efectiva; se conserva como expediente histórico.
 - La reversión es integral: comprende el total de la venta y todos sus renglones. Correcciones parciales de mercadería o importe siguen el flujo de devolución/ajuste específico, no este documento.
@@ -90,8 +90,8 @@ Detalle que asigna el importe revertido a componentes concretos del pago origina
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_reversal_id UUID NOT NULL`, `original_supplier_payment_component_id UUID NOT NULL`.
-- `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `returned_fund_account_id UUID NULL`, `returned_cash_session_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a reversión, componente original, cuenta de fondos/sesión y membresías que correspondan. UNIQUE por reversión/componente/idempotencia según granularidad aprobada.
+- `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `returned_fund_account_id UUID NULL`, `returned_cash_session_id UUID NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- FK compuestas a reversión, componente original, cuenta de fondos/sesión y membresías que correspondan. UNIQUE `(business_id,idempotency_key)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id)`; el detalle conserva correlación.
 - El medio de devolución debe ser compatible con el componente original y con el ledger receptor. Efectivo exige sesión válida de la sucursal; reintegro bancario/electrónico exige cuenta de fondos válida. No se presume que el dinero fue recibido por registrar la solicitud.
 - Cada componente genera como máximo un efecto compensatorio de fondos por porción revertida; el ledger de caja/fondos referencia esta fila como fuente, sin FK inversa desde el detalle.
 
@@ -111,7 +111,7 @@ El hash cubre tenant, sucursal, proveedor, pago original, importe y moneda, comp
 
 - Todas las relaciones usan FK compuestas con `business_id`; no hay referencias polimórficas `source_type/source_id` para los expedientes nuevos.
 - Claves candidatas mínimas: `sales(business_id,branch_id,id)`; `receivables(business_id,client_id,id)`; `sale_reversals(business_id,branch_id,id)`; `supplier_payments(business_id,branch_id,id,supplier_id,currency_code)`; `supplier_payment_reversals(business_id,branch_id,id,supplier_id,currency_code)`; `supplier_payment_reversal_components(business_id,branch_id,id)`.
-- Índices: reversión por comercio/venta y estado; ajustes por comercio/obligación/fecha; reversión de pago por comercio/proveedor/fecha y pago original; componentes por reversión y componente original; índices de soporte de cada FK.
+- Índices: reversión por comercio/venta y estado; índice UNIQUE parcial de venta activa; ajustes por comercio/obligación/fecha; reversión de pago por comercio/proveedor/fecha y pago original; componentes por reversión y componente original; índices de soporte de cada FK.
 - RLS habilitado y forzado, tenant + sucursal de origen/ejecución. Lectura consolidada requiere permiso explícito; INSERT solo por servicio de dominio; UPDATE/DELETE runtime denegados en expedientes confirmados y asientos.
 - Permisos atómicos diferenciados: solicitar/consultar/ejecutar reversión de venta; solicitar/consultar/ejecutar reversión de pago a proveedor. No se reutiliza permiso de devolución ni de pago ordinario. La incorporación de códigos concretos al catálogo y su clasificación en la matriz de 200 permisos queda como tarea de conciliación previa al DDL; no se inventan códigos ni se habilitan grants por esta especificación.
 - Las extensiones de aprobación conservan FK tenant-safe a versión/regla y membresías del mismo comercio. Hash, vencimiento y consumo siguen el contrato común de aprobaciones.

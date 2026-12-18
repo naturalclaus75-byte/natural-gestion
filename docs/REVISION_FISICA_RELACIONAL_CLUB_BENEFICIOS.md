@@ -95,7 +95,7 @@ No se incorporan entidades nuevas. Se usan las 11 ya incluidas en la matriz.
 
 ### 4.1 Acreditación con saldo no negativo
 
-Una acreditación positiva crea asiento de ledger y lote en la misma transacción. La suma del lote disponible coincide con los puntos acreditados que no se aplican a deuda previa.
+Una acreditación positiva crea un asiento de ledger en la misma transacción. El asiento desglosa `points_delta = points_applied_to_debt + points_allocated_to_new_lots`. Solo la segunda porción crea un lote; `points_original` coincide con ella. Si todo el crédito compensa deuda, no se crea lote.
 
 ### 4.2 Acreditación con saldo negativo
 
@@ -109,9 +109,11 @@ La transacción registra asientos separados o un desglose explícito que permita
 
 ### 4.3 Devolución/anulación de venta
 
-- La reversión de puntos referencia venta y renglón original, devolución y renglón de devolución.
-- Se recuperan primero puntos disponibles de los lotes originales.
-- Si los puntos fueron consumidos, la porción no recuperable genera saldo negativo; la devolución comercial no se bloquea.
+- La reversión de puntos referencia venta/renglón original, devolución/renglón de devolución y asiento de acreditación revertido.
+- `sale_return_reversal` es un asiento negativo por el total de puntos que se revierten. `points_recovered_from_lots` registra la porción retirada de la disponibilidad del lote original mediante filas `return_recovery` de `loyalty_lot_consumptions`.
+- `points_debt_created` registra el remanente que ya no está disponible, incluidos los puntos de la acreditación original que se aplicaron a deuda y nunca generaron lote. CHECK: `-points_delta = points_recovered_from_lots + points_debt_created`.
+- No se recuperan puntos de lotes posteriores. La reversión no supera el crédito original menos reversiones previas.
+- La devolución comercial no se bloquea por deuda de puntos.
 - El crédito monetario de devolución permanece en customer_credit_ledger y no se mezcla con puntos.
 - Una devolución parcial solo revierte puntos de la cantidad/renglón devuelto.
 - La misma devolución/renglón no puede revertir dos veces el mismo crédito de puntos.
@@ -128,15 +130,26 @@ La política queda definida en [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO
 
 La política funcional queda cerrada; la definición de columnas exactas, tipos/CHECK, constraints agregadas, estados definitivos y predicados RLS permanece pendiente antes del DDL.
 
+### 4.5 Conciliación de disponibilidad, deuda y reversión
+
+El ledger y el detalle de lotes deben conciliar con estas magnitudes:
+
+- Deuda pendiente = `SUM(points_debt_created) - SUM(points_applied_to_debt)`; no puede ser negativa.
+- Disponibilidad de lote = `points_original - redemption_consumption - return_recovery - expiration_debit + redemption_restoration`.
+- `redemption_nonrestorable` deja trazabilidad de puntos vencidos no restaurados, pero no modifica disponibilidad ni crea asiento positivo.
+- Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente; debe coincidir con la suma firmada de `points_delta` al mismo corte.
+
+La reversión de canje usa `redemption_restoration` solo para lote original vigente y `redemption_nonrestorable` sin asiento de ledger cuando el lote ya venció. La restauración + porción no restaurable nunca supera el consumo original.
+
 ## 5. Constraints e invariantes
 
 | Entidad/proceso | Declarativa | Transaccional |
 |---|---|---|
 | Programa | UNIQUE por comercio, FK tenant | versión/vigencia no solapada |
 | Membresía | UNIQUE comercio/cliente; UNIQUE parcial teléfono activo | sincronizar teléfono cliente y membresía |
-| Ledger | FK tipadas, CHECK signo/tipo, idempotencia | saldo no negativo salvo reversión autorizada |
-| Lote | FK a crédito, UNIQUE asiento fuente | disponible derivado y vencimiento inmutable |
-| Consumo | FK lote/ledger, UNIQUE débito-lote | suma = débito; no consumir más que saldo |
+| Ledger | FK tipadas, CHECK por `entry_type` y desglose, idempotencia | conciliación deuda/lotes y no doble asignación |
+| Lote | FK a crédito asignado, UNIQUE asiento fuente | disponible derivado; vencimiento inmutable |
+| Consumo | FK lote/ledger/evento y autorreferencia; CHECK `record_kind` | límites acumulados de consumo, recuperación, expiración y restauración |
 | Canje | FK socio/recompensa/sucursal, idempotencia | locks FEFO; saldo suficiente; efecto único |
 | Expiración | FK lote/run, UNIQUE lote/ventana | expirar solo remanente una vez |
 | Devolución | FK venta/renglón/devolución | reversión proporcional y saldo negativo |
@@ -147,7 +160,8 @@ La política funcional queda cerrada; la definición de columnas exactas, tipos/
 - **CL-01:** las entidades tienen definición conceptual pero no una lista de columnas/tuplas FK completa; se establecen las claves candidatas y referencias tipadas en esta revisión.
 - **CL-02:** referencias de origen descritas genéricamente como venta/devolución/canje/lote deben ser FK tipadas, no un par polimórfico.
 - **CL-03:** el teléfono normalizado único debe residir en un campo identificable de membresía o en una proyección controlada; no se puede aplicar UNIQUE parcial a un valor que no existe como columna.
-- **CL-04:** el ledger y los lotes deben permitir conciliar la porción de acreditación que compensa saldo negativo versus la porción que crea lote disponible.
+- **CL-04:** resuelto documentalmente: desglose obligatorio de créditos entre deuda y nuevos lotes, y de reversiones de ventas entre recuperación del lote original y deuda creada. La ecuación de conciliación queda definida en el diccionario.
+- **CL-07:** resuelto documentalmente: representación append-only de consumos, recuperaciones, restauraciones de canje y porciones vencidas no restaurables mediante `record_kind` en `loyalty_lot_consumptions`; la porción no restaurable no tiene asiento positivo de ledger.
 - **CL-05:** contrato funcional de reversión de canje cerrado en `CONTRATO_FISICO_REVERSO_CANJES_CLUB.md`; quedan pendientes columnas exactas, CHECK/FK, constraints agregadas, RLS SQL y pruebas.
 - **CL-06:** consumos, expiraciones y reversiones necesitan claves únicas por fuente y por lote para evitar dobles efectos concurrentes.
 
@@ -174,16 +188,19 @@ La política funcional queda cerrada; la definición de columnas exactas, tipos/
 
 ## 8. Pendientes antes del DDL
 
-1. Cerrar fórmula de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
-2. Definir restauración de puntos y lotes al revertir un canje, incluida expiración durante el período.
-3. Definir campos exactos de cada una de las 11 entidades, tipos, nulabilidad, PK/FK y claves compuestas.
-4. Cerrar la estructura para compensación de saldo negativo y lotes.
-5. Definir la política de canje/consulta al suspender membresía con puntos disponibles.
-6. Cerrar recompensas y entrega física/inventario asociada, si aplica.
-7. Completar RLS, permisos, índices y pruebas PostgreSQL.
+1. Cerrar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
+2. Completar columnas/tipos/nulabilidad y todas las tuplas FK de las 11 entidades, incluidas las relaciones compuestas de `loyalty_lot_consumptions`.
+3. Definir política de canje/consulta al suspender membresía con puntos disponibles.
+4. Cerrar estados definitivos de entrega y su integración con inventario/recompensas.
+5. Completar predicados RLS, grants, índices y pruebas PostgreSQL.
+6. Implementar y probar constraints agregadas/diferibles o procedimientos transaccionales equivalentes para deuda, disponibilidad por lote, límites de reversión e idempotencia.
+
+Las reglas de desglose de saldo negativo y restauración/no restauración de canjes quedan cerradas documentalmente; no deben reabrirse como decisiones funcionales.
 
 ## 9. Conclusión
 
-El Club puede integrarse con seguridad mediante FK compuestas por comercio, membresía, cliente, sucursal y fuentes tipadas. El ledger es autoritativo; lotes y consumos explican disponibilidad y FEFO. La política funcional de reversión de canjes está cerrada documentalmente; siguen pendientes el desglose físico exacto de acreditaciones que compensan saldo negativo, las columnas/constraints definitivas, RLS SQL y pruebas antes del DDL.
+El Club tiene definido documentalmente el desglose del ledger: los créditos ordinarios se separan entre deuda compensada y puntos asignados a nuevos lotes; las reversiones de ventas se separan entre puntos recuperados del lote original y deuda creada; las reversiones de canje restauran solo puntos de lotes originales vigentes y registran aparte las porciones vencidas no restaurables. La disponibilidad se deriva de lotes y movimientos tipados; la deuda se deriva de los componentes del ledger. No se agregan entidades.
+
+Antes del DDL permanecen el cierre de todas las columnas/FK de las 11 entidades, estados definitivos de entrega, RLS SQL, constraints agregadas ejecutables y pruebas PostgreSQL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.

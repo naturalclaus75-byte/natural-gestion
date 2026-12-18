@@ -156,3 +156,8 @@ La especificación operativa del trigger, la cobertura de eventos por tabla, la 
 El trigger diferido valida el estado final pero no reemplaza la serialización. Los servicios deben bloquear cabeceras, detalles, saldos y proyecciones en orden determinístico antes de mutar; runtime no recibe DML directo sobre ledgers. El trigger se complementa con guardas inmediatas, FK, CHECK e índices UNIQUE parciales. Las pruebas concurrentes deben usar dos sesiones PostgreSQL reales.
 
 Esta addenda no modifica las cinco FK ni los cinco índices definidos en este manifiesto. No se generó DDL, función ni trigger; M06 permanece bloqueado.
+
+
+## Cierre de elegibilidad y concurrencia — 18/12/2026
+
+El diseño detallado del constraint trigger quedó complementado con tres decisiones cotejadas contra los diccionarios: products.tracks_stock=false conserva recepción/snapshot pero no genera ledgers ni proyecciones de valuación de inventario; purchase_returns usa exclusivamente draft/dispatched/cancelled y dispatched es la transición física final; y las proyecciones se bloquean por sus PK exactas (business_id,branch_id,product_id), con products bloqueado antes. Para devoluciones también se bloquea el detalle de recepción original que limita la cantidad elegible. La política monetaria de valuación de devoluciones sigue pendiente de forma independiente. No se generó DDL ni se desbloquea M06.

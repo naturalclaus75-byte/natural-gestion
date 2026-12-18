@@ -675,7 +675,7 @@ La especificación no es DDL ni implementación. La ausencia de evidencia de ent
 
 ### 32.3 Crédito a favor o reintegro
 
-Si la resolución es `customer_credit`, se inserta un único `customer_credit_ledger` con `event_type='sale_cancellation_credit_issued'`, `source_sale_reversal_id` y cliente/moneda coincidentes. No hay movimiento de caja/fondos. Si la resolución es `refund_to_customer`, se generan componentes de reintegro y movimientos salientes reales; no se crea crédito. La restricción de exclusividad y conciliación impide otorgar crédito y reintegrar efectivo por la misma porción. El crédito monetario de cancelación no reutiliza `return_credit_issued`, que sigue reservado a devoluciones.
+La resolución `customer_credit` aplica al dinero efectivamente cobrado: se inserta un único `customer_credit_ledger` con `event_type='sale_cancellation_credit_issued'`, `source_sale_reversal_id` y cliente/moneda coincidentes. No hay movimiento de caja/fondos. Si la resolución es `refund_to_customer`, se generan componentes de reintegro y movimientos salientes reales; no se crea crédito por esa porción. Todo crédito monetario previamente aplicado a la obligación de la venta se restaura automáticamente con `event_type='credit_application_reversed'`, `reversal_of_entry_id` al asiento de aplicación original, `source_credit_entry_id` al crédito original y `source_sale_reversal_id`; no se emite efectivo ni un segundo crédito. La restricción de exclusividad y conciliación impide otorgar crédito y reintegrar efectivo por la misma porción. El crédito monetario de cancelación no reutiliza `return_credit_issued`, que sigue reservado a devoluciones.
 
 
 ### 32.4 Contrato de detalle y claves

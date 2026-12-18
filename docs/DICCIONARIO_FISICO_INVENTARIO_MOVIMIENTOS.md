@@ -424,7 +424,7 @@ Campos:
 La discrepancia es el hecho inmutable de detección. Su estado actual se deriva de eventos; no se modifican sus datos originales para registrar resolución.
 
 Restricciones y reglas:
-- UNIQUE `(business_id,id)` y FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
+- UNIQUE `(business_id,id)` y UNIQUE `(business_id,transfer_id,id)`; FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
 - CHECK cantidad positiva y tipo de diferencia controlado.
 - La suma de cantidades de diferencias abiertas/resueltas no puede contabilizar dos veces una misma cantidad despachada; validar bajo bloqueo del renglón de transferencia.
 - La discrepancia no tiene columnas mutables de resolución: cada transición se inserta en `stock_transfer_discrepancy_events`.
@@ -443,6 +443,9 @@ Restricciones y reglas:
 | `business_id` | UUID | No | Tenant |
 | `transfer_id` | UUID | No | Transferencia |
 | `discrepancy_id` | UUID | No | Hecho detectado |
+| `branch_id` | UUID | No | Sucursal donde se aplica la resolución |
+| `product_id` | UUID | No | Producto del renglón afectado |
+| `base_unit_id` | UUID | No | Unidad base del renglón |
 | `event_sequence` | BIGINT | No | Secuencia por discrepancia |
 | `reversal_of_event_id` | UUID | Sí | Evento de resolución original compensado |
 | `event_type` | TEXT | No | `resolution_confirmed`, `resolution_reversed`, `reopened` |
@@ -459,7 +462,8 @@ Restricciones y reglas:
 
 Restricciones:
 - UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)` y `(business_id,idempotency_key)`.
-- FK compuesta a discrepancia `(business_id,transfer_id,discrepancy_id)` y actor/membresía; FK a detalle de recepción o ajuste cuando corresponda.
+- FK compuestas a discrepancia `(business_id,transfer_id,discrepancy_id)`, renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`, sucursal y actor/membresía.
+- FK compuesta a recepción `(business_id,branch_id,product_id,stock_transfer_receipt_item_id)` o ajuste `(business_id,branch_id,product_id,inventory_adjustment_item_id)` según la fuente; cada una se activa solo para el tipo de resolución correspondiente.
 - CHECK `quantity_resolved > 0`; `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code`; `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.
 - La suma neta de eventos confirmados no supera la cantidad detectada ni la cantidad despachada pendiente del renglón. Se valida con lock de discrepancia y renglón.
 - Una resolución confirmada actualiza la proyección de estado de la discrepancia y el tránsito en la misma transacción que sus efectos físicos/contables. No edita la fila de detección.

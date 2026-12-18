@@ -104,6 +104,23 @@ BEGIN
   IF v_owner <> 'ng_rls_harness_validator' OR v_bypass THEN
     RAISE EXCEPTION 'Propietario/BYPASSRLS incorrecto';
   END IF;
+  IF pg_catalog.has_function_privilege(
+       'ng_rls_harness_runtime',
+       'ng_rls_harness.guard_product_base_unit()',
+       'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'Runtime recibió EXECUTE directo sobre la función';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class c
+    WHERE c.oid IN (
+      'ng_rls_harness.products'::regclass,
+      'ng_rls_harness.inventory_history'::regclass
+    )
+    AND pg_catalog.pg_get_userbyid(c.relowner) = 'ng_rls_harness_validator'
+  ) THEN
+    RAISE EXCEPTION 'El validador es propietario de una tabla protegida';
+  END IF;
   IF NOT (SELECT relrowsecurity AND relforcerowsecurity FROM pg_catalog.pg_class
           WHERE oid='ng_rls_harness.inventory_history'::regclass) THEN
     RAISE EXCEPTION 'RLS/FORCE RLS no quedó activo';

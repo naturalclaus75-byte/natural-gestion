@@ -150,3 +150,8 @@ El detalle operativo se desarrolla en [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADEN
 Se fija una defensa en dos capas: locks determinísticos adquiridos antes de escribir por servicios transaccionales y constraint trigger diferible que comprueba el estado final al COMMIT. El trigger no se considera suficiente para evitar carreras; runtime no debe tener DML directo en ledgers. Se incluyen 25 pruebas transaccionales/concurrentes y rollback.
 
 Quedan pendientes la política de costo para productos no inventariables, el catálogo final de estados de devolución y las claves de lock de la proyección de costos. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 continúa bloqueado.
+
+
+## Cierre de elegibilidad y concurrencia — 18/12/2026
+
+El diseño detallado del constraint trigger quedó complementado con tres decisiones cotejadas contra los diccionarios: products.tracks_stock=false conserva recepción/snapshot pero no genera ledgers ni proyecciones de valuación de inventario; purchase_returns usa exclusivamente draft/dispatched/cancelled y dispatched es la transición física final; y las proyecciones se bloquean por sus PK exactas (business_id,branch_id,product_id), con products bloqueado antes. Para devoluciones también se bloquea el detalle de recepción original que limita la cantidad elegible. La política monetaria de valuación de devoluciones sigue pendiente de forma independiente. No se generó DDL ni se desbloquea M06.

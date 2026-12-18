@@ -248,3 +248,18 @@ La fórmula comercial ya no es un pendiente de definición. El Club sigue sin DD
 - [ ] Ejecutar pruebas PostgreSQL con rol runtime real y concurrencia.
 
 El contrato documental está cerrado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md`; no se han implementado SQL ni funciones.
+
+
+### Cierre documental del catálogo atómico de permisos — 18 de diciembre de 2026
+
+- [x] Centralizar códigos de permisos para todos los dominios en `docs/CATALOGO_ATOMICO_PERMISOS.md`.
+- [x] Definir unión de permisos cuando una membresía tiene varios roles; el alcance de sucursal se aplica independientemente.
+- [x] Resolver v1 sin grants permanentes directos a membresías; concesión mediante roles.
+- [x] Permitir roles personalizados tenant-scoped con delegación limitada por la autoridad del actor.
+- [x] Mantener Propietario derivado de titularidad y usar el rol reservado de sistema `titular_operativo` para materializar su conjunto comercial.
+- [x] Definir excepciones por operación, online, de uso único y auditadas; no son grants permanentes.
+- [ ] Aprobar la distribución inicial de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta.
+- [ ] Mapear códigos a `permissions` con flags de especial/delegable/ámbito y restricciones de segregación.
+- [ ] Implementar servicios de delegación, evaluación efectiva, RLS/grants y pruebas anti-escalamiento.
+
+El cierre es documental y no agrega entidades ni implementa autorización.

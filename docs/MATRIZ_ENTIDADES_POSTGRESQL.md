@@ -232,7 +232,7 @@ La reversión de puntos ya gastados puede producir saldo negativo; futuras acred
 
 Reservas de 48 horas por defecto, configurables por comercio; se crean solo si el comercio las confirma al aceptar. Expiración libera remanente pero no cancela pedido. Cada entrega parcial puede originar una venta independiente.
 
-La revisión física [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) precisa FK tenant/sucursal, claves candidatas, idempotencia, snapshots, transacciones y controles agregados de estas entidades. No incorpora entidades nuevas en esa revisión; el inventario global vigente es de 201. Quedan bloqueados antes del DDL el algoritmo de distribución de cargos de envío entre entregas parciales y el tratamiento de stock de combos.
+La revisión física [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) precisa FK tenant/sucursal, claves candidatas, idempotencia, snapshots, transacciones y controles agregados de estas entidades. No incorpora entidades nuevas en esa revisión; el inventario global vigente es de 202. Quedan bloqueados antes del DDL el algoritmo de distribución de cargos de envío entre entregas parciales y el tratamiento de stock de combos.
 
 ## 9. Producción y combos
 
@@ -838,7 +838,7 @@ Las entidades de suscripciones, eventos de suscripción, dispositivos registrado
 
 ## 15. Revisión física de auditoría, alertas y notificaciones
 
-La revisión [REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md](REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md) confirma que las entidades ya enumeradas para `audit_events`, `security_alerts`, sus historiales, políticas/versiones, etapas, asignaciones, ejecuciones, destinatarios, incidencias, prevenciones, `notifications`, `notification_deliveries`, preferencias y grupos son suficientes para el alcance revisado. **Esta revisión no agrega entidades propias; el inventario global vigente, actualizado por los contratos de reversión, cobros iniciales y evidencia de cumplimiento, es de 201.**
+La revisión [REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md](REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md) confirma que las entidades ya enumeradas para `audit_events`, `security_alerts`, sus historiales, políticas/versiones, etapas, asignaciones, ejecuciones, destinatarios, incidencias, prevenciones, `notifications`, `notification_deliveries`, preferencias y grupos son suficientes para el alcance revisado. **Esta revisión no agrega entidades propias; el inventario global vigente, actualizado por los contratos de reversión, cobros iniciales, evidencia de cumplimiento y el ledger de resolución de diferencias, es de 202.**
 
 La revisión exige ámbitos excluyentes tenant/plataforma, actores y destinos tipados, FK compuestas, versiones inmutables, idempotencia por episodio/entrega, separación entre atención y despacho, grupos sin efecto de autorización y workers con contexto confiable. Los hallazgos AUD-01 a AUD-18 y los 34 casos de aceptación se desarrollan en el documento específico. Las claves candidatas/columnas exactas, RLS SQL y pruebas PostgreSQL siguen pendientes; esta matriz no es DDL ni implementación.
 
@@ -858,6 +858,6 @@ Se agregan ocho entidades tipadas para cobros iniciales, evidencia de cumplimien
 
 ## 18. Contrato de sincronización offline
 
-Las cuatro entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se desarrollan columna por columna en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). No se incorporan entidades nuevas en este dominio; el inventario global vigente es de 201.
+Las cuatro entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se desarrollan columna por columna en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). No se incorporan entidades nuevas en este dominio; el inventario global vigente es de 202.
 
 La idempotencia se limita por comercio, registro de dispositivo y clave. `sync_operations` conserva además unicidad de `client_operation_id` y de secuencia local por dispositivo. El cursor de pull es opaco y separado del ACK de aplicación local. `sync_conflicts` se vincula por FK compuesta a la operación. Dispositivo, membresía, tenant, sucursal, permisos y suscripción se validan en servidor; el payload no los establece como autoridad.

@@ -144,12 +144,12 @@ FK de productos aseguran categoría y unidad base del mismo comercio. `unit_defi
 |---|---|---|
 | inventory_balances | sucursal, producto, último movimiento | PK tenant/sucursal/producto; FK compuesta al movimiento del mismo tenant/sucursal/producto |
 | inventory_movements | sucursal, producto, fuente tipada, incluido `sale_reversal_items` | ledger append-only; secuencia e idempotencia; compensación enlaza movimiento `sale_issue` original |
-| inventory_adjustments | sucursal, actor/autorización | 1:N renglones; confirmación genera movimientos |
+| inventory_adjustments | sucursal, actor/autorización | UNIQUE tenant/id/sucursal para FK de renglones; 1:N renglones; confirmación genera movimientos |
 | inventory_adjustment_items | ajuste, sucursal, producto, unidad y movimiento resultante | UNIQUE tenant/ajuste/producto y clave candidata tenant/sucursal/id/producto; detalle debe coincidir con sucursal del ajuste |
 | stock_counts | sucursal | 1:N; número único por sucursal |
 | stock_count_items | conteo, producto | UNIQUE conteo+producto |
 | stock_reservations | sucursal, pedido/venta cuando corresponda | estado y expiración |
-| stock_reservation_items | reserva, producto | UNIQUE reserva+producto |
+| stock_reservation_items | reserva, renglón de pedido, producto y sucursal | UNIQUE tenant/reserva/renglón de pedido; no UNIQUE por producto |
 | stock_reservation_events | reserva y renglón | historial append-only idempotente |
 | stock_transfers | sucursal origen, sucursal destino | FK separadas a ambas sucursales; UNIQUE tenant/id/origen/destino y claves candidatas para despachos/recepciones |
 | stock_transfer_items | transferencia, producto, unidad base | UNIQUE tenant/transferencia/producto y clave candidata tenant/transferencia/id/producto/unidad |
@@ -168,7 +168,7 @@ Las diferencias se separan en dos niveles: `stock_transfer_discrepancies` es el 
 
 **Claves candidatas obligatorias:**
 - `inventory_movements`: UNIQUE `(business_id,branch_id,product_id,id)`; `inventory_balances.last_movement_id` referencia esa clave junto con tenant/sucursal/producto.
-- `stock_transfers`: UNIQUE `(business_id,id,origin_branch_id,destination_branch_id)), más claves candidatas de origen y destino para documentos hijos.
+- `stock_transfers`: UNIQUE `(business_id,id,origin_branch_id,destination_branch_id)`, más claves candidatas `(business_id,id,origin_branch_id)` y `(business_id,id,destination_branch_id)` para documentos hijos.
 - `stock_transfer_items`: UNIQUE `(business_id,transfer_id,id,product_id,base_unit_id)`.
 - `stock_transfer_dispatches` y `stock_transfer_receipts`: claves candidatas que incluyen tenant, transferencia y sucursal efectiva.
 - Los detalles de despacho/recepción declaran tenant, transferencia, sucursal, producto y unidad; UNIQUE `(business_id,branch_id,product_id,id)` para la FK desde el ledger de movimientos/costos.

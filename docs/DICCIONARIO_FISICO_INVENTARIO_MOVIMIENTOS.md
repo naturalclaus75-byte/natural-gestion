@@ -642,7 +642,7 @@ La aprobación se vincula a `inventory_adjustments`, conciliación de `stock_cou
 
 ## 14. Cotejo de campos de aprobación
 
-`inventory_adjustments` ya separa creador, aprobador y confirmador; falta registrar `approved_at` y la evidencia de versión/regla/hash/vencimiento/consumo. `stock_transfers` ya conserva solicitante, aprobador, aprobador/fecha y despachador, por lo que solo requiere la evidencia de política/hash y consumo. La aprobación de conciliación de conteo se ancla al ajuste generado, no se duplica en `stock_counts`. Ver [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).
+`inventory_adjustments` incorpora `approved_at` y los cinco campos comunes de evidencia de política/hash/vencimiento/consumo. `stock_transfers` conserva solicitante, aprobador, fecha de aprobación y despachador, y agrega los cinco campos comunes. La aprobación de conciliación de conteo se ancla al `inventory_adjustments` generado, no se duplica en `stock_counts`. Ver [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).
 
 
 ### 4.3 Integración con cancelación integral de venta

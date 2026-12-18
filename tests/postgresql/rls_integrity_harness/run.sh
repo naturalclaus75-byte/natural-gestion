@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${DATABASE_URL:?Definí DATABASE_URL apuntando a una base PostgreSQL descartable}"
+: "${DATABASE_URL:?Definí DATABASE_URL apuntando a una base PostgreSQL descartable}"
 command -v psql >/dev/null 2>&1 || { echo "Falta psql" >&2; exit 2; }
-base="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+base="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 

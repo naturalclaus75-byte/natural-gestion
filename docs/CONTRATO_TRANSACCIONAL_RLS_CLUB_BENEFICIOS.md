@@ -170,3 +170,10 @@ Registrar actor/servicio, comercio, sucursal cuando corresponda, permiso evaluad
 - Ejecutar pruebas con rol runtime real, sin propietario ni `BYPASSRLS`, además de pruebas concurrentes y de rollback.
 
 **Conclusión:** el contrato funcional del Club está cerrado; la traducción a seguridad ejecutable, SQL y pruebas continúa pendiente. Este documento no habilita todavía el inicio del DDL ni acredita funcionalidades implementadas.
+
+
+## 8. Disparadores de aprobación y persistencia
+
+La acreditación manual, los ajustes de puntos, la reversión de canjes y los cambios de programa se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). El disparador de puntos usa cantidad de puntos y lotes afectados; solo se evalúa importe monetario si la recompensa posee un valor/costo snapshot explícito. No se convierte saldo de puntos a dinero por una cotización implícita.
+
+La aprobación se vincula al evento de acreditación/ajuste o reversión de canje, socio, programa, sucursal, fuente y lotes afectados. Se conserva el hash del contenido y la versión de regla. La aprobación no permite editar saldos: los efectos siguen siendo asientos append-only y transacciones atómicas.

@@ -57,9 +57,9 @@ Los índices siguientes se derivan de las tuplas anteriores. El orden de columna
 | inventory_movements | UNIQUE (business_id,purchase_return_item_id) | purchase_return_item_id IS NOT NULL | Soporta FK-IM-RT y prohíbe más de un movimiento de devolución por detalle. |
 | product_cost_events | UNIQUE (business_id,purchase_receipt_item_id) | purchase_receipt_item_id IS NOT NULL | Soporta FK-PCE-PR y prohíbe más de un evento de costo por detalle de recepción. |
 | product_cost_events | UNIQUE (business_id,purchase_return_item_id) | purchase_return_item_id IS NOT NULL | Soporta FK-PCE-RT y prohíbe más de un evento de costo por detalle de devolución. |
-| product_cost_events | UNIQUE (business_id,branch_id,product_id,inventory_movement_id) | inventory_movement_id IS NOT NULL | Soporta FK-PCE-IM y prohíbe asociar más de un evento de costo al mismo movimiento. |
+| product_cost_events | INDEX (business_id,branch_id,product_id,inventory_movement_id) | inventory_movement_id IS NOT NULL | Soporta FK-PCE-IM sin imponer una cardinalidad global no declarada entre movimientos y eventos de costo. |
 
-Estos índices únicos parciales sirven simultáneamente como índices hijos y como barrera de duplicación, porque el predicado incluye todas las filas con una referencia no NULL y las columnas comienzan por la tupla exacta de la FK. Se debe validar esta compatibilidad con el DDL PostgreSQL elegido; no sustituirlos por índices de consulta con columnas iniciales distintas.
+Los cuatro índices UNIQUE parciales por fuente tipada sirven simultáneamente como índices hijos y barrera contra doble efecto, porque el predicado incluye todas las filas con una referencia fuente no NULL y las columnas comienzan por la tupla exacta de la FK. El índice de FK-PCE-IM es no único: la documentación física no ha establecido una cardinalidad global uno-a-uno para todos los tipos de eventos de costo, y no se debe imponerla por inferencia. Para recepciones/devoluciones, la correspondencia uno-a-uno queda asegurada por las UNIQUE parciales de fuente y el trigger diferible que compara fuente y movimiento.
 
 No se crea un índice único sobre cantidad, signo, unidad ni snapshots. No se agrega un índice hijo adicional duplicado con las mismas columnas/predicado. Los índices de consulta por fecha, secuencia o estado son independientes y no forman parte de este manifiesto.
 

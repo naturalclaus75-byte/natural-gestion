@@ -202,3 +202,11 @@ El diccionario físico de compras §24 y §31 enumera las tuplas de la cadena co
 La decisión de diseño se consolida en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): FK tipadas desde movimientos/eventos hacia detalles de recepción/devolución; claves candidatas tenant-safe en los detalles; FK de evento de costo a movimiento por comercio/sucursal/producto; y constraint trigger diferible para igualdad de sucursal/producto/unidad/cantidad y existencia coordinada de ambos ledgers. No hay referencias inversas desde documentos ni FK polimórficas.
 
 Antes de M06 se deben materializar las FK e índices exactos, escribir y probar el trigger diferible, cubrir los 18 casos de aceptación del contrato, verificar RLS y EXPLAIN, y comprobar rollback/idempotencia/concurrencia. La decisión documental no genera DDL ni desbloquea M06.
+
+
+
+### Manifiesto exacto FK/índices de recepción y devolución — 18/12/2026
+
+Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El orden de migración deberá crear primero las claves candidatas (business_id,id) de ambos detalles, luego las FK tipadas y los cinco índices UNIQUE parciales hijos, y finalmente el constraint trigger diferible y sus pruebas. No agregar base_unit_id a product_cost_events: comparar products.base_unit_id con detalle y movimiento.
+
+La especificación no es DDL ejecutable ni desbloquea M06.

@@ -167,3 +167,13 @@ Pruebas documentales obligatorias antes de DDL:
 6. Verificar que los índices hijos cubran exactamente las tuplas y orden declarados.
 
 El cierre es de diseño documental. No hay constraints desplegadas ni se habilita M06; siguen pendientes la cadena de inventario/costos, el manifiesto total de índices y pruebas PostgreSQL.
+
+
+
+## 10. Cierre de la cadena física recepción/devolución → inventario → costos — 18/12/2026
+
+Se documentó la decisión de diseño en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). La inspección confirmó que los campos fuente tipados ya existen en ambos ledgers; la brecha era demostrar la igualdad de sucursal derivada de cabecera, producto, unidad base y cantidad, además de la existencia coordinada de movimiento y evento.
+
+La solución acordada documentalmente conserva FK tipadas unidireccionales, agrega claves candidatas UNIQUE (business_id,id) a los detalles de recepción y devolución, mantiene FK del evento de costo al movimiento por tenant/sucursal/producto y define constraint trigger diferible para contexto y cantidades. No se crean enlaces inversos ni referencias polimórficas. Se listaron los índices hijos requeridos y las pruebas bloqueantes.
+
+Este cierre es de diseño, no de ejecución. Las pruebas PostgreSQL, RLS, triggers e índices físicos siguen pendientes; M06 continúa bloqueado.

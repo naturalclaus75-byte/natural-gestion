@@ -44,7 +44,9 @@ Claves UNIQUE adicionales necesarias para las FK de cadena:
 - `purchase_return_items`: `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`.
 - `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
 - `supplier_payments`: `(business_id,branch_id,id,supplier_id,currency_code)`.
-- `supplier_payment_components`: `(business_id,branch_id,id)`.
+- `supplier_payment_components`: `(business_id,branch_id,id)`. 
+- `supplier_payment_reversals`: `(business_id,branch_id,id,supplier_id,currency_code)` y `(business_id,id)`.
+- `supplier_payment_reversal_components`: `(business_id,branch_id,id)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id,id)`.
 - `supplier_credit_ledger`: `(business_id,supplier_id,id,currency_code)`.
 - `payable_applications`: `(business_id,supplier_id,id)`.
 
@@ -437,12 +439,12 @@ Campos:
 - `supplier_payment_id UUID NULL`, `supplier_credit_entry_id UUID NULL`: fuentes tipadas; exactamente una debe estar informada.
 - `source_branch_id UUID NULL`, `payable_origin_branch_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
-- `applied_at TIMESTAMPTZ NOT NULL`, `applied_by_membership_id UUID NOT NULL`.
+- `applied_at TIMESTAMPTZ NOT NULL`, `applied_by_membership_id UUID NOT NULL`, `application_kind TEXT NOT NULL` (`apply`/`reverse`), `supplier_payment_reversal_id UUID NULL`.
 - `idempotency_key TEXT NOT NULL`, `reversal_of_application_id UUID NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a proveedor, obligación, sucursales y membresía. FK tipada a pago o asiento de crédito del mismo proveedor y moneda. CHECK exige exactamente una fuente (`supplier_payment_id` o `supplier_credit_entry_id`) y coherencia con `application_source_type`.
-- FK autorreferente por `(business_id,supplier_id,reversal_of_application_id)`; no se permite revertir una reversión ni superar acumulativamente el importe original.
+- FK compuestas a proveedor, obligación, sucursales y membresía. FK tipada a pago o asiento de crédito del mismo proveedor y moneda. Para `application_kind='apply'`, CHECK exige exactamente una fuente (`supplier_payment_id` o `supplier_credit_entry_id`) y coherencia con `application_source_type`; `supplier_payment_reversal_id` debe ser NULL. Para `application_kind='reverse'`, exige `reversal_of_application_id` y `supplier_payment_reversal_id`, conserva proveedor/obligación/moneda y referencia la fuente original por la fila revertida; no se informa una segunda fuente positiva.
+- FK autorreferente por `(business_id,supplier_id,reversal_of_application_id)`; FK compuesta a `supplier_payment_reversals` por comercio/sucursal/proveedor/moneda. No se permite revertir una reversión ni superar acumulativamente el importe original.
 - UNIQUE `(business_id,idempotency_key)`; la granularidad de aplicación fuente/obligación se protege además con índice único que impida repetir el mismo efecto.
 - CHECK `amount > 0`.
 - El proveedor y la moneda deben coincidir entre obligación y fuente. No se permite aplicar crédito de otro proveedor ni otra moneda.
@@ -464,12 +466,12 @@ Campos:
 - `origin_branch_id UUID NULL`, `related_branch_id UUID NULL`.
 - `entry_type TEXT NOT NULL`: `advance_created`, `payment_excess_created`, `credit_note_received`, `return_credit_confirmed`, `refund_received`, `reversal`, `adjustment`. La aplicación a obligaciones se registra exclusivamente en `payable_applications`, no como un segundo asiento `credit_applied`.
 - `amount_delta NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`.
-- `source_supplier_payment_id UUID NULL`, `source_purchase_return_id UUID NULL`, `source_purchase_return_item_id UUID NULL`, `external_document_reference TEXT NULL`. Las fuentes internas son FK tipadas; la referencia externa identifica un documento del proveedor fuera del sistema.
+- `source_supplier_payment_id UUID NULL`, `source_supplier_payment_reversal_id UUID NULL`, `source_purchase_return_id UUID NULL`, `source_purchase_return_item_id UUID NULL`, `external_document_reference TEXT NULL`. Las fuentes internas son FK tipadas; la referencia externa identifica un documento del proveedor fuera del sistema.
 - `idempotency_key TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`. FK tipada a pago por `(business_id,origin_branch_id,source_supplier_payment_id,supplier_id,currency_code)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
+- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`; FK tipada a `supplier_payment_reversals` por `(business_id,origin_branch_id,source_supplier_payment_reversal_id,supplier_id,currency_code)`. FK tipada a pago por `(business_id,origin_branch_id,source_supplier_payment_id,supplier_id,currency_code)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
 - FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
 - CHECK importe distinto de cero; signo permitido según tipo de evento. Creación/reconocimiento de crédito aumenta el saldo; reintegro lo reduce; reversión compensa el asiento original. La aplicación a una obligación se registra en `payable_applications`, no como evento duplicado de este ledger.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.
@@ -670,7 +672,7 @@ Conciliaciones obligatorias:
 
 ## 26. Cotejo de campos de aprobación
 
-La extensión de `purchase_receipt_discrepancy_events`, `purchase_item_closures`, `purchase_returns` y `supplier_payments` se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan los actores existentes como solicitantes y aprobadores donde su semántica coincide; `dispatched_by_membership_id` y `confirmed_by_membership_id` son ejecutores, no aprobadores. Incorporar fecha de aprobación cuando falte y la referencia a versión/regla/hash/vencimiento/consumo. La reversión de pago a proveedor carece todavía de un anclaje tipado suficiente y bloquea el cierre físico previo al DDL.
+La extensión de `purchase_receipt_discrepancy_events`, `purchase_item_closures`, `purchase_returns` y `supplier_payments` se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan los actores existentes como solicitantes y aprobadores donde su semántica coincide; `dispatched_by_membership_id` y `confirmed_by_membership_id` son ejecutores, no aprobadores. Incorporar fecha de aprobación cuando falte y la referencia a versión/regla/hash/vencimiento/consumo. La reversión de pago a proveedor ya tiene cabecera y detalle tipados; el cotejo de esta etapa formaliza sus FK hacia aplicaciones, crédito y caja/fondos.
 
 
 ## 25. Reversión tipada de pagos a proveedores
@@ -685,3 +687,20 @@ Reglas obligatorias:
 - Requiere permiso específico distinto del pago ordinario, aprobación previa cuando corresponda, actores separados, hash canónico, consumo único e idempotencia. Operación online-only.
 
 La especificación es documental; no hay tablas, columnas ni servicios desplegados.
+
+
+## 25. Relaciones físicas de reversión de pagos a proveedores
+
+### 25.1 Aplicaciones compensatorias
+
+`payable_applications` conserva `amount > 0` y agrega `application_kind` (`apply`/`reverse`) más `supplier_payment_reversal_id`. Una fila `reverse` referencia mediante `reversal_of_application_id` la aplicación original, y mediante `supplier_payment_reversal_id` el expediente que la compensa. No informa una segunda fuente de pago/crédito; proveedor, obligación, moneda y sucursales deben coincidir con el original. El saldo neto se calcula aplicando el signo del tipo; las filas originales no se editan. La reversión acumulada no puede superar el importe original menos compensaciones previas.
+
+### 25.2 Crédito del proveedor
+
+`supplier_credit_ledger` agrega `source_supplier_payment_reversal_id` como FK tipada. Para revertir crédito excedente/anticipo creado por el pago, se inserta `entry_type='reversal'`, con importe compensatorio y `reversal_of_entry_id` al asiento positivo original. Ambos asientos deben coincidir en comercio, proveedor y moneda. Si el pago se había aplicado a obligaciones, se compensa la aplicación mediante `payable_applications`; no se crea un segundo asiento de crédito por la misma porción. La conciliación del expediente exige que aplicaciones compensadas + crédito revertido + parte no aplicada equivalgan exactamente al importe revertido.
+
+### 25.3 Componentes y ledgers de fondos
+
+`supplier_payment_reversal_components` referencia un componente original de `supplier_payment_components` del mismo pago, proveedor, moneda y sucursal pagadora. El importe acumulado revertido por componente no supera su saldo original no revertido. `cash_movements` o `fund_movements` referencian este detalle mediante `supplier_payment_reversal_component_id` y registran entrada solo cuando el reintegro se acredita realmente. El componente no guarda FK inversa; caja y fondos son mutuamente excluyentes por fuente. Si el proveedor reconoce un crédito contable sin reintegrar dinero, se refleja en `supplier_credit_ledger`, no en el ledger de fondos.
+
+Las FK compuestas, índices de soporte, CHECK de exclusividad, RLS y locks de concurrencia se detallan en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`. El cierre sigue siendo documental; no hay DDL ni servicios implementados.

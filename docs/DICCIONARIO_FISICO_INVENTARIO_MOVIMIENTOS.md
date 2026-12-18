@@ -425,7 +425,7 @@ La discrepancia es el hecho inmutable de detección. Su estado actual se deriva 
 
 Restricciones y reglas:
 - UNIQUE `(business_id,id)`, `(business_id,transfer_id,id)`, `(business_id,transfer_id,id,transfer_item_id)` y `(business_id,transfer_id,id,transfer_item_id,product_id)`; FK a transferencia y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`, y FK a despacho/recepción `(business_id,transfer_id,stock_transfer_dispatch_item_id,transfer_item_id)` / `(business_id,transfer_id,stock_transfer_receipt_item_id,transfer_item_id)` cuando se informen.
-- CHECK cantidad positiva y tipo de diferencia controlado.
+- CHECK cantidad positiva y tipo de diferencia controlado; al menos una de `stock_transfer_dispatch_item_id` o `stock_transfer_receipt_item_id` debe existir. Si ambas se informan, sus FK compuestas deben demostrar que pertenecen a la misma transferencia y al mismo renglón.
 - La suma de cantidades de diferencias abiertas/resueltas no puede contabilizar dos veces una misma cantidad despachada; validar bajo bloqueo del renglón de transferencia.
 - La discrepancia no tiene columnas mutables de resolución: cada transición se inserta en `stock_transfer_discrepancy_events`.
 - Una diferencia no se resuelve simplemente reduciendo el tránsito de manera manual. La resolución debe producir una transición auditada: recepción posterior, reconocimiento de pérdida/daño, devolución a origen u otra acción expresamente soportada.

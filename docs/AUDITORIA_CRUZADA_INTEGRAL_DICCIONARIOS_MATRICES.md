@@ -198,3 +198,12 @@ Se contrastaron las once entidades del Club entre diccionario físico, revisión
 Decisiones añadidas: membresía suspendida/inactiva conserva puntos e historial y bloquea acumulación/canje; vencimientos siguen por lote; entrega física se revierte solo por porción no entregada/cancelable o físicamente recuperada; digital emitido/activado/consumido no admite reversión ordinaria. El acceso consolidado requiere permiso específico. Ledger/lotes/consumos/eventos confirmados son append-only y su escritura queda en transacciones de dominio.
 
 Pendiente antes del DDL: aprobar fórmula comercial de acumulación (base elegible, pagos parciales, exclusiones y redondeo); traducir predicados RLS/grants a SQL; implementar constraints agregadas/procedimientos y ejecutar pruebas PostgreSQL de aislamiento, concurrencia, expiración, idempotencia y rollback. La documentación no acredita implementación ni pruebas ejecutadas.
+
+
+## Cierre de fórmula de acumulación Club — 18 de diciembre de 2026
+
+Se contrastó la regla comercial con el snapshot de venta, renglones, cobros, aplicaciones, crédito de cliente y devoluciones. Queda definido: devengamiento único al confirmar venta elegible; base neta de descuentos y antes de impuestos; fórmula versionada con FLOOR al total de venta; mismo cálculo para contado/crédito/parcial; cobros, anticipos y créditos aplicados no duplican puntos; devolución revierte proporcionalmente base/puntos originales con HALF_UP acumulado y ajuste exacto al completar el renglón. La membresía debe estar activa al confirmar y no hay acreditación retroactiva.
+
+Se agregó `sale_return_items.eligible_base_reversed` como snapshot para la reversión parcial. La matriz FK contempla unicidad de `sale_earn` por venta/membresía, fuente tipada de cada renglón devuelto y validación agregada bajo locks. La política no mezcla el ledger monetario de crédito del cliente con el ledger de puntos.
+
+El criterio está cerrado documentalmente. Continúan pendientes SQL/grants RLS, constraints/procedimientos transaccionales y pruebas reales. No se ha ejecutado DDL ni backend.

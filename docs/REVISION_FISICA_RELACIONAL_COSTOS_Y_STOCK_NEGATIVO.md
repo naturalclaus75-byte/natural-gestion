@@ -1,0 +1,103 @@
+# Revisión física relacional — costos y regularización de stock negativo
+
+**Fecha:** 18 de diciembre de 2026.  
+**Estado:** revisión documental complementaria al dominio de inventario; no es DDL ni prueba PostgreSQL.  
+**Fuentes:** diccionario físico de catálogo/precios/costos e inventario/movimientos, compras/proveedores, matriz relacional y reglas operativas.
+
+## 1. Dictamen
+
+El diccionario de costos distingue proyección de costo, eventos append-only, capas de costo provisional y regularizaciones. Sin embargo, `product_cost_events.source_type/source_id/source_line_id` y `negative_stock_cost_regularizations.receipt_source_type/receipt_source_id/receipt_source_line_id` son referencias polimórficas sin FK. Deben sustituirse por fuentes tipadas.
+
+El evento de costo también debe quedar vinculado al movimiento de inventario que acompaña cuando la operación afecta stock. La dirección será: evento de costo → movimiento de inventario; el movimiento no guarda una FK inversa al evento, evitando una relación circular.
+
+## 2. Claves candidatas requeridas
+
+- `product_branch_cost_state`: PK/UNIQUE `(business_id,branch_id,product_id)`.
+- `product_cost_events`: `(business_id,branch_id,product_id,id)`; UNIQUE por secuencia y clave idempotente.
+- `negative_stock_cost_layers`: `(business_id,branch_id,product_id,id)`; UNIQUE por evento de costo que origina la capa.
+- `negative_stock_cost_regularizations`: `(business_id,branch_id,product_id,id)`; UNIQUE por idempotency key.
+- `negative_stock_cost_regularization_items`: `(business_id,regularization_id,id,negative_stock_cost_layer_id)`.
+- Detalles fuente: claves tenant-safe y de producto/sucursal conforme al contrato de inventario.
+
+## 3. product_cost_events: fuentes tipadas
+
+Eliminar `source_type/source_id/source_line_id`. Definir FK nullable:
+- `purchase_receipt_item_id`
+- `sale_item_id`
+- `sale_return_receipt_id`
+- `purchase_return_item_id`
+- `inventory_adjustment_item_id`
+- `stock_transfer_dispatch_item_id`
+- `stock_transfer_receipt_item_id`
+- `negative_stock_cost_regularization_item_id`
+- `costing_policy_history_id`
+- `reversal_of_event_id`
+
+Agregar `inventory_movement_id UUID NULL` para el movimiento físico correlacionado cuando aplique. FK compuesta asegura mismo comercio, sucursal y producto. No se agrega FK inversa a inventory_movements.
+
+CHECK por `event_type` define fuente obligatoria:
+- purchase_receipt → purchase_receipt_item.
+- sale_issue / negative_stock_provisional → sale_item.
+- adjustment → inventory_adjustment_item.
+- transfer_out → stock_transfer_dispatch_item.
+- transfer_in → stock_transfer_receipt_item.
+- negative_stock_regularization → negative_stock_cost_regularization_item.
+- policy_transition → costing_policy_history.
+- reversal → reversal_of_event_id.
+- devoluciones → detalle de recepción/devolución correspondiente.
+
+Cuando el evento tiene movimiento de inventario asociado, `inventory_movement_id` es NOT NULL y coincide en comercio/sucursal/producto y origen. Eventos de política o ajustes puramente valuatorios pueden no tener movimiento físico, pero deben tener fuente tipada y motivo.
+
+UNIQUE parcial por fuente/efecto evita duplicar el mismo evento. El orden `sequence_number` es monotónico por comercio/sucursal/producto. Ledger append-only.
+
+## 4. Capas de costo provisional
+
+- `negative_stock_cost_layers.source_cost_event_id` → evento de costo del mismo comercio/sucursal/producto.
+- `source_movement_id` → movimiento de inventario del mismo comercio/sucursal/producto.
+- La capa se crea una sola vez por evento provisional.
+- La cantidad original es positiva e inmutable; el remanente se deriva de detalles de regularización.
+- La secuencia FIFO debe ser determinista por evento/fecha e id; no seleccionar arbitrariamente desde cliente.
+
+## 5. Regularizaciones: recepción tipada
+
+Reemplazar `receipt_source_type/receipt_source_id/receipt_source_line_id` por:
+- `purchase_receipt_item_id UUID NULL`
+- `stock_transfer_receipt_item_id UUID NULL`
+
+CHECK XOR exige exactamente una fuente. Las FK compuestas incluyen comercio, sucursal y producto, ya sea con columnas redundantes o constraint trigger diferible. La fuente debe corresponder a la recepción de stock que está cubriendo la capa negativa.
+
+El detalle `negative_stock_cost_regularization_items` referencia regularización y capa del mismo comercio/sucursal/producto. UNIQUE por regularización/capa impide consumir la misma capa dos veces en una misma regularización.
+
+## 6. Invariantes transaccionales
+
+1. Recepción de compra/transferencia bloquea producto/sucursal, capas FIFO y secuencia de costo.
+2. Una recepción puede cubrir primero stock negativo; solo el excedente incrementa stock positivo.
+3. Cantidad aplicada a negativo + cantidad que entra a stock positivo = cantidad recibida.
+4. Cantidad regularizada acumulada por capa ≤ cantidad original de la capa.
+5. Diferencia de valuación se calcula con costo real de recepción menos costo provisional atribuido; no se reescriben ventas ni movimientos originales.
+6. Evento de costo, movimiento de inventario, regularización y proyección se confirman juntos o se revierten todos.
+7. Reintentos con la misma idempotency key devuelven resultado original; misma clave con payload distinto genera conflicto.
+8. Bloqueos se ordenan por comercio, sucursal, producto, secuencia de evento y capa para evitar deadlocks.
+
+## 7. Casos de aceptación
+
+- Evento de costo con fuente de otro comercio/sucursal/producto: rechazo.
+- Evento de costo stock-affecting sin movimiento correlacionado: rechazo.
+- Movimiento de inventario sin evento de costo cuando el tipo requiere valuación: rechazo/revisión.
+- Misma fuente crea dos eventos de costo del mismo efecto: rechazo.
+- Capa negativa creada dos veces para el mismo evento provisional: rechazo.
+- Dos recepciones concurrentes no regularizan más que cantidad pendiente de capas.
+- Una capa no se regulariza por encima de su cantidad original.
+- La parte que cubre negativo no se suma como stock positivo; el excedente sí.
+- Reintento de recepción no duplica movimiento, evento, capa ni regularización.
+- Reconstrucción de product_branch_cost_state coincide con ledger de costo y capas.
+
+## 8. Pendientes antes del DDL
+
+- Confirmar si una transferencia entrante puede regularizar stock negativo en destino; el contrato actual propone permitirlo si la recepción física se confirma y conserva costo origen.
+- Completar tipos exactos de evento y signos para devoluciones, ajustes y transiciones de política.
+- Completar constraints y triggers diferibles para cantidad y valor agregados.
+- Cerrar precisión/redondeo de diferencias de costo y conciliación.
+- Integrar con RLS y pruebas de concurrencia PostgreSQL.
+
+Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.

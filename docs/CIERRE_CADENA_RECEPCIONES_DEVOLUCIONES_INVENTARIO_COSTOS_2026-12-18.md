@@ -141,3 +141,12 @@ La decisión ya fue incorporada como addenda en los tres diccionarios, la matriz
 Las tuplas FK y los índices hijos con sus predicados exactos se consolidan en [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Este manifiesto precisa las claves candidatas nuevas (business_id,id) para ambos detalles fuente y las cinco FK/índices hijos del vínculo.
 
 Corrección: product_cost_events no tiene columna base_unit_id. La unidad de su quantity_delta se interpreta por products.base_unit_id; el trigger compara esa unidad con base_unit_id del detalle y del movimiento. No se agrega una columna redundante al ledger de costos. La sucursal/producto/cantidad/signo y la existencia coordinada se validan al COMMIT. Los índices únicos parciales impiden duplicaciones, pero no reemplazan el trigger que exige la existencia de los efectos.
+
+
+## 9. Diseño detallado del constraint trigger — 18/12/2026
+
+El detalle operativo se desarrolla en [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Se especifican los eventos por tabla, el tratamiento de OLD/NEW y DELETE, la validación bilateral de fuentes y ledgers, la inmutabilidad de hechos confirmados, la protección de unidad/condición de stock y las compensaciones.
+
+Se fija una defensa en dos capas: locks determinísticos adquiridos antes de escribir por servicios transaccionales y constraint trigger diferible que comprueba el estado final al COMMIT. El trigger no se considera suficiente para evitar carreras; runtime no debe tener DML directo en ledgers. Se incluyen 25 pruebas transaccionales/concurrentes y rollback.
+
+Quedan pendientes la política de costo para productos no inventariables, el catálogo final de estados de devolución y las claves de lock de la proyección de costos. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 continúa bloqueado.

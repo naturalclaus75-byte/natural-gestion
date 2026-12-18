@@ -615,3 +615,16 @@ El contrato complementario [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONT
 La devolución genera crédito para futuras compras; revertirla genera un asiento negativo `credit_reversed` en `customer_credit_ledger`, sin efectivo ni movimiento de caja. Solo se revierte crédito disponible; si fue aplicado, primero debe deshacerse la aplicación mediante el proceso permitido, o se rechaza la reversión. La recepción física se compensa únicamente si los bienes están físicamente disponibles en la sucursal receptora; inventario y costo se revierten con sus referencias autorreferentes existentes. El Club se compensa en su propio ledger, sin reactivar lotes vencidos ni duplicar puntos.
 
 La reversión integral es atómica: si algún efecto requerido no puede compensarse, no se confirma ninguna parte. El contrato define campos a incorporar, claves, restricciones agregadas, locks y casos de aceptación. Es una especificación documental, no SQL ejecutable.
+
+
+### 28.1 Incorporación formal al diccionario de ventas
+
+Quedan adoptados como parte del contrato físico de las entidades existentes:
+
+- `sale_returns.document_kind` (`customer_return` / `customer_return_reversal`), `reversal_of_sale_return_id`, motivo de reversión y actor/instante de autorización.
+- `sale_return_items.reversal_of_sale_return_item_id`, obligatorio en cada renglón compensatorio.
+- FK autorreferente tenant-safe de cabecera y FK compuesta del renglón compensatorio a la devolución/renglón original; validación NULL-safe de cliente y coincidencia de venta/moneda.
+- Constraints agregadas y locks para que cantidades e importes netos revertidos nunca superen lo confirmado originalmente.
+- `customer_credit_ledger.event_type = credit_reversed`, `reversal_of_entry_id` al crédito original y signo negativo; solo crédito disponible, sin salida de caja.
+
+Los movimientos físicos y eventos de costo usan sus referencias autorreferentes ya definidas; el ledger del Club utiliza `reversal_of_ledger_entry_id` y sus fuentes tipadas. No se incorporan nuevas entidades. Los detalles de elegibilidad física, vencimientos, compensación y atomicidad se rigen por el contrato complementario enlazado en la sección 28.

@@ -157,3 +157,14 @@ Una etapa no se considera terminada por tener documentación o pantallas visible
 ## Situación actual
 
 NaturalGestion se encuentra en la **Etapa 2 — Definición funcional y diseño SaaS**. Hay numerosas reglas comerciales y operativas acordadas y documentadas, y el modelo lógico está avanzado. Aún no existe un esquema PostgreSQL productivo, DDL definitivo, backend, aplicación web ni aplicación Android de NaturalGestion. La matriz inicial de roles y permisos está documentada en `docs/MATRIZ_ROLES_PERMISOS.md`; identidad y titularidad en `docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md`; autenticación, sesiones y RLS en `docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md`. El núcleo físico de identidad y tenant tiene una primera especificación en `docs/DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md`. La revisión relacional de los principales dominios comerciales ya tiene documentos específicos. La revisión física relacional de identidad/gobierno ya está documentada; sus pendientes incluyen proveedor y vínculo issuer+subject, actores tipados de recuperación, constraints de alcance e idempotencia. La prioridad inmediata es cerrar los pendientes físicos restantes: columnas redundantes o constraint triggers para cadenas documentales, reversos financieros, eventos de transferencia caja-fondo, reglas de saldo del Club, reservas y demás entidades; y convertir los perfiles RLS en predicados ejecutables con pruebas de aislamiento, concurrencia e idempotencia. Solo después corresponde preparar y probar el DDL.
+
+
+## Auditoría cruzada integral de diccionarios y matrices — 18 de diciembre de 2026
+
+- [x] Contrastar la matriz maestra y el inventario RLS: 193 entidades en cada uno, conjuntos de nombres idénticos.
+- [x] Auditar coherencia transversal de tenancy, FK compuestas, ledgers, pagos, inventario/costos, Club, SaaS, archivos, permisos, RLS y sincronización.
+- [x] Conciliar hallazgos históricos de inventario, costos y compras ya resueltos en los diccionarios físicos vigentes; agregar notas a las revisiones específicas.
+- [x] Incorporar la auditoría en `docs/AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md` y actualizar la matriz relacional y README.
+- [ ] Cerrar decisiones funcionales/físicas aún abiertas por dominio, predicados RLS SQL, constraints agregadas/diferibles, contratos de reversión y pruebas PostgreSQL.
+
+Esta etapa está completada documentalmente. No habilita DDL ni implementación; el estado general continúa en Etapa 2 hasta cerrar los pendientes y aprobar las pruebas técnicas.

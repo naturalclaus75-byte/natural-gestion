@@ -90,7 +90,8 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Elaborar matriz integral de relaciones, FK, constraints e invariantes en `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`.
 - [~] Revisar el contrato relacional de ventas, cobros, aplicaciones, créditos, devoluciones y promesas en `docs/REVISION_FISICA_RELACIONAL_VENTAS_COBROS_CREDITOS.md`; se precisaron claves candidatas/FK compuestas y se eliminó la referencia circular componente-movimiento en cobros de clientes. Pendientes reversión física de devoluciones, CHECK definitivos por evento, constraints agregadas, RLS SQL y pruebas.
 - [x] Revisar compras, proveedores, recepciones, pagos y créditos de proveedor en `docs/REVISION_FISICA_RELACIONAL_COMPRAS_PAGOS_CREDITOS_PROVEEDOR.md`; se tipificaron las fuentes de aplicaciones/ledger, se eliminó la referencia circular de componentes y se detectó la necesidad de vincular el detalle de recepción con la compra. Pendiente aprobar columna redundante/trigger, cerrar documentos externos de crédito, reversos, constraints agregadas, RLS y pruebas.
-- [ ] Revisar cajas/fondos/liquidaciones e inventario/transferencias con el mismo nivel de detalle.
+- [x] Revisar cajas, fondos, arqueos y liquidaciones en `docs/REVISION_FISICA_RELACIONAL_CAJAS_FONDOS_LIQUIDACIONES.md`; se normalizaron las referencias unidireccionales de ledgers, fuentes de transferencias y alcance de cuentas. Pendientes eventos/etapas de transferencias caja-fondo, predicados RLS y pruebas.
+- [ ] Revisar inventario, costos y transferencias entre sucursales con el mismo nivel de detalle.
 - [~] Definir políticas RLS por entidad y operación (inventario de entidades y perfiles iniciales actualizado, incluidas las estructuras de gobierno de identidad; faltan predicados SQL, migraciones y pruebas con el rol runtime).
 - [ ] Aprobar formalmente el alcance de la primera versión.
 

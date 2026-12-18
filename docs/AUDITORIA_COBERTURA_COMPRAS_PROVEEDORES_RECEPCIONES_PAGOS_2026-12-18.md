@@ -144,3 +144,26 @@ Se cotejaron las claves de catálogo y tenancy citadas por las FK de compras con
 Para diferencias de recepción se recomienda una única FK directa al detalle (business_id,receipt_id,receipt_item_id) → purchase_receipt_items(business_id,receipt_id,id). El renglón/producto se deriva del detalle; si se conserva purchase_item_id redundante, su igualdad se valida por trigger diferible/servicio transaccional, no por una FK no respaldada.
 
 **Estado:** claves maestras cotejadas; no equivale a cierre de todas las FK de cadena. Siguen pendientes la coincidencia de sucursal entre diferencia y recepción, la clave padre (business_id,branch_id,id) de diferencias para eventos, la decisión final sobre columnas redundantes, el inventario definitivo de índices hijos y las invariantes agregadas. No se autoriza DDL ni se afirma implementación PostgreSQL.
+
+## 8. Cierre de sucursal en diferencias y eventos — 18/12/2026
+
+Se eliminó la ambigüedad de sucursal de la cadena de diferencias con claves y FK compuestas explícitas:
+
+- `purchase_receipts` declara UNIQUE `(business_id,branch_id,id)`.
+- `purchase_receipt_discrepancies` declara UNIQUE `(business_id,branch_id,id)`.
+- La diferencia referencia la recepción por `(business_id,branch_id,receipt_id)` → `purchase_receipts(business_id,branch_id,id)`; no puede declarar una sucursal distinta de la recepción.
+- La diferencia referencia el detalle por `(business_id,receipt_id,receipt_item_id)` → `purchase_receipt_items(business_id,receipt_id,id)`.
+- Los eventos referencian la diferencia por `(business_id,branch_id,discrepancy_id)` → `purchase_receipt_discrepancies(business_id,branch_id,id)`; no pueden registrarse desde otra sucursal.
+- Se retira `purchase_item_id` redundante de la diferencia; el renglón/producto se deriva del detalle de recepción.
+
+La recepción en una sucursal alternativa a la sucursal de compra sigue permitida si se autoriza por servicio. La integridad exige igualdad entre recepción, diferencia y evento, no entre compra y recepción.
+
+Pruebas documentales obligatorias antes de DDL:
+1. Aceptar recepción en sucursal alternativa autorizada respecto de la compra.
+2. Rechazar diferencia que use una sucursal distinta de la recepción.
+3. Rechazar detalle de recepción perteneciente a otra recepción.
+4. Rechazar evento de diferencia con sucursal distinta de la diferencia.
+5. Rechazar cruce de comercio en cualquiera de las tres relaciones.
+6. Verificar que los índices hijos cubran exactamente las tuplas y orden declarados.
+
+El cierre es de diseño documental. No hay constraints desplegadas ni se habilita M06; siguen pendientes la cadena de inventario/costos, el manifiesto total de índices y pruebas PostgreSQL.

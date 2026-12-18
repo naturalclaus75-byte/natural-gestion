@@ -316,7 +316,7 @@ La clasificación especial exige motivo, auditoría y controles de segregación 
 
 1. Conciliar cada código con el catálogo global `permissions` y retirar alias/duplicados de las matrices.
 2. Definir en cada permiso el flag `is_special`, `is_delegable`, el alcance (tenant/branch/platform) y si exige segregación por operación.
-3. Definir la asignación de plantillas iniciales para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta. No se autoasignan permisos adicionales por el nombre del rol.
+3. Distribución inicial de las cinco plantillas documentada en `MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`. Pendiente validar los flags y restricciones de cada código y materializarla mediante asignación explícita; no hay autoasignación por nombre de rol.
 4. Implementar el servicio transaccional de delegación, asignación, revocación y evaluación efectiva; garantizar que el actor no delegue autoridad superior a la propia.
 5. Implementar grants, RLS y pruebas negativas de escalamiento, sucursal, tenant, múltiples roles, revocación y concurrencia.
 

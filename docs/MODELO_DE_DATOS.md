@@ -1146,3 +1146,9 @@ Reglas confirmadas: ciclo mensual; siete días corridos de gracia por impago con
 Los pagos SaaS pertenecen a la plataforma y no a cajas, fondos, cuentas corrientes ni ledgers del tenant. La facturación fiscal de la plataforma requiere análisis legal/contable independiente; el alcance de documentos internos no fiscales del comercio no resuelve esa obligación. El estado contractual se valida server-side y no puede ser modificado por el propietario del tenant. Backups diarios, PITR 7 días y retención de copias diarias 30 días permanecen como política base; restauración tenant-level aislada y auditada. RPO/RTO, proveedor, región, claves y detalles de infraestructura siguen pendientes.
 
 Estas reglas son especificación documental y no implican tablas SQL, servicios, pasarela, jobs ni aplicaciones implementadas.
+
+
+## Diccionario físico de pedidos, reservas, catálogo online, entregas y producción
+
+El detalle físico preliminar de `catalog_settings`, `catalog_products`, `catalog_product_media`, `web_orders`, `web_order_items`, `web_order_events`, `order_partial_proposals`, `stock_reservations`, `stock_reservation_items`, `stock_reservation_events`, `order_deliveries`, `order_delivery_items`, `delivery_sales`, `order_shipping_charges`, `order_shipping_allocations`, `recipes`, `recipe_items`, `production_orders`, `production_consumptions`, `production_outputs`, `combos` y `combo_items` se desarrolla en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). El documento mantiene el total de 193 entidades y establece snapshots inmutables, FK tenant/sucursal-safe, reservas sin movimiento físico, entregas parciales idempotentes, producción atómica y stock de combos excluyente (componentes o producto terminado). Es especificación preliminar, no DDL ni implementación.
+

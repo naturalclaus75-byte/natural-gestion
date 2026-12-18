@@ -204,7 +204,7 @@ Reglas:
 
 **Ámbito:** B/H o T/H según cuenta. Ledger append-only bancario/electrónico.
 
-Campos: id, business_id, branch_id nullable según alcance, fund_account_id, movement_number, movement_type, direction, amount, currency_code, occurred_at_server, created_by_membership_id, description, external_reference nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, expense_payment_component_id, settlement_id, settlement_adjustment_id, fund_transfer_id, cash_fund_transfer_id, reversal_of_fund_movement_id), status (pending/confirmed/reversed), idempotency_key, created_at.
+Campos: id, business_id, branch_id nullable según alcance, fund_account_id, movement_number, movement_type, direction, amount, currency_code, occurred_at_server, created_by_membership_id, description, external_reference nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, expense_payment_component_id, supplier_credit_entry_id, settlement_id, settlement_adjustment_id, fund_transfer_id, cash_fund_transfer_id, reversal_of_fund_movement_id), status (pending/confirmed/reversed), idempotency_key, created_at.
 
 Reglas:
 - Movimientos confirmados inmutables.
@@ -213,6 +213,7 @@ Reglas:
 - Comisiones, retenciones y diferencias son movimientos/ajustes separados.
 - Un componente no puede originar dos movimientos del mismo efecto.
 - La FK fuente en `fund_movements` es canónica; los componentes no almacenan una FK inversa al movimiento. Índice único parcial por fuente y control transaccional cruzado con `cash_movements` evitan duplicación.
+- `supplier_credit_entry_id` referencia el asiento de `supplier_credit_ledger` que reconoce un reintegro recibido del proveedor; la FK es tenant-safe y el asiento no guarda FK inversa al movimiento.
 - Para cobros/pagos derivados de componentes, la FK fuente del movimiento es la relación autoritativa; no duplicar el vínculo guardando también `cash_movement_id` en la tabla componente.
 - Saldo confirmado deriva de entradas y salidas confirmadas; pendientes se informan aparte.
 - Movimiento manual de fondos exige motivo, referencia y permiso.

@@ -413,6 +413,17 @@ Detalle: [Auditoría integral pre-DDL](AUDITORIA_INTEGRAL_PRE_DDL_2026-12-18.md)
 
 Detalle: [Plan de generación de migraciones PostgreSQL](PLAN_GENERACION_MIGRACIONES_POSTGRESQL.md). El plan está documentado; **no se generaron migraciones SQL ni se crearon tablas**. NaturalGestion continúa en Etapa 2 hasta cerrar los bloqueantes y aprobar el inicio de DDL.
 
+## Auditoría de claves candidatas, FK compuestas e índices — 18 de diciembre de 2026
+
+- [x] Cotejar claves candidatas y relaciones compuestas de compras/proveedores con inventario, costos y caja/fondos.
+- [x] Detectar y documentar la clave candidata faltante de `supplier_payments` y la clave exacta de pertenencia de `purchase_return_items` requerida por el ledger de crédito.
+- [x] Precisar que la moneda del componente de pago y la coincidencia sucursal/producto de fuentes inventario/costo requieren FK compuesta completa o trigger diferible.
+- [x] Confirmar la dirección unidireccional de los ledgers de caja/fondos y la ausencia de doble salida por aplicación o reversión.
+- [ ] Completar el inventario exhaustivo de índices del lado hijo para todas las FK de los dominios y validar planes con EXPLAIN.
+- [ ] Implementar claves, FK, índices, triggers/servicios transaccionales y ejecutar pruebas PostgreSQL de concurrencia, rollback y RLS.
+
+Detalle: [Auditoría de claves candidatas, FK compuestas e índices](AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md). El cierre es documental; no se creó DDL ni backend y el plan M06 sigue bloqueado.
+
 ## Auditoría de pendientes reales de diccionarios físicos — 18 de diciembre de 2026
 
 - [x] Diferenciar decisiones cerradas de pendientes verdaderos, sin repetir la conciliación ya realizada de 201 entidades y 202 permisos.

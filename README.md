@@ -209,3 +209,8 @@ El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cade
 ### Algoritmo de la función PL/pgSQL del trigger diferible — 18/12/2026
 
 - [Algoritmo de validación diferida para recepciones y devoluciones](docs/ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): detalla resolución OLD/NEW, fan-out de cabeceras/productos, validación bilateral de fuentes y ledgers, estado final y límites de concurrencia. Es especificación pre-DDL; no hay función, trigger ni migración implementados. M06 sigue bloqueado.
+
+
+### Especificación de migración FK y trigger — recepciones/devoluciones
+
+- [Especificación de migración PostgreSQL para FK y constraint trigger](docs/ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md): ordena claves candidatas, FK, índices parciales, CHECK/XOR, función diferida, triggers, RLS y pruebas. Coteja los campos físicos de recepción y costo. Es pre-SQL: no contiene migraciones ejecutables ni habilita M06.

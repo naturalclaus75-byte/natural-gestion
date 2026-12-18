@@ -708,3 +708,17 @@ Evidencia: [Registro de fuentes tipadas de los ledgers](REGISTRO_FUENTES_TIPADAS
 - [ ] Cerrar FK/índices restantes, RLS/ACL y ejecutar fixture fiel en PostgreSQL.
 
 Evidencia: [Diccionario físico de inventario](DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md) §21; [Diccionario físico de costos](DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md) §23; [Registro de fuentes tipadas](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md) §11. La tabla de verdad es documental; no se generó SQL ni se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+### Auditoría cuantitativa de ledgers y costos — 18/12/2026
+
+- [x] Cotejar convenciones NUMERIC, signos y cantidades de ambos ledgers.
+- [x] Precisar la separación entre salida física total (`sale_issue`) y fracción de costo provisional (`negative_stock_provisional`), sin duplicar movimiento.
+- [x] Formalizar igualdades de cantidad para recepción, consumo de capas FIFO y regularización sin segundo movimiento físico.
+- [x] Registrar fórmula algebraica candidata de diferencia por capa y sus límites.
+- [ ] Aprobar redondeo de valuación interna, moneda snapshot y convención de signo/asignación de `value_delta` por evento.
+- [ ] Aprobar valuación de devoluciones inventariables y reversos parciales.
+- [ ] Cerrar transición de método `last_cost` / `weighted_average`, incluyendo stock negativo y capas abiertas.
+- [ ] Resolver si transferencias entrantes pueden regularizar stock negativo.
+- [ ] Traducir solo las invariantes aprobadas a CHECK/constraint triggers y probarlas en PostgreSQL real.
+
+Evidencia: [Auditoría de invariantes cuantitativos de ledgers y costos](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md). Es especificación documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

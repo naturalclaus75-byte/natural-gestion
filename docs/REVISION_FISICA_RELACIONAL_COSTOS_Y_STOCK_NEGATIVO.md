@@ -108,3 +108,28 @@ Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API
 Al contrastar esta revisión con `DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md` vigente en `main`, se constata que `product_cost_events` y `negative_stock_cost_regularizations` ya se describen con referencias tipadas por columnas, CHECK de exclusividad según tipo de evento y FK de `product_cost_events` hacia `inventory_movement_id`. El diccionario no define los campos polimórficos `source_type/source_id/source_line_id` ni `receipt_source_type/receipt_source_id/receipt_source_line_id` señalados en el hallazgo inicial.
 
 Por tanto, la sustitución de esas referencias se considera **resuelta en la especificación del diccionario**, no implementada en SQL. Permanecen pendientes la aprobación de las claves candidatas y tuplas FK exactas, constraints agregadas/diferibles, precisión y redondeo, pruebas y la decisión sobre regularización de stock negativo por transferencia entrante. Esta nota actualiza el estado documental sin borrar el registro histórico.
+
+
+## 9. Cierre de claves de regularización y transición de política — 18/12/2026
+
+Esta sección resuelve las tuplas fuente que habían quedado parciales en §5. Prevalece sobre la nota anterior de completar claves candidatas, sin convertir el diseño en DDL.
+
+### 9.1 `negative_stock_cost_regularization_items`
+
+- Declarar UNIQUE `(business_id,id)` en el detalle para la FK tenant-safe desde `product_cost_events`.
+- Mantener la clave candidata de pertenencia UNIQUE `(business_id,regularization_id,id,negative_stock_cost_layer_id)` y la unicidad funcional por `(business_id,regularization_id,negative_stock_cost_layer_id)`.
+- FK del evento: `(business_id,negative_stock_cost_regularization_item_id)` → `negative_stock_cost_regularization_items(business_id,id)`.
+- Índice hijo UNIQUE parcial en `product_cost_events`: `(business_id,negative_stock_cost_regularization_item_id) WHERE negative_stock_cost_regularization_item_id IS NOT NULL`. Una regularización de detalle genera como máximo un evento de costo.
+- No agregar `branch_id` ni `product_id` redundantes al detalle. Un constraint trigger diferible al COMMIT resuelve el detalle → cabecera `negative_stock_cost_regularizations` → capa `negative_stock_cost_layers` y verifica igualdad de `business_id/branch_id/product_id` entre cabecera, capa, evento y producto; verifica además que la recepción fuente tipada de la cabecera pertenece a la misma sucursal/producto y que la cantidad/valor del detalle respeta la cantidad pendiente de la capa. La FK tenant-safe al detalle no pretende probar por sí sola sucursal/producto.
+- FK de detalle a cabecera y capa, y FK de evento a detalle: `ON DELETE RESTRICT ON UPDATE RESTRICT`.
+
+### 9.2 `costing_policy_history`
+
+- Declarar UNIQUE `(business_id,id)` como clave candidata tenant-safe, además de la PK.
+- FK de evento: `(business_id,costing_policy_history_id)` → `costing_policy_history(business_id,id)`.
+- Índice hijo no único `(business_id,costing_policy_history_id,branch_id,product_id) WHERE costing_policy_history_id IS NOT NULL`. Una transición de política puede afectar múltiples productos y sucursales; no corresponde UNIQUE por historial ni por producto/sucursal sin una regla de granularidad adicional.
+- `costing_policy_history` es un hecho de alcance comercio, no contiene `branch_id` ni `product_id`. El servicio de transición debe determinar el conjunto de productos/sucursales afectados, crear un evento por cada par realmente alcanzado y validar que el método/estrategia y la fecha efectiva corresponden a la versión publicada. La FK acredita la transición del mismo tenant; el servicio/trigger diferible valida su alcance sobre cada evento.
+- FK con `ON DELETE RESTRICT ON UPDATE RESTRICT`.
+
+El evento `policy_transition` puede ser puramente valuatorio y no exige `inventory_movement_id`; el resto de su fuente tipada, motivo y efecto debe permanecer auditable. No se crea FK falsa que atribuya sucursal/producto al historial de política.
+

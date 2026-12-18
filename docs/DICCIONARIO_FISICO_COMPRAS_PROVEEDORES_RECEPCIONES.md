@@ -37,10 +37,10 @@
 Claves UNIQUE adicionales necesarias para las FK de cadena:
 - `purchases`: `(business_id,branch_id,id)`, `(business_id,supplier_id,id)` y `(business_id,branch_id,supplier_id,id)`.
 - `purchase_items`: `(business_id,purchase_id,id,product_id)`.
-- `purchase_receipts`: `(business_id,id,purchase_id)`.
-- `purchase_receipt_items`: `(business_id,receipt_id,id,purchase_item_id,product_id)`.
+- `purchase_receipts`: `(business_id,purchase_id,id)`, para FK desde sus detalles.
+- `purchase_receipt_items`: `(business_id,receipt_id,id,purchase_item_id)` y `(business_id,purchase_id,id,purchase_item_id,product_id)`.
 - `purchase_receipt_discrepancies`: `(business_id,receipt_id,id,receipt_item_id,purchase_item_id)`.
-- `purchase_returns`: `(business_id,branch_id,id,purchase_id,supplier_id)`.
+- `purchase_returns`: `(business_id,branch_id,id,purchase_id,supplier_id)`, `(business_id,purchase_id,id)` y `(business_id,supplier_id,id)`.
 - `purchase_return_items`: `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`.
 - `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
 - `supplier_payments`: `(business_id,branch_id,id,supplier_id,currency_code)`.
@@ -222,7 +222,7 @@ Restricciones:
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
-- FK `(business_id,purchase_id,receipt_id)` a recepción y `(business_id,purchase_id,purchase_item_id,product_id)` a renglón de compra; requieren claves candidatas equivalentes en padres.
+- FK `(business_id,purchase_id,receipt_id)` a `purchase_receipts(business_id,purchase_id,id)` y `(business_id,purchase_id,purchase_item_id,product_id)` a renglón de compra; requieren claves candidatas equivalentes en padres.
 - FK tenant-safe a producto, unidad y evento de costo. El movimiento positivo referencia este detalle mediante `inventory_movements.purchase_receipt_item_id`; el detalle no guarda FK inversa al movimiento. La compra redundante hace declarativa la coincidencia recepción/renglón/producto.
 - CHECK cantidades no negativas, factor mayor que cero y `quantity_accepted_base + quantity_rejected_base = quantity_presented * conversion_factor_snapshot` luego de conversión/precisión del servidor.
 - La cantidad aceptada es la única que genera movimiento positivo y evento de costo. Lo rechazado no ingresa al stock disponible.
@@ -333,7 +333,7 @@ Campos:
 - `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`. El movimiento negativo referencia este detalle mediante `inventory_movements.purchase_return_item_id`; el detalle no guarda FK inversa al movimiento.
 
 Restricciones y reglas:
-- FK `(business_id,return_id,purchase_id)` a devolución; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a la cadena de recepción/renglón; FK a producto, unidad, movimiento y evento de costo. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.
+- FK `(business_id,purchase_id,return_id)` a `purchase_returns(business_id,purchase_id,id)`; FK `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` a `purchase_receipt_items(business_id,purchase_id,id,purchase_item_id,product_id)`; FK a producto, unidad, movimiento y evento de costo. La devolución debe corresponder al mismo proveedor de la compra; la sucursal de despacho se valida por stock disponible.
 - CHECK `quantity_returned_base > 0`.
 - La cantidad acumulada devuelta desde un detalle de recepción no puede superar su cantidad aceptada menos devoluciones anteriores confirmadas.
 - La cantidad también debe estar disponible físicamente en la sucursal, descontando reservas. Se bloquea la fila de saldo antes de confirmar.
@@ -471,7 +471,7 @@ Campos:
 - `created_by_membership_id UUID NULL`, `reason TEXT NULL`, `reversal_of_entry_id UUID NULL`, `correlation_id UUID NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`. FK tipada a pago por `(business_id,supplier_id,source_supplier_payment_id)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
+- FK compuestas a proveedor, sucursales y membresía; FK autorreferente por `(business_id,supplier_id,currency_code,reversal_of_entry_id)`. FK tipada a pago por `(business_id,origin_branch_id,source_supplier_payment_id,supplier_id,currency_code)` y a devolución por `(business_id,supplier_id,source_purchase_return_id)`. Si hay `source_purchase_return_item_id`, debe pertenecer a esa devolución.
 - FK tipadas a `supplier_payments` y `purchase_returns` cuando corresponda. CHECK por `entry_type` define la combinación permitida de fuentes; no se admite una referencia interna `source_type/source_id` polimórfica.
 - CHECK importe distinto de cero; signo permitido según tipo de evento. Creación/reconocimiento de crédito aumenta el saldo; reintegro lo reduce; reversión compensa el asiento original. La aplicación a una obligación se registra en `payable_applications`, no como evento duplicado de este ledger.
 - Créditos disponibles se derivan de suma de entradas positivas menos aplicaciones y reintegros confirmados; la proyección puede optimizar lectura, pero debe reconciliarse.

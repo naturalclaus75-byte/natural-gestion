@@ -593,7 +593,7 @@ Cada venta/cobro offline conserva dispositivo, usuario, membresía, sucursal, se
 
 ## 27. Pendientes antes del DDL definitivo
 
-- Revisar y cerrar la semántica exacta de ventas mostrador sin cliente y obligación de saldo cero, sin modificar las reglas aprobadas de cuenta corriente.
+- [x] Semántica de ventas mostrador sin cliente y obligación de saldo cero: §33 establece que no se crea cliente ni cuenta corriente nominativa y que la venta debe quedar totalmente pagada al confirmar. Se conserva como regla cerrada; no reabrir.
 - Confirmar códigos/estados definitivos de documentos, cobros, devoluciones y promesas.
 - Cerrar la semántica operativa del límite nulo/general y del permiso para ventas que igualan exactamente el límite, conservando la regla aprobada de autorización cuando la operación alcanza o supera el límite.
 - Definir tabla/proyección de saldos de obligaciones y créditos, su reconstrucción y conciliación con ledgers.

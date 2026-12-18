@@ -578,3 +578,21 @@ Los contratos físicos, RLS SQL, outbox/claim, proveedores, secuencia verificabl
 La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md) establece que los metadatos `stored_files` y el objeto binario tienen controles separados: buckets privados, object keys opacas y acceso a través de un servicio que valida tenant, vínculo propietario, permisos, sucursal y vigencia. Las ejecuciones y artefactos usan `report_runs`/`report_exports`; el estado de cuenta mantiene snapshot especializado sin duplicar archivo. La paginación de informes multifuente necesita un corte consistente o manifiesto de watermarks por dominio. Los workers operan con claim/lease e idempotencia. La restauración verifica manifiestos y hashes entre base de datos y objetos.
 
 Proveedor/región, cifrado/llaves, antimalware, RPO/RTO y políticas de URL firmada siguen pendientes. Esta frontera es especificación documental, no almacenamiento ni servicio implementado.
+
+
+## Contrato físico de sincronización y consistencia offline
+
+El contrato detallado de las entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se encuentra en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md), junto con la revisión [REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md](REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md).
+
+La sincronización distingue:
+- **Pull:** deltas/snapshots del servidor mediante cursor opaco por stream y dispositivo.
+- **ACK:** confirmación de que Android aplicó localmente un lote; el cursor no avanza antes de ese ACK.
+- **Push:** comandos outbox versionados, con UUID local, secuencia por dispositivo, hash canónico y clave idempotente.
+- **Resultado:** respuesta terminal persistida por el servidor, repetible ante timeout/reintento.
+- **Conflicto:** incidencia explícita, nunca resolución silenciosa ni “última escritura gana” para ledgers.
+
+La idempotencia queda acotada por tenant + registro de dispositivo + clave; la misma clave con payload distinto es conflicto de protocolo. Los efectos comerciales y la respuesta idempotente se confirman en la misma transacción. Los comandos dependientes respetan su orden; no se supone un orden global entre dispositivos. Cada comando valida en servidor identidad, membresía, permisos, sucursal, dispositivo, suscripción, ventana offline y reglas del dominio.
+
+La recuperación de cursor inválido requiere snapshot completo sin borrar la outbox. Los workers reclaman trabajo mediante lease y mantienen idempotencia de dominio. Los comandos dudosos por revocación o suspensión quedan en revisión, sin efectos parciales. La primera versión offline no se amplía: compras, transferencias, ajustes, canjes, reservas, entregas y producción continúan fuera de alcance.
+
+El documento es especificación física; no implica API, cola, worker, SQLite cifrada, DDL ni sincronización implementados.

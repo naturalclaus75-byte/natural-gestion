@@ -223,3 +223,10 @@ Consultar [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_I
 No asumir que el trigger diferido evita carreras por sí solo. Runtime no debe recibir DML directo sobre ledgers; los servicios/procedimientos deben adquirir cabeceras, detalles, saldos y proyecciones en orden canónico, releer acumulados bajo lock y confirmar documento, ledgers, proyecciones e idempotencia en una sola transacción. Las pruebas deben usar dos sesiones reales y cubrir el aislamiento elegido, conflictos de serialización, rollback e idempotencia.
 
 El diseño enumera 25 pruebas bloqueantes y deja explícitamente pendientes la política de costos de productos no inventariables, estados definitivos de devolución y claves de lock de proyección de costos. No es SQL ejecutable ni desbloquea M06.
+
+
+### Dependencias cerradas para trigger de recepciones/devoluciones — 18/12/2026
+
+El diseño de trigger ya fija: elegibilidad por products.tracks_stock; ausencia total de movimiento, evento y proyecciones para productos no inventariables; estado final purchase_returns.dispatched; y locks por las PK exactas de inventory_balances y product_branch_cost_state, precedidos por lock de products. La devolución física v1 queda limitada a productos con control de stock.
+
+Antes de DDL permanece abierta la política monetaria de valuación de devoluciones inventariables, además de la implementación y pruebas reales. No interpretar el cierre de estas dependencias como aprobación de la fórmula de valuación ni como desbloqueo de M06.

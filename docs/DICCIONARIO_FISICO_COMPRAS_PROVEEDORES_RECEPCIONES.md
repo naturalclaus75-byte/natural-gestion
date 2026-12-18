@@ -666,3 +666,8 @@ Conciliaciones obligatorias:
 - Cerrar las relaciones entre devoluciones a proveedores, notas de crédito, gastos y conciliación de fondos.
 
 **Estado real:** diseño físico preliminar. No existen tablas, compras, recepciones, pagos, devoluciones ni servicios de proveedores implementados en NaturalGestion.
+
+
+## 26. Cotejo de campos de aprobación
+
+La extensión de `purchase_receipt_discrepancy_events`, `purchase_item_closures`, `purchase_returns` y `supplier_payments` se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan los actores existentes como solicitantes y aprobadores donde su semántica coincide; `dispatched_by_membership_id` y `confirmed_by_membership_id` son ejecutores, no aprobadores. Incorporar fecha de aprobación cuando falte y la referencia a versión/regla/hash/vencimiento/consumo. La reversión de pago a proveedor carece todavía de un anclaje tipado suficiente y bloquea el cierre físico previo al DDL.

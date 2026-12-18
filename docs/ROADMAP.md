@@ -555,3 +555,15 @@ El apartado documental no equivale a constraints desplegadas ni habilita M06.
 - [ ] Ejecutar pruebas PostgreSQL de integridad, concurrencia, rollback, RLS y EXPLAIN.
 
 Especificación: [Cierre documental de la cadena recepción/devolución → inventario → costos](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El avance es documental y no habilita M06.
+
+
+
+### Manifiesto FK/índices de recepción, devolución e inventario — 18/12/2026
+
+- [x] Enumerar las cinco FK exactas y sus tuplas hija/padre.
+- [x] Derivar cinco índices UNIQUE parciales hijos con orden y predicado exactos.
+- [x] Corregir la validación de unidad: product_cost_events no tiene base_unit_id; se deriva de products.base_unit_id.
+- [ ] Generar DDL/migraciones y comprobar claves candidatas, FK e índices en PostgreSQL.
+- [ ] Implementar y probar constraint trigger diferible, RLS, rollback, concurrencia y EXPLAIN.
+
+Manifiesto: [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). M06 sigue bloqueado.

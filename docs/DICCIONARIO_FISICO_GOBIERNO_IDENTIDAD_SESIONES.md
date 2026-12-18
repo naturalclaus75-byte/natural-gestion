@@ -437,3 +437,12 @@ Se adopta como complemento normativo [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](
 La tabla global agrega `catalog_scope`, `is_special`, `is_delegable`, `scope_type`, `segregation_policy` y `updated_at`. `role_permissions` queda restringida al catálogo tenant mediante discriminador constante y FK compuesta. El rol `titular_operativo` se identifica mediante `roles.system_role_key` y los orígenes controlados de asignación y concesión; solo el servicio de sistema puede proyectarlo sobre la membresía titular vigente.
 
 La definición versionada de políticas de segregación y el tratamiento físico de permisos parametrizados de informes siguen pendientes. No se agregan entidades en esta conciliación ni se genera DDL.
+
+
+## 15. Políticas de segregación versionadas
+
+El contrato funcional/físico se desarrolla en [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md). Se separan catálogo global de clases de control, raíz de política del comercio, versiones inmutables y reglas por permiso/operación. El catálogo `permissions.segregation_policy` referencia una clase cerrada; la versión efectiva concreta disparadores, umbrales y aprobadores.
+
+La política del comercio puede endurecer, pero no rebajar, el mínimo de plataforma. Las operaciones conservan la versión/hash evaluados y requieren aprobación previa, actor distinto y revalidación de autoridad al confirmar cuando corresponda. La auditoría se registra en `audit_events`; no se reutilizan las políticas de alertas.
+
+La especificación no incorpora aún entidades al inventario físico aprobado ni genera DDL. Faltan umbrales iniciales, contrato de aprobación por dominio y resolución formal de comercios unipersonales.

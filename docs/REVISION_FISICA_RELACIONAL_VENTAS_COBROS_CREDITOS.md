@@ -207,3 +207,12 @@ La unicidad idempotente y el bloqueo por cliente/crédito origen evitan doble ac
 El dominio de ventas, cobros, aplicaciones y créditos tiene ahora un contrato relacional explícito para las relaciones principales entre comercio, sucursal, cliente, documento, pago y ledger. Quedan pendientes de cierre antes del DDL las reversiones de devoluciones, algunos CHECK de eventos y las constraints agregadas. El siguiente dominio a revisar es compras, proveedores, recepciones, pagos y créditos de proveedor.
 
 Esta revisión es documental: no se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
+
+
+## Reconciliación V-04 — Contrato de reversión de devoluciones definido documentalmente
+
+El hallazgo V-04 queda **resuelto en el plano de diseño documental** mediante [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md). El contrato define documento compensatorio total/parcial en `sale_returns`, vínculo a renglones originales, límites acumulados, crédito negativo enlazado al asiento original, compensación física/costo y reversión independiente del Club. No incorpora entidades nuevas.
+
+La reversión no devuelve efectivo: el crédito de la devolución es para futuras compras y solo se revierte si está disponible o si sus aplicaciones pueden deshacerse válidamente. No se revierte stock si el bien no está físicamente disponible; no se reactivan lotes de puntos vencidos. Si no pueden compensarse todos los efectos requeridos, la transacción se rechaza íntegramente.
+
+Quedan pendientes la incorporación formal de columnas a los diccionarios/matrices, el catálogo de estados/permisos, DDL, triggers/constraints agregadas y pruebas PostgreSQL de concurrencia/idempotencia. Por ello V-04 no está implementado ni habilita DDL.

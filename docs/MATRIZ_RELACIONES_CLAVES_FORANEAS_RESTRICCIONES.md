@@ -623,3 +623,23 @@ El contrato físico detallado está en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATA
 - Producción bloquea inventario de ingredientes y salida en orden determinista; consumos, salidas, movimientos y eventos de costo son indivisibles.
 - Combo con `stock_mode=components` descuenta solo componentes; `finished_product` descuenta solo SKU terminado. Nunca ambos. Default documental: `components`.
 - Las restricciones agregadas (cantidades acumuladas, saldos, prorrateos, ciclos) requieren transacción serializada/servicio y pruebas; CHECK por fila no es suficiente.
+
+
+## 9. Integridad relacional de sincronización y dispositivos
+
+El contrato físico completo está en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). Se consolidan estas relaciones y restricciones para las cuatro entidades existentes:
+
+| Entidad | Relaciones y restricciones obligatorias |
+|---|---|
+| business_device_registrations | FK a registered_devices, businesses y membresía; correspondencia obligatoria user_id↔membership_id↔business_id; UNIQUE tenant+device; revocación trazable |
+| device_sync_cursors | FK compuesta a registro de dispositivo; UNIQUE tenant+dispositivo+stream; cursor opaco; ACK no supera secuencia entregada |
+| sync_operations | FK compuestas a dispositivo, membresía y sucursal; UNIQUE tenant+dispositivo+idempotency_key; UNIQUE tenant+dispositivo+client_operation_id; UNIQUE tenant+dispositivo+local_sequence |
+| sync_conflicts | FK compuesta tenant+sync_operation; UNIQUE tenant+operación+conflict_key; resolución con actor membership tenant-safe |
+
+- El payload, hash, clave, secuencia, actor y dispositivo son inmutables. La respuesta final se persiste en la misma transacción que los efectos de dominio.
+- Misma clave/hash devuelve resultado existente; misma clave con hash distinto es conflicto de protocolo. No ejecutar dos veces ante solicitudes concurrentes.
+- Pull cursor y ACK son posiciones distintas. El servidor no avanza el cursor hasta recibir ACK tras aplicación local transaccional. Cursor expirado requiere snapshot, sin borrar outbox.
+- La secuencia ordena solo un dispositivo; no crea orden global ni prueba tiempo absoluto.
+- Dependencias entre comandos deben validarse; hijos de una operación no aceptada quedan bloqueados/revisión.
+- Errores técnicos retryable no se confunden con rechazos de negocio. Workers usan claim/lease y la idempotencia del dominio sigue siendo obligatoria.
+- Los comandos offline solo se aceptan para el allowlist vigente. No habilitar por inferencia compras, transferencias, ajustes, canjes, reservas, entregas o producción.

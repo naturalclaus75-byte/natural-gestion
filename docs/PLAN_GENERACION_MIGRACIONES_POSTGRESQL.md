@@ -210,3 +210,16 @@ Antes de M06 se deben materializar las FK e índices exactos, escribir y probar 
 Consultar [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). El orden de migración deberá crear primero las claves candidatas (business_id,id) de ambos detalles, luego las FK tipadas, los cuatro índices UNIQUE parciales por fuente y el índice no único para FK-PCE-IM, y finalmente el constraint trigger diferible y sus pruebas. No agregar base_unit_id a product_cost_events: comparar products.base_unit_id con detalle y movimiento.
 
 La especificación no es DDL ejecutable ni desbloquea M06.
+
+
+### Diseño de constraint trigger diferible para recepciones/devoluciones — 18/12/2026
+
+Consultar [DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Antes de generar DDL, la migración deberá respetar la separación entre:
+1. locks de dominio adquiridos por el servicio antes de escribir;
+2. guardas inmediatas de append-only y mutabilidad;
+3. constraint triggers AFTER ROW DEFERRABLE INITIALLY DEFERRED que revalidan el estado final;
+4. FK/UNIQUE/CHECK declarativos que impiden referencias inválidas y doble fuente.
+
+No asumir que el trigger diferido evita carreras por sí solo. Runtime no debe recibir DML directo sobre ledgers; los servicios/procedimientos deben adquirir cabeceras, detalles, saldos y proyecciones en orden canónico, releer acumulados bajo lock y confirmar documento, ledgers, proyecciones e idempotencia en una sola transacción. Las pruebas deben usar dos sesiones reales y cubrir el aislamiento elegido, conflictos de serialización, rollback e idempotencia.
+
+El diseño enumera 25 pruebas bloqueantes y deja explícitamente pendientes la política de costos de productos no inventariables, estados definitivos de devolución y claves de lock de proyección de costos. No es SQL ejecutable ni desbloquea M06.

@@ -1,0 +1,111 @@
+# Auditoría de cobertura física — compras, proveedores, recepciones, devoluciones y pagos
+
+**Fecha:** 18 de diciembre de 2026.  
+**Estado:** revisión documental del lote 4; no es DDL, migración, prueba PostgreSQL ni implementación.  
+**Ámbito:** proveedores, documentos de compra, renglones, recepciones, diferencias, cierres de cantidades, devoluciones físicas, obligaciones, pagos, componentes, aplicaciones, créditos, reversiones y costos de adquisición.
+
+## 1. Dictamen ejecutivo
+
+El dominio contiene **19 entidades nominales**. Las 19 aparecen en la matriz maestra y en el inventario físico/RLS; también están relacionadas en la matriz de FK. El diccionario físico contiene apartados específicos para las 19 entidades, incluidas las dos entidades de reversión de pagos incorporadas posteriormente.
+
+La cobertura nominal es completa (**19/19**), pero eso no equivale a cierre físico definitivo. Hay campos descritos en formato abreviado, restricciones agregadas que dependen de transacciones/locks y decisiones contables/comerciales pendientes. No se autoriza generar DDL por esta auditoría.
+
+## 2. Cobertura nominal cruzada
+
+| Entidad | Matriz maestra | Inventario RLS | Diccionario físico | Dictamen |
+|---|---:|---:|---:|---|
+| `suppliers` | Sí | Sí | §3 | Cubierta |
+| `purchases` | Sí | Sí | §4 | Cubierta |
+| `purchase_items` | Sí | Sí | §5 | Cubierta |
+| `purchase_receipts` | Sí | Sí | §6 | Cubierta |
+| `purchase_receipt_items` | Sí | Sí | §7 | Cubierta |
+| `purchase_receipt_discrepancies` | Sí | Sí | §8 | Cubierta |
+| `purchase_receipt_discrepancy_events` | Sí | Sí | §8.1 | Cubierta |
+| `purchase_item_closures` | Sí | Sí | §9 | Cubierta |
+| `purchase_returns` | Sí | Sí | §10 | Cubierta |
+| `purchase_return_items` | Sí | Sí | §11 | Cubierta |
+| `payables` | Sí | Sí | §12 | Cubierta |
+| `supplier_payments` | Sí | Sí | §13 | Cubierta |
+| `supplier_payment_components` | Sí | Sí | §14 | Cubierta |
+| `payable_applications` | Sí | Sí | §15 | Cubierta |
+| `supplier_credit_ledger` | Sí | Sí | §16 | Cubierta |
+| `acquisition_cost_allocations` | Sí | Sí | §17 | Cubierta |
+| `supplier_payment_reversals` | Sí | Sí | §29.1 | Cubierta |
+| `supplier_payment_reversal_components` | Sí | Sí | §29.2 | Cubierta |
+
+**Control de conteo:** 18 filas de la tabla anterior más la entidad `supplier_payment_reversal_components` = 19. No se agrega ninguna entidad nueva en este lote. El total global vigente continúa en **202 entidades**.
+
+## 3. Correcciones realizadas al diccionario
+
+1. **Índice sobre estado inexistente:** el índice anterior mencionaba `purchase_receipt_discrepancies.resolution_status`, pero la entidad no almacena ese campo; su estado actual se deriva de `purchase_receipt_discrepancy_events`. Se sustituyó por índices sobre fecha de detección y por índices de consulta del ledger de eventos. No se crea una proyección duplicada ni un índice parcial sobre un estado derivado.
+2. **Aprobación de resoluciones:** `purchase_receipt_discrepancy_events` incorpora `approved_at`, separado de `occurred_at` y `recorded_at`.
+3. **Cierre de cantidades:** `purchase_item_closures` incorpora `approved_at`; `closed_at` sigue siendo el instante del efecto, no la aprobación.
+4. **Devolución física:** `purchase_returns` incorpora aprobador, fecha y evidencia versionada de aprobación. `dispatched_by_membership_id` sigue siendo el ejecutor.
+5. **Pago a proveedor:** `supplier_payments` incorpora aprobador, fecha y evidencia versionada de aprobación. `confirmed_by_membership_id` sigue siendo el ejecutor/confirmador.
+6. **Numeración documental:** se ordenaron los títulos añadidos para evitar números de sección duplicados.
+7. **Reglas comunes:** se incorporó una tabla explícita que indica solicitante, aprobador, fecha y momento de consumo para los cinco expedientes que pueden requerir aprobación.
+
+Los campos comunes son `approval_policy_version_id`, `approval_policy_rule_id`, `approval_payload_hash`, `approval_expires_at` y `approval_consumed_at`. Permanecen NULL cuando no se exige aprobación. Los umbrales y vencimientos no se inventan.
+
+## 4. Contratos relacionales confirmados documentalmente
+
+- La recepción puede ocurrir en sucursal distinta de la compra, dentro del mismo comercio y con permiso. `purchase_receipt_items.purchase_id` redundante permite demostrar que la recepción y el renglón pertenecen a la misma compra mediante FK compuestas.
+- Las devoluciones físicas vinculan compra, proveedor, recepción aceptada, renglón original y producto. El despacho reduce stock y costo; no crea crédito financiero automáticamente.
+- La obligación `payables` nace una sola vez al confirmar una compra con `financial_effect=true`. El documento sin efecto financiero no genera deuda.
+- El pago es independiente de la compra y puede aplicarse a varias obligaciones del mismo proveedor. Se conserva sucursal pagadora y sucursal de origen de cada obligación; la cuenta corriente se consolida por comercio/proveedor.
+- Los componentes de pago no guardan FK inversa a caja/fondos. Los ledgers apuntan a los componentes y evitan que una misma porción genere dos salidas.
+- `payable_applications` es el registro canónico de aplicación. No se duplica el consumo del crédito en `supplier_credit_ledger`.
+- Las fuentes de `payable_applications` y `supplier_credit_ledger` son tipadas; no se acepta `source_type/source_id` como FK polimórfica libre.
+- La reversión de pago está tipada en cabecera y detalle. Cada detalle distingue reintegro real, crédito a favor para futuras compras o pago no liquidado; no se registra dinero entrante si no se recibió.
+- `fund_movements.supplier_credit_entry_id` referencia el asiento que reconoce un reintegro recibido del proveedor; el ledger no guarda FK inversa.
+- La recepción, movimiento de inventario y evento de costo deben confirmarse atómicamente. Los gastos de adquisición no se capitalizan por defecto.
+
+## 5. Cobertura RLS y seguridad
+
+Las 19 entidades figuran en el inventario físico con su ámbito T/B/H. La política general establece:
+
+- Proveedores como agenda compartida por comercio; acceso por permiso.
+- Compras, recepciones, devoluciones y sus detalles bajo tenant y alcance de sucursal.
+- Obligaciones y créditos consolidados por proveedor/comercio, con sucursal de origen conservada y permiso consolidado explícito para operaciones cruzadas.
+- Pagos y componentes bajo sucursal pagadora; reversiones conservan proveedor, moneda y sucursal del pago original.
+- Ledgers, aplicaciones, recepciones y documentos confirmados append-only; sin UPDATE/DELETE ordinarios.
+- Escrituras únicamente mediante servicios transaccionales de dominio; RLS no sustituye la validación de permisos, sucursal, proveedor ni saldos.
+
+**Límite:** los perfiles están especificados, pero aún no existen predicados SQL, grants ni pruebas positivas/negativas con el rol runtime de PostgreSQL.
+
+## 6. Pendientes que permanecen abiertos
+
+### 6.1 Decisiones comerciales y contables
+
+1. Definir si v1 incluye un pedido de compra separado del documento de compra confirmado.
+2. Cerrar el catálogo de tipos de documento y cuáles generan efecto financiero.
+3. Cerrar catálogos de motivos, diferencias y resoluciones de recepción.
+4. Definir el tratamiento físico de mercadería dañada/rechazada que permanece en sucursal: cuarentena o stock no vendible, si corresponde.
+5. Aprobar la valuación contable de devoluciones a proveedor bajo `last_cost` y `weighted_average`, conservando snapshots y sin reescribir historia.
+6. Definir qué gastos pueden capitalizarse, cuándo y con qué método de prorrateo. Por defecto no se capitalizan.
+7. Aprobar umbrales, reglas de segregación y vencimientos por operación; no se asignan valores arbitrarios.
+
+### 6.2 Integridad agregada y transacciones
+
+1. Cerrar triggers diferibles o servicios transaccionales para acumulado recibido/cerrado, sobrantes autorizados, cantidades devueltas y saldo físico disponible.
+2. Formalizar la exclusividad de un efecto de caja/fondos por componente y la conciliación de pagos mixtos.
+3. Completar las restricciones de aplicación/reversión concurrente para no superar saldo de obligación, pago ni crédito.
+4. Cerrar la conciliación matemática de reversión por componente entre aplicaciones compensadas, crédito revertido, reintegro recibido, crédito nuevo o pago no liquidado.
+5. Completar límites de capitalización por fuente, recepción y renglón, con prevención de doble asignación.
+6. Cerrar referencias exactas de actores y evidencias privadas, así como claves candidatas e índices de soporte que aún dependan de los diccionarios maestros.
+7. Definir proyecciones de deuda/crédito, reconstrucción y conciliación periódica desde documentos y ledgers.
+
+### 6.3 Pruebas y operación
+
+- Pruebas de concurrencia, deadlocks, idempotencia y reintentos con payload igual/distinto.
+- Pruebas de aislamiento tenant y sucursal, incluido pago desde una sucursal aplicado a deuda de otra.
+- Pruebas de reversión parcial repetida y exclusión entre reintegro monetario y crédito a favor.
+- Pruebas de reconstrucción de saldos de proveedores y conciliación de caja/fondos.
+- Predicados RLS, grants y pruebas con rol runtime real.
+- Retención/particionado y observabilidad de ledgers y documentos.
+
+## 7. Criterio de salida del lote
+
+El lote queda **revisado y corregido documentalmente**, no cerrado para DDL. Para considerarlo listo para migraciones se requiere resolver o diferir explícitamente cada pendiente de §6, verificar todas las FK contra claves candidatas reales, completar el cierre columna por columna y ejecutar pruebas PostgreSQL. El plan M06 sigue bloqueado hasta entonces.
+
+No se creó SQL, migración, tabla, backend, API ni módulo de aplicación. Natural Claus no fue modificado.

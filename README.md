@@ -51,6 +51,8 @@ Consultar:
 - [Matriz inicial de roles y permisos](docs/MATRIZ_ROLES_PERMISOS.md)
 - [Matriz de permisos iniciales para plantillas de roles](docs/MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md)
 - [Matriz técnica de clasificación de permisos](docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md)
+- [Matriz de segregación mínima por permiso](docs/MATRIZ_SEGREGACION_POR_PERMISO.md)
+- [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Revisión física relacional de identidad y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)
 - [Inventario físico y perfiles RLS](docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md)
@@ -136,3 +138,6 @@ La conciliación evita duplicar columnas existentes, distingue sensibilidad de d
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 
 Define catálogo de controles, versiones inmutables por comercio, reglas por permiso/operación, umbrales, aprobación independiente, auditoría y prohibición de debilitar el mínimo de plataforma. Es una especificación, no una implementación. Los umbrales iniciales, la persistencia de aprobaciones por dominio y el caso de comercios unipersonales siguen pendientes.
+
+
+**Segregación de funciones:** se documentó una clase mínima para cada uno de los 200 permisos del catálogo. Los umbrales por operación, las reglas completas por dominio y la persistencia de aprobaciones siguen pendientes. La matriz es una especificación, no una implementación.

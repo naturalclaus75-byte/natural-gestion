@@ -156,3 +156,15 @@ La matriz inicial es una guía de cobertura, no un manifiesto final de índices.
 ## 10. Índices hijos derivados del cierre FK de compras
 
 El §24.6 de `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` enumera prefijos de índices hijos para las relaciones de compras, recepción, diferencias, cierres y devoluciones. Esos prefijos son candidatos de soporte y deben cotejarse con las FK finales: no crear índices redundantes cuando una UNIQUE/índice existente cubra exactamente la tupla y todas las filas referenciables. El cierre sigue condicionado por las claves candidatas extendidas y la decisión final de la FK de diferencias. No es un manifiesto DDL cerrado.
+
+## 7. Cotejo de claves maestras y consecuencias para índices — 18/12/2026
+
+Claves padre verificadas documentalmente para las FK de compras:
+- branches, business_memberships, suppliers, products y units_of_measure: (business_id,id).
+- product_presentations: (business_id,product_id,id).
+
+La FK a presentación debe usar el orden hijo (business_id,product_id,presentation_id). El índice hijo que la soporte debe comenzar exactamente por esas tres columnas y en ese orden; un índice con presentation_id antes de product_id no soporta esa FK.
+
+Para diferencias, si se adopta la FK directa recomendada al detalle recibido (business_id,receipt_id,receipt_item_id), el índice hijo requerido en purchase_receipt_discrepancies debe tener ese prefijo. No se agrega índice para una FK redundante con purchase_item_id hasta decidir si esa relación se conserva y declarar la UNIQUE padre exacta. Los índices de actor, producto y unidad se calculan individualmente según sus tuplas (business_id,actor_id), (business_id,product_id) y (business_id,base_unit_id).
+
+La clave padre de diferencias (business_id,branch_id,id) para los eventos sigue pendiente de declaración/cotejo; el índice hijo de eventos debe seguir exactamente esa tupla. No se considera cerrado el manifiesto de índices.

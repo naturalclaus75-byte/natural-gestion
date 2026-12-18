@@ -177,3 +177,20 @@ Quedan cerradas documentalmente las claves candidatas y tuplas de venta, recepci
 ### 9.3 Índice de soporte completo para la FK de `sale_item_id` en costos
 
 Además de los dos índices UNIQUE parciales por `event_type`, `product_cost_events` requiere un índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL`. La FK cubre ambos tipos de evento y el índice de soporte debe cubrir todas las filas no nulas; los índices parciales por tipo solo imponen la cardinalidad de cada efecto y no sustituyen ese índice general.
+
+
+## 11. Cierre del catálogo y XOR de fuentes de ambos ledgers — 18/12/2026
+
+Los diccionarios maestros incorporan ahora matrices exhaustivas de tipos y fuentes:
+
+- `inventory_movements`: once `movement_type`, con fuente exclusiva por tipo, salvo `sale_reversal`, que exige simultáneamente `sale_reversal_item_id` y `reversal_of_movement_id`. El tipo `reversal` genérico exige solo el movimiento original y no puede sustituir la cancelación tipada de venta.
+- `product_cost_events`: trece `event_type`, incluyendo `production_consumption` y `production_output`; cada tipo exige su fuente exclusiva, con la excepción controlada de `reversal`, que siempre exige `reversal_of_event_id` y exige además `sale_reversal_item_id) solo para cancelación integral de venta.
+- `inventory_movement_id) se trata como correlación física, no como fuente del XOR. Se especifica presencia obligatoria para eventos físicos, ausencia para política y regularización de stock negativo, y condicional para ajuste/reversión valuatorios.
+- Se fija que regularización de stock negativo es un evento de valuación sin segundo movimiento físico; la recepción conserva su propio movimiento/evento.
+- Se fija que `negative_stock_provisional` corresponde solo a la fracción de venta que excede el stock disponible y puede coexistir con `sale_issue` para el mismo renglón.
+
+### 11.1 Pendientes cuantitativos y de validación
+
+No se inventa fórmula global de `value_delta), fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
+
+La matriz de fuentes/XOR queda cerrada en documentación; no equivale a constraints creados ni a pruebas ejecutadas. M06 permanece bloqueado.

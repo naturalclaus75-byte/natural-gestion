@@ -271,3 +271,50 @@ No almacenar datos sensibles innecesarios en metadatos. No registrar tokens, cre
 - Diseñar pruebas automatizadas de concurrencia, reintentos, devoluciones parciales, expiración y sincronización offline.
 
 Estos pendientes no autorizan a inventar reglas en la implementación: deben resolverse o quedar parametrizados y aprobados antes de generar DDL. Esta especificación no representa código desplegado ni tablas existentes.
+
+
+## 19. Contrato relacional físico mínimo
+
+Esta sección concreta las claves y relaciones que deberán materializarse en el DDL. No crea entidades adicionales a las once ya inventariadas.
+
+### 19.1 Claves candidatas
+
+- `loyalty_programs`: UNIQUE `(business_id,id)` y UNIQUE `(business_id)` si se mantiene un solo programa por comercio.
+- `loyalty_memberships`: UNIQUE `(business_id,client_id)` y `(business_id,client_id,id)`; UNIQUE parcial `(business_id,identifier_normalized)` para membresías activas.
+- `loyalty_point_ledger`: UNIQUE `(business_id,membership_id,id)` y `(business_id,client_id,id)`.
+- `loyalty_point_lots`: UNIQUE por asiento de acreditación origen; clave `(business_id,membership_id,id)`.
+- `loyalty_lot_consumptions`: clave `(business_id,membership_id,id)`; UNIQUE por asiento débito y lote.
+- `loyalty_redemptions`: UNIQUE `(business_id,idempotency_key)` y clave `(business_id,branch_id,id)`.
+- `loyalty_point_expiration_runs`: UNIQUE por comercio/ventana de proceso.
+
+### 19.2 Campos de relación y fuentes tipadas
+
+- `loyalty_memberships`: `business_id`, `client_id`, `identifier_normalized`, `status`; FK `(business_id,client_id)` a clients. La identificación normalizada corresponde al teléfono del cliente y se actualiza transaccionalmente al corregirlo.
+- `loyalty_point_ledger`: `business_id`, `membership_id`, `client_id`, `branch_id NULL`, `entry_type`, `points_delta BIGINT`, `occurred_at`, `recorded_at`, `created_by_membership_id`, `reason`, `idempotency_key`, `correlation_id`, snapshot de regla y estas referencias tipadas opcionales: `source_sale_id`, `source_sale_item_id`, `source_sale_return_id`, `source_sale_return_item_id`, `source_redemption_id`, `source_expiration_run_id`, `source_point_lot_id`, `reversal_of_ledger_entry_id`.
+- CHECK por `entry_type` permite solo la combinación de fuentes correspondiente. No usar `source_type/source_id` polimórfico. Las FK internas incluyen `business_id` y, cuando corresponda, `membership_id/client_id`.
+- `loyalty_point_lots`: `business_id`, `membership_id`, `client_id`, `source_ledger_entry_id`, `points_original`, `credited_at`, `expires_at`, `expiry_months_snapshot`, `rule_version_snapshot`. FK al asiento de acreditación del mismo socio; un asiento no crea dos lotes duplicados.
+- `loyalty_lot_consumptions`: `business_id`, `membership_id`, `client_id`, `point_lot_id`, `ledger_entry_id`, `points_consumed`, `consumed_at`. FK compuestas aseguran que lote y asiento pertenecen al mismo socio; UNIQUE por asiento/lote.
+- `loyalty_redemptions`: `business_id`, `branch_id`, `membership_id`, `client_id`, `reward_id NULL`, `points_required`, `status`, `idempotency_key`, actor y timestamps. FK a sucursal, socio, cliente y recompensa del mismo comercio.
+- `loyalty_redemption_events`: FK a canje y actor del mismo comercio; append-only.
+- `loyalty_point_expiration_runs`: `business_id`, ventana/corte, cursor, estado, idempotencia y resultado. Los asientos de expiración apuntan al run y lote correspondientes.
+- `loyalty_program_events` y `loyalty_membership_events`: FK al programa/membresía del mismo comercio, actor, evento, snapshots, fecha servidor e idempotencia.
+
+### 19.3 Constraints de consistencia
+
+- `loyalty_memberships(business_id,client_id)` UNIQUE; identificador normalizado único solo para socios activos.
+- Ledger: puntos enteros, no cero; CHECK de signo y tipo de movimiento; UNIQUE idempotency key por comercio.
+- Lote: puntos originales positivos; vencimiento posterior a acreditación; fecha y regla snapshot inmutables.
+- Consumo: puntos positivos; un asiento de canje no consume dos veces el mismo lote.
+- Canje: puntos requeridos positivos; un solo débito y una sola confirmación efectiva por idempotency key.
+- Expiración: un lote no se expira dos veces; el débito no supera remanente positivo.
+- Reversión: referencia asiento original del mismo comercio/socio; no se revierte una reversión ni se supera el importe de puntos original.
+- Las sumas de consumos, expiraciones y reversiones son invariantes agregadas, verificadas bajo lock de socio/lotes.
+- El saldo no es una columna editable. Si se materializa, debe reconstruirse y conciliarse con ledger/lotes/consumos.
+
+### 19.4 Acreditación con saldo negativo
+
+La transacción de acreditación bloquea el saldo lógico del socio. Primero compensa la deuda de puntos; solo el excedente genera lote disponible. La porción compensatoria y la porción acreditada disponible deben ser distinguibles en el ledger para que la suma de lotes no sobrestime el saldo utilizable. No se permite crear un lote por puntos que cancelan saldo negativo.
+
+### 19.5 Pendiente específico de reversión de canje
+
+El diccionario sigue necesitando decisión funcional sobre cómo restaurar consumos a los lotes originales cuando se revierte un canje y qué hacer si esos lotes vencieron entretanto. No se modifica el vencimiento original ni se reactiva silenciosamente un lote vencido. Este punto permanece bloqueante para el DDL de canjes/reversiones.

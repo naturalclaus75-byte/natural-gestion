@@ -76,9 +76,15 @@ Restricciones y reglas:
 | `quantity_before` | NUMERIC(24,9) | No | Snapshot del saldo físico previo |
 | `quantity_after` | NUMERIC(24,9) | No | Snapshot del saldo físico posterior |
 | `base_unit_id` | UUID | No | Unidad base snapshot/referenciada |
-| `source_domain` | TEXT | No | Dominio origen: compra, venta, ajuste, transferencia, devolución, producción u otro aprobado |
-| `source_id` | UUID | No | Identificador de documento/evento origen |
-| `source_line_id` | UUID | Sí | Renglón origen, si corresponde |
+| `purchase_receipt_item_id` | UUID | Sí | Detalle de recepción de compra aceptada |
+| `sale_item_id` | UUID | Sí | Renglón de venta confirmada |
+| `sale_return_receipt_id` | UUID | Sí | Recepción física usable de devolución de cliente |
+| `purchase_return_item_id` | UUID | Sí | Detalle de devolución física a proveedor |
+| `inventory_adjustment_item_id` | UUID | Sí | Detalle de ajuste autorizado |
+| `stock_transfer_dispatch_item_id` | UUID | Sí | Detalle de despacho entre sucursales |
+| `stock_transfer_receipt_item_id` | UUID | Sí | Detalle de recepción entre sucursales |
+| `production_consumption_id` | UUID | Sí | Consumo de producción |
+| `production_output_id` | UUID | Sí | Salida de producción |
 | `idempotency_key` | TEXT | No | Clave única de operación confirmable |
 | `correlation_id` | UUID | No | Correlación entre efectos de una operación |
 | `reversal_of_movement_id` | UUID | Sí | Movimiento original compensado |
@@ -94,12 +100,12 @@ Restricciones:
 - UNIQUE `(business_id,idempotency_key)` para impedir duplicación de efectos por reintentos.
 - UNIQUE `(business_id,branch_id,product_id,movement_sequence)`.
 - FK compuestas a sucursal, producto, unidad base y membresía. La relación de dispositivo debe validar usuario/membresía/tenant según el esquema de dispositivos.
-- FK autorreferente tenant-safe para `reversal_of_movement_id`.
+- FK autorreferente `(business_id,branch_id,product_id,reversal_of_movement_id)` a movimiento del mismo producto y sucursal.
 - CHECK `quantity_delta_base <> 0`; `quantity_after = quantity_before + quantity_delta_base` dentro de la precisión almacenada.
 - La secuencia y snapshots antes/después los calcula el servidor dentro de la transacción; nunca se aceptan como autoridad desde Android/Web.
-- `source_domain/source_id/source_line_id` es una referencia polimórfica controlada por el backend. Como PostgreSQL no puede crear una FK genérica a múltiples dominios, cada adaptador de dominio valida la existencia y tenant del documento/renglón fuente antes de confirmar.
-- Un mismo renglón fuente no puede generar dos veces el mismo efecto lógico. Se impone idempotencia por clave y una restricción/índice de unicidad de origen según granularidad del adaptador.
-- Los movimientos de origen y su compensación quedan vinculados. Una compensación no elimina ni cambia el original.
+- No se admite referencia polimórfica `source_domain/source_id/source_line_id`. Cada fuente usa FK tipada tenant-safe y CHECK por `movement_type`; la sucursal y producto del movimiento deben coincidir con los del detalle fuente mediante FK compuesta o constraint trigger diferible.
+- Índices UNIQUE parciales por cada FK tipada impiden que un mismo detalle fuente genere dos movimientos. La granularidad por etapa se define explícitamente para transferencias parciales.
+- Los detalles fuente no almacenan una FK inversa `movement_id`; el ledger de inventario referencia el detalle. Los movimientos de origen y su compensación quedan vinculados. Una compensación no elimina ni cambia el original.
 - No UPDATE/DELETE desde runtime. El servicio de dominio inserta el movimiento y actualiza el saldo en la misma transacción.
 - El snapshot de cantidad antes/después permite auditoría rápida; la verdad histórica sigue siendo la secuencia de movimientos.
 
@@ -167,7 +173,6 @@ Restricciones:
 | `counted_quantity` | NUMERIC(24,9) | No | Cantidad física declarada |
 | `quantity_delta_base` | NUMERIC(24,9) | No | Diferencia calculada contra saldo revalidado |
 | `cost_snapshot` | NUMERIC(20,6) | Sí | Costo aplicado al efecto |
-| `movement_id` | UUID | Sí | Movimiento generado al confirmar |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
@@ -232,7 +237,6 @@ Restricciones:
 | `counted_by_membership_id` | UUID | Sí | Responsable del conteo |
 | `recounted_by_membership_id` | UUID | Sí | Responsable del recuento |
 | `difference_quantity` | NUMERIC(24,9) | Sí | Diferencia entre cantidad aceptada y saldo teórico reconciliado |
-| `movement_id` | UUID | Sí | Ajuste generado al conciliar |
 | `line_status` | TEXT | No | `pending`, `counted`, `recount_required`, `accepted`, `adjusted`, `excluded` |
 | `counted_at` | TIMESTAMPTZ | Sí | Servidor |
 | `created_at` | TIMESTAMPTZ | No | Servidor |
@@ -333,7 +337,7 @@ Restricciones:
 **Detalle `stock_transfer_dispatch_items` — ámbito H/B:**
 - `id UUID PK`, `business_id UUID NOT NULL`, `dispatch_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
 - `quantity_dispatched NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
-- `origin_unit_cost_snapshot NUMERIC(20,6) NULL`, `inventory_movement_id UUID NOT NULL`, `cost_event_id UUID NULL`.
+- `origin_unit_cost_snapshot NUMERIC(20,6) NULL`, `cost_event_id UUID NULL`. El movimiento referencia este detalle mediante `stock_transfer_dispatch_item_id`.
 - `created_at TIMESTAMPTZ NOT NULL`.
 - FK compuestas a despacho, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_dispatch_item_id`.
 - CHECK cantidad positiva.
@@ -354,7 +358,7 @@ Restricciones:
 - `id UUID PK`, `business_id UUID NOT NULL`, `receipt_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
 - `quantity_received NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
-- `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`. El movimiento referencia este detalle mediante `stock_transfer_receipt_item_id`.
 - FK compuestas a recepción, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_receipt_item_id`.
 - CHECK cantidad positiva.
 - Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.

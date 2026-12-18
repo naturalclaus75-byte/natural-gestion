@@ -304,3 +304,9 @@ No se presupone una integración de correo o WhatsApp activa ni un motor de aler
 - `DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md`
 
 **Estado final:** especificación física preliminar. No crea tablas, políticas RLS ejecutables, jobs, integraciones ni funcionalidades en producción.
+
+## 12. Cierre de revisión física relacional
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) precisa los contratos previos al DDL. Se consideran obligatorios: separación excluyente H/T y G/H para `audit_events`; actor tipado y correspondencia usuario-membresía-servicio; secuencia e idempotencia; referencias concretas cuando se requiera integridad; historial de alertas append-only y actualización atómica de proyección; versiones inmutables; destinos tipados; grupos sin efecto de autorización; snapshots únicos de destinatarios; y reutilización del motor común de notificaciones/entregas.
+
+La revisión identifica 18 hallazgos AUD-01 a AUD-18 y 34 casos de aceptación. No agrega entidades. Quedan pendientes catálogo de principales de servicio, columnas/FK exactas, representación física de destinos tipados, deduplicación por episodio, algoritmo de integridad de auditoría, plazos/proveedores, retención legal, RLS SQL y pruebas de concurrencia/recuperación. No es DDL ni implementación.

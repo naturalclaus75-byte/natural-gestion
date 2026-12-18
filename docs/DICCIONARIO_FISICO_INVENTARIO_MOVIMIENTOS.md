@@ -565,3 +565,10 @@ El detalle físico de las entidades stock_reservations, stock_reservation_items 
 - El saldo reservado de inventory_balances es una proyección reconciliable; se actualiza en la misma transacción que el evento de reserva. Disponible = stock físico menos reservas activas.
 - Reservar, renovar, liberar o expirar no genera movimiento físico ni evento de costo. Consumir reserva con venta se coordina atómicamente con salida de inventario.
 - Si en el futuro se habilita reserva por otro origen (por ejemplo venta), deberá agregarse una FK tipada separada y CHECK XOR; no se habilita source_type/source_id polimórfico.
+
+
+## 13. Disparadores de aprobación y vínculo de dominio
+
+Los ajustes, conciliaciones de conteo, transferencias, cambios sensibles de costo y producción se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Se evalúan cantidad absoluta en unidad base e impacto económico con costo snapshot; si la regla define ambos umbrales, alcanzar cualquiera activa aprobación. Los conteos mantienen observaciones y recuentos originales; la aprobación no convierte una diferencia temporalmente inconsistente en un ajuste válido.
+
+La aprobación se vincula a `inventory_adjustments`, conciliación de `stock_counts`, `stock_transfers` o evento de costo tipado. Debe conservar versión/regla, hash de productos/cantidades/sucursales/costos, solicitante, aprobador, vigencia y consumo. No se usa un UUID polimórfico como única relación.

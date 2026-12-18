@@ -887,3 +887,21 @@ La especificación normativa está en [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_IN
 - La FK del evento al movimiento garantiza el contexto tenant/sucursal/producto del par, pero no reemplaza la validación del detalle fuente ni de cantidad/unidad.
 
 La matriz describe diseño requerido, no constraints creadas. M06 no se desbloquea hasta incorporar índices exactos y ejecutar las pruebas PostgreSQL.
+
+
+
+## 14. Tuplas exactas de la cadena recepción/devolución → inventario → costos — 18/12/2026
+
+El manifiesto físico completo y los predicados de nullability están en [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md).
+
+| FK | Hija → padre | Condición |
+|---|---|---|
+| FK-IM-PR | inventory_movements(business_id,purchase_receipt_item_id) → purchase_receipt_items(business_id,id) | purchase_receipt_item_id nullable; requerido para purchase_receipt. |
+| FK-IM-RT | inventory_movements(business_id,purchase_return_item_id) → purchase_return_items(business_id,id) | purchase_return_item_id nullable; requerido para supplier_return_dispatch. |
+| FK-PCE-PR | product_cost_events(business_id,purchase_receipt_item_id) → purchase_receipt_items(business_id,id) | purchase_receipt_item_id nullable; requerido para purchase_receipt. |
+| FK-PCE-RT | product_cost_events(business_id,purchase_return_item_id) → purchase_return_items(business_id,id) | purchase_return_item_id nullable; requerido para supplier_return. |
+| FK-PCE-IM | product_cost_events(business_id,branch_id,product_id,inventory_movement_id) → inventory_movements(business_id,branch_id,product_id,id) | inventory_movement_id nullable; requerido para efecto físico. |
+
+Claves candidatas padre nuevas: UNIQUE (business_id,id) en purchase_receipt_items y purchase_return_items. Índices hijos UNIQUE parciales por cada fuente tipada, con predicados IS NOT NULL; y UNIQUE parcial en product_cost_events para la tupla al movimiento. El manifiesto enumera el orden completo y el predicado de cada uno.
+
+product_cost_events no declara base_unit_id. La unidad se valida por products.base_unit_id = detalle.base_unit_id = inventory_movements.base_unit_id. Sucursal/producto/unidad/cantidad/signo y existencia coordinada se validan con constraint trigger diferible; las FK por sí solas no prueban esas invariantes.

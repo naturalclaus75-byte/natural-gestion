@@ -145,3 +145,6 @@ Define catálogo de controles, versiones inmutables por comercio, reglas por per
 
 
 **Disparadores de aprobación:** se especificaron reglas por dominio y el tratamiento de comercios unipersonales. Los importes, cantidades, volúmenes y ventanas anti-fraccionamiento iniciales aún requieren aprobación comercial. No existe todavía motor de aprobación ni implementación técnica.
+
+
+**Cotejo físico de aprobaciones:** se identificaron los campos existentes y las extensiones mínimas por dominio. Se reutilizan expedientes tipados, se agrega evidencia de versión/regla/hash/vencimiento/consumo donde falta y se separa aprobación de ejecución. Permanecen bloqueantes el anclaje tipado de cancelación de venta confirmada y reversión de pago a proveedor, además de parámetros comerciales y cierre técnico. No hay DDL ni motor implementados.

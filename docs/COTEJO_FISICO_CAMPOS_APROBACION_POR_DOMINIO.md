@@ -116,10 +116,19 @@ Reglas de integridad:
 
 ## 5. Pendientes bloqueantes antes del DDL
 
-1. Definir el registro tipado de cancelación/reversión de venta confirmada y de reversión de pago a proveedor; no están resueltos con integridad suficiente en los documentos actuales.
+1. El anclaje tipado de cancelación/reversión de venta confirmada y reversión de pago a proveedor queda definido en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`; incorporar sus FK y campos de aprobación a los diccionarios e inventario antes del DDL.
 2. Cotejar los nombres exactos y claves candidatas de `report_exports`, `notification_deliveries`, expedientes de restauración e import jobs en sus diccionarios antes de fijar las columnas físicas.
 3. Confirmar si el motor de aprobación permite un solo aprobador en v1 para todas las reglas actuales; ningún permiso actual exige dos aprobadores humanos universales.
 4. Aprobar umbrales/monedas/unidades/ventanas anti-fraccionamiento. Una regla condicional incompleta no se publica.
 5. Aplicar estas extensiones a los diccionarios e inventario físico, cerrar constraints, FK, índices, triggers, grants, RLS y pruebas de concurrencia/rollback.
 
 **Límite:** el cotejo y las extensiones son especificación documental. No crea tablas, columnas reales, migraciones, funciones, triggers, RLS ni motor de aprobación desplegado.
+
+
+## 6. Cierre de los dos anclajes bloqueantes — 18 de diciembre de 2026
+
+El diseño tipado queda definido en [CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md): `sale_reversals` y `receivable_adjustments` para cancelación integral de venta; `supplier_payment_reversals` y `supplier_payment_reversal_components` para reversión total/parcial de pago a proveedor. Los cuatro expedientes incluyen evidencia de aprobación común cuando corresponda, separación solicitante/aprobador/ejecutor, hash, vencimiento, consumo e idempotencia.
+
+La cancelación de venta queda diferenciada de devolución: solo procede si existe evidencia autoritativa de que la mercadería sigue bajo custodia del comercio y no hubo efectos incompatibles. Si no puede demostrarse, el flujo queda bloqueado; la devolución del cliente es el proceso correcto cuando el producto ya fue entregado. La reversión de pago compensa aplicaciones, créditos y fondos sin editar el pago original.
+
+Pendiente antes de DDL: cotejo de las FK concretas de ledgers afectados, incorporación de permisos atómicos al catálogo y clasificación de permisos, y definición de umbrales comerciales. El diseño no crea tablas ni implementación real.

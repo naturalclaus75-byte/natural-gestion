@@ -276,3 +276,22 @@ Se agregan al catálogo de permisos propuestos, sin asignarlos automáticamente 
 - reintentar/reprocesar operación técnica fallida, solo mediante servicio y sin duplicar efectos.
 
 La revocación de dispositivo, la resolución de conflicto comercial y el reintento técnico son acciones distintas. Un usuario no puede forzar aceptación de una operación rechazada por permisos, suscripción o integridad. La resolución requiere alcance de sucursal y permiso del dominio afectado; si afecta venta/cobro/caja/stock se mantienen además sus permisos respectivos.
+
+
+## Permisos atómicos del Club — cierre documental
+
+La categoría funcional Club de Beneficios se descompone en permisos independientes, asignables por membresía y alcance:
+
+- `club.read`: consultar ficha, saldo y movimientos dentro del alcance autorizado.
+- `club.read_consolidated`: consultar movimientos/saldos consolidados de todas las sucursales autorizadas del comercio.
+- `club.membership.manage`: alta, activación, suspensión, reactivación y baja lógica.
+- `club.program.manage`: configurar y activar/desactivar el programa y sus reglas.
+- `club.rewards.manage`: crear, modificar e inactivar recompensas.
+- `club.earn.manual`: acreditar puntos manualmente; motivo obligatorio.
+- `club.redeem`: confirmar canje online en la sucursal autorizada.
+- `club.redeem.cancel`: cancelar/revertir canje conforme al estado de entrega; no implica permiso de acreditar manualmente.
+- `club.points.adjust`: ajuste compensatorio de puntos, con motivo y auditoría; no edita saldo.
+- `club.history.export`: exportar historial dentro del alcance; exportación auditada.
+- `club.audit.read`: consultar eventos técnicos/administrativos del Club sin conceder escritura operativa.
+
+La autorización de reversión y ajuste puede requerir aprobación separada conforme a segregación de funciones y umbrales definidos en el catálogo general de autorizaciones. Ningún permiso concede acceso a otras sucursales por sí solo. Propietario/administrador no recibe excepciones implícitas a los controles transaccionales; sus permisos deben estar asignados explícitamente. Runtime no escribe directamente ledger, lotes, consumos ni eventos confirmados.

@@ -544,3 +544,8 @@ Reglas transversales:
 
 
 **Contrato físico de ventas:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md) define los snapshots de precio, costo, presentación, descuentos e impuestos de cada renglón vendido. Los cambios posteriores del catálogo/listas no reescriben esos snapshots.
+
+
+## 22. Aprobación de cambios sensibles de costo
+
+Los `product_cost_events` ya conservan creador, motivo, fuente tipada, idempotencia y reversión. Para eventos de cambio sensible que activen segregación, incorporar aprobador/fecha y evidencia de versión/regla/hash/vencimiento/consumo conforme a [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Los eventos automáticos de compra, venta y transferencia no requieren una segunda aprobación por el mero hecho de generar un evento de costo; heredan la autorización del documento fuente cuando corresponda.

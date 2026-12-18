@@ -75,6 +75,7 @@ Consultar:
 - [Diccionario físico del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md)
 - [Revisión física relacional del Club de Beneficios](docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md)
 - [Contrato transaccional y RLS del Club de Beneficios](docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md)
+- [Catálogo atómico de permisos](docs/CATALOGO_ATOMICO_PERMISOS.md)
 - [Diccionario físico de informes, consultas y exportaciones](docs/DICCIONARIO_FISICO_INFORMES_CONSULTAS_EXPORTACIONES.md)
 - [Revisión física relacional de archivos, informes, consultas y exportaciones](docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md)
 - [Revisión física relacional de pedidos, reservas, catálogo online, entregas y producción](docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md)

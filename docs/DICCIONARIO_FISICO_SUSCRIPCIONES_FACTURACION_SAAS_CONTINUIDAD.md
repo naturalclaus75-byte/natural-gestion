@@ -362,3 +362,25 @@ Registrar: alta y activación; plan/versiones y cambios; facturación; pagos, ap
 - `ROADMAP.md`
 
 **Estado final:** especificación física preliminar. No crea tablas, DDL, políticas RLS ejecutables, pasarela de pago, jobs, procesos de restauración ni funcionalidades en producción.
+
+
+## 14. Cierre de revisión física relacional
+
+La revisión complementaria [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) precisa las claves candidatas, FK tenant-safe, unicidad temporal, relaciones factura/pago/aplicación, eventos, avisos, grants, retención y restauración. Sus hallazgos SaaS-01 a SaaS-16 forman parte del contrato previo al DDL.
+
+Reglas incorporadas:
+
+- La unicidad de contrato vigente comprende los estados operativos no finalizados: `pending_activation`, `active`, `grace_period`, `suspended_nonpayment` y `cancel_at_period_end`. Los estados terminales históricos no bloquean un contrato futuro.
+- Los períodos no se solapan por comercio, incluso si pertenecen a suscripciones diferentes. Se debe aplicar exclusión temporal o serialización transaccional demostrada.
+- Toda relación período/factura/pago/aplicación debe demostrar coincidencia de comercio y contrato mediante FK compuestas; los pagos SaaS no ingresan a ledgers del tenant.
+- Facturas emitidas y pagos/aplicaciones confirmados son inmutables; sus correcciones se registran mediante eventos y documentos/aplicaciones compensatorias.
+- Las referencias externas de pago se hacen únicas por proveedor, cuenta y ambiente. Webhooks se verifican y procesan idempotentemente.
+- `subscription_events` se anexa en la misma transacción que la actualización de la proyección autoritativa `subscriptions`.
+- Los avisos lógicos se deduplican por evento, tenant, tipo, destinatario y versión; los intentos se registran en `notification_deliveries`.
+- Los grants offline se vinculan mediante FK tenant-safe al dispositivo registrado y tienen expiración máxima de 72 horas desde la confirmación server-side.
+- Firma del grant y secuencia local no prueban por sí solas el instante absoluto de una operación offline. Sin evidencia temporal confiable, una operación cuya precedencia a la suspensión sea dudosa queda en revisión, no se acepta automáticamente.
+- Los jobs de retención usan claim/lease e idempotencia; no duplican un motor general de jobs. La restauración tenant-level se reconcilia siempre contra el plano de control independiente.
+
+La regla mensual para anclajes en días 29–31 queda propuesta técnicamente como conservación del día original y uso del último día disponible en meses cortos; debe quedar formalizada en contrato antes del DDL. Hasta definir política de cambio de moneda, las aplicaciones se realizan solo en la misma moneda. La numeración fiscal, proveedor de pago, RPO/RTO y fuente temporal atestada continúan pendientes de arquitectura/contrato.
+
+Esta sección complementa la especificación física. No constituye DDL ni implementación.

@@ -268,7 +268,7 @@ No almacenar datos sensibles innecesarios en metadatos. No registrar tokens, cre
 
 ## 18. Pendientes de cierre antes del DDL
 
-- Cerrar la fórmula comercial exacta de acumulación: base elegible, tratamiento de pagos parciales, exclusiones y redondeo.
+- [x] Fórmula comercial cerrada en §21: base elegible, cobros parciales, exclusiones, redondeo y reversiones proporcionales.
 - Cerrar el catálogo inicial de recompensas y la semántica de entrega/cancelación.
 - [x] Política de membresía suspendida/inactiva cerrada en §20.12: conserva puntos e historial, bloquea acumulación/canje y mantiene vencimientos ordinarios.
 - Definir la zona horaria y el límite exacto de fecha/hora para el vencimiento, manteniendo una fecha efectiva inequívoca.
@@ -462,7 +462,7 @@ Si la base no alcanza `minimum_eligible_base`, el resultado es cero. No hay redo
 ### 21.3 Idempotencia y trazabilidad de una venta
 
 - Una venta elegible genera como máximo un asiento `sale_earn` por membresía/venta, con `source_sale_id` informado y `source_sale_item_id NULL`. El asiento conserva `eligible_base_snapshot`, versión y snapshot completo de regla; la suma elegible se calcula sobre los renglones confirmados.
-- La clave idempotente y una unicidad parcial por comercio/tipo/venta impiden duplicación por reintentos, pagos posteriores, sincronización offline o re-procesamiento del evento.
+- La clave idempotente y los índices únicos parciales `(business_id,membership_id,source_sale_id) WHERE entry_type='sale_earn'` y `(business_id,source_sale_return_item_id) WHERE entry_type='sale_return_reversal'` impiden duplicación por reintentos, pagos posteriores, sincronización offline o re-procesamiento del evento.
 - El crédito positivo cancela primero deuda de puntos previa: `points_applied_to_debt = MIN(points_to_earn,deuda_pendiente)`; solo el excedente se asigna a `points_allocated_to_new_lots` y crea un lote. Una venta que genera puntos pero solo cancela deuda no crea lote.
 - El cambio futuro de regla solo afecta ventas confirmadas después de su vigencia. Nunca recalcula ventas, asientos ni lotes históricos.
 

@@ -157,11 +157,22 @@ FK de productos aseguran categoría y unidad base del mismo comercio. `unit_defi
 | stock_transfer_dispatch_items | despacho, renglón, movimiento/costo origen | acumulado ≤ autorizado |
 | stock_transfer_receipts | transferencia/despacho | 1:N recepciones parciales |
 | stock_transfer_receipt_items | recepción, renglón despachado | recibido acumulado ≤ despachado |
-| stock_transfer_discrepancies | despacho/recepción/renglón | diferencias tipadas y resolución auditada |
+| stock_transfer_discrepancies | transferencia/renglón/despacho/recepción | hecho inmutable de detección; UNIQUE tenant/id |
+| stock_transfer_discrepancy_events | discrepancia, actor y fuente tipada de resolución | ledger append-only; secuencia/idempotencia; resolución y compensación tenant-safe |
 | stock_transfer_charges | transferencia | gasto separado de mercadería |
 | stock_transfer_charge_allocations | cargo, productos/renglones | prorrateo suma al total asignado |
 
-Transferencias tienen dos sucursales y una pertenencia comercial. Validar cada extremo por separado; una sola branch_id no representa origen y destino. Despacho reduce origen y crea tránsito atómicamente; recepción parcial aumenta destino solo por cantidad recibida. Diferencias no sobrescriben despacho. El costo transferido conserva costo contable de origen.
+Transferencias tienen dos sucursales y una pertenencia comercial. Validar cada extremo por separado; una sola branch_id no representa origen y destino. La cabecera ofrece claves candidatas tenant-safe para ambos extremos; cada despacho referencia exclusivamente la sucursal origen y cada recepción la sucursal destino. Los detalles de despacho/recepción conservan transferencia, producto, unidad y sucursal para que movimientos y eventos de costo puedan referenciarlos con FK compuestas exactas. Despacho reduce origen y crea tránsito atómicamente; recepción parcial aumenta destino solo por cantidad aceptada. Diferencias no sobrescriben despacho. El costo transferido conserva costo contable de origen.
+
+Las diferencias se separan en dos niveles: `stock_transfer_discrepancies` es el hecho inmutable detectado; `stock_transfer_discrepancy_events` es el ledger append-only de resoluciones, reaperturas y compensaciones. La proyección del estado se deriva de los eventos. La resolución debe vincular una fuente tipada compatible (recepción tardía o ajuste autorizado, según el caso); no se permite un `source_id` polimórfico.
+
+**Claves candidatas obligatorias:**
+- `inventory_movements`: UNIQUE `(business_id,branch_id,product_id,id)`; `inventory_balances.last_movement_id` referencia esa clave junto con tenant/sucursal/producto.
+- `stock_transfers`: UNIQUE `(business_id,id,origin_branch_id,destination_branch_id)), más claves candidatas de origen y destino para documentos hijos.
+- `stock_transfer_items`: UNIQUE `(business_id,transfer_id,id,product_id,base_unit_id)`.
+- `stock_transfer_dispatches` y `stock_transfer_receipts`: claves candidatas que incluyen tenant, transferencia y sucursal efectiva.
+- Los detalles de despacho/recepción declaran tenant, transferencia, sucursal, producto y unidad; UNIQUE `(business_id,branch_id,product_id,id)` para la FK desde el ledger de movimientos/costos.
+- `stock_transfer_discrepancy_events`: UNIQUE `(business_id,discrepancy_id,event_sequence)`; la FK a discrepancia incluye tenant y transferencia, y la reversión referencia evento original dentro de la misma discrepancia.
 
 **Transaccionales:** reserva no supera disponible; movimientos y saldos se actualizan juntos; ajustes publican solo al aprobarse; conteo no altera saldo hasta conciliación; recepción no supera despacho; no duplicar tránsito, stock ni costo; bloquear saldos/renglones y revalidar antes de confirmar.
 

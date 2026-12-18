@@ -115,3 +115,8 @@ Esto resuelve la ambigüedad documental de esas reglas, no su implementación. C
 El lote queda **revisado y corregido documentalmente**, con las invariantes agregadas formalizadas en un contrato separado, pero no cerrado para DDL. Para considerarlo listo para migraciones se requiere resolver o diferir explícitamente cada pendiente de §6, verificar todas las FK contra claves candidatas reales, completar el cierre columna por columna y ejecutar pruebas PostgreSQL. El plan M06 sigue bloqueado hasta entonces.
 
 No se creó SQL, migración, tabla, backend, API ni módulo de aplicación. Natural Claus no fue modificado.
+
+
+## 8. Auditoría de segundo nivel de claves e índices — 18 de diciembre de 2026
+
+La auditoría complementaria `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md` detectó que la cobertura nominal 18/18 no acredita que todas las FK sean construibles: se agregó la necesidad de claves candidatas exactas para `supplier_payments` y `purchase_return_items`; se dejó explícito el cierre de igualdad de moneda en componentes de pago y de sucursal/producto entre fuentes y ledgers de inventario/costo; y se exige inventario de índices del lado hijo para cada FK. La revisión mantiene la arquitectura de fuentes tipadas unidireccionales y confirma que los efectos de stock/costo, pagos/caja-fondos, aplicaciones/crédito y reversión no deben duplicarse. El lote continúa bloqueado para DDL hasta cerrar estos puntos y ejecutar pruebas PostgreSQL.

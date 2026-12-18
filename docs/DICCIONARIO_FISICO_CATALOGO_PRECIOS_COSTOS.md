@@ -592,3 +592,11 @@ El manifiesto completo está en [MANIFIESTO_FK_INDICES_CADENA_RECEPCIONES_DEVOLU
 Índices UNIQUE parciales hijos por fuente: (business_id,purchase_receipt_item_id) WHERE purchase_receipt_item_id IS NOT NULL y (business_id,purchase_return_item_id) WHERE purchase_return_item_id IS NOT NULL. Para FK al movimiento se usa un índice no único (business_id,branch_id,product_id,inventory_movement_id) WHERE inventory_movement_id IS NOT NULL: no se impone unicidad global no documentada entre todos los tipos de eventos y movimientos.
 
 **Aclaración de unidad:** product_cost_events no tiene base_unit_id. No se agrega esa columna. La unidad del evento es implícitamente products.base_unit_id; el trigger compara products.base_unit_id, el base_unit_id del detalle fuente y el base_unit_id del movimiento. La FK al producto conserva el tenant.
+
+### 17.5 Elegibilidad de productos y lock de proyección en la cadena de compras — 18/12/2026
+
+product_branch_cost_state se bloquea por su PK exacta (business_id,branch_id,product_id), después de bloquear inventory_balances con la misma tupla. La fila products se bloquea antes para impedir cambios concurrentes de base_unit_id o tracks_stock durante la confirmación.
+
+Para products.tracks_stock=false, una recepción conserva el unit_cost_base_snapshot del detalle, pero no crea product_cost_events ni actualiza product_branch_cost_state: esta proyección representa valuación de inventario, no el costo general de toda adquisición. El reconocimiento como gasto/costo no inventariable se resuelve por el dominio financiero/de gastos y sus reglas propias. En v1 no se admite devolución física de stock para estos productos.
+
+La política monetaria de valuación de devoluciones de productos inventariables sigue pendiente: el trigger verifica vínculo, signo y cantidad, mientras que el método de costeo vigente y el snapshot de origen deben aplicarse según una decisión separada.

@@ -371,7 +371,7 @@ Restricciones:
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,dispatch_number)`, UNIQUE `(business_id,idempotency_key)`.
 - FK compuesta `(business_id,transfer_id,origin_branch_id)` a `stock_transfers(business_id,id,origin_branch_id)` y FK a membresía.
-- UNIQUE `(business_id,id,transfer_id,origin_branch_id)` para enlazar detalles y mantener sucursal de origen.
+- UNIQUE `(business_id,transfer_id,id)` y `(business_id,id,transfer_id,origin_branch_id)` para enlazar detalles y mantener sucursal de origen.
 - Un despacho confirmado es inmutable.
 
 **Detalle `stock_transfer_dispatch_items` — ámbito H/B:**
@@ -380,7 +380,7 @@ Restricciones:
 - `quantity_dispatched NUMERIC(24,9) NOT NULL`.
 - `origin_unit_cost_snapshot NUMERIC(20,6) NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
 - `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a despacho `(business_id,dispatch_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,branch_id,product_id,id)` para que `inventory_movements` y `product_cost_events` puedan referenciar el origen tipado sin ambigüedad.
+- FK compuestas a despacho `(business_id,dispatch_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,dispatch_id,id,transfer_item_id)` y `(business_id,branch_id,product_id,id)` para que las FK de detalle y los ledgers puedan referenciar el origen tipado sin ambigüedad.
 - CHECK cantidad positiva.
 - El movimiento de inventario origen es negativo; el tránsito aumenta por la misma cantidad. El evento de costo conserva el valor contable de origen.
 - El detalle y el movimiento se insertan atómicamente; no se despacha parcialmente un renglón sin registrar exactamente la cantidad efectiva.
@@ -394,7 +394,7 @@ Restricciones:
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 - UNIQUE tenant/ID, UNIQUE `(business_id,transfer_id,receipt_number)`, UNIQUE `(business_id,idempotency_key)`.
 - FK compuesta `(business_id,transfer_id,destination_branch_id)` a `stock_transfers(business_id,id,destination_branch_id)` y FK a membresía.
-- UNIQUE `(business_id,id,transfer_id,destination_branch_id)` para enlazar detalles y mantener sucursal de destino.
+- UNIQUE `(business_id,transfer_id,id)` y `(business_id,id,transfer_id,destination_branch_id)` para enlazar detalles y mantener sucursal de destino.
 - Cada recepción confirmada es inmutable; una transferencia admite varias recepciones parciales.
 
 **Detalle `stock_transfer_receipt_items` — ámbito H/B:**
@@ -403,7 +403,7 @@ Restricciones:
 - `quantity_received NUMERIC(24,9) NOT NULL`.
 - `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
 - `created_at TIMESTAMPTZ NOT NULL`. `product_cost_events` y `inventory_movements` referencian este detalle mediante sus FK tipadas; el detalle no guarda FK inversas.
-- FK compuestas a recepción `(business_id,receipt_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,branch_id,product_id,id)` para que `inventory_movements` y `product_cost_events` puedan referenciar el origen tipado sin ambigüedad.
+- FK compuestas a recepción `(business_id,receipt_id,transfer_id,branch_id)` y renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`; FK a unidad. UNIQUE `(business_id,receipt_id,id,transfer_item_id)` y `(business_id,branch_id,product_id,id)` para que las FK de detalle y los ledgers puedan referenciar el origen tipado sin ambigüedad.
 - CHECK cantidad positiva.
 - Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.
 - La suma acumulada recibida por renglón no supera la cantidad despachada.
@@ -415,7 +415,7 @@ Restricciones:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `transfer_id UUID NOT NULL`, `transfer_item_id UUID NOT NULL`.
-- `dispatch_item_id UUID NULL`, `receipt_item_id UUID NULL`.
+- `stock_transfer_dispatch_item_id UUID NULL`, `stock_transfer_receipt_item_id UUID NULL`.
 - `discrepancy_type TEXT NOT NULL`: código controlado (faltante, daño, pérdida u otro aprobado).
 - `quantity NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `detected_at TIMESTAMPTZ NOT NULL`, `detected_by_membership_id UUID NOT NULL`, `reason TEXT NOT NULL`.
@@ -424,7 +424,7 @@ Campos:
 La discrepancia es el hecho inmutable de detección. Su estado actual se deriva de eventos; no se modifican sus datos originales para registrar resolución.
 
 Restricciones y reglas:
-- UNIQUE `(business_id,id)` y UNIQUE `(business_id,transfer_id,id)`; FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
+- UNIQUE `(business_id,id)`, `(business_id,transfer_id,id)` y `(business_id,transfer_id,id,transfer_item_id)`; FK tenant-safe a transferencia, renglón, despacho/recepción y membresías.
 - CHECK cantidad positiva y tipo de diferencia controlado.
 - La suma de cantidades de diferencias abiertas/resueltas no puede contabilizar dos veces una misma cantidad despachada; validar bajo bloqueo del renglón de transferencia.
 - La discrepancia no tiene columnas mutables de resolución: cada transición se inserta en `stock_transfer_discrepancy_events`.
@@ -463,7 +463,7 @@ Restricciones y reglas:
 | `notes` | TEXT | Sí | Observación no sensible |
 
 Restricciones:
-- UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)`, `(business_id,discrepancy_id,id)` y `(business_id,idempotency_key)`. La tercera clave soporta la FK autorreferente de compensación.
+- UNIQUE `(business_id,id)`, `(business_id,discrepancy_id,event_sequence)`, `(business_id,discrepancy_id,id)` y `(business_id,idempotency_key)`. La clave `(business_id,discrepancy_id,id)` soporta la FK autorreferente de compensación.
 - FK compuestas a discrepancia `(business_id,transfer_id,discrepancy_id)`, renglón `(business_id,transfer_id,transfer_item_id,product_id,base_unit_id)`, sucursal y actor/membresía.
 - FK compuesta a recepción `(business_id,branch_id,product_id,stock_transfer_receipt_item_id)`, ajuste `(business_id,branch_id,product_id,inventory_adjustment_item_id)` o despacho `(business_id,branch_id,product_id,stock_transfer_dispatch_item_id)` según la fuente; cada una se activa solo para el tipo de resolución correspondiente.
 - CHECK por tipo: `resolution_confirmed` y `resolution_reversed` requieren `quantity_resolved > 0`; `reopened` requiere `quantity_resolved IS NULL`. `resolution_confirmed` requiere exactamente una fuente tipada compatible con `resolution_code` (`late_receipt`, `recognized_loss` o `return_to_origin`); `resolution_reversed` requiere `reversal_of_event_id` y no admite fuentes nuevas; `reopened` no genera efecto físico/contable. FK autorreferente `(business_id,discrepancy_id,reversal_of_event_id)` a `(business_id,discrepancy_id,id)`.

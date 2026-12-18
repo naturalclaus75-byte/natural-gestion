@@ -640,3 +640,17 @@ La regla de puntos y la reversión proporcional acumulada se definen en §21 del
 ## 31. Cotejo de campos de aprobación
 
 La extensión física de `credit_authorizations`, `sale_returns`, aplicaciones y asientos compensatorios se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan `sales.created_by_membership_id`, `credit_authorizations.authorized_by_membership_id/authorized_at`, y en devoluciones `created_by_membership_id` y `confirmed_by_membership_id` con semánticas separadas. La devolución requiere aprobador/fecha propios cuando el disparador se active, además de versión/regla/hash/vencimiento/consumo. La autorización de crédito se consume al confirmar venta en la misma transacción. La cancelación de venta confirmada y su anclaje tipado permanecen bloqueantes antes del DDL; no se confunden con una devolución de cliente.
+
+
+## 25. Cancelación/reversión integral de venta confirmada — contrato tipado
+
+La cancelación económica/física de una venta confirmada no se modela como devolución de cliente. Se incorpora `sale_reversals` (B/H), expediente único de reversión total, y `receivable_adjustments` (H/T), asiento compensatorio de obligación. El detalle de columnas, claves, elegibilidad, hash, actores, efectos de inventario/costo, cobros, caja/fondos y Club está en [CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md](CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md).
+
+Reglas obligatorias:
+- Solo revierte integralmente una venta confirmada; la corrección parcial permanece en el flujo de devolución/ajuste correspondiente.
+- No se usa si la mercadería fue entregada/retirada por el cliente, si existe devolución confirmada o si hay efectos irreversibles incompatibles. La elegibilidad exige evidencia autoritativa de que los productos siguen bajo custodia del comercio; no se admite una marca manual como prueba suficiente.
+- La obligación original no se edita: se compensa mediante un único `receivable_adjustments` vinculado a la reversión. Las aplicaciones se compensan con filas append-only de `receivable_applications`; los cobros recibidos se reintegran por caja/fondos o se convierten en crédito explícito, nunca ambos por la misma porción.
+- Los movimientos de stock/costo y los puntos del Club se compensan con ledgers existentes, vinculados tipadamente a `sale_reversals`; nunca se borran asientos originales.
+- La confirmación es online, transaccional e idempotente. Requiere permiso específico distinto de devolución y evidencia de aprobación cuando la política lo dispare. Solicitante, aprobador y ejecutor se separan.
+
+La especificación no es DDL ni implementación. La ausencia de evidencia de entrega/retirada confiable bloquea la reversión física; no se presume disponibilidad de stock.

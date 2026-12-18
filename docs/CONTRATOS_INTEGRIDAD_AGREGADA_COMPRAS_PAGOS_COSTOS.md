@@ -36,7 +36,9 @@ La recepción confirma bajo lock de compra y renglones, revalida cantidad pendie
 
 `purchase_receipt_discrepancies` conserva la detección original; el estado vigente se deriva de `purchase_receipt_discrepancy_events`. No se agrega un estado mutable duplicado.
 
-- Cada evento referencia una diferencia del mismo comercio/sucursal y respeta la secuencia causal.
+- Cada evento referencia una diferencia del mismo comercio/sucursal y respeta la secuencia causal. La FK compuesta `(business_id,branch_id,discrepancy_id)` → `purchase_receipt_discrepancies(business_id,branch_id,id)` impide registrar eventos desde otra sucursal.
+- Cada diferencia referencia su recepción mediante `(business_id,branch_id,receipt_id)` → `purchase_receipts(business_id,branch_id,id)`, por lo que su sucursal debe ser exactamente la receptora. La recepción puede estar en una sucursal alternativa autorizada respecto de la compra; no se impone igualdad con la sucursal de compra.
+- La diferencia referencia el detalle mediante `(business_id,receipt_id,receipt_item_id)` y deriva de ese detalle el renglón/producto, sin duplicar `purchase_item_id`.
 - La idempotencia evita duplicar el mismo evento lógico; la reapertura es compensatoria y referencia el evento revertido cuando corresponda.
 - Una diferencia no modifica por sí sola cantidad aceptada, pendiente, stock, costo ni deuda.
 - Las transiciones que implican aceptar, cerrar faltante, reconocer crédito, esperar reposición o despachar devolución requieren el documento/efecto tipado correspondiente. Una promesa del proveedor no es recepción ni crédito cobrado.

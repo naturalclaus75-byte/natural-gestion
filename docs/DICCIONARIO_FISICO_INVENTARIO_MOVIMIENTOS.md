@@ -572,3 +572,8 @@ El detalle físico de las entidades stock_reservations, stock_reservation_items 
 Los ajustes, conciliaciones de conteo, transferencias, cambios sensibles de costo y producción se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Se evalúan cantidad absoluta en unidad base e impacto económico con costo snapshot; si la regla define ambos umbrales, alcanzar cualquiera activa aprobación. Los conteos mantienen observaciones y recuentos originales; la aprobación no convierte una diferencia temporalmente inconsistente en un ajuste válido.
 
 La aprobación se vincula a `inventory_adjustments`, conciliación de `stock_counts`, `stock_transfers` o evento de costo tipado. Debe conservar versión/regla, hash de productos/cantidades/sucursales/costos, solicitante, aprobador, vigencia y consumo. No se usa un UUID polimórfico como única relación.
+
+
+## 14. Cotejo de campos de aprobación
+
+`inventory_adjustments` ya separa creador, aprobador y confirmador; falta registrar `approved_at` y la evidencia de versión/regla/hash/vencimiento/consumo. `stock_transfers` ya conserva solicitante, aprobador, aprobador/fecha y despachador, por lo que solo requiere la evidencia de política/hash y consumo. La aprobación de conciliación de conteo se ancla al ajuste generado, no se duplica en `stock_counts`. Ver [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).

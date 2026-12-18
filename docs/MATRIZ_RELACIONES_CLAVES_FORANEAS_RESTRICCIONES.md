@@ -739,3 +739,20 @@ El asiento de reversión referencia el original mediante FK autorreferente tenan
 - Reversión de canje: el asiento positivo es igual a `points_restored_to_existing_lots); la suma de restauración y no restaurable por consumo no supera el consumo original. Solo se restaura en lote original vigente.
 - Saldo neto = puntos disponibles en lotes vigentes menos deuda pendiente. La conciliación con `SUM(points_delta)` descuenta expiraciones efectivas aún no contabilizadas por el worker; una vez insertado `expiration_debit`, no se descuentan de nuevo.
 - Locks de membresía y lotes en orden determinista, idempotencia y validación transaccional serializan las operaciones. CHECK por fila no basta para los límites agregados; se exige constraint trigger diferible o procedimiento transaccional equivalente.
+
+
+## Cierre de claves, relaciones e índices — Club de Beneficios (18-12-2026)
+
+La sección 20 de `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md` y la sección 10 de `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md` son el contrato físico detallado. Se ratifican las siguientes FK compuestas tenant-safe, siempre con `business_id` en ambos lados:
+
+- Programa/eventos: `loyalty_program_events(business_id,program_id)` → `loyalty_programs(business_id,id)`; actor → `business_memberships(business_id,id)`.
+- Membresía/eventos: `loyalty_memberships(business_id,client_id)` → `clients(business_id,id)`; eventos → membresía y actor del mismo comercio.
+- Ledger: membresía/cliente en pareja coherente; sucursal, actor, venta/renglón, devolución/renglón, canje, run, lote y asiento revertido con FK tipadas. La autorreferencia conserva `business_id,membership_id`.
+- Lotes: FK a membresía/cliente y asiento fuente del mismo socio; UNIQUE por `source_ledger_entry_id`.
+- Consumos: FK a lote, membresía/cliente, asiento y evento; autorreferencia al consumo original, mismo lote y socio. `redemption_nonrestorable` es el único tipo sin asiento.
+- Canjes: FK a sucursal, membresía/cliente, recompensa opcional y actor. Eventos: FK a cabecera, sucursal, actores y evento anterior del mismo canje.
+- Recompensas: código único dentro del comercio. Runs: clave única de ventana e idempotencia por comercio.
+
+Índices mínimos y no redundantes: membresía por comercio/cliente y teléfono activo; ledger por comercio/membresía/fecha y referencias de origen; lotes por comercio/membresía/vencimiento/fecha/id para FEFO; consumos por lote, asiento, consumo revertido y membresía/fecha; canjes por sucursal/estado/fecha y socio/fecha; eventos por canje/fecha; recompensas por estado/vigencia; runs por estado/heartbeat y corte. Cada FK hija debe tener índice de soporte; si un índice existente cubre el prefijo, no se crea otro equivalente.
+
+No se agregan entidades. Las restricciones de sumas y límites acumulados se implementan con locks y validación transaccional/constraint trigger diferible o procedimiento equivalente; no se simulan como CHECK por fila.

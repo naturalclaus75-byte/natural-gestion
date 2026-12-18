@@ -509,6 +509,8 @@ Restricciones y reglas:
 
 **Ámbito:** H/B. Asignación de flete y otros costos directamente atribuibles a una recepción, sin duplicar gastos.
 
+Las invariantes agregadas, locks, conciliación de pagos/reversiones y pruebas requeridas están desarrolladas en [CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md](CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_COSTOS.md).
+
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
 - `purchase_receipt_id UUID NOT NULL`, `purchase_receipt_item_id UUID NULL`.
@@ -527,7 +529,7 @@ Restricciones y reglas:
 - Solo se capitaliza cuando una política explícita del comercio lo autoriza. Por defecto, flete y otros gastos permanecen como gasto y no modifican costo de inventario.
 - La asignación confirmada se distribuye a renglones/recepciones y se refleja en los eventos de costo relacionados, sin cambiar el documento de compra original.
 - Las asignaciones son append-only; correcciones mediante reversión.
-- La política contable exacta de qué gastos pueden capitalizarse, y en qué momento, queda pendiente de aprobación; no se asume por el nombre del gasto.
+- La política contable exacta de qué gastos pueden capitalizarse, en qué momento y con qué método queda pendiente de aprobación; no se asume por el nombre del gasto. Si la fuente no es un gasto interno (`expense_id` NULL), falta definir una referencia externa tipada antes de admitir capitalización; no se acepta una FK polimórfica libre.
 
 ## 18. Integración física con inventario y costos
 

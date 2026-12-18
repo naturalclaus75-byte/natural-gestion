@@ -345,3 +345,19 @@ Esta clasificación es documental; no implica RLS SQL, servicios ni procesos imp
 ## Revisión relacional de identidad y gobierno
 
 Se incorpora [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md) como contrato complementario del núcleo y de las entidades auxiliares de gobierno. Los perfiles de users/permissions (G), comercios/membresías/roles (T), sucursales/alcances (B), historiales (H) y sesiones/dispositivos/recuperación (G/X o T/X) deben respetar las FK compuestas allí indicadas. En particular, no se debe confundir identidad global con autorización tenant, ni exponer expedientes de recuperación a RLS comercial. La membresía estable por usuario/comercio y el reingreso auditado se aplican a las políticas y pruebas. La revisión no implementa políticas SQL.
+
+
+## Revisión relacional de suscripciones SaaS y continuidad
+
+Se incorpora [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md](REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md) como contrato complementario para las entidades de suscripción y continuidad.
+
+- `subscription_plans` es catálogo G; lectura publicable y escritura de plataforma.
+- Suscripciones, períodos, facturas, pagos, aplicaciones, ajustes y eventos son G/H del plano de control. Aunque tengan `business_id` contractual, no reciben RLS tenant ni acceso directo del runtime comercial. El tenant consulta una proyección/API filtrada y autorizada.
+- Avisos, grants y jobs de retención/backup son G/X; solo servicios/Workers de plataforma. No se exponen por consultas tenant.
+- `notifications` y `notification_deliveries` materializadas son X/T y mantienen RLS tenant; su vínculo al aviso de plataforma se resuelve por correlación/FK tenant-safe sin exponer las tablas de control.
+- Las claves compuestas deben demostrar que suscripción, período, factura, pago y aplicación pertenecen al mismo comercio/contrato. Aplicaciones concurrentes no pueden superar pago disponible ni saldo exigible.
+- El estado contractual autoritativo se mantiene en el plano de control. La restauración de un tenant debe reconciliarlo y nunca reactivar suscripción, permisos, dispositivos ni grants revocados.
+- La evidencia offline no puede depender solo del reloj local, firma del grant o secuencia. Si no se demuestra que la operación precede a la suspensión efectiva, queda en revisión.
+- Jobs de retención/restauración deben ser idempotentes y usar claim/lease; no se debe duplicar el motor general de jobs.
+
+No se implementan políticas RLS SQL, workers, pasarelas, grants ni procesos de backup/restauración.

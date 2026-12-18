@@ -864,7 +864,7 @@ Las invariantes multi-fila de recepción/cierre, devolución física, obligacion
 
 El diccionario `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md`, §24, ahora enumera columnas hijas → columnas padre para compra, renglones, recepción, detalle, diferencias, eventos, cierres y devoluciones, y deriva los índices hijos requeridos.
 
-El cierre es parcial y condicionado: no se presume que una FK de tenant valide sucursal/permiso; la recepción en sucursal alternativa se autoriza en servicio; la diferencia debe coincidir con la sucursal de recepción; y el vínculo a movimientos de inventario/costo requiere validar sucursal, producto, unidad y cantidad. Las claves de catálogos y ciertas claves candidatas extendidas siguen pendientes de cotejo con sus diccionarios maestros. La matriz no autoriza DDL.
+El cierre es parcial y condicionado: la recepción en sucursal alternativa a la compra se autoriza en servicio; una vez creada, la FK `(business_id,branch_id,receipt_id)` de diferencias a recepciones fuerza igualdad de sucursal, y la FK `(business_id,branch_id,discrepancy_id)` de eventos conserva esa sucursal. La clave padre `purchase_receipts(business_id,branch_id,id)` y `purchase_receipt_discrepancies(business_id,branch_id,id)` queda declarada en el diccionario físico. El vínculo a movimientos de inventario/costo todavía requiere validar sucursal, producto, unidad y cantidad. La matriz no autoriza DDL.
 
 ### 3.11 Cotejo de claves maestras de compras — 18/12/2026
 

@@ -554,3 +554,14 @@ En la primera versión Android offline:
 
 
 **Contrato físico de ventas y devoluciones:** [DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md](DICCIONARIO_FISICO_VENTAS_CLIENTES_COBROS.md) define los documentos/renglones de venta, las devoluciones y el evento de recepción física. Este diccionario de inventario conserva la autoridad del ledger de stock y sus saldos; la venta o devolución no escribe saldos por fuera del contrato de movimientos.
+
+
+## Contrato complementario de reservas vinculadas a pedidos
+
+El detalle físico de las entidades stock_reservations, stock_reservation_items y stock_reservation_events se desarrolla en [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md). Para evitar contradicciones entre diccionarios, prevalecen estas precisiones:
+
+- La reserva de pedido se vincula mediante FK tipada a web_orders; cada detalle se vincula al web_order_item_id concreto, además de producto/sucursal. No usar referencia polimórfica libre.
+- La unicidad del detalle es (business_id,stock_reservation_id,web_order_item_id), no (reservation_id,product_id): un pedido puede contener dos líneas del mismo producto.
+- El saldo reservado de inventory_balances es una proyección reconciliable; se actualiza en la misma transacción que el evento de reserva. Disponible = stock físico menos reservas activas.
+- Reservar, renovar, liberar o expirar no genera movimiento físico ni evento de costo. Consumir reserva con venta se coordina atómicamente con salida de inventario.
+- Si en el futuro se habilita reserva por otro origen (por ejemplo venta), deberá agregarse una FK tipada separada y CHECK XOR; no se habilita source_type/source_id polimórfico.

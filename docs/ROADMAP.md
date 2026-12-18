@@ -686,10 +686,11 @@ Evidencia: [Cotejo residual de FK e índices — siete tablas](COTEJO_FK_INDICES
 - [x] Identificar claves compuestas ya publicadas para ajustes, transferencias y reversos de venta.
 - [x] Precisar la FK tenant-safe del dispositivo y distinguirla de la relación de membresía/actor.
 - [x] Separar fuentes cerradas documentalmente de las que requieren claves candidatas, redundancia controlada o trigger diferible.
-- [ ] Formalizar claves candidatas tenant-safe de `sale_items` y `sale_return_receipts`.
-- [ ] Formalizar claves compuestas ledger-safe de `production_consumptions` y `production_outputs`.
-- [ ] Cerrar la ruta de regularización de stock negativo y el alcance por producto/sucursal de `costing_policy_history`.
-- [ ] Resolver cardinalidad por fuente para índices UNIQUE parciales, CHECK/XOR exhaustivos y ON DELETE/UPDATE constraint por constraint.
+- [x] Formalizar claves candidatas tenant-safe de `sale_items` y `sale_return_receipts`.
+- [x] Formalizar claves compuestas ledger-safe de `production_consumptions` y `production_outputs`.
+- [x] Cerrar la ruta de regularización de stock negativo y el alcance por producto/sucursal de `costing_policy_history`.
+- [x] Resolver cardinalidad e índices hijos de las fuentes de venta, devolución de cliente, producción, regularización y política; fijar RESTRICT para sus FK históricas.
+- [ ] Completar CHECK/XOR exhaustivos de todos los tipos y fijar ON DELETE/UPDATE para las FK restantes constraint por constraint.
 - [ ] Cerrar predicados RLS SQL/ACL, fixture fiel y pruebas PostgreSQL reproducibles.
 
 Evidencia: [Registro de fuentes tipadas de los ledgers](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md). Es un cotejo documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

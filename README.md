@@ -97,3 +97,7 @@ Consultar:
 
 - [Contrato físico de reversión de devoluciones de ventas](docs/CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md)
 - [Contrato físico de reversión de canjes del Club](docs/CONTRATO_FISICO_REVERSO_CANJES_CLUB.md)
+
+
+- [Cierre físico columna por columna del Club de Beneficios](docs/DICCIONARIO_FISICO_CLUB_BENEFICIOS.md) §20.
+- [Revisión física relacional y estados del Club](docs/REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md) §10.

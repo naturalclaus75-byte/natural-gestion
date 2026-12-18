@@ -230,3 +230,11 @@ El diseño enumera 32 pruebas bloqueantes. Ya quedaron cerrados documentalmente 
 El diseño de trigger ya fija: elegibilidad por products.tracks_stock; ausencia total de movimiento, evento y proyecciones para productos no inventariables; estado final purchase_returns.dispatched; y locks por las PK exactas de inventory_balances y product_branch_cost_state, precedidos por lock de products. La devolución física v1 queda limitada a productos con control de stock.
 
 Antes de DDL permanece abierta la política monetaria de valuación de devoluciones inventariables, además de la implementación y pruebas reales. No interpretar el cierre de estas dependencias como aprobación de la fórmula de valuación ni como desbloqueo de M06.
+
+## Anexo — especificación pre-SQL de FK y constraint trigger para recepciones/devoluciones (18/12/2026)
+
+La secuencia documental específica de la cadena de compras → recepción/devolución → inventario → costos está en [ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). Este anexo no reserva número de migración ni autoriza SQL.
+
+El cotejo confirmó `purchase_receipts.status='confirmed'`, `purchase_receipt_items.unit_cost_base_snapshot NUMERIC(20,6)` y `product_cost_events.unit_cost NUMERIC(20,6)`. La comparación unit_cost/snapshot es exacta en NUMERIC; no se impone fórmula sobre `value_delta` sin regla aprobada.
+
+Antes de escribir SQL deben cerrarse el modelo de privilegios/RLS de la función, la fórmula de `value_delta` si se valida, la valuación de devolución y los criterios de rendimiento. Las migraciones aplicadas serán inmutables, versionadas y ejecutadas por el migrador con rol de despliegue. M06 continúa bloqueado.

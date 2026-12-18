@@ -340,3 +340,8 @@ El perfil entidad por entidad se encuentra en la sección 4 de este inventario y
 Los avisos SaaS se planifican en `subscription_notices` y se materializan como notificaciones tenant-scoped para miembros autorizados. `notifications` y `notification_deliveries` permanecen X/T y no duplican el ledger de avisos de plataforma. `audit_events` admite H/T y G/H con roles separados. La tolerancia offline de 72 horas no extiende la vigencia contractual. La suspensión/cancelación bloquea escrituras sin borrar datos ni colas; restaurar un tenant no reactiva suscripción ni permisos revocados.
 
 Esta clasificación es documental; no implica RLS SQL, servicios ni procesos implementados.
+
+
+## Revisión relacional de identidad y gobierno
+
+Se incorpora [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md) como contrato complementario del núcleo y de las entidades auxiliares de gobierno. Los perfiles de users/permissions (G), comercios/membresías/roles (T), sucursales/alcances (B), historiales (H) y sesiones/dispositivos/recuperación (G/X o T/X) deben respetar las FK compuestas allí indicadas. En particular, no se debe confundir identidad global con autorización tenant, ni exponer expedientes de recuperación a RLS comercial. La membresía estable por usuario/comercio y el reingreso auditado se aplican a las políticas y pruebas. La revisión no implementa políticas SQL.

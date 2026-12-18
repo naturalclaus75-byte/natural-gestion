@@ -133,7 +133,7 @@ Transferencias: destino recibe costo contable de origen al despacho. Flete solo 
 | `sale_returns` | B/H | `id`; idempotencia única | Devolución parcial/total vinculada a venta; crédito del mismo cliente |
 | `sale_reversals` | B/H | `id`; UNIQUE por venta revertida e idempotencia | Cancelación integral de venta confirmada, solo antes de entrega/retirada; expediente compensatorio tipado |
 | `sale_reversal_items` | B/H | `id`; UNIQUE reversión/renglón original | Detalle completo de renglones de venta; fuente tipada de inventario/costo compensatorio |
-| `sale_reversal_refund_components` | B/H | `id`; UNIQUE reversión/componente original | Distribución de reintegros por componente inicial o aplicación de cobro posterior; fuente tipada de salida de caja/fondos |
+| `sale_reversal_refund_components` | B/H | `id`; UNIQUE reversión/secuencia e idempotencia | Distribución de reintegros por componente inicial o aplicación de cobro posterior; fuente tipada de salida de caja/fondos |
 | `receivable_adjustments` | H/T | `id`; UNIQUE por reversión de venta e idempotencia | Asiento compensatorio append-only de obligación por cancelación integral; no mueve caja |
 | `sale_return_items` | B/H | `id` | Acumulado devuelto no supera vendido; snapshots y disposición física |
 | `sale_item_tax_snapshots` | B/H | `id` | Snapshot administrativo de tasas/bases por renglón; no fiscal |

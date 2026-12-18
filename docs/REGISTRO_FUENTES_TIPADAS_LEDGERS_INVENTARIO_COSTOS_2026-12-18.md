@@ -141,3 +141,36 @@ El índice hijo documentado es no único y parcial por `inventory_movement_id IS
 El registro reduce las relaciones pendientes a brechas concretas por dominio. Quedan relaciones que pueden describirse con tuplas compuestas y otras que todavía necesitan claves candidatas o validaciones transaccionales. No se presenta como cerrado aquello que el diccionario fuente no demuestra.
 
 No se generó DDL, migración, función ni trigger. No se consultó ni modificó una base PostgreSQL. No se ejecutó el harness. M06 continúa bloqueado hasta cerrar las claves candidatas faltantes, los índices hijos, CHECK/XOR, RLS/ACL y las pruebas reproducibles.
+
+
+## 9. Resolución documental de claves candidatas y cardinalidades — 18/12/2026
+
+Esta sección actualiza y reemplaza los estados parciales de §§4–7 luego de incorporar las tuplas exactas a los diccionarios maestros.
+
+| Fuente | FK de `inventory_movements` | FK de `product_cost_events` | Cardinalidad/índice hijo |
+|---|---|---|---|
+| Renglón venta | `(business_id,branch_id,product_id,sale_item_id)` → `sale_items(business_id,branch_id,product_id,id)` | misma tupla con `sale_item_id` | Movimiento: UNIQUE parcial por tupla. Costos: UNIQUE parcial separado por `event_type='sale_issue'` y `'negative_stock_provisional'`; ambos pueden coexistir para el mismo renglón, uno por tipo. |
+| Recepción devolución cliente | `(business_id,sale_return_receipt_id)` → `sale_return_receipts(business_id,id)` | misma tupla con `sale_return_receipt_id` | UNIQUE parcial por tupla en ambos ledgers; solo una recepción aceptada/utilizable genera cada efecto. Trigger diferible deriva producto por el renglón original y valida sucursal, condición, cantidad y unidad. |
+| Consumo producción | `(business_id,branch_id,product_id,production_consumption_id)` → `production_consumptions(business_id,branch_id,product_id,id)` | misma tupla con `production_consumption_id` | UNIQUE parcial por tupla en ambos ledgers; un movimiento y un evento por detalle. |
+| Salida producción | `(business_id,branch_id,product_id,production_output_id)` → `production_outputs(business_id,branch_id,product_id,id)` | misma tupla con `production_output_id` | UNIQUE parcial por tupla en ambos ledgers; un movimiento y un evento por detalle. |
+| Regularización stock negativo | No aplica | `(business_id,negative_stock_cost_regularization_item_id)` → `negative_stock_cost_regularization_items(business_id,id)` | UNIQUE parcial en eventos. Trigger diferible resuelve detalle → cabecera → capa/recepción y valida tenant/sucursal/producto/cantidad. |
+| Transición política | No aplica | `(business_id,costing_policy_history_id)` → `costing_policy_history(business_id,id)` | Índice no único `(business_id,costing_policy_history_id,branch_id,product_id)`; una transición de comercio puede afectar múltiples productos/sucursales. Servicio/trigger valida el alcance. |
+
+### 9.1 Claves candidatas nuevas en fuentes
+
+- `sale_items`: UNIQUE `(business_id,branch_id,product_id,id)`; se conservan las claves existentes por venta/renglón.
+- `sale_return_receipts`: UNIQUE `(business_id,id)`. No se agregan columnas de producto/unidad; se resuelven por la cadena del detalle original.
+- `production_consumptions` y `production_outputs`: cada una UNIQUE `(business_id,branch_id,product_id,id)), además de sus UNIQUE funcionales actuales.
+- `negative_stock_cost_regularization_items`: UNIQUE `(business_id,id)), manteniendo la clave de pertenencia a regularización/capa.
+- `costing_policy_history`: UNIQUE `(business_id,id)`.
+
+### 9.2 Eventos e integridad
+
+`product_cost_events` incorpora `production_consumption_id UUID NULL` y `production_output_id UUID NULL`, y los tipos `production_consumption` y `production_output`. Los CHECK por tipo deben exigir exclusivamente su fuente respectiva y `inventory_movement_id` correlacionado. Consumo es negativo; producción usable es positiva. El evento de política puede carecer de movimiento físico.
+
+Las FK históricas se especifican `ON DELETE RESTRICT ON UPDATE RESTRICT`. No se crea FK inversa desde fuente a ledger ni se agregan columnas `branch_id/product_id` a detalles de regularización o recepción de devolución cuando pueden derivarse con integridad diferible.
+
+## 10. Estado actualizado
+
+Quedan cerradas documentalmente las claves candidatas y tuplas de venta, recepción de devolución cliente, producción, regularización y política descritas en §9. Esto no significa que estén creadas en PostgreSQL. Siguen pendientes el inventario completo de FK de sucursal/producto/unidad/membresía/dispositivo, índices de soporte de todas las demás relaciones, CHECK/XOR exhaustivos, defaults/acciones por constraint, RLS/ACL y pruebas ejecutadas. M06 permanece bloqueado.
+

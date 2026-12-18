@@ -704,3 +704,22 @@ La especificación es documental; no hay tablas, columnas ni servicios desplegad
 `supplier_payment_reversal_components` referencia un componente original de `supplier_payment_components` del mismo pago, proveedor, moneda y sucursal pagadora. El importe acumulado revertido por componente no supera su saldo original no revertido. `cash_movements` o `fund_movements` referencian este detalle mediante `supplier_payment_reversal_component_id` y registran entrada solo cuando el reintegro se acredita realmente. El componente no guarda FK inversa; caja y fondos son mutuamente excluyentes por fuente. Si el proveedor reconoce un crédito contable sin reintegrar dinero, se refleja en `supplier_credit_ledger`, no en el ledger de fondos.
 
 Las FK compuestas, índices de soporte, CHECK de exclusividad, RLS y locks de concurrencia se detallan en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md`. El cierre sigue siendo documental; no hay DDL ni servicios implementados.
+
+
+## 26. Expediente y detalle de reversión de pagos
+
+### 26.1 `supplier_payment_reversals` — B/H
+
+Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_id UUID NOT NULL`, `original_supplier_payment_id UUID NOT NULL`, `reversal_number BIGINT NOT NULL`, `status TEXT NOT NULL`, `reason_code TEXT NOT NULL`, `reason TEXT NOT NULL`, `evidence_file_id UUID NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `reversal_date DATE NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`, `requested_by_membership_id UUID NOT NULL`, `approved_by_membership_id UUID NULL`, `approved_at TIMESTAMPTZ NULL`, `executed_by_membership_id UUID NULL`, `executed_at TIMESTAMPTZ NULL`, campos comunes de aprobación (`approval_policy_version_id`, `approval_policy_rule_id`, `approval_payload_hash`, `approval_expires_at`, `approval_consumed_at`), `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`, `confirmed_at TIMESTAMPTZ NULL`.
+
+Claves: UNIQUE `(business_id,id)`, `(business_id,branch_id,id)`, `(business_id,branch_id,id,supplier_id,currency_code)`, `(business_id,idempotency_key)` y `(business_id,branch_id,reversal_number)`. FK compuesta al pago original por comercio/sucursal/proveedor/moneda y a membresías del mismo comercio. La sucursal de reversión es la pagadora original en v1. `amount > 0`; la suma confirmada no supera el total del pago. Solicitud/aprobación/ejecución se separan; la aprobación se consume una sola vez. El documento original es inmutable.
+
+### 26.2 `supplier_payment_reversal_components` — B/H
+
+Campos: `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`, `supplier_payment_reversal_id UUID NOT NULL`, `original_supplier_payment_id UUID NOT NULL`, `original_supplier_payment_component_id UUID NOT NULL`, `supplier_id UUID NOT NULL`, `amount NUMERIC(24,6) NOT NULL`, `currency_code CHAR(3) NOT NULL`, `returned_fund_account_id UUID NULL`, `returned_cash_session_id UUID NULL`, `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+Claves: UNIQUE `(business_id,branch_id,id)`, `(business_id,idempotency_key)` y `(business_id,supplier_payment_reversal_id,original_supplier_payment_component_id)`. FK compuestas a la reversión y al componente original; ambos deben coincidir en pago original, proveedor, moneda y sucursal. `amount > 0`; el acumulado de reversión por componente no supera su importe original. El detalle es fuente de `cash_movements` o `fund_movements` cuando se acredita el reintegro, nunca ambos. En efectivo se exige sesión abierta de la sucursal pagadora; en reintegro electrónico se exige cuenta de fondos del mismo comercio y alcance. La solicitud o el rechazo bancario sin acreditación no generan entrada de fondos.
+
+### 26.3 Integridad con aplicaciones y crédito
+
+Las aplicaciones compensatorias se registran en `payable_applications` con `application_kind='reverse'`, `reversal_of_application_id` y `supplier_payment_reversal_id`; `amount` es positivo y el signo se deriva del tipo. El crédito excedente/anticipo se compensa en `supplier_credit_ledger` con `source_supplier_payment_reversal_id` y `reversal_of_entry_id`. La conciliación del expediente debe distribuir el importe revertido entre aplicaciones compensadas, crédito revertido y porción no aplicada; no puede quedar importe duplicado ni saldo de proveedor artificialmente negativo.

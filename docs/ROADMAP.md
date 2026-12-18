@@ -336,3 +336,12 @@ Detalle: [Registro versionado de políticas de segregación](REGISTRO_VERSIONADO
 - [x] Reservar `second_actor_always` y `two_approvers` sin asignación actual cuando no existe fundamento para imponerlos universalmente.
 - [ ] Definir disparadores/umbrales por operación, moneda y unidad; persistencia de aprobaciones por dominio y excepción unipersonal.
 Detalle: `docs/MATRIZ_SEGREGACION_POR_PERMISO.md`. Avance documental; no hay motor ni autorización implementados.
+
+
+### Disparadores y persistencia de aprobaciones — 18 de diciembre de 2026
+- [x] Definir disparadores tipados y reglas por dominio para ventas/crédito, compras/pagos, caja/fondos, inventario/costos, Club, seguridad/datos, restauraciones, importaciones/sincronización y notificaciones.
+- [x] Definir persistencia de aprobación en el expediente tipado de cada dominio, sin tabla universal con referencia polimórfica como única integridad.
+- [x] Resolver el caso unipersonal: endurecimiento de política permitido con diff verificado y auditoría; operaciones que requieren segundo actor quedan bloqueadas si no existe otro actor elegible.
+- [ ] Aprobar umbrales monetarios/cantidades/volúmenes, monedas/unidades y ventanas anti-fraccionamiento por operación.
+- [ ] Cotejar campo por campo las aprobaciones ya existentes con el contrato lógico y cerrar FK/constraints/índices/triggers/RLS y pruebas PostgreSQL.
+Detalle: `docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md`. La especificación es documental; no hay motor de aprobación implementado.

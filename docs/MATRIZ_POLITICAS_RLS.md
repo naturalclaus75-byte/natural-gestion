@@ -309,3 +309,19 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - La purga valida referencias, holds y retención. Backup/restauración verifica manifiesto/hash de metadata y objetos.
 
 RLS filtra tenant y actor; la API además valida sucursal, informe, columnas, impresión y descarga. No se han implementado políticas SQL ni pruebas PostgreSQL/storage.
+
+
+## 8. Catálogo público, pedidos, reservas, entregas y producción
+
+La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) establece:
+
+- El catálogo público no recibe permisos de lectura directa sobre tablas tenant. Una API/proyección pública devuelve únicamente publicaciones explícitas, precio/disponibilidad contextualizados y datos editoriales autorizados. El acceso anónimo no consulta costos, inventario interno, clientes, archivos privados ni pedidos ajenos.
+- El endpoint de recepción de pedidos valida y limita solicitudes, genera identificadores no enumerables e idempotencia y deriva el tenant desde la configuración/ruta pública confiable. El identificador del pedido no autoriza su consulta desde el panel.
+- `web_orders` sin `branch_id` final conserva RLS por tenant y solo es visible a usuarios con permiso de bandeja general; NULL no significa todas las sucursales. Al asignarse, la API aplica alcance de la sucursal.
+- `web_order_events`, propuestas, reservas, entregas y conversiones son mutaciones de servicio con transiciones explícitas, actor/origen tipado, idempotencia y auditoría. El cliente externo solo puede responder a la propuesta concreta mediante token/flujo limitado y vigente.
+- Reservas, entregas, producción y sus hijos respetan tenant y sucursal. La API valida ambas sucursales cuando exista origen/destino; la RLS no se limita a confiar en el UUID enviado.
+- `delivery_sales` valida misma sucursal y tenant entre entrega y venta; una entrega no puede convertirse dos veces.
+- La producción exige permiso específico y alcance de sucursal; el worker de expiración de reservas usa tenant recuperado de una fila de trabajo confiable, claim/lease y contexto RLS local a transacción.
+- Ventas offline se sincronizan contra disponibilidad neta de reservas activas. No se permite consumir una reserva de pedido desde la cola offline.
+
+No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el servicio público, la rate limit, la gestión de abuso y las pruebas con roles anónimo/runtime siguen pendientes. Esta matriz no acredita RLS implementado.

@@ -191,6 +191,6 @@ Los diccionarios maestros incorporan ahora matrices exhaustivas de tipos y fuent
 
 ### 11.1 Pendientes cuantitativos y de validación
 
-No se inventa fórmula global de `value_delta`,  fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
+No se inventa fórmula global de `value_delta`, fórmula de devolución inventariable ni regla de redondeo de diferencias. La cuantía de `negative_stock_provisional` se limita a la porción no cubierta y la regularización no crea cantidad física, pero la ecuación monetaria y la liquidación de capas requieren cierre contable. También deben verificarse los CHECK de signo/ceros de ajustes y reversos parciales, la correlación exacta de movimiento-evento y el comportamiento de todos los índices en PostgreSQL.
 
 La matriz de fuentes/XOR queda cerrada en documentación; no equivale a constraints creados ni a pruebas ejecutadas. M06 permanece bloqueado.

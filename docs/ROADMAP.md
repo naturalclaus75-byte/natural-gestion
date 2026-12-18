@@ -600,3 +600,17 @@ Detalle: DISENO_CONSTRAINT_TRIGGER_DIFERIBLE_CADENA_RECEPCIONES_DEVOLUCIONES_INV
 - [ ] Validar RLS, rollback, concurrencia en dos sesiones, EXPLAIN y umbrales de rendimiento. M06 permanece bloqueado.
 
 Especificación: [ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). Avance exclusivamente documental; no se generó SQL ni se implementó backend.
+
+
+### Especificación de migración FK/trigger — 18/12/2026
+
+- [x] Cotejar estado y metadatos de recepción confirmada contra el diccionario físico.
+- [x] Cotejar `unit_cost_base_snapshot` del detalle y `unit_cost` del evento, ambos NUMERIC(20,6), con comparación decimal exacta.
+- [x] Especificar orden de migración de claves candidatas, FK, índices parciales, CHECK/XOR, guardas y constraint triggers.
+- [x] Documentar pruebas de integridad, idempotencia, rollback, concurrencia, RLS y verificación de catálogos.
+- [ ] Definir la ecuación de `value_delta` antes de imponer validación monetaria del importe.
+- [ ] Definir privilegios/RLS y contexto de ejecución de la función sin elevar permisos.
+- [ ] Resolver fórmula monetaria de devolución inventariable y umbrales EXPLAIN/rendimiento.
+- [ ] Generar SQL y ejecutar pruebas PostgreSQL reales; M06 permanece bloqueado.
+
+Especificación: [ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). No se generó DDL ni se aplicaron cambios a la base.

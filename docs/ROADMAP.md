@@ -712,9 +712,11 @@ Evidencia: [Diccionario físico de inventario](DICCIONARIO_FISICO_INVENTARIO_MOV
 ### Auditoría cuantitativa de ledgers y costos — 18/12/2026
 
 - [x] Cotejar convenciones NUMERIC, signos y cantidades de ambos ledgers.
-- [x] Precisar la separación entre salida física total (`sale_issue`) y fracción de costo provisional (`negative_stock_provisional`), sin duplicar movimiento.
+- [x] Precisar que el movimiento físico conserva la salida total y que `sale_issue` / `negative_stock_provisional` particionan la cantidad valuada cubierta/no cubierta (`C + P = Q_s`), compartiendo el mismo movimiento.
 - [x] Formalizar igualdades de cantidad para recepción, consumo de capas FIFO y regularización sin segundo movimiento físico.
 - [x] Registrar fórmula algebraica candidata de diferencia por capa y sus límites.
+- [x] Proponer ecuaciones monetarias candidatas para recepción, venta cubierta, venta provisional y regularización, con ejemplo algebraico de reconciliación.
+- [x] Corregir la partición de cantidades de eventos de venta para impedir doble contabilización entre `sale_issue` y `negative_stock_provisional`.
 - [ ] Aprobar redondeo de valuación interna, moneda snapshot y convención de signo/asignación de `value_delta` por evento.
 - [ ] Aprobar valuación de devoluciones inventariables y reversos parciales.
 - [ ] Cerrar transición de método `last_cost` / `weighted_average`, incluyendo stock negativo y capas abiertas.

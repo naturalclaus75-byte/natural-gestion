@@ -3,7 +3,7 @@
 **Estado:** especificación documental normativa propuesta para revisión previa al DDL.  
 **Fecha:** 18 de diciembre de 2026.  
 **Fuente única de códigos:** `CATALOGO_ATOMICO_PERMISOS.md`.  
-**Cobertura:** 200 identificadores concretos; `platform.*` se trata como espacio reservado, no como permiso asignable.
+**Cobertura:** 202 identificadores concretos; `platform.*` se trata como espacio reservado, no como permiso asignable.
 
 ## 1. Semántica de las columnas
 
@@ -82,7 +82,8 @@
 | `sales.create` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `sales.update_draft` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `sales.confirm` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
-| `sales.cancel` | Sí | No | branch | segundo actor cuando umbral/política lo exija; nunca autoaprobación | capacidad sensible o de efecto compensatorio; concesión explícita y auditada |
+| `sales.cancel` | Sí | No | branch | segundo actor cuando umbral/política lo exija; nunca autoaprobación | capacidad sensible de ejecución compensatoria; reservado a concesión especial y auditada |
+| `sales.cancel.approve` | Sí | Sí, solo con autoridad especial de delegación | branch | segundo actor distinto del solicitante/ejecutor; nunca autoaprobación | capacidad exclusiva de aprobación; no permite ejecutar ni modificar la operación |
 | `sales.returns.create` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `sales.returns.confirm` | Sí | No | branch | auditoría obligatoria; segregación según riesgo y regla del flujo | capacidad sensible o de efecto compensatorio; concesión explícita y auditada |
 | `purchases.read` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
@@ -111,7 +112,8 @@
 | `payables.read_consolidated` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `supplier_payments.register` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `supplier_payments.apply` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
-| `supplier_payments.reverse` | Sí | No | branch | segundo actor cuando umbral/política lo exija; nunca autoaprobación | capacidad sensible o de efecto compensatorio; concesión explícita y auditada |
+| `supplier_payments.reverse` | Sí | No | branch | segundo actor cuando umbral/política lo exija; nunca autoaprobación | capacidad sensible de ejecución compensatoria; reservado a concesión especial y auditada |
+| `supplier_payments.reverse.approve` | Sí | Sí, solo con autoridad especial de delegación | branch | segundo actor distinto del solicitante/ejecutor; nunca autoaprobación | capacidad exclusiva de aprobación; no permite ejecutar ni modificar el pago |
 | `expenses.read` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `expenses.manage` | No | Sí, con autoridad de delegación | branch | no por defecto; aplicar regla de dominio y umbrales | permiso ordinario; delegación limitada por autoridad del delegante |
 | `expenses.pay` | Sí | No | branch | auditoría obligatoria; segregación según riesgo y regla del flujo | capacidad sensible o de efecto compensatorio; concesión explícita y auditada |
@@ -277,9 +279,9 @@ No se afirma que estos campos ya existan. Antes del DDL se debe comparar esta pr
 
 ## 6. Validaciones pendientes antes de DDL
 
-1. Revisar el conjunto de 200 códigos contra el diccionario físico de identidad/gobierno y la matriz de roles.
+1. Revisar el conjunto de 202 códigos contra el diccionario físico de identidad/gobierno y la matriz de roles.
 2. Confirmar que el catálogo global tenant y el catálogo de plataforma sean físicamente separados o que exista una separación equivalente por constraints y RLS.
-3. Registro versionado de políticas especificado; la asignación de clase mínima a los 200 permisos se detalla en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Pendientes: umbrales por operación y reglas completas por dominio.
+3. Registro versionado de políticas especificado; la asignación de clase mínima a los 202 permisos se detalla en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Pendientes: umbrales por operación y reglas completas por dominio.
 4. Determinar el mecanismo técnico que protege `titular_operativo` y evita asociar permisos no delegables a roles tenant ordinarios.
 5. Definir si los permisos parametrizados de informes se representan como códigos concretos por reporte o mediante una relación permiso-recurso cerrada, sin comodines.
 6. Incorporar los flags y ámbitos al diccionario físico, FK/constraints y matriz RLS sin agregar entidades salvo necesidad justificada.
@@ -313,4 +315,4 @@ La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CA
 
 ## 9. Matriz explícita de clases de segregación
 
-La columna general «Segregación / control» se traduce a una clase mínima estable para cada uno de los 200 códigos en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Esa matriz es la referencia para poblar conceptualmente `permissions.segregation_policy`; no constituye seed ni DDL. La política del comercio puede endurecer el mínimo global, nunca rebajarlo.
+La columna general «Segregación / control» se traduce a una clase mínima estable para cada uno de los 202 códigos en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Esa matriz es la referencia para poblar conceptualmente `permissions.segregation_policy`; no constituye seed ni DDL. La política del comercio puede endurecer el mínimo global, nunca rebajarlo.

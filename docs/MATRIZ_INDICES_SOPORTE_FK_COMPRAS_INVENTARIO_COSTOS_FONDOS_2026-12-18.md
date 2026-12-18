@@ -168,3 +168,13 @@ La FK a presentación debe usar el orden hijo (business_id,product_id,presentati
 La cadena de sucursal queda fijada mediante dos FK: purchase_receipt_discrepancies (business_id,branch_id,receipt_id) → purchase_receipts (business_id,branch_id,id), y purchase_receipt_discrepancy_events (business_id,branch_id,discrepancy_id) → purchase_receipt_discrepancies (business_id,branch_id,id). Por ello, los índices hijos requeridos son exactamente (business_id,branch_id,receipt_id) en diferencias y (business_id,branch_id,discrepancy_id) en eventos. La FK directa al detalle recibido exige además (business_id,receipt_id,receipt_item_id) en diferencias. Se elimina la referencia redundante a purchase_item_id de la diferencia; el renglón/producto se deriva del detalle.
 
 Las claves padre UNIQUE (business_id,branch_id,id) se declaran en purchase_receipts y purchase_receipt_discrepancies. La recepción alternativa respecto de la compra sigue siendo válida: la igualdad que se impone es diferencia/recepción, no compra/recepción. El manifiesto de índices sigue abierto para el resto de las FK y los dominios de inventario/costos.
+
+
+
+## 11. Índices y claves para la cadena de recepción/devolución — decisión 18/12/2026
+
+Consultar el contrato completo [CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md](CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md). Se agregan como claves candidatas padre UNIQUE (business_id,id) en purchase_receipt_items y purchase_return_items; se mantienen las UNIQUE actuales de pertenencia a recepción/devolución.
+
+Índices hijos a incorporar al manifiesto final: inventory_movements(business_id,purchase_receipt_item_id) y (business_id,purchase_return_item_id) con predicados IS NOT NULL; product_cost_events(business_id,purchase_receipt_item_id) y (business_id,purchase_return_item_id) con predicados IS NOT NULL; y (business_id,branch_id,product_id,inventory_movement_id) con inventory_movement_id IS NOT NULL. Las UNIQUE parciales anti-duplicación por fuente se cotejan separadamente. No se consideran índices definitivos hasta comprobar la FK exacta, el orden, nullability y predicado.
+
+La sucursal/producto/unidad/cantidad se validan por constraint trigger diferible; no se intenta codificar cantidad firmada en una FK ni se crea UNIQUE sobre cantidades. Sigue pendiente el manifiesto completo y EXPLAIN.

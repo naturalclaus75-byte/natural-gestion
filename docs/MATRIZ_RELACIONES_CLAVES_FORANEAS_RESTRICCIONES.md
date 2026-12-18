@@ -225,6 +225,9 @@ Compra, recepción física, obligación, pago, aplicación y crédito son hechos
 
 ### 3.6 Cajas, fondos, arqueos y liquidaciones
 
+**Cierre relacional de tercera pasada:** consultar `REVISION_FISICA_RELACIONAL_CAJAS_FONDOS_LIQUIDACIONES.md`. Los movimientos apuntan a sus fuentes tipadas; se eliminaron las FK inversas redundantes de componentes, ajustes de arqueo y ajustes de liquidación. Las transferencias parciales deben referenciar eventos/etapas, y el alcance business/branch de cuentas se valida con CHECK conjunto y FK.
+
+
 **Regla de integración con componentes:** los ledgers de efectivo/fondos contienen la FK fuente hacia el componente financiero. No duplicar la relación con FK inversa en la tabla componente. Cada fuente debe tener unicidad parcial por ledger y una validación transaccional común que impida que el mismo componente produzca ambos efectos. Ver la revisión relacional de ventas y el diccionario físico de cajas.
 
 

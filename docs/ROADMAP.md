@@ -42,7 +42,7 @@ Este roadmap refleja el estado documental real del proyecto. Las etapas son secu
 - [~] Importaciones, informes, catálogo, reservas y notificaciones.
 - [~] Auditoría de accesos, alertas y escalamiento.
 - [~] Suscripciones, suspensión, cancelación y preservación de operaciones offline.
-- [~] Operación Android offline, cola durable y reglas generales de sincronización.
+- [~] Operación Android offline, cola durable y reglas generales de sincronización (reglas funcionales confirmadas; contrato físico de dispositivos, cursores, operaciones y conflictos documentado; faltan DDL, implementación y pruebas).
 
 Las marcas [~] indican que existe una definición funcional importante, pero aún deben completarse casos de uso, excepciones, permisos, invariantes o criterios de aceptación antes de considerar cerrada cada área.
 
@@ -83,13 +83,15 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [x] Revisar físicamente pedidos, reservas, catálogo online, entregas parciales, conversión a ventas, cargos de envío, recetas, producción y combos en `docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; 16 hallazgos y 32 casos de aceptación, sin agregar entidades (193).
 - [x] Crear el diccionario físico preliminar de las 22 entidades de pedidos, reservas, catálogo público, entregas, cargos de envío, recetas, producción y combos en `docs/DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; especifica columnas, tipos, claves, constraints, índices, RLS/permisos, contratos transaccionales y 32 pruebas. Se adopta prorrateo proporcional de envío con residual en última entrega y stock de combos por componentes por defecto; falta validación técnica, DDL, RLS ejecutable, workers y pruebas PostgreSQL.
 - [x] Revisar físicamente auditoría, accesos sensibles, alertas, políticas versionadas, destinatarios, grupos, notificaciones, entregas, permisos y RLS en `docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`; 18 hallazgos, 34 casos de aceptación y 193 entidades sin cambios. Pendientes de DDL, catálogo de principales, columnas/FK exactas, RLS SQL, proveedores y pruebas.
+- [x] Revisar físicamente sincronización, colas, dispositivos, cursores, operaciones, conflictos, revocaciones, consistencia y workers en `docs/REVISION_FISICA_RELACIONAL_SINCRONIZACION_OFFLINE_COLAS.md`; 20 hallazgos y 40 casos de aceptación, sin agregar entidades (193).
+- [x] Crear diccionario físico preliminar de las cuatro entidades existentes de sincronización en `docs/DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md`; define columnas, constraints, índices, pull/push/ACK, idempotencia, conflictos, seguridad, observabilidad y recuperación. Pendientes DDL, librería SQLite/cifrado, parámetros operativos, workers y pruebas reales.
 
 ## 2.4 Cierre de especificación y aprobación técnica
 
 - [ ] Resolver los pendientes funcionales y contradicciones detectadas en la documentación.
 - [ ] Completar casos de uso y criterios de aceptación por módulo.
 - [ ] Definir algoritmos deterministas compartidos entre servidor y Android.
-- [ ] Especificar protocolo de sincronización: orden, idempotencia, respuestas, reintentos y resolución de conflictos por dominio.
+- [x] Especificar documentalmente el protocolo de sincronización: pull/push/ACK, cursor opaco, secuencia por dispositivo, idempotencia por tenant+dispositivo+clave, respuestas persistidas, dependencias, reintentos y conflictos por dominio en `docs/DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md`; faltan implementación y pruebas.
 - [ ] Crear matriz de invariantes con pruebas positivas, negativas y de concurrencia.
 - [x] Ejecutar auditoría cruzada integral del modelo en `docs/AUDITORIA_CRUZADA_INTEGRAL_MODELO_POSTGRESQL.md`; se corrigieron contradicciones de SaaS, estado del comercio, grupos de destinatarios, notificaciones y auditoría global.
 - [x] Elaborar matriz integral de relaciones, FK, constraints e invariantes en `docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`.

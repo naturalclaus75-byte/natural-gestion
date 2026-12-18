@@ -488,3 +488,8 @@ La clasificación por código se encuentra en [MATRIZ_TECNICA_CLASIFICACION_PERM
 ### 9.1 Restricción estructural del catálogo tenant
 
 La tabla global `permissions` conserva un único catálogo, pero distingue `catalog_scope='tenant'` y `catalog_scope='platform'`. La proyección `role_permissions` solo admite `permission_catalog_scope='tenant'` y referencia `permissions(id,catalog_scope)` mediante FK compuesta; así, la separación no depende únicamente de filtros de aplicación. El servicio debe validar además `is_active`, delegabilidad, autoridad del actor y ámbito. El rol reservado `titular_operativo` se protege con `system_role_key` y orígenes de asignación/concesión controlados, según [la conciliación física](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Estas restricciones aún son documentales, no políticas SQL desplegadas.
+
+
+### 9.2 Políticas de segregación transaccional
+
+La especificación [REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md](REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md) propone catálogo global de clases de control y raíz/versiones/reglas tenant para la política efectiva. Se trata de una familia distinta de `security_alert_policy_versions`. Las entidades propuestas aún no se incorporan al inventario físico aprobado: antes deben cerrarse los umbrales, aprobaciones por dominio y reglas para comercios unipersonales. La futura RLS será tenant-safe y las versiones publicadas serán inmutables. No hay tablas ni políticas SQL creadas.

@@ -93,3 +93,6 @@ Consultar:
 
 
 - [Auditoría cruzada integral de diccionarios físicos y matrices](docs/AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md)
+
+
+- [Contrato físico de reversión de devoluciones de ventas](docs/CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md)

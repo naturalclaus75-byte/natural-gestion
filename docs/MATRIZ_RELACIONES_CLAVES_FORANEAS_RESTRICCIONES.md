@@ -157,6 +157,9 @@ Transferencias tienen dos sucursales y una pertenencia comercial. Validar cada e
 
 ### 3.4 Compras, proveedores y recepción
 
+**Cierre relacional de segunda pasada:** consultar `REVISION_FISICA_RELACIONAL_COMPRAS_PAGOS_CREDITOS_PROVEEDOR.md`. Se detallan claves candidatas y FK para compra/proveedor, recepción/renglón, devolución/proveedor, obligación/pago y aplicación/crédito. Las fuentes de aplicaciones y del ledger proveedor deben ser tipadas; no se admite FK polimórfica libre. El detalle de recepción requiere una clave redundante de compra o constraint trigger para probar que recepción y renglón pertenecen a la misma compra.
+
+
 | Entidad hija | Padre(s) | Cardinalidad / restricción |
 |---|---|---|
 | suppliers | comercio | agenda T |

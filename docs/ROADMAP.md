@@ -80,6 +80,7 @@ Las marcas [~] indican que existe una definición funcional importante, pero aú
 - [ ] Definir personalización de marca por comercio.
 
 - [x] Revisar físicamente archivos, informes, consultas, exportaciones, snapshots de estados de cuenta, almacenamiento privado, permisos, RLS, retención y restauración en `docs/REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md`; 16 hallazgos, 34 casos de aceptación, 193 entidades sin cambios. Pendientes de DDL, proveedor/cifrado/antimalware, watermarks, RLS SQL y pruebas.
+- [x] Revisar físicamente pedidos, reservas, catálogo online, entregas parciales, conversión a ventas, cargos de envío, recetas, producción y combos en `docs/REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md`; 16 hallazgos y 32 casos de aceptación, sin agregar entidades (193). Pendientes de diccionario físico detallado, algoritmo de distribución de envío, tratamiento de stock de combos, DDL, RLS SQL, workers y pruebas concurrentes.
 - [x] Revisar físicamente auditoría, accesos sensibles, alertas, políticas versionadas, destinatarios, grupos, notificaciones, entregas, permisos y RLS en `docs/REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`; 18 hallazgos, 34 casos de aceptación y 193 entidades sin cambios. Pendientes de DDL, catálogo de principales, columnas/FK exactas, RLS SQL, proveedores y pruebas.
 
 ## 2.4 Cierre de especificación y aprobación técnica

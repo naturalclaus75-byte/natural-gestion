@@ -91,22 +91,23 @@ Precios y costos son conceptos distintos. Precio efectivo: excepción vigente po
 
 | Entidad propuesta | Ámbito | PK / unicidad principal | Relaciones y restricciones |
 |---|---|---|---|
-| `inventory_balances` | B | UNIQUE(`business_id,branch_id,product_id`) | Proyección reconciliable; no es fuente histórica |
-| `inventory_movements` | H/B | `id`; UNIQUE(`business_id,idempotency_key`) | Libro append-only; secuencia por producto/sucursal; producto/sucursal tenant-consistentes |
-| `inventory_adjustments` | B/H | `id`; idempotencia única | Borrador y confirmación autorizada; la confirmación genera movimientos compensables |
-| `inventory_adjustment_items` | B/H | `id`; UNIQUE(`adjustment_id,product_id`) | Diferencia calculada por servidor; vínculo al movimiento generado |
-| `stock_counts` | B | `id`; UNIQUE(`business_id,branch_id,count_number`) | Sesiones de conteo completo/parcial/cíclico; corte y conciliación |
-| `stock_count_items` | B | `id`; UNIQUE(`stock_count_id,product_id`) | Conteo/recuento; no contado no equivale a cero; movimiento solo al conciliar |
+| `inventory_balances` | B | PK `(business_id,branch_id,product_id)` | Proyección reconciliable; FK al último movimiento con clave candidata tenant/sucursal/producto |
+| `inventory_movements` | H/B | `id`; UNIQUE tenant/idempotency, tenant/sucursal/producto/secuencia e identidad compuesta | Libro append-only; secuencia por producto/sucursal; fuentes tipadas y compensaciones tenant-safe |
+| `inventory_adjustments` | B/H | `id`; UNIQUE tenant/idempotency y sucursal/número | Borrador y confirmación autorizada; evidencia de aprobación versionada; la confirmación genera movimientos |
+| `inventory_adjustment_items` | B/H | `id`; UNIQUE tenant/ajuste/producto | Diferencia calculada por servidor; FK al movimiento generado y producto/sucursal del padre |
+| `stock_counts` | B | `id`; UNIQUE tenant/sucursal/número e idempotencia | Sesiones de conteo completo/parcial/cíclico; corte y conciliación |
+| `stock_count_items` | B | `id`; UNIQUE tenant/conteo/producto | Conteo/recuento; no contado no equivale a cero; movimiento solo al conciliar |
 | `stock_reservations` | B | `id` | Pedido, sucursal, estado, expiración; reserva no mayor al disponible bajo bloqueo transaccional |
-| `stock_reservation_items` | B | `id`; UNIQUE(`reservation_id,product_id`) | Cantidad reservada/consumida/liberada; no exceder saldo |
+| `stock_reservation_items` | B | `id`; UNIQUE tenant/reserva/renglón de pedido | Cantidad reservada/consumida/liberada; no exceder saldo; detalle físico en diccionario de pedidos |
 | `stock_reservation_events` | H/B | `id`; idempotencia única | Alta, renovación, consumo, liberación, expiración |
-| `stock_transfers` | B | `id` | Origen y destino distintos, ambos del mismo tenant; estados y fechas |
-| `stock_transfer_items` | B | `id`; UNIQUE(`transfer_id,product_id`) | Cantidad/costo origen; restricciones de cantidad positiva |
-| `stock_transfer_dispatches` | H/B | `id`; idempotencia única | Despacho reduce stock origen y crea tránsito atómicamente |
-| `stock_transfer_dispatch_items` | H/B | `id` | Cantidad despachada por renglón; enlaza movimiento y evento de costo de origen |
-| `stock_transfer_receipts` | H/B | `id` | Una o varias recepciones parciales; solo recibido ingresa a destino |
-| `stock_transfer_receipt_items` | H/B | `id` | Cantidad recibida por renglón; acumulado no supera despachado |
-| `stock_transfer_discrepancies` | H/B | `id` | Faltante/daño/pérdida, motivo y responsable; resolución auditada |
+| `stock_transfers` | B, doble sucursal | `id`; UNIQUE tenant/número; claves candidatas origen/destino | Origen y destino distintos, ambos del mismo tenant; evidencia de aprobación |
+| `stock_transfer_items` | B | `id`; UNIQUE tenant/transferencia/producto | Cantidad/costo origen; clave candidata de producto/unidad para despachos y recepciones |
+| `stock_transfer_dispatches` | H/B origen | `id`; idempotencia; UNIQUE tenant/id/transferencia/origen | Despacho reduce stock origen y crea tránsito atómicamente |
+| `stock_transfer_dispatch_items` | H/B origen | `id`; UNIQUE tenant/sucursal/producto/id | Cantidad despachada por renglón; enlaza movimiento y evento de costo de origen |
+| `stock_transfer_receipts` | H/B destino | `id`; idempotencia; UNIQUE tenant/id/transferencia/destino | Una o varias recepciones parciales; solo recibido ingresa a destino |
+| `stock_transfer_receipt_items` | H/B destino | `id`; UNIQUE tenant/sucursal/producto/id | Cantidad recibida por renglón; acumulado no supera despachado |
+| `stock_transfer_discrepancies` | H/B | `id`; UNIQUE tenant/id | Hecho inmutable de detección de faltante/daño/pérdida |
+| `stock_transfer_discrepancy_events` | H/B | `id`; UNIQUE tenant/id, discrepancia/secuencia e idempotencia | Ledger append-only de resoluciones, reaperturas y compensaciones; fuente tipada |
 | `stock_transfer_charges` | B | `id` | Flete/gasto relacionado, separado de mercadería |
 | `stock_transfer_charge_allocations` | H/B | `id` | Prorrateo por importe, cantidad o peso; no duplicar capitalización |
 

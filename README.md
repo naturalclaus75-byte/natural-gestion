@@ -96,3 +96,4 @@ Consultar:
 
 
 - [Contrato físico de reversión de devoluciones de ventas](docs/CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md)
+- [Contrato físico de reversión de canjes del Club](docs/CONTRATO_FISICO_REVERSO_CANJES_CLUB.md)

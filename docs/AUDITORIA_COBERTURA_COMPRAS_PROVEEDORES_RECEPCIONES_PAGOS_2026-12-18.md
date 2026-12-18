@@ -120,3 +120,11 @@ No se creó SQL, migración, tabla, backend, API ni módulo de aplicación. Natu
 ## 8. Auditoría de segundo nivel de claves e índices — 18 de diciembre de 2026
 
 La auditoría complementaria `AUDITORIA_CLAVES_CANDIDATAS_FK_E_INDICES_COMPRAS_2026-12-18.md` detectó que la cobertura nominal 18/18 no acredita que todas las FK sean construibles: se agregó la necesidad de claves candidatas exactas para `supplier_payments` y `purchase_return_items`; se dejó explícito el cierre de igualdad de moneda en componentes de pago y de sucursal/producto entre fuentes y ledgers de inventario/costo; y se exige inventario de índices del lado hijo para cada FK. La revisión mantiene la arquitectura de fuentes tipadas unidireccionales y confirma que los efectos de stock/costo, pagos/caja-fondos, aplicaciones/crédito y reversión no deben duplicarse. El lote continúa bloqueado para DDL hasta cerrar estos puntos y ejecutar pruebas PostgreSQL.
+
+## 9. Cierre explícito de FK de la cadena de compras — 18/12/2026
+
+Se amplió el diccionario físico con una subsección de tuplas hija → padre para compras, renglones, recepciones, detalles, diferencias, eventos de resolución, cierres y devoluciones. Se enumeraron también los índices hijos que deben derivarse de las FK elegidas.
+
+El cierre no se declara total: siguen condicionadas las claves exactas de catálogos de producto/unidad/presentación y membresías; la relación de diferencia a detalle necesita elegir una única forma no redundante; falta declarar/confirmar algunas claves candidatas extendidas; y la coincidencia de sucursal entre recepción, diferencia y sus eventos exige FK extendida o constraint trigger diferible. La sucursal alternativa de recepción está permitida bajo autorización y no debe forzarse como igualdad con la sucursal de compra.
+
+El nuevo apartado distingue FK declarativas de reglas de autorización, saldo físico, cantidades agregadas y contexto que debe validarse transaccionalmente. No se generó DDL ni se afirma que existan constraints desplegadas.

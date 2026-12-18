@@ -37,9 +37,9 @@
 Claves UNIQUE adicionales necesarias para las FK de cadena:
 - `purchases`: `(business_id,branch_id,id)`, `(business_id,supplier_id,id)` y `(business_id,branch_id,supplier_id,id)`.
 - `purchase_items`: `(business_id,purchase_id,id,product_id)`.
-- `purchase_receipts`: `(business_id,purchase_id,id)`, para FK desde sus detalles.
-- `purchase_receipt_items`: `(business_id,receipt_id,id,purchase_item_id)` y `(business_id,purchase_id,id,purchase_item_id,product_id)`.
-- `purchase_receipt_discrepancies`: `(business_id,receipt_id,id,receipt_item_id,purchase_item_id)`.
+- `purchase_receipts`: `(business_id,purchase_id,id)` y `(business_id,branch_id,id)`. La primera respalda la pertenencia de los detalles a la compra; la segunda permite probar que una diferencia usa la misma sucursal receptora.
+- `purchase_receipt_items`: `(business_id,receipt_id,id)` y `(business_id,purchase_id,id,purchase_item_id,product_id)`. La primera respalda la referencia directa desde diferencias.
+- `purchase_receipt_discrepancies`: `(business_id,branch_id,id)`, para que los eventos validen comercio, sucursal y diferencia.
 - `purchase_returns`: `(business_id,branch_id,id,purchase_id,supplier_id)`, `(business_id,purchase_id,id)` y `(business_id,supplier_id,id)`.
 - `purchase_return_items`: `(business_id,return_id,id)` y `(business_id,return_id,id,purchase_receipt_item_id,purchase_item_id,product_id)`. La primera permite demostrar que un detalle de devolución pertenece a la devolución referenciada por el ledger de crédito.
 - `payables`: `(business_id,origin_branch_id,id,supplier_id,currency_code)`.
@@ -199,7 +199,7 @@ Restricciones:
 | `correlation_id` | UUID | No | Correlación |
 
 Restricciones:
-- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,receipt_number)`; UNIQUE `(business_id,idempotency_key)`.
+- PK `id`; UNIQUE `(business_id,id)`; UNIQUE `(business_id,branch_id,id)`; UNIQUE `(business_id,branch_id,receipt_number)`; UNIQUE `(business_id,idempotency_key)`. La clave compuesta permite demostrar la misma sucursal receptora sin prohibir sucursales alternativas autorizadas respecto de la compra.
 - FK tenant-safe a sucursal, compra y membresías.
 - La sucursal receptora debe ser la asignada a la compra o una sucursal alternativa autorizada. Si cambia, se registra explícitamente y el backend valida el permiso de recepción en esa sucursal.
 - La recepción puede contener uno o varios renglones de la compra; admite entregas parciales en documentos separados.
@@ -244,7 +244,7 @@ Restricciones:
 
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `branch_id UUID NOT NULL`.
-- `receipt_id UUID NOT NULL`, `receipt_item_id UUID NOT NULL`, `purchase_item_id UUID NOT NULL`.
+- `receipt_id UUID NOT NULL`, `receipt_item_id UUID NOT NULL`. El renglón de compra y el producto se obtienen del detalle; no se duplican en la diferencia.
 - `discrepancy_type TEXT NOT NULL`: código controlado (shortage, excess, damaged, rejected, quality_issue u otro aprobado).
 - `quantity_base NUMERIC(24,9) NOT NULL`, `reason_code TEXT NOT NULL`, `description TEXT NULL`.
 - `detected_by_membership_id UUID NOT NULL`, `detected_at TIMESTAMPTZ NOT NULL`.
@@ -252,7 +252,7 @@ Campos:
 - `idempotency_key TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
-- FK compuestas a sucursal, recepción, detalle, renglón y membresías.
+- FK `(business_id,branch_id,receipt_id)` a `purchase_receipts(business_id,branch_id,id)` para imponer igualdad de sucursal; FK `(business_id,receipt_id,receipt_item_id)` a `purchase_receipt_items(business_id,receipt_id,id)`; y FK `(business_id,detected_by_membership_id)` a `business_memberships(business_id,id)`. El renglón/producto se deriva del detalle.
 - CHECK cantidad positiva; `initial_status` debe ser `open`; los códigos y transiciones posteriores pertenecen a los eventos de resolución.
 - Una diferencia abierta no modifica stock ni deuda por sí sola.
 - La fila base queda inmutable al confirmar la recepción; las transiciones posteriores se registran en `purchase_receipt_discrepancy_events`. El estado actual es una proyección derivada, no un campo editable.
@@ -817,11 +817,10 @@ La clave candidata de `purchase_receipts` debe ser exactamente `UNIQUE(business_
 
 | Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
 |---|---|---|---|
-| `purchase_receipt_discrepancies` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; debe coincidir con sucursal de la recepción por validación de cadena. |
+| `purchase_receipt_discrepancies` | `(business_id,branch_id,receipt_id)` | `purchase_receipts(business_id,branch_id,id)` | NOT NULL; impone que la sucursal de la diferencia sea la sucursal receptora. |
 | `purchase_receipt_discrepancies` | `(business_id,receipt_id,receipt_item_id)` | `purchase_receipt_items(business_id,receipt_id,id)` | NOT NULL; requiere clave candidata exacta del detalle. |
-| `purchase_receipt_discrepancies` | — | — | No declarar FK adicional con `purchase_item_id`: el renglón se deriva del detalle recibido. Si el campo redundante se conserva, validar igualdad mediante constraint trigger diferible o servicio transaccional. |
 | `purchase_receipt_discrepancies` | `(business_id,detected_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
-| `purchase_receipt_discrepancy_events` | `(business_id,branch_id,discrepancy_id)` | `purchase_receipt_discrepancies(business_id,branch_id,id)` | NOT NULL; requiere UNIQUE candidata padre. |
+| `purchase_receipt_discrepancy_events` | `(business_id,branch_id,discrepancy_id)` | `purchase_receipt_discrepancies(business_id,branch_id,id)` | NOT NULL; respaldada por UNIQUE candidata padre; impide eventos en sucursal distinta. |
 | `purchase_receipt_discrepancy_events` | `(business_id,actor_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
 | `purchase_receipt_discrepancy_events` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL si no hubo aprobación previa. |
 | `purchase_receipt_discrepancy_events` | `(business_id,branch_id,reversal_of_event_id)` | `purchase_receipt_discrepancy_events(business_id,branch_id,id)` | NULL salvo reversión; autorreferencia tenant/sucursal. |
@@ -862,7 +861,7 @@ Por cada FK anterior se requiere índice del lado hijo cuyo prefijo sea la tupla
 - `purchase_items(business_id,purchase_id)`;
 - `purchase_receipts(business_id,purchase_id)` y `purchase_receipts(business_id,branch_id)`;
 - `purchase_receipt_items(business_id,purchase_id,receipt_id)` y `purchase_receipt_items(business_id,purchase_id,purchase_item_id,product_id)`;
-- `purchase_receipt_discrepancies(business_id,receipt_id,receipt_item_id)`;
+- `purchase_receipt_discrepancies(business_id,branch_id,receipt_id)` y `(business_id,receipt_id,receipt_item_id)`;
 - `purchase_receipt_discrepancy_events(business_id,branch_id,discrepancy_id)`;
 - `purchase_item_closures(business_id,purchase_id,purchase_item_id)`;
 - `purchase_returns(business_id,supplier_id,purchase_id)`;
@@ -872,11 +871,11 @@ Los índices UNIQUE ya existentes pueden cubrir una FK únicamente cuando el pre
 
 ### 24.7 Acciones de cierre restantes
 
-1. Incorporar UNIQUE `(business_id,branch_id,id)` en `purchase_receipt_discrepancies` para respaldar la FK de eventos; verificar la clave en el diccionario tras definir la relación de sucursal.
-2. Resolver la coincidencia de sucursal entre recepción, diferencia y evento mediante clave extendida o constraint trigger diferible.
-3. Cerrar las claves candidatas de cadena de compras/recepciones/devoluciones contra sus FK definitivas y eliminar candidatas que no tengan consumidor real.
-4. Derivar y verificar índices del lado hijo para cada FK final, con columnas, orden y predicado exactos.
-5. Ejecutar pruebas de integridad, borrado, concurrencia y RLS antes de autorizar DDL.
+1. Se establece UNIQUE `(business_id,branch_id,id)` en `purchase_receipts` y `purchase_receipt_discrepancies`.
+2. La FK `(business_id,branch_id,receipt_id)` de diferencias a recepciones impone igualdad de sucursal; la FK `(business_id,branch_id,discrepancy_id)` de eventos conserva esa sucursal en toda la cadena.
+3. Mantener la FK directa de diferencia al detalle `(business_id,receipt_id,receipt_item_id)`; eliminar `purchase_item_id` redundante y derivar renglón/producto desde el detalle.
+4. Cerrar las claves candidatas de cadena restantes y derivar índices hijos definitivos con orden y predicado exactos.
+5. Probar integridad, borrado, concurrencia y RLS antes de autorizar DDL.
 
 Este cierre enumera las relaciones de la cadena principal y señala explícitamente las relaciones aún condicionadas. No convierte descripciones previas en constraints desplegadas ni autoriza generar migraciones.
 

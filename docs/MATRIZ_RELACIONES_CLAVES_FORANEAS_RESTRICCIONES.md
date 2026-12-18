@@ -661,3 +661,16 @@ Esta incorporación no agrega entidades ni autoriza DDL. La igualdad de inventar
 El diseño transversal de la reversión total/parcial de devoluciones se especifica en [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md). Se utiliza documento compensatorio en `sale_returns` y `sale_return_items`, con referencias al documento/renglón original; no se agrega entidad. El crédito monetario se compensa en `customer_credit_ledger` sin movimiento de caja, y los efectos de inventario/costo/Club se revierten únicamente cuando las validaciones de disponibilidad y trazabilidad lo permiten. La transacción es atómica y rechaza la reversión completa ante cualquier efecto no compensable.
 
 Este contrato debe ser referencia obligatoria para el DDL de ventas, inventario, costos y Club. Los campos, claves y constraints agregadas todavía deben incorporarse y probarse; la documentación no implica implementación.
+
+
+### 11.1 Relaciones y restricciones del reverso de devoluciones
+
+Para el contrato [CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md](CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md) se agregan al diseño relacional las siguientes referencias sobre entidades existentes:
+
+- `sale_returns(business_id,reversal_of_sale_return_id)` → `sale_returns(business_id,id)`; el padre debe ser devolución ordinaria confirmada del mismo cliente, venta y moneda. CHECK entre `document_kind` y nulabilidad de la referencia.
+- `sale_return_items` conserva `sale_return_id` y `original_sale_item_id`; el nuevo `reversal_of_sale_return_item_id` debe pertenecer a la devolución indicada por la cabecera y al mismo renglón de venta original.
+- `customer_credit_ledger.reversal_of_entry_id` → asiento de crédito original, tenant/cliente-safe; evento `credit_reversed` con signo negativo y fuente del documento compensatorio.
+- `inventory_movements.reversal_of_movement_id` y `product_cost_events.reversal_of_event_id` apuntan al hecho original en mismo tenant/sucursal/producto, con límites acumulados.
+- `loyalty_point_ledger.reversal_of_ledger_entry_id` apunta al asiento del mismo comercio/socio; lotes vencidos no se reactivan.
+
+Las sumas de reversión son invariantes entre filas y exigen locks más constraint trigger diferible o procedimiento transaccional. La compensación monetaria, física, de costo y puntos debe confirmar atómicamente; no hay salida de caja. No se agrega entidad. La definición documental no reemplaza DDL ni pruebas.

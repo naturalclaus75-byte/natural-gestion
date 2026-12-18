@@ -122,7 +122,7 @@ Restricciones:
 - `FOREIGN KEY (business_id) REFERENCES businesses(id)`.
 - `FOREIGN KEY (user_id) REFERENCES users(id)`.
 - `CHECK` de estado y coherencia de marcas temporales.
-- Una membresía revocada no se reactiva silenciosamente: el flujo puede crear una nueva membresía o aplicar una transición explícita auditada, según política que se cierre antes del DDL.
+- Una membresía revocada no se reactiva silenciosamente. Se conserva una sola fila por (business_id,user_id); un reingreso requiere transición explícita auditada de esa misma fila, nueva verificación y revisión desde cero de roles y alcance. No se crea una segunda membresía porque contradice UNIQUE (business_id,user_id).
 - La recuperación de la cuenta global no reactiva membresías ni restaura roles.
 - La membresía del titular no puede revocarse mientras conserve la titularidad. Se protege también la última membresía administrativa operativa.
 
@@ -330,3 +330,18 @@ Las estructuras auxiliares ya cuentan con una especificación física separada e
 - [Seguridad, autenticación, sesiones y RLS](SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)
 - [Inventario físico y perfiles RLS](INVENTARIO_FISICO_Y_PERFILES_RLS.md)
 - [Roadmap](ROADMAP.md)
+
+
+## 17. Cierre de integridad con gobierno de identidad
+
+La revisión física complementaria [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md) establece los siguientes requisitos adicionales antes del DDL:
+
+- Toda referencia actora membership debe usar FK compuesta por business_id y membership_id; cuando también se almacena user_id, la FK debe incluirlo para garantizar coincidencia.
+- business_ownership_periods debe demostrar que owner_user_id corresponde a owner_membership_id mediante FK compuesta a business_memberships(business_id,id,user_id).
+- auth_sessions debe referenciar registered_devices mediante (user_id,device_id), no por device_id aislado.
+- Los campos de actor de role_permissions, membership_roles, membership_branch_scopes y membership_branches deben quedar tenant-safe y alineados con el diccionario de gobierno.
+- El modo de alcance y sus filas de sucursal deben validarse como una única transición transaccional: all_branches sin filas hijas; selected_branches con al menos una sucursal válida.
+- La unicidad (business_id,user_id) define una membresía estable por persona/comercio. El reingreso es explícito, auditado y no restaura asignaciones revocadas.
+- El proveedor de identidad y la vinculación durable issuer+subject siguen pendientes; no se vinculan cuentas por coincidencia de email.
+
+Esta sección complementa el diccionario; no es SQL ni implementación.

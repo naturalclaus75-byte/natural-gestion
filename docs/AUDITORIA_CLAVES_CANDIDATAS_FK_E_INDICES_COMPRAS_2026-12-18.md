@@ -140,3 +140,9 @@ No se modificó Natural Claus.
 La clave candidata de `supplier_payments` `(business_id,branch_id,id)` y la de `purchase_return_items` `(business_id,return_id,id)` ya fueron incorporadas al diccionario físico y verificadas en `main`. Los hallazgos K-01 y K-02 quedan resueltos a nivel de especificación, pendientes de materialización y prueba en PostgreSQL.
 
 Se creó `MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`, que desglosa los índices mínimos por tabla hija y vínculo, diferencia índices FK de índices de consulta, identifica coberturas potenciales por prefijo y mantiene marcadas las tuplas que deben cotejarse contra las FK completas antes de DDL. Por lo tanto, la brecha de cobertura genérica se reduce, pero el manifiesto final exacto y EXPLAIN continúan pendientes.
+
+## 8. Cotejo detallado de tuplas e índices
+
+Se incorporó `COTEJO_TUPLAS_FK_INDICES_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`. El cotejo confirmó seis relaciones con tupla explícita y separó las demás en pendientes por falta de enumeración completa de columnas. La matriz inicial de índices no se considera manifiesto final: las expresiones genéricas deben reemplazarse por columnas hijas/padre, orden, nullability y predicado exactos.
+
+Se mantienen bloqueantes: moneda componente/pago; contexto de sucursal/producto/unidad/cantidad entre fuente de recepción/devolución y ledgers; tuplas exactas de caja/fondos; y cierre de FK/índices en aplicaciones, crédito, reversión y asignaciones de costos. No se generó DDL.

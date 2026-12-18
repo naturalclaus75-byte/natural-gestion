@@ -1,0 +1,191 @@
+# Auditoría de invariantes cuantitativos de los ledgers de inventario y costos
+
+**Fecha:** 18 de diciembre de 2026.  
+**Estado:** auditoría documental y propuesta de invariantes; no es DDL, implementación ni aprobación contable.  
+**Fuentes cotejadas:** diccionarios físicos de inventario/movimientos, catálogo/precios/costos y ventas/clientes/cobros; revisión relacional de costos y stock negativo; registro de fuentes tipadas y contratos de recepción/devolución.
+
+## 1. Dictamen
+
+La exclusividad de fuentes y la correlación física de los ledgers están descritas documentalmente. La auditoría cuantitativa permite cerrar varias relaciones de cantidad, pero no autoriza a fijar una ecuación monetaria universal para `value_delta`.
+
+Se separan tres niveles:
+
+1. **Invariantes cuantitativos de cantidad:** pueden expresarse desde snapshots y cantidades fuente.
+2. **Invariantes de correlación:** comparan el movimiento físico con el evento de costo que representa el mismo efecto.
+3. **Valuación monetaria:** depende del método de costeo, moneda snapshot, tratamiento contable y reglas de redondeo; permanece parcialmente abierta.
+
+No se debe convertir una propuesta algebraica en CHECK definitivo sin resolver primero sus supuestos y alcance.
+
+## 2. Convenciones numéricas que ya constan en los diccionarios
+
+- Cantidades base: `NUMERIC(24,9)`.
+- Costos unitarios: `NUMERIC(20,6)`.
+- Valores monetarios de eventos/capas: `NUMERIC(24,6)`.
+- No usar FLOAT/REAL/DOUBLE ni tolerancias binarias.
+- Las comparaciones entre snapshots decimales se realizan exactamente a la escala almacenada.
+- El redondeo comercial ARS al múltiplo de $0,50, empate hacia arriba, se aplica en los límites documentales definidos; no se debe trasladar automáticamente a cada evento interno de valuación.
+- Los eventos/capas aún necesitan moneda snapshot explícita o una referencia histórica inequívoca a la moneda funcional. El importe numérico sin moneda no es autosuficiente.
+
+## 3. Inventario físico: cantidades y correlación
+
+### 3.1 Movimiento
+
+Para cada movimiento:
+- `quantity_delta_base <> 0`.
+- `quantity_after = quantity_before + quantity_delta_base`.
+- El signo debe coincidir con `movement_type`.
+- La cantidad del movimiento debe coincidir exactamente con la cantidad base efectiva del detalle fuente.
+- La secuencia y los snapshots los calcula el servidor bajo lock; no se aceptan del cliente.
+
+Para `sale_issue`, el movimiento refleja la salida física total confirmada del renglón. El evento provisional de costo no crea una segunda salida física.
+
+### 3.2 Fracción provisional por venta
+
+Sea:
+- (Q_s): cantidad base positiva del renglón vendido.
+- (A): cantidad disponible inmediatamente antes de confirmar la venta, calculada según el contrato de inventario/reservas y bajo el mismo lock de saldo.
+- (C = min(Q_s, max(A,0))): porción cubierta por disponibilidad no negativa.
+- (P = Q_s - C): porción descubierta.
+
+Invariantes propuestos:
+- (Q_s > 0), (C ge 0), (P ge 0).
+- (C + P = Q_s).
+- `sale_issue.quantity_delta = -Q_s`.
+- `negative_stock_provisional.quantity_delta = -P), solo si (P>0); si (P=0), no se crea evento provisional.
+- (P le Q_s).
+- Ambos eventos, cuando existen, apuntan al mismo `sale_item_id) y al mismo movimiento físico de venta; el evento provisional no tiene movimiento propio.
+- La suma de capas originadas por la porción provisional coincide con (P), y cada capa nace una sola vez por evento provisional.
+
+**Condición:** (A) debe ser la disponibilidad definida por el contrato de reservas y la política de venta, no una lectura aislada de `on_hand_quantity`. El servicio debe obtenerla bajo los locks de saldo ya especificados. La ecuación no decide si una reserva concreta se consume, libera o se excluye: eso debe respetar el flujo de fulfillment/reservas.
+
+### 3.3 Capas de stock negativo
+
+Para cada capa:
+- `original_quantity > 0`.
+- `original_provisional_value >= 0`.
+- `provisional_unit_cost >= 0`.
+- La cantidad regularizada acumulada no puede superar `original_quantity`.
+- Remanente = `original_quantity - SUM(quantity_regularized)`, calculado sobre detalles confirmados.
+- El remanente nunca puede ser negativo.
+- La asignación de capas es FIFO determinista según la secuencia de costo/evento; desempate estable por identificador. No se permite selección arbitraria del cliente.
+
+La capa original es inmutable. Las regularizaciones consumen su remanente mediante nuevos detalles.
+
+## 4. Recepción que cubre stock negativo
+
+Sea:
+- (R): cantidad base recibida y aceptada.
+- (N): cantidad aplicada a capas negativas.
+- (E): cantidad que ingresa a stock positivo.
+
+Invariantes ya compatibles con el contrato:
+- (R > 0), (N ge 0), (E ge 0).
+- (N + E = R).
+- (N) no supera la suma de remanentes elegibles de capas del mismo tenant/sucursal/producto.
+- La asignación de (N) sigue FIFO determinista.
+- Solo (E) incrementa el stock positivo.
+- La recepción física genera su movimiento y evento de recepción una sola vez; la regularización no genera un segundo movimiento.
+- La recepción, el movimiento, el evento de recepción, las regularizaciones, las capas consumidas y las proyecciones se confirman atómicamente.
+- El reintento idempotente no duplica ninguno de esos efectos.
+
+La selección de capas y el cálculo de (N) deben ocurrir bajo locks de producto/sucursal, saldo, costo y capas en el orden global documentado.
+
+## 5. Regularización: fórmula de diferencia, no cierre monetario final
+
+Para cada porción (q_i) asignada a una capa:
+- (q_i = quantity_regularized > 0).
+- (c_{p,i} = provisional_unit_cost).
+- (c_{r,i} = receipt_unit_cost).
+
+La diferencia algebraica candidata es:
+
+[
+D_i^{raw} = q_i 	imes (c_{r,i} - c_{p,i})
+]
+
+Y la diferencia total candidata:
+
+[
+D^{raw}_{total} = sum_i D_i^{raw}
+]
+
+Lectura económica propuesta:
+- Si el costo real de recepción supera al provisional, la diferencia es positiva.
+- Si es inferior, la diferencia es negativa.
+- La regularización es valuatoria: `quantity_delta = 0`; no representa entrada/salida física.
+- `cost_difference` y `total_cost_difference` deben reconciliarse con la suma de las diferencias por capa, sin duplicar el efecto de la recepción.
+
+**No se fija aún** si `D_i^{raw}` se redondea por capa o si se suman primero los valores de precisión completa y se redondea una sola vez al total; tampoco se aprueba el modo de empate, la moneda snapshot, ni la asignación contable exacta del `value_delta). Por eso esta ecuación es una base de revisión, no un CHECK productivo ni una decisión contable final.
+
+El contrato debe evitar diferencias residuales acumuladas por redondeo: la suma de importes asignados a capas debe reconciliar exactamente con el importe total contabilizado, usando una regla determinista que aún debe aprobarse.
+
+## 6. Correlación movimiento ↔ evento de costo
+
+Para todo evento de costo que tenga efecto físico:
+- mismo `business_id`, `branch_id` y `product_id`;
+- misma fuente tipada de dominio;
+- `inventory_movement_id` apunta al movimiento correspondiente;
+- cantidad del evento y cantidad del movimiento coinciden cuando ambos representan el mismo efecto físico;
+- la excepción `negative_stock_provisional` comparte el movimiento de `sale_issue`, pero su cantidad es solo la fracción descubierta;
+- `negative_stock_regularization` y `policy_transition` no tienen movimiento físico;
+- `adjustment` y `reversal` pueden carecer de movimiento solo cuando sean puramente valuatorios y el evento fuente/servicio lo demuestre.
+
+No alcanza con dos FK independientes: el constraint trigger diferible debe comprobar que el evento y el movimiento corresponden a la misma fuente y al mismo efecto.
+
+## 7. Reversiones parciales
+
+- Una reversión conserva el vínculo al evento original y, cuando corresponda, al movimiento compensado.
+- La cantidad acumulada compensada no puede superar la cantidad original.
+- El valor acumulado compensado no puede superar el valor original en magnitud ni cambiar su signo económico sin una regla explícita.
+- Para una reversión parcial, no se puede imponer igualdad de cada reverso individual con el original completo.
+- El orden de aplicación y la prevención de sobre-reversión requieren serialización bajo lock del evento original; un CHECK fila-a-fila no puede garantizar el acumulado.
+
+El criterio monetario exacto para reversos parciales (prorrateo, última fracción residual y redondeo) sigue pendiente; la reversión integral de venta conserva snapshots históricos y no recalcula costo.
+
+## 8. Devoluciones inventariables: bloqueo contable explícito
+
+La devolución física de cliente y la devolución física a proveedor tienen cantidades y signos físicos documentados, pero la valuación de una devolución inventariable no está aprobada de manera uniforme.
+
+No se elige por inferencia entre:
+- restaurar el costo snapshot del renglón vendido;
+- aplicar el costo de salida histórico;
+- aplicar el método de costo vigente;
+- usar una política específica según condición/reintegrabilidad.
+
+Hasta que se apruebe la regla:
+- se puede validar tenant, producto, sucursal, unidad, condición, cantidad y correlación física;
+- no se debe fijar una ecuación monetaria definitiva para `customer_return`;
+- la devolución a proveedor conserva el snapshot de costo de origen, pero su impacto en costo/valuación debe seguir la política aprobada y no una suposición del trigger.
+
+## 9. Transición de método de costeo
+
+El diccionario admite `last_cost` y `weighted_average`, y exige una transición autorizada/versionada, pero no determina el algoritmo completo cuando hay:
+- stock positivo;
+- stock negativo y capas abiertas;
+- recepciones que cubren capas y generan excedente;
+- cambio de método con recepciones concurrentes;
+- costo vigente NULL o sin historia.
+
+Antes del DDL se requiere una estrategia determinista por estado inicial, fecha efectiva y método destino. La transición no reescribe snapshots ni eventos anteriores; si produce ajustes de valuación, deben ser eventos tipados y trazables.
+
+## 10. Brechas y decisiones bloqueantes
+
+| Tema | Estado | Cierre requerido |
+|---|---|---|
+| Cantidad de venta cubierta/no cubierta | Propuesta algebraica completa | Confirmar semántica exacta de disponibilidad/reservas en el flujo de fulfillment |
+| Capas y FIFO | Invariantes de cantidad documentados | Definir secuencia/desempate exactos y pruebas concurrentes |
+| Cantidad de recepción repartida | Cerrada: (N+E=R) | Validación agregada con locks |
+| Diferencia de costo por capa | Fórmula candidata (q(c_r-c_p)) | Aprobar escala, punto de redondeo y moneda |
+| `value_delta` por tipo | Abierto | Catálogo de ecuaciones y convención de signo por evento |
+| Devolución inventariable | Abierto | Aprobación contable de costo que vuelve/impacta |
+| Reversión parcial monetaria | Abierto | Prorrateo, residual y acumulado bajo lock |
+| Transición de método | Abierto | Algoritmo para stock positivo/negativo y capas abiertas |
+| Moneda snapshot de eventos/capas | Abierto | Persistir código/escala o referencia histórica inmutable |
+| Redondeo de valuación interna | Abierto | Regla decimal exacta, por capa y total |
+| Transferencia entrante que cubre negativo | Abierto en revisión previa | Confirmar alcance v1 y conservación del costo origen |
+
+## 11. Criterio de salida
+
+No se debe escribir CHECK/trigger monetario definitivo hasta aprobar los bloqueos de §§5 y 8–10. Sí se puede preparar, por separado, un borrador de validaciones cuantitativas de cantidad, fuente y correlación, siempre que no incluya una fórmula monetaria aún no aprobada.
+
+**Estado real:** auditoría documental. No se generó DDL, no se modificó PostgreSQL y no se ejecutó el harness. M06 permanece bloqueado.

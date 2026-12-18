@@ -184,3 +184,8 @@ La asignación explícita de clase mínima a cada permiso se encuentra en [MATRI
 ## 11. Matriz operativa de disparadores y persistencia
 
 La asignación de disparadores por dominio, métricas, transiciones que siempre requieren aprobación, reglas anti-fraccionamiento, anclajes tipados de persistencia y tratamiento unipersonal se desarrolla en [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). No fija umbrales comerciales numéricos y no crea DDL.
+
+
+## 12. Anclaje físico de aprobaciones por dominio
+
+La política y sus reglas se referencian desde los expedientes tipados existentes según [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). La referencia a versión y regla usa FK compuestas con `business_id`, y la regla debe pertenecer a la versión exacta. Se reutilizan solicitante/aprobador/fecha ya presentes; se agregan hash, vencimiento y consumo solo donde falten. No se crea una tabla universal de aprobaciones ni se duplica `audit_events`.

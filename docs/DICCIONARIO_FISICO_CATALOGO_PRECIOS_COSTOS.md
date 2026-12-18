@@ -676,10 +676,10 @@ Para todo evento con movimiento, la FK compuesta es `(business_id,branch_id,prod
 ### 23.3 Signos y cardinalidad de los eventos
 
 - `purchase_receipt`, `customer_return`, `transfer_in` y `production_output`: `quantity_delta > 0`.
-- `sale_issue`, `supplier_return`, `transfer_out` y `production_consumption`: `quantity_delta < 0`.
+- `sale_issue`, `supplier_return`, `transfer_out` y `production_consumption`: `quantity_delta < 0` cuando el evento representa cantidad valuada; `sale_issue` registra solo la porción cubierta `C` y puede estar ausente si `C = 0`.
 - `adjustment`: cantidad positiva o negativa cuando tiene efecto físico; si es ajuste exclusivamente valuatorio, `quantity_delta = 0`.
 - `reversal`: `quantity_delta` es el opuesto de la cantidad del evento original (cero si el original es puramente valuatorio); compensaciones parciales se permiten y la suma de cantidades compensadas no puede superar el efecto original.
-- `negative_stock_provisional`: representa únicamente la porción de la salida que quedó descubierta por stock disponible; su cantidad es negativa y no puede exceder en magnitud la cantidad del `sale_issue` correlacionado. No se presupone que sea igual a toda la venta.
+- `negative_stock_provisional`: representa únicamente la porción `P` de la salida que quedó descubierta por stock disponible; su cantidad es negativa. `sale_issue` representa la porción cubierta `C`; si ambos existen, `ABS(sale_issue.quantity_delta) + ABS(negative_stock_provisional.quantity_delta)` debe igualar la cantidad total vendida y ambos correlacionan con el mismo movimiento físico. No se duplica la cantidad entre eventos.
 - `negative_stock_regularization`: la cantidad aplicada es positiva en el detalle de regularización, pero el evento es valuatorio y no representa una nueva entrada/salida física. Su `quantity_delta` debe quedar en cero; el ajuste monetario se conserva en `value_delta`.
 - `policy_transition`: `quantity_delta = 0`; el cambio de método/estrategia no representa cantidad física.
 - El evento `reversal` por cancelación de venta usa `sale_reversal_item_id` y `reversal_of_event_id` al `sale_issue` original, y correlaciona el movimiento `sale_reversal`. El costo histórico se compensa con snapshots, no se recalcula.
@@ -688,7 +688,7 @@ La cardinalidad máxima por fuente se fija mediante índices UNIQUE parciales, s
 
 ### 23.4 Reglas monetarias y límites aún no cerrados
 
-No se fija aquí una ecuación general de `value_delta`: no se infiere `quantity_delta * unit_cost`. La fórmula de valuación para devoluciones inventariables continúa pendiente. El valor de regularización se contrasta con la diferencia de costo real de recepción y costo provisional atribuido, con precisión NUMERIC y regla de redondeo aún pendiente de cierre contable.
+La propuesta algebraica de §5.1 de `AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md` define candidatos para `purchase_receipt`, `sale_issue`, `negative_stock_provisional` y `negative_stock_regularization`, incluida la convención de signo de la regularización. Es una propuesta técnica pendiente de aprobación de moneda snapshot, redondeo, semántica de `value_delta` y costo congelado de venta; no constituye aún una ecuación contable aprobada ni un CHECK SQL. La valuación de devoluciones inventariables continúa pendiente.
 
 Las ramas de exclusividad de fuentes y las condiciones de presencia/ausencia de `inventory_movement_id` quedan cerradas documentalmente. Los signos y ceros de §23.3 son el contrato de dominio propuesto, sujeto a revisar especialmente ajustes puramente valuatorios y reversos parciales al traducirlo a constraints/trigger. No se genera SQL ni se afirma que PostgreSQL lo haya validado.
 

@@ -183,3 +183,15 @@ La decisión está cerrada a nivel documental; no es DDL ni implementación. Los
 - [x] Incorporar campos y relaciones de reversión al diccionario de ventas y a la matriz relacional, manteniendo las 193 entidades.
 - [x] Documentar el alcance RLS y el permiso específico de reversión; los predicados SQL y la matriz final de permisos siguen pendientes.
 - [ ] Cerrar estados/permisos definitivos, constraints agregadas/diferibles y ejecutar pruebas PostgreSQL.
+
+
+## Contrato físico de reversión de canjes del Club — 18 de diciembre de 2026
+
+- [x] Cerrar documentalmente la elegibilidad de reversión según entrega: no entregado/cancelable, parcial, físico recuperado y beneficios digitales irreversibles tras emisión/activación/consumo.
+- [x] Definir restauración por lote original: solo si sigue vigente, conservando vencimiento; los puntos vencidos no se reactivan ni se sustituyen con lotes posteriores.
+- [x] Definir reversión append-only, límites acumulados, idempotencia, locks y atomicidad con inventario cuando corresponda, sin entidad nueva.
+- [x] Integrar el contrato en diccionario/revisión Club, matriz relacional, inventario RLS, roles/permisos, políticas RLS y auditoría cruzada.
+- [ ] Cerrar columnas/tipos/CHECK exactos para cantidades restauradas y no restaurables, FK compuestas y constraints agregadas/diferibles.
+- [ ] Cerrar estados definitivos de entrega, predicados SQL/grants RLS y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
+
+La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad implementada. La matriz maestra y el inventario RLS deben permanecer conciliados en 193 entidades.

@@ -386,4 +386,14 @@ La reversión de canje usa las entidades Club existentes y conserva tenant/sucur
 9. Worker de expiración no opera en otro tenant ni duplica débitos tras recuperar lease.
 10. Las operaciones concurrentes de canje, devolución y expiración no exceden disponibilidad ni producen doble efecto.
 
+### 17.4 Contratos transaccionales complementarios
+
+La especificación detallada de locks, orden global, comandos, permisos, idempotencia, rollback y pruebas está en [CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md](CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md). Se aplican estas precisiones:
+
+- RLS filtra tenant y sucursal; no calcula saldo ni reemplaza validaciones de deuda, disponibilidad FEFO, vencimiento efectivo, límites acumulados o elegibilidad.
+- La lectura de saldo compartido se entrega mediante consulta de dominio autorizada; no concede historial consolidado ni movimientos de otras sucursales.
+- Los ledgers, lotes, consumos y eventos confirmados no admiten DML directo del runtime. Escrituras únicamente por flujos de dominio autorizados y atómicos.
+- Las operaciones concurrentes de venta/acreditación, canje, devolución, reversión y expiración comparten orden de locks y revalidan cantidades después de bloquear.
+- La clave idempotente, el asiento, sus lotes/consumos y el resultado del comando se confirman en una única transacción. Timeout post-commit se recupera con la misma clave.
+
 Estos son predicados y casos de prueba de especificación. No existen políticas SQL, grants ni pruebas PostgreSQL implementadas todavía.

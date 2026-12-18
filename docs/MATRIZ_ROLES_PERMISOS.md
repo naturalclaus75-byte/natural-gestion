@@ -79,6 +79,23 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Revertir un canje requiere permiso atómico específico, distinto de operar/canjear, motivo y referencia al canje, débito y consumos originales; no habilita alterar el ledger. La restauración solo se aplica al mismo lote original vigente. Reversión de beneficio físico exige recepción/aceptación; beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. Los predicados y grants siguen pendientes.
 - Administrar reglas del programa y recompensas es un permiso de comercio, separado de operar canjes en sucursal.
 - Consultar historial consolidado de socios y movimientos requiere permiso Club consolidado; el acceso a saldo no concede automáticamente acceso al historial de otras sucursales.
+ 
+### Identificadores propuestos para permisos atómicos del Club
+
+Para mantener consistencia con `MATRIZ_POLITICAS_RLS.md` y `CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md`, se proponen estos códigos técnicos, sujetos a conciliación con el catálogo atómico definitivo:
+
+- `club.read`: consulta autorizada de ficha/saldo, sin ampliar por sí sola el historial a otras sucursales.
+- `club.read_consolidated`: historial consolidado, limitado al conjunto explícito de sucursales autorizado.
+- `club.membership.manage`: alta, activación, suspensión, reactivación y baja lógica de membresías.
+- `club.program.manage`: administración y versionado del programa.
+- `club.rewards.manage`: administración del catálogo de recompensas.
+- `club.earn.manual`: acreditación manual, con motivo obligatorio y controles de autorización.
+- `club.adjust`: ajuste compensatorio manual, con motivo, referencia y auditoría; nunca edición del saldo.
+- `club.redeem`: confirmar canjes en sucursal autorizada.
+- `club.redeem.cancel`: revertir canjes, independiente de operar canjes.
+
+Estos códigos no conceden permisos entre sí ni reemplazan la validación de tenant, sucursal, estado de membresía/programa, saldo, entrega o suscripción. Su asignación por rol y la autoridad para conceder permisos especiales siguen sujetas al cierre general del catálogo.
+
 - Confirmar depósitos/retiros entre caja y cuenta, y conciliar liquidaciones de operadores.
 - Administrar medios de pago del comercio y habilitaciones por sucursal.
 - Reabrir una sesión de caja cerrada mediante permiso especial independiente, motivo y auditoría.

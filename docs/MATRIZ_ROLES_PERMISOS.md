@@ -193,3 +193,8 @@ Se incorporan permisos atómicos, sujetos a la separación entre identidad/roles
 El propietario del comercio no puede cambiar su estado contractual, confirmar un pago ni asignarse privilegios de plataforma. Administrar la suscripción no concede acceso a datos comerciales. Los roles de plataforma no se representan como roles tenant ni heredan permisos comerciales. La consulta de facturación SaaS no concede exportación general del tenant, y el permiso de exportación no concede operación comercial durante suspensión/cancelación.
 
 La suspensión por impago tras siete días corridos de gracia y la cancelación al fin del período abonado se aplican en servidor. Durante suspensión y postcancelación solo se permiten lectura/exportación autorizadas y acciones contractuales necesarias. La retención postcancelación es de 90 días, sujeta a obligaciones legales. Detalle: [diccionario físico de suscripciones y continuidad](DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS_CONTINUIDAD.md).
+
+
+## 11. Cierre relacional del gobierno de permisos
+
+La aplicación física de roles, permisos, asignaciones, alcance de sucursal, titularidad, invitaciones y sesiones se complementa con [REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md](REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md). Se mantiene la regla de que Propietario deriva de titularidad y no es un rol asignable. Toda asignación/revocación de rol o permiso debe ser tenant-safe, impedir autoelevación, conservar evento append-only y ejecutarse en una transacción. Las membresías revocadas no recuperan roles ni alcances al reingresar.

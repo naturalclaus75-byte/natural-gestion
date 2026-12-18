@@ -207,3 +207,11 @@ Se contrastó la regla comercial con el snapshot de venta, renglones, cobros, ap
 Se agregó `sale_return_items.eligible_base_reversed` como snapshot para la reversión parcial. La matriz FK contempla unicidad de `sale_earn` por venta/membresía, fuente tipada de cada renglón devuelto y validación agregada bajo locks. La política no mezcla el ledger monetario de crédito del cliente con el ledger de puntos.
 
 El criterio está cerrado documentalmente. Continúan pendientes SQL/grants RLS, constraints/procedimientos transaccionales y pruebas reales. No se ha ejecutado DDL ni backend.
+
+## Actualización posterior — inventario de entidades y discrepancias de transferencias (18 de diciembre de 2026)
+
+Las referencias históricas a 193 entidades en esta auditoría corresponden al corte anterior a las incorporaciones documentadas posteriormente. El inventario global pasó luego a 201 entidades mediante contratos tipados de cobros, reversiones y evidencia; la auditoría del lote 3 incorporó una entidad adicional, `stock_transfer_discrepancy_events`, para separar el hecho inmutable de detección de sus resoluciones append-only.
+
+**Conteo vigente verificado en main:** matriz maestra 202 entidades e inventario RLS 202 entidades. La nueva entidad aparece en ambos, en la matriz de relaciones y en el diccionario físico de inventario. No se altera el histórico de auditoría de los cortes anteriores; este apartado establece el total vigente.
+
+La referencia polimórfica de fuentes de `inventory_movements` ya fue sustituida por FK tipadas; la revisión física previa se concilia en [REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md](REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md) §13. La cobertura y las brechas de inventario están en [AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md](AUDITORIA_COBERTURA_COLUMNAS_INVENTARIO_TRANSFERENCIAS_2026-12-18.md).

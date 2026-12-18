@@ -691,3 +691,13 @@ La cardinalidad máxima por fuente se fija mediante índices UNIQUE parciales, s
 No se fija aquí una ecuación general de `value_delta`: no se infiere `quantity_delta * unit_cost`. La fórmula de valuación para devoluciones inventariables continúa pendiente. El valor de regularización se contrasta con la diferencia de costo real de recepción y costo provisional atribuido, con precisión NUMERIC y regla de redondeo aún pendiente de cierre contable.
 
 Las ramas de exclusividad de fuentes y las condiciones de presencia/ausencia de `inventory_movement_id` quedan cerradas documentalmente. Los signos y ceros de §23.3 son el contrato de dominio propuesto, sujeto a revisar especialmente ajustes puramente valuatorios y reversos parciales al traducirlo a constraints/trigger. No se genera SQL ni se afirma que PostgreSQL lo haya validado.
+
+## 25. Auditoría cuantitativa de eventos y regularizaciones — 18/12/2026
+
+La auditoría de invariantes cuantitativos está en [AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md). Complementa §§17–19 y §23 sin sustituirlos.
+
+Se explicita que `sale_issue` refleja toda la salida física y `negative_stock_provisional` solo la fracción descubierta; ambos pueden compartir el mismo movimiento. La cantidad provisional se calcula contra la disponibilidad válida previa a la venta bajo lock, respetando el flujo de reservas. La regularización conserva `quantity_delta=0), mientras la recepción física conserva su único movimiento y evento.
+
+Se formalizan las igualdades de cantidad de recepción (`quantity_applied_to_negative + quantity_entering_positive_stock = received_quantity`), consumo acumulado de capas y correlación fuente/movimiento/evento. Se incorpora como fórmula algebraica candidata de diferencia por capa `quantity_regularized × (receipt_unit_cost - provisional_unit_cost)`, pero no se aprueba aún su redondeo, moneda ni asignación definitiva a `value_delta`.
+
+Permanecen bloqueadas la valuación de devoluciones inventariables, las ecuaciones monetarias por tipo, la reversión parcial monetaria, la transición entre métodos de costeo y la moneda snapshot de eventos/capas. No se autoriza DDL monetario por inferencia. M06 permanece bloqueado.

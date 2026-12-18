@@ -240,3 +240,7 @@ El preflight determina que aún falta consolidar las definiciones físicas compl
 - [Manifiesto de columnas, claves y brechas RLS de las siete tablas](docs/MANIFIESTO_COLUMNAS_CONSTRAINTS_7_TABLAS_RLS_2026-12-18.md)
 - [Cotejo residual de FK e índices de las siete tablas](docs/COTEJO_FK_INDICES_RESIDUALES_7_TABLAS_2026-12-18.md)
 - [Registro de fuentes tipadas de los ledgers de inventario y costos](docs/REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md): detalla cada fuente por movement_type/event_type, sus tuplas candidatas, índices y brechas de sucursal/producto/unidad. La actualización §9 cierra documentalmente las claves candidatas de venta, devolución de cliente, producción, regularización de stock negativo y política de costos; incorpora las fuentes de producción al ledger de costo y distingue índices UNIQUE parciales de índices no únicos. No hay DDL ni ejecución PostgreSQL.
+
+### Auditoría cuantitativa de inventario y costos
+
+- [Auditoría de invariantes cuantitativos de los ledgers](docs/AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md): separa invariantes de cantidad/correlación de las decisiones monetarias aún pendientes. La fórmula de diferencia por capa es candidata y no una aprobación contable. No hay DDL ni ejecución PostgreSQL; M06 permanece bloqueado.

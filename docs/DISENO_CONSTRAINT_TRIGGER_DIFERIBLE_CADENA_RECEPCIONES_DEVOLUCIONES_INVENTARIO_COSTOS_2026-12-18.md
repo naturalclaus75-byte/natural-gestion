@@ -242,13 +242,15 @@ El diseño de trigger se considera cerrado cuando:
 - la función diferida valida todas las invariantes de §4 al COMMIT;
 - las pruebas de rollback, idempotencia, RLS y EXPLAIN pasan.
 
-Pendientes que no se resuelven por inferencia:
-1. La política de evento de costo para productos no inventariables. No crear movimiento ficticio; cerrar el evento contable separado si corresponde.
-2. El catálogo/estado exacto que distingue devolución creada, aprobada, despachada y confirmada, cotejado con el diccionario completo antes de escribir código.
-3. La forma definitiva de las proyecciones de costo y sus claves de lock, que deben cotejarse con el diccionario físico vigente.
-4. Los umbrales de rendimiento y el volumen representativo para EXPLAIN, que deben aprobarse antes de declarar aceptación.
+Cierre de dependencias del modelo:
+1. Productos no inventariables: resuelto en §12.1. La recepción conserva el snapshot, pero no genera ledgers ni proyecciones de valuación de inventario; no se inventa un evento contable.
+2. Estados de devolución: resuelto en §12.2. El catálogo es draft/dispatched/cancelled; dispatched es la transición física final.
+3. Claves de lock de proyecciones: resuelto en §12.3. Se usan las PK exactas de inventory_balances y product_branch_cost_state, con bloqueo previo de products.
+4. Umbrales de rendimiento y volumen representativo para EXPLAIN: siguen pendientes de aprobación antes de declarar aceptación.
 
-Hasta cerrar esos puntos y ejecutar DDL/pruebas reales, **M06 permanece bloqueado**.
+Permanece además, como decisión contable separada, la fórmula monetaria de valuación de devoluciones inventariables (§12.4). Esta fórmula no cambia la comprobación física de fuente, signo, cantidad y correlación, pero debe quedar aprobada antes de cerrar el dominio de costos.
+
+Hasta generar DDL y superar las pruebas PostgreSQL reales, RLS, rollback, concurrencia e inspección de planes, **M06 permanece bloqueado**.
 
 ## 11. Estado de implementación
 
@@ -289,7 +291,7 @@ El orden obligatorio, alineado con CONTRATOS_INTEGRIDAD_AGREGADA_COMPRAS_PAGOS_C
 
 Los dos saldos/proyecciones solo se bloquean para tracks_stock=true. Si la fila no existe, el servicio debe crearla mediante la rutina idempotente de inicialización con los valores iniciales definidos por el diccionario y luego releerla/bloquearla en una sentencia posterior. Nunca se presume que FOR UPDATE bloquea una fila inexistente. En READ COMMITTED, la relectura posterior a una espera de lock usa una sentencia nueva para obtener snapshot actualizado.
 
-Para operaciones multproducto, el conjunto completo se ordena por (business_id,branch_id,product_id) dentro de cada clase de lock antes de adquirir el primer lock de esa clase. La fila products se bloquea antes de las proyecciones para impedir que una modificación concurrente de unidad o tracks_stock cambie la elegibilidad mientras se confirma el documento.
+Para operaciones multproducto, el conjunto completo se ordena por (business_id,branch_id,product_id) dentro de cada clase de lock antes de adquirir el primer lock de esa clase. La fila products se bloquea antes de las proyecciones con un modo de fila que entre en conflicto con las actualizaciones estructurales (por ejemplo, FOR SHARE); las operaciones que cambian base_unit_id o tracks_stock deben tomar un lock de escritura incompatible. Así se impide que una modificación concurrente cambie la elegibilidad mientras se confirma el documento.
 
 ### 12.4 Alcance de la validación de costo en devoluciones
 

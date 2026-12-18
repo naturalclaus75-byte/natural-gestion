@@ -276,3 +276,8 @@ Si una regla se marca como condicional y no tiene los parámetros necesarios, no
 5. Incorporar reglas al inventario, constraints, FK compuestas, índices, triggers, grants y RLS; implementar y probar concurrencia, locks, idempotencia y rollback.
 
 **Límite:** esta matriz es especificación documental. No crea tablas, DDL, servicios, endpoints, workers ni motor desplegado. No habilita operaciones productivas.
+
+
+## 10. Cotejo físico de campos existentes
+
+La reutilización de solicitante/aprobador/ejecutor y las extensiones mínimas por entidad se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se preservan los expedientes tipados existentes; no se agrega una tabla universal. Los pendientes bloqueantes de anclaje para cancelación de venta confirmada y reversión de pago a proveedor deben resolverse antes del DDL.

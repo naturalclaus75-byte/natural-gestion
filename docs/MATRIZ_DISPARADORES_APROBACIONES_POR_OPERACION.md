@@ -42,7 +42,7 @@ Los umbrales monetarios se guardan por moneda y nunca se comparan importes de mo
 | Operación/permisos | Disparador | Resultado |
 |---|---|---|
 | Confirmar venta ordinaria (`sales.confirm`) | Ninguno por defecto; aplicar crédito, precio, stock y demás políticas propias | Permiso + auditoría. La venta no requiere aprobación doble universal. |
-| Cancelar venta confirmada (`sales.cancel`) | `amount` sobre importe neto todavía no revertido; `risk_level` por estado de cobro/entrega o excepción | Aprobación condicional previa. Borrador sin efectos se cancela por flujo ordinario. |
+| Cancelar venta confirmada (`sales.cancel`) | `amount` sobre importe neto todavía no revertido; `risk_level` por estado de cobro/entrega o excepción | `sales.cancel` solicita/ejecuta; `sales.cancel.approve` autoriza cuando la regla exige segundo actor. Borrador sin efectos se cancela por flujo ordinario. |
 | Confirmar devolución (`sales.returns.confirm`) | `amount` del crédito a reconocer y `quantity`/valor físico devuelto; riesgo por ausencia de recepción o estado excepcional | Aprobación condicional. Se mantienen topes acumulados, snapshots, recepción y reversión Club. |
 | Reversar devolución | Transición irreversible y monto/cantidad netos a revertir | Aprobación previa según umbral y segregación; motivo controlado y documento compensatorio. |
 | Anular/cancelar pedido web (`web_orders.cancel`) | Importe/anticipo comprometido, preparación, despacho, entrega o conversión a venta | Aprobación condicional cuando hay efectos o riesgo; pedido sin efectos puede cancelarse ordinariamente. |
@@ -60,7 +60,7 @@ Para crédito a clientes se conserva la regla vigente: no habilitar nuevas venta
 | Devolver a proveedor (`purchases.return`) | `amount`, `quantity` y estado de recepción/despacho | Aprobación condicional; la salida física y el reconocimiento del crédito del proveedor son hechos separados. |
 | Cancelar compra confirmada (`purchases.cancel`) | Importe/recepción/obligación ya generada y efectos de inventario | Aprobación previa si existe efecto financiero o físico; cancelación de borrador sin efectos es ordinaria. |
 | Registrar/aplicar pago a proveedor | `amount`, beneficiario/cuenta y alcance de caja/fondos | Aprobación condicional por importe, cambio de destino o riesgo; respetar moneda funcional snapshot. |
-| Revertir pago (`supplier_payments.reverse`) | `amount` neto aún no revertido y estado de conciliación | Aprobación previa condicional; compensación del movimiento, no edición del pago original. |
+| Revertir pago (`supplier_payments.reverse`) | `amount` neto aún no revertido y estado de conciliación | `supplier_payments.reverse` solicita/ejecuta; `supplier_payments.reverse.approve` autoriza cuando la regla exige segundo actor. Compensación del movimiento, no edición del pago original. |
 
 Las aplicaciones a obligaciones deben seguir el contrato de `payable_applications`; no se crea un segundo asiento de aplicación en el ledger de créditos. Un pago o crédito no puede aplicarse dos veces ni superar saldos.
 
@@ -280,4 +280,4 @@ Si una regla se marca como condicional y no tiene los parámetros necesarios, no
 
 ## 10. Cotejo físico de campos existentes
 
-La reutilización de solicitante/aprobador/ejecutor y las extensiones mínimas por entidad se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se preservan los expedientes tipados existentes; no se agrega una tabla universal. Los pendientes bloqueantes de anclaje para cancelación de venta confirmada y reversión de pago a proveedor deben resolverse antes del DDL.
+La reutilización de solicitante/aprobador/ejecutor y las extensiones mínimas por entidad se detallan en [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se preservan los expedientes tipados existentes; no se agrega una tabla universal. Los anclajes tipados y las relaciones con ledgers de cancelación de venta/reversión de pago quedaron definidos en `CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md` y §13 de la matriz relacional. Los permisos de ejecución y aprobación se separaron en el catálogo. Antes del DDL siguen pendientes la evidencia autoritativa de entrega/retirada, umbrales por operación, valores iniciales y reglas completas por dominio.

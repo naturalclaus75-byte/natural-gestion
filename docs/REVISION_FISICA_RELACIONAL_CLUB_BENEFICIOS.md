@@ -197,10 +197,10 @@ La reversión de canje usa `redemption_restoration` solo para lote original vige
 ## 8. Pendientes antes del DDL
 
 1. Cerrar fórmula comercial de acumulación: base elegible, pagos parciales, exclusiones y redondeo.
-2. Completar columnas/tipos/nulabilidad y todas las tuplas FK de las 11 entidades, incluidas relaciones compuestas de consumos.
-3. Definir política de canje/consulta al suspender membresía con puntos disponibles.
-4. Cerrar estados definitivos de entrega y su integración con inventario/recompensas.
-5. Completar predicados RLS, grants e índices.
+2. [x] Columnas/tipos/nulabilidad y tuplas FK de las 11 entidades cerradas documentalmente en el diccionario §20.
+3. [x] Política de membresía suspendida/inactiva cerrada: conserva saldo e historial, bloquea acumulación/canje y mantiene vencimientos normales.
+4. [x] Estados de canje/entrega y reversibilidad física/digital definidos en diccionario §20.12; integración de movimientos físicos usa entidades de inventario existentes.
+5. [x] Índices y predicados RLS documentados en diccionario/matrices. Pendiente traducirlos a SQL/grants y probarlos con rol runtime.
 6. Implementar y probar constraints agregadas/diferibles o procedimientos transaccionales equivalentes para deuda, disponibilidad por lote, límites de reversión e idempotencia.
 7. Ejecutar pruebas PostgreSQL de concurrencia, idempotencia, expiración y rollback.
 
@@ -210,7 +210,7 @@ Las reglas de desglose de saldo negativo y restauración/no restauración de can
 
 El Club tiene definido documentalmente el desglose del ledger: los créditos ordinarios se separan entre deuda compensada y puntos asignados a nuevos lotes; las reversiones de ventas se separan entre puntos recuperados del lote original y deuda creada; las reversiones de canje restauran solo puntos de lotes originales vigentes y registran aparte las porciones vencidas no restaurables. La disponibilidad se deriva de lotes y movimientos tipados; la deuda se deriva de los componentes del ledger. No se agregan entidades.
 
-Antes del DDL permanecen el cierre de todas las columnas/FK de las 11 entidades, estados definitivos de entrega, RLS SQL, constraints agregadas ejecutables y pruebas PostgreSQL.
+Antes del DDL permanecen la fórmula comercial de acumulación, SQL/grants RLS, constraints agregadas/procedimientos transaccionales ejecutables y pruebas PostgreSQL.
 
 Esta revisión es documental. No se creó DDL, migración, tabla PostgreSQL, API ni código de aplicación. No se modificó Natural Claus.
 

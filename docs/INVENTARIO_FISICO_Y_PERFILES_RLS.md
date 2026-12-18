@@ -387,3 +387,21 @@ La revisión [REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md](REV
 - RLS no sustituye la autorización de sucursal, informe, columna, impresión o descarga en API.
 
 La URL/object key no es autorización. La revocación vuelve a bloquear nuevos accesos; una URL firmada ya emitida conserva validez hasta expirar si el proveedor no ofrece revocación inmediata. Los predicados SQL y pruebas con rol runtime siguen pendientes.
+
+
+## 9. Cierre de RLS para catálogo, pedidos, reservas, entregas y producción
+
+La revisión [REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](REVISION_FISICA_RELACIONAL_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) precisa los siguientes perfiles y límites:
+
+- `catalog_settings`, `catalog_products` y `catalog_product_media`: datos tenant-scoped. La publicación pública se sirve mediante una proyección/API de superficie mínima; no habilitar SELECT anónimo directo sobre tablas internas ni sobre `stored_files`. El acceso a medios valida el propietario y el tenant.
+- `web_orders` y `web_order_items`: siempre pertenecen a un tenant. Un pedido sin sucursal asignada sigue siendo T, no B global ni una fila visible para todas las sucursales. Solo la bandeja autorizada del comercio y el servicio de asignación pueden consultarlo hasta que se determine sucursal.
+- `web_order_events` y `order_partial_proposals`: históricos append-only; actores humanos tenant-safe y actores de servicio tipados. El cliente externo puede responder a propuestas por flujo público acotado, sin adquirir membresía ni acceso al panel.
+- `stock_reservations` y sus detalles: B, lectura y mutación limitadas al tenant/sucursal, pedido/renglón y permiso. No se acepta origen polimórfico sin FK tipadas. Los eventos son H/B append-only.
+- `order_deliveries`, `order_delivery_items` y `delivery_sales`: B/H; ambas sucursales, entrega y venta deben pertenecer al mismo tenant y coincidir en la sucursal de cumplimiento. Una entrega solo puede convertirse una vez.
+- `order_shipping_charges` y `order_shipping_allocations`: T/B/H según el alcance de la fila; las asignaciones y documentos confirmados son históricos y requieren permisos financieros/logísticos diferenciados.
+- `recipes`, `recipe_items`, `combos` y `combo_items`: T; administración de catálogo/producción. Versiones aplicadas a órdenes/ventas se conservan inmutables.
+- `production_orders`, `production_consumptions` y `production_outputs`: B/H; solo usuarios con permiso de producción y alcance de la sucursal pueden operar. Consumos, salidas, movimientos de inventario y costos se confirman atómicamente.
+- Workers de expiración de reservas y tareas programadas usan claim/lease, tenant recuperado de trabajo confiable y contexto RLS por transacción; nunca rol BYPASSRLS global.
+- Las ventas Android offline no pueden crear ni consumir reservas de pedidos. Al sincronizar, el servidor valida disponibilidad neta de reservas activas bajo bloqueo de saldo.
+
+Los predicados SQL, la proyección pública y las pruebas con rol anónimo/runtime siguen pendientes; este inventario es especificación, no RLS implementado.

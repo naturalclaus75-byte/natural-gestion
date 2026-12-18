@@ -281,3 +281,17 @@ La revisión [REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.m
 - Las pruebas deben cubrir aislamiento entre tenants, rechazo de escritura por rutas directas, duplicación de pagos/aplicaciones/webhooks, expiración de grants, retención con hold legal y restauración sin rollback del plano de control.
 
 No se implementaron políticas SQL ni se ejecutaron pruebas PostgreSQL.
+
+## 15. Cierre RLS para auditoría, alertas, grupos y notificaciones
+
+La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`](`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`) establece:
+
+- `audit_events` H/T: SELECT por permiso/alcance; INSERT solo por servicio confiable; UPDATE/DELETE denegados. G/H plataforma: acceso segregado, sin tenant ficticio.
+- `security_alerts` y sus historiales: tenant exacto; lectura, revisión y atención con permisos separados; eventos históricos append-only.
+- Políticas, versiones, etapas y asignaciones: administración restringida; versiones publicadas inmutables; FK compuestas tenant-safe.
+- Grupos/membresías: administración específica; nunca conceden permisos ni sucursales.
+- Notificaciones/entregas: RLS por tenant y destinatario; preferencias propias; consulta de entrega limitada a su relación autorizada.
+- Workers: tenant, actor, política y destinatarios recuperados de registros confiables; no confiar en payloads.
+- Proveedores externos: sin acceso a tablas ni privilegios de base de datos.
+
+La autorización de sucursal y permisos atómicos se valida además en API. Deben probarse SELECT/INSERT/UPDATE/DELETE con rol runtime real, sin BYPASSRLS ni propiedad. No hay políticas SQL ejecutables ni pruebas PostgreSQL implementadas.

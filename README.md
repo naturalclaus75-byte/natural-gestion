@@ -61,6 +61,7 @@ Consultar:
 - [Modelo de datos multiempresa y multisucursal](docs/MODELO_DE_DATOS.md)
 - [Matriz maestra de entidades, relaciones e invariantes PostgreSQL](docs/MATRIZ_ENTIDADES_POSTGRESQL.md)
 - [Matriz integral de relaciones, claves foráneas y restricciones](docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md)
+- [Revisión física relacional de identidad, tenancy y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)
 - [Diccionario físico de catálogo, precios y costos](docs/DICCIONARIO_FISICO_CATALOGO_PRECIOS_COSTOS.md)
 - [Revisión física relacional de costos y stock negativo](docs/REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md)
 - [Diccionario físico de inventario y movimientos de stock](docs/DICCIONARIO_FISICO_INVENTARIO_MOVIMIENTOS.md)

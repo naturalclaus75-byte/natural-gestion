@@ -84,7 +84,7 @@ No se agregan entidades. Antes del DDL deberán incorporarse al diccionario colu
 - En `loyalty_redemption_events`: `event_type`, `reversal_of_event_id`, `benefit_quantity_affected`, `points_affected`, `points_restored`, `points_not_restored`, `reason_code`, `idempotency_key`, actor/autorizador y timestamps del servidor.
 - En `loyalty_lot_consumptions`: `record_kind`, `reverses_consumption_id`, `redemption_event_id`, `ledger_entry_id` nullable solo para `redemption_nonrestorable`, `points_consumed` como magnitud positiva, `reason_code` y timestamps. Las filas originales no se alteran.
 
-Los nombres finales de columnas y CHECK deben conciliarse con el diccionario completo y la matriz relacional antes de escribir DDL. No se admite `source_type/source_id` polimórfico.
+El diccionario y la matriz fijan estos nombres y checks para el cierre documental: `loyalty_redemption_events.points_affected = points_restored + points_not_restored`; `loyalty_point_ledger.points_delta = points_restored_to_existing_lots` en asientos `redemption_reversal`; la suma de filas `redemption_restoration` coincide con ese asiento; las filas `redemption_nonrestorable` no tienen ledger y suman `points_not_restored`. No se admite `source_type/source_id` polimórfico.
 
 ## 5. Canjes parciales y límites acumulados
 
@@ -180,7 +180,7 @@ Los límites agregados requieren locks y constraint trigger diferible o procedim
 ## 11. Pendientes técnicos previos al DDL
 
 - Incorporar columnas exactas, tipos, nulabilidad, PK/FK compuestas y CHECK al diccionario y matriz relacional.
-- Incorporar la representación física ya fijada: asiento positivo de ledger solo para puntos restaurados; porción vencida en `loyalty_redemption_events` y fila `redemption_nonrestorable` sin ledger.
+- Incorporar la representación física ya fijada: asiento positivo de ledger solo para puntos restaurados; porción vencida en `loyalty_redemption_events` y fila `redemption_nonrestorable` sin ledger. Los checks y nombres de campos están especificados en el diccionario y matriz relacional; queda su implementación y prueba en PostgreSQL.
 - Cerrar estados de canje y eventos de entrega con el dominio de recompensas/inventario.
 - Cerrar predicados RLS y permisos atómicos.
 - Implementar constraint triggers/procedimientos y probar concurrencia, idempotencia y rollback en PostgreSQL.

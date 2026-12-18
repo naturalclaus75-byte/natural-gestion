@@ -336,7 +336,7 @@ Restricciones:
 | `confirmed_by_membership_id` | UUID | Sí | Responsable |
 | `dispatched_at` | TIMESTAMPTZ | Sí | Servidor |
 | `delivered_at` | TIMESTAMPTZ | Sí | Servidor |
-| `delivery_confirmation_method` | TEXT | Sí | `recipient_otp`, `recipient_signature` o `carrier_proof` |
+| `delivery_confirmation_method` | TEXT | Sí | `recipient_signature` o `carrier_proof` |
 | `evidence_file_id` | UUID | Sí | Archivo privado de evidencia, si corresponde |
 | `evidence_sha256` | CHAR(64) | Sí | Hash del archivo/evidencia |
 | `external_carrier_reference` | TEXT | Sí | Identificador verificable del transportista |

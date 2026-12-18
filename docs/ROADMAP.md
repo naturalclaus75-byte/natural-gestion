@@ -258,8 +258,20 @@ El contrato documental está cerrado en `docs/CONTRATO_TRANSACCIONAL_RLS_CLUB_BE
 - [x] Permitir roles personalizados tenant-scoped con delegación limitada por la autoridad del actor.
 - [x] Mantener Propietario derivado de titularidad y usar el rol reservado de sistema `titular_operativo` para materializar su conjunto comercial.
 - [x] Definir excepciones por operación, online, de uso único y auditadas; no son grants permanentes.
-- [ ] Aprobar la distribución inicial de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta.
+- [x] Elaborar la propuesta documental de distribución inicial de permisos para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta en `docs/MATRIZ_PERMISOS_INICIALES_PLANTILLAS.md`; falta validación de flags, aprobación formal y materialización mediante asignaciones explícitas.
 - [ ] Mapear códigos a `permissions` con flags de especial/delegable/ámbito y restricciones de segregación.
 - [ ] Implementar servicios de delegación, evaluación efectiva, RLS/grants y pruebas anti-escalamiento.
 
 El cierre es documental y no agrega entidades ni implementa autorización.
+
+
+### Matriz inicial de permisos por plantillas — 18 de diciembre de 2026
+
+- [x] Definir conjuntos iniciales de privilegio mínimo para Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta.
+- [x] Excluir de las plantillas permisos especiales, de seguridad, restauración y plataforma; separar lectura sensible, exportación y aprobación.
+- [x] Documentar alcance recomendado, módulos opcionales, reglas de composición y casos mínimos de aceptación.
+- [ ] Validar códigos/flags `is_special`, `is_delegable`, ámbito y segregación para cada permiso.
+- [ ] Aprobar formalmente la distribución y configurar asignaciones explícitas sin autoasignación.
+- [ ] Implementar servicio de delegación/evaluación efectiva, RLS/grants y pruebas con rol runtime.
+
+El avance es documental. No hay DDL, backend, API ni permisos efectivos configurados.

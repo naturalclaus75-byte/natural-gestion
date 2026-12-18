@@ -434,3 +434,15 @@ Reglas adicionales:
 - RLS tenant/sucursal no sustituye los permisos atómicos ni las validaciones cruzadas de sucursal en pedido, reserva, entrega, venta y producción.
 - Workers de expiración y tareas programadas usan claim/lease, tenant/sucursal resueltos desde el trabajo y transacciones acotadas; no usan BYPASSRLS.
 - Históricos confirmados deniegan UPDATE/DELETE en runtime. Correcciones mediante compensación.
+
+
+## 13. Perfil de acceso — protocolo de sincronización
+
+El detalle de columnas y constraints se encuentra en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md).
+
+- `business_device_registrations`: X/T; el usuario consulta sus dispositivos habilitados y puede solicitar revocación propia según política. Alta, asociación tenant, cambio de alcance y revocación se ejecutan por API autorizada y quedan auditados.
+- `device_sync_cursors`: X/T; lectura/escritura solo por servicio de sincronización y dispositivo registrado. El cliente no puede fijar cursor server-side, tenant, stream no permitido ni ACK mayor a lo entregado.
+- `sync_operations`: X/T; INSERT por endpoint autenticado; payload inmutable; lectura del resultado limitada al mismo tenant/dispositivo y actor/permiso. Workers solo transicionan estados permitidos con lease.
+- `sync_conflicts`: X/T; lectura por usuarios con permiso de revisión y alcance de sucursal; resolución solo por permiso específico, actor tenant-safe y decisión auditada. El conflicto original no se elimina.
+- El cliente nunca elige `business_id`, `membership_id`, actor, branch autorizada ni estado SaaS. La API los deriva de identidad y registro de dispositivo.
+- RLS tenant no sustituye el alcance de sucursal ni la autorización de cada comando. No hay BYPASSRLS para workers.

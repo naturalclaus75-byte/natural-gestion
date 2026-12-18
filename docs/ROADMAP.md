@@ -222,3 +222,16 @@ El desglose y sus invariantes están definidos documentalmente. No hay DDL, cód
 - [ ] Ejecutar pruebas PostgreSQL de aislamiento, concurrencia, idempotencia, expiración y rollback.
 
 El cierre es documental y no autoriza todavía el DDL. Se mantiene el inventario de 193 entidades y no existe backend/SQL funcional del Club.
+
+
+## Fórmula comercial de acumulación del Club — cierre 18-12-2026
+
+- [x] Definir base elegible: suma de bases netas por renglón después de descuentos y antes de impuestos; exclusiones versionadas.
+- [x] Definir momento de acumulación: una sola vez al confirmar la venta, con socio y programa activos.
+- [x] Definir cobros parciales, contado/crédito, medios mixtos, anticipos y créditos: no generan acumulaciones adicionales.
+- [x] Definir tasa/unidad, mínimo y redondeo: configuración versionada; FLOOR una vez por venta.
+- [x] Definir devolución parcial/total: snapshot de base elegible devuelta, HALF_UP acumulado y ajuste exacto final.
+- [ ] Implementar SQL, unicidad, locks, RLS/grants y transacciones de venta/devolución.
+- [ ] Ejecutar pruebas PostgreSQL de cobros repetidos, devolución parcial fragmentada, devolución total, concurrencia e idempotencia.
+
+La fórmula comercial ya no es un pendiente de definición. El Club sigue sin DDL/implementación; la siguiente etapa requiere traducir el contrato a SQL y probarlo, después de cerrar el resto de predicados RLS y controles transaccionales.

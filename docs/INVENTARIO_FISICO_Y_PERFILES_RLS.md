@@ -104,7 +104,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 | `stock_transfer_dispatch_items` | H/B | H + ámbito indicado | SELECT con permiso y alcance de origen; INSERT atómico con movimiento/costo; UPDATE/DELETE denegados. |
 | `stock_transfer_receipts` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `stock_transfer_receipt_items` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
-| `stock_transfer_discrepancies` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
+| `stock_transfer_discrepancies` | H/B | H + ámbito de origen/destino según hecho | SELECT con permiso y alcance de la transferencia; INSERT por detección validada; hecho original append-only, sin UPDATE/DELETE. |
+| `stock_transfer_discrepancy_events` | H/B | H + ámbito de origen/destino según resolución | SELECT con permiso de transferencias/diferencias y alcance de ambas sucursales cuando corresponda; INSERT solo por servicio transaccional de resolución; UPDATE/DELETE denegados. |
 | `stock_transfer_charges` | B | B | SELECT solo sucursales autorizadas; INSERT/UPDATE con permiso y sucursal validada; DELETE denegado o baja lógica autorizada. |
 | `stock_transfer_charge_allocations` | H/B | H + ámbito indicado | SELECT dentro del tenant y sucursal autorizada; INSERT por operación de dominio validada; UPDATE/DELETE ordinarios denegados. |
 | `suppliers` | T | T | SELECT/INSERT/UPDATE dentro del tenant activo con permiso; DELETE físico denegado salvo retención/purga separada. |
@@ -258,7 +259,8 @@ La columna “Perfil inicial” define el comportamiento base; las restricciones
 - Catálogo, clientes y proveedores compartidos son T. La configuración de producto, stock, costo y caja por sucursal es B.
 - `inventory_balances` y `product_branch_cost_state` son proyecciones mutables reconciliables; solo procedimientos/API de dominio autorizados pueden actualizarlas. No reemplazan libros históricos.
 - `inventory_movements`, `product_cost_events`, `price_history`, `costing_policy_history` y eventos de reservas/transferencias son H: sin UPDATE/DELETE ordinarios.
-- Una transferencia tiene origen y destino del mismo tenant; el usuario debe tener alcance y permisos para cada lado. El despacho/recepción se registra como eventos separados y no se simula como una sucursal única accesible.
+- Una transferencia tiene origen y destino del mismo tenant; el usuario debe tener alcance y permisos para cada lado. No existe una sucursal única de la transferencia: SELECT/INSERT/UPDATE deben validar `origin_branch_id` y `destination_branch_id` según la acción. Despachos se autorizan sobre origen; recepciones sobre destino; la conciliación de diferencias puede requerir ambos alcances. El despacho/recepción se registra como eventos separados y no se simula como una sucursal única accesible.
+- `stock_transfer_discrepancies` conserva el hecho de detección inmutable. `stock_transfer_discrepancy_events` conserva resolución/reapertura/compensación append-only; el estado actual de la diferencia es una proyección derivada de esos eventos.
 
 ### Documentos, pagos, saldos y caja
 - Cabeceras e ítems heredan tenant y sucursal del documento padre. FK compuestas impiden adjuntar ítems de otro comercio/sucursal.

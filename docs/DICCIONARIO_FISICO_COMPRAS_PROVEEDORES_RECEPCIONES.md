@@ -521,9 +521,9 @@ Campos:
 Restricciones y reglas:
 - FK compuestas a recepción, renglón de recepción, gasto, proveedor y membresía; si se informa `purchase_receipt_item_id`, debe pertenecer a `purchase_receipt_id`.
 - UNIQUE `(business_id,idempotency_key)`; FK autorreferente tenant-safe para reversión.
-- `expense_id` identifica el gasto fuente si fue registrado; el mismo gasto no puede capitalizarse dos veces. UNIQUE `(business_id,idempotency_key)` y FK autorreferente tenant-safe para reversión.
+- `expense_id` identifica el gasto fuente cuando existe un gasto interno registrado. Un mismo gasto puede distribuirse en varias filas de asignación para distintas recepciones o renglones; lo prohibido es superar en conjunto su importe capitalizable neto o repetir el mismo efecto idempotente. No se declara UNIQUE simple sobre `expense_id`, porque impediría el prorrateo legítimo. UNIQUE `(business_id,idempotency_key)` y FK autorreferente tenant-safe para reversión.
 - `allocation_method` limitado a criterios aprobados, por ejemplo importe, cantidad o peso; la base usada se conserva en snapshot.
-- CHECK importes no negativos; la suma asignada no supera el importe capitalizable fuente.
+- CHECK `source_amount > 0` y `allocated_amount > 0`; moneda idéntica entre gasto, recepción y asignación, sin conversión implícita. La suma neta de asignaciones confirmadas por gasto fuente, descontando reversiones válidas, no supera el importe que la política aprobada declaró capitalizable. `source_amount` es snapshot repetido de la fuente y no se suma por fila. El límite es agregado y exige bloqueo de la fuente más validación transaccional/constraint trigger diferible.
 - Solo se capitaliza cuando una política explícita del comercio lo autoriza. Por defecto, flete y otros gastos permanecen como gasto y no modifican costo de inventario.
 - La asignación confirmada se distribuye a renglones/recepciones y se refleja en los eventos de costo relacionados, sin cambiar el documento de compra original.
 - Las asignaciones son append-only; correcciones mediante reversión.
@@ -645,7 +645,7 @@ Conciliaciones obligatorias:
 - `supplier_payment_components(business_id,supplier_payment_id)`.
 - `payable_applications(business_id,supplier_id,payable_id,applied_at)`; índice por fuente para impedir doble aplicación.
 - `supplier_credit_ledger(business_id,supplier_id,recorded_at)`; índice por origen e idempotencia.
-- `acquisition_cost_allocations(business_id,purchase_receipt_id)`; unicidad para impedir doble capitalización de fuente.
+- `acquisition_cost_allocations(business_id,purchase_receipt_id)`; índice por fuente (`expense_id`) y por renglón de recepción. La idempotencia evita repetir una asignación; el límite agregado por fuente se valida transaccionalmente, no mediante UNIQUE simple sobre `expense_id`.
 - Todas las FK deben tener índices de soporte según patrón PostgreSQL y orden tenant-safe.
 
 ## 24. Pruebas de aceptación obligatorias

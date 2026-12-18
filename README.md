@@ -180,3 +180,9 @@ El inventario global vigente es de **202 entidades**. La cobertura 18/18 es nomi
 ### Cierre explícito de FK de compras y recepciones
 
 El diccionario físico de compras incorpora en §24 y §31 las tuplas de la cadena compra → renglón → recepción → detalle → diferencias/cierres/devoluciones. Se cotejaron las claves maestras tenant-safe, se corrigió el orden de la FK de presentación y se cerró documentalmente la integridad de sucursal mediante FK compuestas recepción → diferencia → evento. La recepción en sucursal alternativa autorizada respecto de la compra sigue permitida. El cierre continúa parcial: faltan la cadena con inventario/costos, los índices hijos definitivos y las pruebas PostgreSQL. Consultar la auditoría de cobertura del lote 4 y la matriz de relaciones.
+
+
+
+### Cadena de recepciones/devoluciones, inventario y costos
+
+- [Cierre documental de la cadena recepción/devolución → inventario → costos](docs/CIERRE_CADENA_RECEPCIONES_DEVOLUCIONES_INVENTARIO_COSTOS_2026-12-18.md): define FK tipadas unidireccionales, vínculo evento de costo → movimiento, validación diferible de sucursal/producto/unidad/cantidad e índices y pruebas requeridos. Es una decisión documental; no hay DDL, triggers ni backend implementados y M06 sigue bloqueado.

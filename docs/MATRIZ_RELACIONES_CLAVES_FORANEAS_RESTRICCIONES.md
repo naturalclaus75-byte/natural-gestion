@@ -263,7 +263,7 @@ cash_movements y fund_movements son libros distintos. Cada efecto económico tie
 
 ### 3.7 Inventario y transferencias
 
-**Cierre relacional de cuarta pasada:** consultar `REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md`. Se reemplaza la referencia polimórfica del ledger de inventario por FK tipadas a cada detalle fuente; se eliminan FK inversas a movimientos y se precisan las relaciones de transferencia, tránsito, ajustes y conteos. La tipificación equivalente de `product_cost_events` queda pendiente de la revisión de costos.
+**Cierre relacional de cuarta pasada:** consultar `REVISION_FISICA_RELACIONAL_INVENTARIO_TRANSFERENCIAS.md`. Se reemplaza la referencia polimórfica del ledger de inventario por FK tipadas a cada detalle fuente; se eliminan FK inversas a movimientos y se precisan las relaciones de transferencia, tránsito, ajustes y conteos. La tipificación de `product_cost_events` y las fuentes de regularización por recepción de compra/transferencia se documentan en `REVISION_FISICA_RELACIONAL_COSTOS_Y_STOCK_NEGATIVO.md`; restan aprobación de constraints agregadas y pruebas.
 
 ### 3.8 Club de beneficios
 

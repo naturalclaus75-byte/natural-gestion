@@ -195,3 +195,16 @@ La decisión está cerrada a nivel documental; no es DDL ni implementación. Los
 - [ ] Cerrar estados definitivos de entrega, predicados SQL/grants RLS y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
 
 La regla está cerrada documentalmente; no existe DDL, código ni funcionalidad implementada. La matriz maestra y el inventario RLS deben permanecer conciliados en 193 entidades.
+
+
+## Cierre documental de desglose del ledger y lotes del Club — 18 de diciembre de 2026
+
+- [x] Definir columnas de desglose del ledger para crédito aplicado a deuda, creación de lotes, recuperación de lotes, deuda creada y restauración de lotes existentes.
+- [x] Definir ecuaciones CHECK por tipo de asiento y creación de lote solo por el excedente no aplicado a deuda.
+- [x] Definir recuperación de puntos por devolución desde lote original y creación de deuda por la parte no disponible, sin usar lotes posteriores.
+- [x] Definir filas append-only de consumo, recuperación, restauración de canje y porción vencida no restaurable; esta última no genera asiento positivo.
+- [x] Definir deuda y disponibilidad como magnitudes derivadas, con locks y validaciones agregadas.
+- [ ] Completar todas las columnas/FK compuestas de las 11 entidades Club, estados de entrega y membresía suspendida.
+- [ ] Cerrar predicados RLS/grants, constraints diferibles o procedimientos transaccionales y pruebas PostgreSQL de concurrencia, idempotencia y rollback.
+
+El desglose y sus invariantes están definidos documentalmente. No hay DDL, código ni funcionalidades implementadas; el modelo conserva 193 entidades.

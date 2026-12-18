@@ -881,3 +881,30 @@ Los índices UNIQUE ya existentes pueden cubrir una FK únicamente cuando el pre
 
 Este cierre enumera las relaciones de la cadena principal y señala explícitamente las relaciones aún condicionadas. No convierte descripciones previas en constraints desplegadas ni autoriza generar migraciones.
 
+## 31. Cotejo de claves candidatas con diccionarios maestros — 18/12/2026
+
+El cotejo directo de los diccionarios maestros confirma que las siguientes claves padre existen documentalmente con estas tuplas exactas:
+
+| Relación destino | Clave candidata declarada en el maestro | Resultado |
+|---|---|---|
+| branches | UNIQUE (business_id,id) | Confirmada en el diccionario core de identidad. |
+| suppliers | UNIQUE (business_id,id) | Confirmada en §3 de este diccionario. |
+| business_memberships | UNIQUE (business_id,id) | Confirmada en el diccionario core de identidad. |
+| products | UNIQUE (business_id,id) | Confirmada en §6 del diccionario de catálogo. |
+| units_of_measure | UNIQUE (business_id,id) | Confirmada en §4 del diccionario de catálogo. |
+| product_presentations | UNIQUE (business_id,product_id,id) | Confirmada en §8 del diccionario de catálogo; garantiza pertenencia de la presentación al producto. |
+
+**Corrección obligatoria de orden:** la FK de purchase_items a presentación debe escribirse como (business_id,product_id,presentation_id) → product_presentations(business_id,product_id,id). La tupla anterior (business_id,presentation_id,product_id) no coincide con el orden de la clave candidata y no es una FK válida contra esa UNIQUE. Si presentation_id es NULL, la FK compuesta se omite conforme al comportamiento MATCH SIMPLE; el CHECK de la fila debe mantener coherencia entre presentación, producto y unidad base.
+
+Las FK tenant-safe de purchase_items a products y units_of_measure, y las referencias equivalentes de purchase_receipt_items y purchase_return_items, pueden usar (business_id,id) en sus respectivos padres. Las referencias de actores pueden usar (business_id,membership_id) → business_memberships(business_id,id).
+
+**Diferencias de recepción:** se adopta como relación primaria (business_id,receipt_id,receipt_item_id) → purchase_receipt_items(business_id,receipt_id,id). No se requiere una FK paralela que repita purchase_item_id; el renglón de compra y el producto se derivan del detalle recibido. Si la columna purchase_item_id se conserva como snapshot redundante, su igualdad con el detalle se valida mediante constraint trigger diferible o servicio transaccional bajo bloqueo; no se declara FK a una clave padre inexistente.
+
+**Pendientes que no quedan cerrados por este cotejo:**
+- La coincidencia de branch_id de la diferencia con la sucursal de la recepción requiere clave extendida explícita o constraint trigger diferible; la FK independiente a branches solo demuestra pertenencia al tenant.
+- purchase_receipt_discrepancy_events requiere UNIQUE padre (business_id,branch_id,id) en purchase_receipt_discrepancies, que debe agregarse a sus claves candidatas.
+- purchase_receipt_items requiere conservar UNIQUE (business_id,receipt_id,id,purchase_item_id) solo si se decide mantener una FK compuesta que incluya el snapshot de renglón; la ruta primaria recomendada no la necesita.
+- Las claves candidatas de purchases, purchase_items, purchase_receipts, purchase_receipt_items, purchase_returns y purchase_return_items enumeradas en §2.1 se mantienen sujetas a validación de coherencia con las FK finales de cadena.
+- El índice del lado hijo se define por cada tupla FK final, con mismo orden y predicado; las claves padre confirmadas no crean índices hijos automáticamente.
+
+Este cotejo cierra únicamente la existencia y orden de las claves candidatas de los seis maestros listados. No cierra las invariantes agregadas, las reglas de sucursal alternativa, las autorizaciones ni el DDL.

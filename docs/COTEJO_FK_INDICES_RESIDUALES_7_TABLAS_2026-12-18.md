@@ -156,3 +156,8 @@ Claves candidatas publicadas: UNIQUE `(business_id,id)`, `(business_id,idempoten
 El registro mejora la trazabilidad de las relaciones: identifica las tuplas explícitas y convierte las relaciones abreviadas en pendientes concretos por tabla. **No cierra el inventario total de FK ni el manifiesto final de índices** porque varias fuentes tipadas y dependencias de dispositivos/políticas/archivos carecen aún de tuplas padre-hija completas en los diccionarios.
 
 No se generó DDL, migración, función ni trigger. No se consultó ni modificó una base PostgreSQL. No se ejecutó el harness. M06 permanece bloqueado hasta completar el contrato físico, predicados RLS/ACL y pruebas reproducibles.
+
+
+## Actualización de fuentes tipadas — 18/12/2026
+
+El análisis de relaciones fuente de los dos ledgers se amplió en [REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md](REGISTRO_FUENTES_TIPADAS_LEDGERS_INVENTARIO_COSTOS_2026-12-18.md). Ese registro tiene mayor detalle por `movement_type` y `event_type`, incorpora las claves candidatas compuestas de ajustes y transferencias, precisa la relación con dispositivos y separa las brechas de ventas, devoluciones de clientes, producción, regularización de stock negativo y políticas de costo. Debe leerse junto con este cotejo; no convierte las relaciones parciales en FK desplegadas.

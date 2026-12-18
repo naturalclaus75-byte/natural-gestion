@@ -774,3 +774,110 @@ La evidencia se almacena en el expediente tipado que produce el efecto, nunca en
 `dispatched_by_membership_id`, `confirmed_by_membership_id`, `executed_by_membership_id` y sus timestamps siguen identificando ejecución; nunca sustituyen al aprobador ni a `approved_at`. Si no se requiere aprobación, todos los campos de evidencia y aprobación permanecen NULL. Si se requiere, la versión, regla, hash, aprobador y fecha deben estar presentes; el vencimiento solo se informa cuando la regla lo establece. La aprobación se revalida contra el hash canónico y se consume una sola vez en la misma transacción que el efecto.
 
 Las FK a versiones/reglas deben ser tenant-safe y garantizar que la regla pertenece a la versión. Las FK de solicitante/aprobador/ejecutor apuntan a membresías del mismo comercio. Los umbrales no se fijan aquí: siguen pendientes de aprobación comercial y no se deben inferir.
+
+## 24. Cierre explícito de FK — compra, renglones, recepción, diferencias y devoluciones
+
+Esta sección enumera las relaciones cuya estructura puede derivarse de los campos publicados en §§3–11. Especifica las columnas hijas y la tupla padre; no declara que las constraints existan físicamente. Las claves candidatas padre deben estar declaradas como PK/UNIQUE con el mismo orden de columnas. Cuando el diccionario no publica la clave padre exacta de un catálogo/actor, se deja como requisito de cierre y no se inventa.
+
+### 24.1 Compra y renglones
+
+| Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
+|---|---|---|---|
+| `purchases` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; sucursal de referencia. |
+| `purchases` | `(business_id,supplier_id)` | `suppliers(business_id,id)` | NOT NULL. |
+| `purchases` | `(business_id,created_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchases` | `(business_id,confirmed_by_membership_id)` | `business_memberships(business_id,id)` | NULL hasta confirmar. |
+| `purchases` | `(business_id,cancelled_by_membership_id)` | `business_memberships(business_id,id)` | NULL salvo cancelación. |
+| `purchase_items` | `(business_id,purchase_id)` | `purchases(business_id,id)` | NOT NULL; además se conserva la FK de cadena que valida tenant y producto: `(business_id,purchase_id,id,product_id)` → `purchase_items(business_id,purchase_id,id,product_id)` para referencias desde recepción. |
+| `purchase_items` | `(business_id,product_id)` | catálogo de productos del mismo comercio | NOT NULL; la tupla exacta del catálogo debe coincidir con su diccionario físico. |
+| `purchase_items` | `(business_id,presentation_id,product_id)` | relación producto-presentación del mismo comercio | NULL cuando no se informa presentación; CHECK exige los tres valores presentes o ausencia de presentación y usa la unidad base. La clave candidata exacta de la relación producto-presentación debe cotejarse con el diccionario de catálogo. |
+| `purchase_items` | `(business_id,base_unit_id)` | catálogo de unidades del mismo comercio | NOT NULL; verificar la clave candidata exacta en el diccionario de unidades. |
+
+La FK de cada renglón a la compra demuestra pertenencia y tenant. La FK de producto y la relación producto-presentación demuestran que los snapshots de presentación/unidad corresponden al producto; no sustituyen los CHECK de conversión y cantidades.
+
+### 24.2 Recepción y detalle
+
+| Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
+|---|---|---|---|
+| `purchase_receipts` | `(business_id,purchase_id)` | `purchases(business_id,id)` | NOT NULL. |
+| `purchase_receipts` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; la autorización para recibir en sucursal alternativa es regla de servicio, no se deduce de la FK. |
+| `purchase_receipts` | `(business_id,received_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchase_receipts` | `(business_id,confirmed_by_membership_id)` | `business_memberships(business_id,id)` | NULL hasta confirmar. |
+| `purchase_receipts` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL cuando no se exige aprobación. |
+| `purchase_receipt_items` | `(business_id,purchase_id,receipt_id)` | `purchase_receipts(business_id,purchase_id,id)` | NOT NULL; acredita que la recepción pertenece a la compra redundante. |
+| `purchase_receipt_items` | `(business_id,purchase_id,purchase_item_id,product_id)` | `purchase_items(business_id,purchase_id,id,product_id)` | NOT NULL; acredita renglón y producto de la misma compra. |
+| `purchase_receipt_items` | `(business_id,product_id)` | catálogo de productos del mismo comercio | NOT NULL; redundante para integridad del catálogo si se mantiene la FK de cadena. |
+| `purchase_receipt_items` | `(business_id,base_unit_id)` | catálogo de unidades del mismo comercio | NOT NULL. |
+
+La clave candidata de `purchase_receipts` debe ser exactamente `UNIQUE(business_id,purchase_id,id)`; la de `purchase_items`, exactamente `UNIQUE(business_id,purchase_id,id,product_id)`. No basta una UNIQUE con distinto orden ni una clave que omita una columna de la FK.
+
+**Sucursal receptora:** la FK `(business_id,branch_id)` valida que la sucursal exista en el comercio, pero no demuestra que sea la sucursal de la compra ni que el operador esté autorizado. La política permite sucursal alternativa autorizada. Esa decisión se valida al confirmar la recepción, con permiso y alcance vigentes; no se fuerza igualdad entre `purchase_receipts.branch_id` y `purchases.branch_id`.
+
+### 24.3 Diferencias y eventos de resolución
+
+| Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
+|---|---|---|---|
+| `purchase_receipt_discrepancies` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; debe coincidir con sucursal de la recepción por validación de cadena. |
+| `purchase_receipt_discrepancies` | `(business_id,receipt_id,receipt_item_id)` | `purchase_receipt_items(business_id,receipt_id,id)` | NOT NULL; requiere clave candidata exacta del detalle. |
+| `purchase_receipt_discrepancies` | `(business_id,receipt_id,receipt_item_id,purchase_item_id)` | detalle de recepción con la misma tupla | NOT NULL; usar una UNIQUE candidata explícita en el detalle si esta tupla se conserva como FK. |
+| `purchase_receipt_discrepancies` | `(business_id,detected_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchase_receipt_discrepancy_events` | `(business_id,branch_id,discrepancy_id)` | `purchase_receipt_discrepancies(business_id,branch_id,id)` | NOT NULL; requiere UNIQUE candidata padre. |
+| `purchase_receipt_discrepancy_events` | `(business_id,actor_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchase_receipt_discrepancy_events` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL si no hubo aprobación previa. |
+| `purchase_receipt_discrepancy_events` | `(business_id,branch_id,reversal_of_event_id)` | `purchase_receipt_discrepancy_events(business_id,branch_id,id)` | NULL salvo reversión; autorreferencia tenant/sucursal. |
+
+**Corrección de precisión:** el texto previo decía FK compuestas a recepción, detalle y renglón, pero no enumeraba las tuplas. Para evitar una FK redundante e inconsistente, la referencia primaria debe ser al detalle de recepción y la compra/renglón se deriva de ese detalle. Si se conserva además `purchase_item_id` en la diferencia como snapshot de integridad, el detalle debe exponer UNIQUE `(business_id,receipt_id,id,purchase_item_id)` y la FK debe usar exactamente ese orden. La sucursal de la diferencia debe coincidir con la sucursal de la recepción mediante FK compuesta ampliada o constraint trigger diferible; no basta una FK independiente a `branches`.
+
+### 24.4 Cierres de renglón
+
+| Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
+|---|---|---|---|
+| `purchase_item_closures` | `(business_id,purchase_id,purchase_item_id)` | `purchase_items(business_id,purchase_id,id)` | NOT NULL; requiere UNIQUE candidata padre `(business_id,purchase_id,id)`. |
+| `purchase_item_closures` | `(business_id,closed_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchase_item_closures` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL si no requiere aprobación. |
+
+El acumulado de cierres y recepciones es una invariante agregada protegida por bloqueo del renglón y validación transaccional; no se resuelve con una FK ni con un índice simple.
+
+### 24.5 Devolución y detalle
+
+| Hija | Columnas hijas | Padre y columnas referenciadas | Nulabilidad / condición |
+|---|---|---|---|
+| `purchase_returns` | `(business_id,branch_id)` | `branches(business_id,id)` | NOT NULL; sucursal que despacha. |
+| `purchase_returns` | `(business_id,supplier_id,purchase_id)` | `purchases(business_id,supplier_id,id)` | NOT NULL; demuestra proveedor y compra coincidentes. |
+| `purchase_returns` | `(business_id,created_by_membership_id)` | `business_memberships(business_id,id)` | NOT NULL. |
+| `purchase_returns` | `(business_id,dispatched_by_membership_id)` | `business_memberships(business_id,id)` | NULL hasta despacho. |
+| `purchase_returns` | `(business_id,approved_by_membership_id)` | `business_memberships(business_id,id)` | NULL cuando no se exige aprobación. |
+| `purchase_return_items` | `(business_id,purchase_id,return_id)` | `purchase_returns(business_id,purchase_id,id)` | NOT NULL. |
+| `purchase_return_items` | `(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)` | `purchase_receipt_items(business_id,purchase_id,id,purchase_item_id,product_id)` | NOT NULL; demuestra origen recibido, renglón y producto. |
+| `purchase_return_items` | `(business_id,return_id,id)` | clave candidata de detalle de devolución | UNIQUE candidata padre; permite que el ledger de crédito pruebe pertenencia a la devolución. |
+| `purchase_return_items` | `(business_id,product_id)` | catálogo de productos del mismo comercio | NOT NULL. |
+| `purchase_return_items` | `(business_id,base_unit_id)` | catálogo de unidades del mismo comercio | NOT NULL. |
+
+La FK de devolución a compra/proveedor no demuestra que la sucursal de despacho sea la sucursal del stock. Esa condición se valida contra el saldo físico de la sucursal y reservas, bajo bloqueo. La FK de detalle a recepción tampoco demuestra que el movimiento de inventario y el evento de costo tengan exactamente la misma sucursal: el ledger tipado debe enlazar el detalle y una constraint trigger diferible debe validar la sucursal de la cabecera y el producto/unidad/cantidad del detalle.
+
+### 24.6 Índices hijos derivados y pendientes
+
+Por cada FK anterior se requiere índice del lado hijo cuyo prefijo sea la tupla FK, en el mismo orden. En particular, el cierre final debe verificar al menos:
+
+- `purchase_items(business_id,purchase_id)`;
+- `purchase_receipts(business_id,purchase_id)` y `purchase_receipts(business_id,branch_id)`;
+- `purchase_receipt_items(business_id,purchase_id,receipt_id)` y `purchase_receipt_items(business_id,purchase_id,purchase_item_id,product_id)`;
+- `purchase_receipt_discrepancies(business_id,receipt_id,receipt_item_id)`;
+- `purchase_receipt_discrepancy_events(business_id,branch_id,discrepancy_id)`;
+- `purchase_item_closures(business_id,purchase_id,purchase_item_id)`;
+- `purchase_returns(business_id,supplier_id,purchase_id)`;
+- `purchase_return_items(business_id,purchase_id,return_id)` y `purchase_return_items(business_id,purchase_id,purchase_receipt_item_id,purchase_item_id,product_id)`.
+
+Los índices UNIQUE ya existentes pueden cubrir una FK únicamente cuando el prefijo y el predicado cubren todas las filas referenciables. Los índices operativos por estado/fecha no sustituyen estos índices. Los índices padre y las FK no crean automáticamente índices en la tabla hija.
+
+### 24.7 Acciones de cierre restantes
+
+1. Cotejar las claves candidatas de producto, unidad, presentación y membresía con sus diccionarios maestros y fijar sus tuplas exactas.
+2. Resolver la referencia de diferencia a detalle: preferir FK directa al detalle y evitar duplicar compra/renglón salvo que se declare la UNIQUE extendida indicada.
+3. Declarar claves candidatas exactas de detalle de recepción para las FK de diferencias y de los padres de eventos/cierres.
+4. Resolver coincidencia de sucursal entre recepción/diferencia/evento mediante clave extendida o constraint trigger diferible.
+5. Derivar índices finales a partir de las FK elegidas, quitando índices duplicados o redundantes.
+6. No fijar DDL hasta terminar el cotejo y pruebas de integridad, borrado, concurrencia y RLS.
+
+Este cierre enumera las relaciones de la cadena principal y señala explícitamente las relaciones aún condicionadas. No convierte descripciones previas en constraints desplegadas ni autoriza generar migraciones.
+

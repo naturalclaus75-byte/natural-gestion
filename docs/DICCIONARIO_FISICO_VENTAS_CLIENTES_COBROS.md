@@ -45,6 +45,9 @@ Las siguientes claves UNIQUE adicionales habilitan las FK compuestas de este dom
 - `receivable_applications`: `(business_id,client_id,id)`.
 - `customer_credit_ledger`: `(business_id,client_id,id)`.
 - `sale_returns`: `(business_id,branch_id,id)`, `(business_id,id,original_sale_id)` y `(business_id,client_id,id)` para créditos nominativos.
+- `sale_reversals`: `(business_id,branch_id,id)`, `(business_id,branch_id,id,original_sale_id,client_id)` y `(business_id,client_id,id)`.
+- `sale_reversal_items`: `(business_id,branch_id,id)`, `(business_id,sale_reversal_id,original_sale_item_id,id)` y `(business_id,branch_id,id,product_id)`.
+- `sale_reversal_refund_components`: `(business_id,branch_id,id)` y `(business_id,sale_reversal_id,original_payment_component_id,id)`.
 - `sale_return_items`: `(business_id,branch_id,id)` y `(business_id,sale_return_id,original_sale_id,id)`.
 - `payment_promises`: `(business_id,client_id,id)`.
 - `cash_sessions`: `(business_id,branch_id,cash_register_id,id)`, para validar caja/sesión como una única relación.
@@ -221,12 +224,12 @@ Campos:
 - `payment_id UUID NOT NULL`, `receivable_id UUID NOT NULL`, `client_id UUID NOT NULL`.
 - `amount NUMERIC(24,6) NOT NULL`, `applied_at TIMESTAMPTZ NOT NULL`.
 - `idempotency_key TEXT NOT NULL`, `correlation_id UUID NOT NULL`.
-- `created_by_membership_id UUID NOT NULL`, `reversal_of_application_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+- `created_by_membership_id UUID NOT NULL`, `application_kind TEXT NOT NULL` (`apply`/`reverse`), `reversal_of_application_id UUID NULL`, `sale_reversal_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
 
 Restricciones y reglas:
 - FK compuestas: `(business_id,payment_branch_id,payment_id,client_id)` al cobro y `(business_id,receivable_branch_id,receivable_id,client_id)` a la obligación; ambas sucursales y la membresía se validan en el mismo comercio. Esto hace declarativa la coincidencia de cliente.
 - UNIQUE `(business_id,idempotency_key)`; FK autorreferente `(business_id,client_id,reversal_of_application_id)` a la aplicación original. La aplicación debe tener clave candidata `(business_id,client_id,id)`.
-- CHECK `amount > 0`; las reversiones usan registros compensatorios con referencia al asiento original y no editan su importe.
+- CHECK `amount > 0`; `application_kind='apply'` exige `reversal_of_application_id` y `sale_reversal_id` NULL; `application_kind='reverse'` exige ambos vínculos al asiento original y al expediente de cancelación, conserva el mismo pago/obligación/cliente y se interpreta con signo opuesto al original. La cantidad siempre se almacena positiva; el signo económico deriva del tipo. No se permite revertir una reversión.
 - La suma aplicada neta y las reversiones acumuladas no pueden superar el importe disponible del cobro ni el saldo pendiente de la obligación. Se validan bajo locks de ambos extremos.
 - Un cobro puede aplicarse a varias obligaciones; una obligación puede recibir varios cobros y aplicaciones.
 - La aplicación puede cruzar sucursales dentro del mismo comercio, siempre que el usuario tenga permiso y alcance sobre ambas sucursales involucradas o permiso consolidado específico.
@@ -240,9 +243,9 @@ Restricciones y reglas:
 Campos:
 - `id UUID PK`, `business_id UUID NOT NULL`, `client_id UUID NOT NULL`.
 - `origin_branch_id UUID NULL`, `operation_branch_id UUID NULL`.
-- `event_type TEXT NOT NULL`: `advance_created`, `payment_excess_credited`, `return_credit_issued`, `credit_applied`, `credit_application_reversed`, `credit_reversed`, `adjustment_authorized`.
+- `event_type TEXT NOT NULL`: `advance_created`, `payment_excess_credited`, `return_credit_issued`, `sale_cancellation_credit_issued`, `credit_applied`, `credit_application_reversed`, `credit_reversed`, `adjustment_authorized`.
 - `amount_delta NUMERIC(24,6) NOT NULL`, `currency_code TEXT NOT NULL`.
-- `source_payment_id UUID NULL`, `source_return_id UUID NULL`, `source_sale_id UUID NULL`, `target_receivable_id UUID NULL`.
+- `source_payment_id UUID NULL`, `source_return_id UUID NULL`, `source_sale_id UUID NULL`, `source_sale_reversal_id UUID NULL`, `target_receivable_id UUID NULL`.
 - `source_credit_entry_id UUID NULL`, `reversal_of_entry_id UUID NULL`.
 - `occurred_at TIMESTAMPTZ NOT NULL`, `recorded_at TIMESTAMPTZ NOT NULL`.
 - `created_by_membership_id UUID NULL`, `reason_code TEXT NULL`, `notes TEXT NULL`.
@@ -250,7 +253,7 @@ Campos:
 
 Restricciones y reglas:
 - UNIQUE `(business_id,id)`, UNIQUE `(business_id,idempotency_key)`.
-- FK compuestas a cliente, sucursales y membresía. Las referencias `source_payment_id`, `source_return_id`, `source_sale_id`, `target_receivable_id`, `source_credit_entry_id` y `reversal_of_entry_id` incluyen `(business_id,client_id)` para impedir que un asiento cruce titular. La devolución y la venta origen deben coincidir además entre sí.
+- FK compuestas a cliente, sucursales y membresía. Las referencias `source_payment_id`, `source_return_id`, `source_sale_id`, `source_sale_reversal_id`, `target_receivable_id`, `source_credit_entry_id` y `reversal_of_entry_id` incluyen `(business_id,client_id)` para impedir que un asiento cruce titular. La devolución y la venta origen deben coincidir además entre sí.
 - Signo controlado por tipo de evento mediante CHECK; cada `event_type` admite una combinación definida de referencias de origen/destino. La coherencia entre devolución y venta original, y que `source_credit_entry_id` apunte a un crédito elegible, requiere constraint trigger/servicio transaccional. Reversiones son eventos opuestos enlazados al asiento original.
 - Los créditos solo pertenecen al mismo cliente y comercio; no se transfieren, no se reembolsan en efectivo ni generan salida de caja.
 - El crédito originado por una devolución se utiliza exclusivamente en compras futuras del mismo cliente/comercio.
@@ -639,7 +642,7 @@ La regla de puntos y la reversión proporcional acumulada se definen en §21 del
 
 ## 31. Cotejo de campos de aprobación
 
-La extensión física de `credit_authorizations`, `sale_returns`, aplicaciones y asientos compensatorios se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan `sales.created_by_membership_id`, `credit_authorizations.authorized_by_membership_id/authorized_at`, y en devoluciones `created_by_membership_id` y `confirmed_by_membership_id` con semánticas separadas. La devolución requiere aprobador/fecha propios cuando el disparador se active, además de versión/regla/hash/vencimiento/consumo. La autorización de crédito se consume al confirmar venta en la misma transacción. La cancelación de venta confirmada y su anclaje tipado permanecen bloqueantes antes del DDL; no se confunden con una devolución de cliente.
+La extensión física de `credit_authorizations`, `sale_returns`, aplicaciones y asientos compensatorios se rige por [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md). Se reutilizan `sales.created_by_membership_id`, `credit_authorizations.authorized_by_membership_id/authorized_at`, y en devoluciones `created_by_membership_id` y `confirmed_by_membership_id` con semánticas separadas. La devolución requiere aprobador/fecha propios cuando el disparador se active, además de versión/regla/hash/vencimiento/consumo. La autorización de crédito se consume al confirmar venta en la misma transacción. La cancelación de venta confirmada tiene contrato tipado separado de la devolución; su detalle de renglones y componentes de reintegro se vincula a los ledgers por FK fuente concreta.
 
 
 ## 25. Cancelación/reversión integral de venta confirmada — contrato tipado
@@ -654,3 +657,20 @@ Reglas obligatorias:
 - La confirmación es online, transaccional e idempotente. Requiere permiso específico distinto de devolución y evidencia de aprobación cuando la política lo dispare. Solicitante, aprobador y ejecutor se separan.
 
 La especificación no es DDL ni implementación. La ausencia de evidencia de entrega/retirada confiable bloquea la reversión física; no se presume disponibilidad de stock.
+
+
+## 32. Relaciones físicas de cancelación de venta con cobros y créditos
+
+### 32.1 Detalles de reversión
+
+`sale_reversal_items` contiene un detalle por cada renglón original de la venta, inventariable o no, para probar que la reversión cubre el documento completo. Claves candidatas y FK tenant/sucursal/venta/renglón/producto se establecen en §2.1. El detalle conserva cantidad/unidad/costo snapshot, el movimiento de salida y evento de costo originales. Solo los renglones inventariables generan movimientos y eventos de costo compensatorios; los servicios/conceptos no inventariables no los generan.
+
+`sale_reversal_refund_components` distribuye el importe a reintegrar entre componentes de cobro originales. Solo se usa cuando la resolución de la cabecera es `refund_to_customer`; la suma debe coincidir con el importe efectivamente reintegrable y no superar el saldo no reintegrado de cada componente. El ledger de caja/fondos referencia el detalle mediante `sale_reversal_refund_component_id`, sin FK inversa.
+
+### 32.2 Aplicaciones compensatorias
+
+`receivable_applications` incorpora `application_kind` (`apply`/`reverse`) y `sale_reversal_id`. Las filas de reversión conservan pago, obligación, cliente y sucursales originales; `reversal_of_application_id` apunta a la aplicación que compensan. `amount` se almacena positivo y el signo neto se deriva del tipo. La FK a `sale_reversals` se exige solo para `application_kind='reverse'` originado por cancelación; otros flujos de reversión mantienen su referencia tipada propia. Una aplicación compensatoria no es una nueva aplicación de pago ni puede exceder el remanente no revertido.
+
+### 32.3 Crédito a favor o reintegro
+
+Si la resolución es `customer_credit`, se inserta un único `customer_credit_ledger` con `event_type='sale_cancellation_credit_issued'`, `source_sale_reversal_id` y cliente/moneda coincidentes. No hay movimiento de caja/fondos. Si la resolución es `refund_to_customer`, se generan componentes de reintegro y movimientos salientes reales; no se crea crédito. La restricción de exclusividad y conciliación impide otorgar crédito y reintegrar efectivo por la misma porción. El crédito monetario de cancelación no reutiliza `return_credit_issued`, que sigue reservado a devoluciones.

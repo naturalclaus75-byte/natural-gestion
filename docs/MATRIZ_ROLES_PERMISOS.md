@@ -33,7 +33,7 @@ La tabla es una plantilla de partida, no una asignación automática a usuarios.
 
 ## 3. Catálogo de permisos por dominio
 
-Cada permiso tendrá un código estable, descripción, dominio, acción y, cuando corresponda, condición de autorización especial. El catálogo inicial se organiza así:
+Cada permiso tendrá un código estable, descripción, dominio, acción y, cuando corresponda, condición de autorización especial. El catálogo normativo de códigos es [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md); las categorías siguientes describen su cobertura funcional y no crean alias adicionales.
 
 | Dominio | Permisos diferenciados mínimos |
 |---|---|
@@ -80,21 +80,9 @@ Estos permisos deben ser independientes y explícitos, no derivados automáticam
 - Administrar reglas del programa y recompensas es un permiso de comercio, separado de operar canjes en sucursal.
 - Consultar historial consolidado de socios y movimientos requiere permiso Club consolidado; el acceso a saldo no concede automáticamente acceso al historial de otras sucursales.
  
-### Identificadores propuestos para permisos atómicos del Club
+### Códigos canónicos del Club
 
-Para mantener consistencia con `MATRIZ_POLITICAS_RLS.md` y `CONTRATO_TRANSACCIONAL_RLS_CLUB_BENEFICIOS.md`, se proponen estos códigos técnicos, sujetos a conciliación con el catálogo atómico definitivo:
-
-- `club.read`: consulta autorizada de ficha/saldo, sin ampliar por sí sola el historial a otras sucursales.
-- `club.read_consolidated`: historial consolidado, limitado al conjunto explícito de sucursales autorizado.
-- `club.membership.manage`: alta, activación, suspensión, reactivación y baja lógica de membresías.
-- `club.program.manage`: administración y versionado del programa.
-- `club.rewards.manage`: administración del catálogo de recompensas.
-- `club.earn.manual`: acreditación manual, con motivo obligatorio y controles de autorización.
-- `club.adjust`: ajuste compensatorio manual, con motivo, referencia y auditoría; nunca edición del saldo.
-- `club.redeem`: confirmar canjes en sucursal autorizada.
-- `club.redeem.cancel`: revertir canjes, independiente de operar canjes.
-
-Estos códigos no conceden permisos entre sí ni reemplazan la validación de tenant, sucursal, estado de membresía/programa, saldo, entrega o suscripción. Su asignación por rol y la autoridad para conceder permisos especiales siguen sujetas al cierre general del catálogo.
+Los códigos definitivos están centralizados en `CATALOGO_ATOMICO_PERMISOS.md`: `club.read`, `club.read_consolidated`, `club.membership.manage`, `club.program.manage`, `club.rewards.manage`, `club.earn.manual`, `club.redeem`, `club.redeem.cancel`, `club.points.adjust`, `club.history.export` y `club.audit.read`. No se admiten alias como `club.adjust`. No conceden permisos entre sí ni sustituyen validaciones de tenant, sucursal, estado, saldo, entrega o suscripción.
 
 - Confirmar depósitos/retiros entre caja y cuenta, y conciliar liquidaciones de operadores.
 - Administrar medios de pago del comercio y habilitaciones por sucursal.
@@ -159,17 +147,18 @@ La siguiente orientación define el perfil funcional esperado, sujeto a completa
 
 Esta tabla no reemplaza permisos atómicos ni permite inferir autorizaciones especiales. Las asignaciones efectivas se almacenan y evalúan a nivel de membresía.
 
-## 8. Decisiones técnicas pendientes antes del DDL
+## 8. Decisiones de gobierno cerradas y pendientes técnicos antes del DDL
 
-1. Definir si los permisos adicionales podrán asignarse directamente a una membresía además de mediante roles, y cómo se resolverán concesiones/revocaciones explícitas.
-2. Definir si el comercio puede crear roles personalizados y qué límites tendrá respecto de roles reservados.
-3. Formalizar el ciclo de vida del propietario, incluyendo transferencia de titularidad, recuperación y protección frente a auto-revocación o pérdida del último administrador.
-4. Definir catálogo atómico final de permisos, códigos, dependencias y pruebas.
-5. Definir la semántica de permisos cuando una membresía tiene varios roles y uno se revoca.
-6. Especificar restricciones y pruebas RLS por tenant y sucursal, junto con pruebas de escalamiento de privilegios.
-7. Definir quién puede conceder cada permiso especial y si algunas acciones requieren aprobación adicional. Se mantiene como regla general que una excepción puntual debe tener un autorizador distinto del actor cuando así lo exijan los controles específicos del flujo; no se presume doble aprobación para todos los casos.
+Quedan cerradas documentalmente las decisiones 1, 2, 4, 5 y 7: en v1 no hay permisos directos permanentes a membresías; se admiten roles personalizados; el catálogo canónico está en `CATALOGO_ATOMICO_PERMISOS.md`; los permisos de varios roles se combinan por unión; y la delegación de permisos especiales se restringe según autoridad y marca de delegabilidad. El gobierno de titularidad y recuperación se desarrolla en `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md`.
 
-No se generará DDL definitivo hasta cerrar estos puntos y revisar que la matriz sea consistente con los casos de uso de cada módulo.
+Continúan pendientes antes del DDL:
+1. Completar el mapeo de códigos a filas de `permissions`, incluyendo `is_special`, `is_delegable`, ámbito y segregación requerida.
+2. Implementar el servicio transaccional de asignación/delegación/revocación y sus controles de autoridad.
+3. Definir y aprobar la asignación inicial de permisos de las plantillas Administrador, Encargado, Vendedor/cajero, Operador de stock y Consulta; no se infiere por el nombre del rol.
+4. Especificar políticas/grants SQL y pruebas RLS/anti-escalamiento por tenant y sucursal.
+5. Ejecutar pruebas de roles múltiples, revocación, delegación, autoelevación, concurrencia y rollback.
+
+No se generará DDL definitivo hasta cerrar los pendientes técnicos y verificar consistencia con todos los módulos.
 
 
 ## 9. Gobierno del rol Propietario
@@ -312,3 +301,14 @@ La categoría funcional Club de Beneficios se descompone en permisos independien
 - `club.audit.read`: consultar eventos técnicos/administrativos del Club sin conceder escritura operativa.
 
 La autorización de reversión y ajuste puede requerir aprobación separada conforme a segregación de funciones y umbrales definidos en el catálogo general de autorizaciones. Ningún permiso concede acceso a otras sucursales por sí solo. Propietario/administrador no recibe excepciones implícitas a los controles transaccionales; sus permisos deben estar asignados explícitamente. Runtime no escribe directamente ledger, lotes, consumos ni eventos confirmados.
+
+
+## 14. Catálogo canónico, roles múltiples y delegación — cierre documental
+
+La fuente única de códigos es [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md). En v1 los permisos se conceden mediante roles vigentes; no hay concesiones directas permanentes a membresías. Una membresía con varios roles recibe la unión de sus permisos. El alcance de sucursales de la membresía se aplica como restricción independiente y no se amplía por combinar roles.
+
+Se permiten roles personalizados tenant-scoped. Un actor solo puede conceder capacidades dentro de su autoridad de delegación; para permisos especiales se exige además autoridad de delegación especial y que el permiso sea delegable. Ningún actor puede autoelevarse ni conceder a otro autoridad superior a la que puede delegar. El Propietario deriva de titularidad y recibe en onboarding una asignación explícita del conjunto comercial inicial, nunca permisos de plataforma.
+
+Las excepciones comerciales se registran por operación, con motivo, actor, autorizador distinto cuando corresponda, caducidad/uso único e idempotencia. No constituyen grants permanentes ni omiten controles no relacionados.
+
+La matriz no asigna automáticamente permisos a las plantillas no propietarias. Esa distribución se aprobará expresamente antes de la configuración inicial. La implementación del catálogo, servicio de autorización, RLS y pruebas sigue pendiente.

@@ -259,7 +259,7 @@ Restricciones:
 - Una reserva activa por pedido/sucursal, salvo política de reserva segmentada expresamente habilitada; preferir una cabecera con varios renglones.
 - CHECK de estado y expiración futura al crear.
 - Se crea solo por decisión del comercio al aceptar pedido, nunca al recibir carrito.
-- Default 48 horas, configurable por comercio entre 1 y 720 horas; misma regla en sucursales. Renovar exige confirmación del cliente y registra evento, vencimiento anterior/nuevo y evidencia.
+- Default 48 horas, configurable por comercio con duración positiva y límite máximo pendiente de parametrización; misma regla en sucursales. Renovar exige confirmación del cliente y registra evento, vencimiento anterior/nuevo y evidencia.
 - No mueve stock físico ni genera costo. Expiración server-side no cancela pedido automáticamente.
 
 ### 4.2 `stock_reservation_items`
@@ -515,6 +515,7 @@ Restricciones:
 | `actual_output_quantity_base` | NUMERIC(24,9) | Sí | Cantidad obtenida |
 | `status` | TEXT | No | `draft`, `confirmed`, `cancelled`, `reversed` |
 | `costing_method_snapshot` | TEXT | No | Método aplicado |
+| `row_version` | BIGINT | No | Control optimista del borrador |
 | `unit_cost_snapshot` | NUMERIC(20,6) | Sí | Costo unitario calculado |
 | `total_cost_snapshot` | NUMERIC(24,6) | Sí | Costo total |
 | `idempotency_key` | TEXT | No | Confirmación |
@@ -529,7 +530,7 @@ Restricciones:
 - FK compuestas a sucursal, receta, producto y membresías. El producto de salida debe coincidir con `recipes.output_product_id`; FK/trigger diferible verifica coincidencia.
 - CHECK objetivo > 0, cantidades y costos no negativos, estado/timestamps coherentes.
 - La sucursal debe tener habilitados producto elaborado e ingredientes; cada componente se valida contra inventario/costo de esa misma sucursal.
-- Borrador editable con `row_version` (agregar BIGINT NOT NULL) hasta confirmación; confirmada inmutable.
+- Borrador editable con `row_version` hasta confirmación; confirmada inmutable.
 - La confirmación registra consumos, salidas, movimientos y eventos de costo en una transacción atómica. Producción parcial se modela con órdenes/lotes separados y sus propias claves idempotentes.
 - El costo total de salida se deriva de costos de ingredientes efectivamente consumidos más costos atribuibles expresamente registrados; no se sobrescribe costo histórico.
 

@@ -54,9 +54,7 @@ Invariantes propuestos:
 - `negative_stock_provisional.quantity_delta = -P`, solo si `P > 0`; si `P = 0`, no se crea evento provisional.
 - `ABS(sale_issue.quantity_delta) + ABS(negative_stock_provisional.quantity_delta) = Q_s`, considerando ausente como cero.
 - `P <= Q_s`.
-- Ambos eventos, cuando existen, apuntan al mismo `sale_item_id` y al mismo movimiento físico de venta; el evento provisional no tiene movimiento propio.
 - La suma de capas originadas por la porción provisional coincide con `P`, y cada capa nace una sola vez por evento provisional.
-- Ambos eventos, si coexisten, apuntan al mismo movimiento físico negativo; la suma de sus cantidades absolutas coincide con la magnitud del movimiento, pero ningún evento individual tiene que igualarla.
 
 **Condición:** `A` debe ser la disponibilidad definida por el contrato de reservas y la política de venta, no una lectura aislada de `on_hand_quantity`. El servicio debe obtenerla bajo los locks de saldo ya especificados. La ecuación no decide si una reserva concreta se consume, libera o se excluye: eso debe respetar el flujo de fulfillment/reservas.
 
@@ -162,7 +160,7 @@ Para todo evento de costo que tenga efecto físico:
 - misma fuente tipada de dominio;
 - `inventory_movement_id` apunta al movimiento correspondiente;
 - para venta, las cantidades valuadas de `sale_issue` y `negative_stock_provisional` se particionan y su suma absoluta coincide con el movimiento físico; para otros eventos, se compara la cantidad según el efecto de dominio;
-- la excepción `negative_stock_provisional` comparte el movimiento de `sale_issue`, pero su cantidad es solo la fracción descubierta;
+- `sale_issue` y `negative_stock_provisional` pueden compartir el movimiento de venta y representan, respectivamente, la porción cubierta y descubierta;
 - `negative_stock_regularization` y `policy_transition` no tienen movimiento físico;
 - `adjustment` y `reversal` pueden carecer de movimiento solo cuando sean puramente valuatorios y el evento fuente/servicio lo demuestre.
 

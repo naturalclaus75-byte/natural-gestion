@@ -53,6 +53,7 @@ Consultar:
 - [Matriz técnica de clasificación de permisos](docs/MATRIZ_TECNICA_CLASIFICACION_PERMISOS.md)
 - [Matriz de segregación mínima por permiso](docs/MATRIZ_SEGREGACION_POR_PERMISO.md)
 - [Matriz de disparadores y persistencia de aprobaciones por operación](docs/MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md)
+- [Contratos tipados de cancelación de venta y reversión de pago a proveedor](docs/CONTRATOS_TIPADOS_REVERSOS_VENTA_Y_PAGO_PROVEEDOR.md)
 - [Registro versionado de políticas de segregación](docs/REGISTRO_VERSIONADO_POLITICAS_SEGREGACION.md)
 - [Diccionario físico de gobierno de identidad y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Revisión física relacional de identidad y gobierno](docs/REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md)
@@ -147,4 +148,4 @@ Define catálogo de controles, versiones inmutables por comercio, reglas por per
 **Disparadores de aprobación:** se especificaron reglas por dominio y el tratamiento de comercios unipersonales. Los importes, cantidades, volúmenes y ventanas anti-fraccionamiento iniciales aún requieren aprobación comercial. No existe todavía motor de aprobación ni implementación técnica.
 
 
-**Cotejo físico de aprobaciones:** se identificaron los campos existentes y las extensiones mínimas por dominio. Se reutilizan expedientes tipados, se agrega evidencia de versión/regla/hash/vencimiento/consumo donde falta y se separa aprobación de ejecución. Permanecen bloqueantes el anclaje tipado de cancelación de venta confirmada y reversión de pago a proveedor, además de parámetros comerciales y cierre técnico. No hay DDL ni motor implementados.
+**Cotejo físico de aprobaciones:** se identificaron los campos existentes y las extensiones mínimas por dominio. Se reutilizan expedientes tipados, se agrega evidencia de versión/regla/hash/vencimiento/consumo donde falta y se separa aprobación de ejecución. Se definieron los cuatro anclajes tipados de cancelación integral de venta y reversión total/parcial de pago a proveedor; el inventario pasa a 197 entidades. Siguen pendientes el cotejo de FK concretas, permisos específicos, evidencia autoritativa de entrega/retirada, parámetros comerciales y cierre técnico. No hay DDL ni motor implementados.

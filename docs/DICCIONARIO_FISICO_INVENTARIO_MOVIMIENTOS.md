@@ -78,6 +78,7 @@ Restricciones y reglas:
 | `base_unit_id` | UUID | No | Unidad base snapshot/referenciada |
 | `purchase_receipt_item_id` | UUID | Sí | Detalle de recepción de compra aceptada |
 | `sale_item_id` | UUID | Sí | Renglón de venta confirmada |
+| `sale_reversal_item_id` | UUID | Sí | Detalle de cancelación integral de venta; movimiento positivo compensatorio |
 | `sale_return_receipt_id` | UUID | Sí | Recepción física usable de devolución de cliente |
 | `purchase_return_item_id` | UUID | Sí | Detalle de devolución física a proveedor |
 | `inventory_adjustment_item_id` | UUID | Sí | Detalle de ajuste autorizado |
@@ -100,6 +101,7 @@ Restricciones:
 - UNIQUE `(business_id,idempotency_key)` para impedir duplicación de efectos por reintentos.
 - UNIQUE `(business_id,branch_id,product_id,movement_sequence)`.
 - FK compuestas a sucursal, producto, unidad base y membresía. La relación de dispositivo debe validar usuario/membresía/tenant según el esquema de dispositivos.
+- FK tipada `(business_id,branch_id,sale_reversal_item_id,product_id)` al detalle de reversión, con clave candidata equivalente en `sale_reversal_items`; el detalle debe pertenecer al mismo producto/sucursal y venta original.
 - FK autorreferente `(business_id,branch_id,product_id,reversal_of_movement_id)` a movimiento del mismo producto y sucursal.
 - CHECK `quantity_delta_base <> 0`; `quantity_after = quantity_before + quantity_delta_base` dentro de la precisión almacenada.
 - La secuencia y snapshots antes/después los calcula el servidor dentro de la transacción; nunca se aceptan como autoridad desde Android/Web.
@@ -138,9 +140,10 @@ No se genera movimiento por presupuesto, pedido pendiente, compra no recibida, v
 | `transfer_in` | `stock_transfer_receipt_item_id` | positivo |
 | `production_consumption` | `production_consumption_id` | negativo |
 | `production_output` | `production_output_id` | positivo |
-| `reversal` | `reversal_of_movement_id` | compensatorio |
+| `reversal` | `reversal_of_movement_id` | compensatorio genérico solo para compensaciones que no tengan una fuente de dominio más específica |
+| `sale_reversal` | `sale_reversal_item_id` + `reversal_of_movement_id` | positivo; compensa el `sale_issue` original |
 
-CHECK exige exactamente la FK correspondiente al tipo. Un movimiento manual futuro requiere entidad fuente tipada o un tipo explícito sin fuente con autorización/motivo; nunca se usa un UUID genérico. UNIQUE parcial por cada FK fuente impide doble efecto. La sucursal y el producto del movimiento deben coincidir con el detalle fuente mediante FK compuesta o constraint trigger diferible.
+CHECK exige exactamente la FK correspondiente al tipo; `sale_reversal` requiere simultáneamente el detalle tipado y el movimiento original compensado. Un movimiento manual futuro requiere entidad fuente tipada o un tipo explícito sin fuente con autorización/motivo; nunca se usa un UUID genérico. UNIQUE parcial por cada FK fuente impide doble efecto. La sucursal y el producto del movimiento deben coincidir con el detalle fuente mediante FK compuesta o constraint trigger diferible.
 
 ## 5. Ajustes de inventario
 
@@ -577,3 +580,8 @@ La aprobación se vincula a `inventory_adjustments`, conciliación de `stock_cou
 ## 14. Cotejo de campos de aprobación
 
 `inventory_adjustments` ya separa creador, aprobador y confirmador; falta registrar `approved_at` y la evidencia de versión/regla/hash/vencimiento/consumo. `stock_transfers` ya conserva solicitante, aprobador, aprobador/fecha y despachador, por lo que solo requiere la evidencia de política/hash y consumo. La aprobación de conciliación de conteo se ancla al ajuste generado, no se duplica en `stock_counts`. Ver [COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md](COTEJO_FISICO_CAMPOS_APROBACION_POR_DOMINIO.md).
+
+
+### 4.3 Integración con cancelación integral de venta
+
+La cancelación confirmada no usa el tipo genérico `reversal` sin anclaje. Cada `sale_reversal_items` que tenga `tracks_stock_snapshot=true` origina exactamente un `inventory_movements` con `movement_type='sale_reversal'`, FK fuente `sale_reversal_item_id` y `reversal_of_movement_id` al movimiento `sale_issue` de la venta original. El movimiento positivo solo se admite con evidencia autoritativa de custodia/recepción física apta para stock. Cantidad, producto, unidad, sucursal y snapshot de origen deben coincidir. Índice UNIQUE parcial por detalle y FK compuesta al original impiden doble restitución o cruce tenant/sucursal/producto. Los renglones no inventariables forman parte del expediente económico pero no generan movimiento.

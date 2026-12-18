@@ -614,3 +614,8 @@ Especificación: [ALGORITMO_FUNCION_PLPGSQL_CONSTRAINT_TRIGGER_RECEPCIONES_DEVOL
 - [ ] Generar SQL y ejecutar pruebas PostgreSQL reales; M06 permanece bloqueado.
 
 Especificación: [ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md](ESPECIFICACION_MIGRACION_FK_TRIGGER_RECEPCIONES_DEVOLUCIONES_2026-12-18.md). No se generó DDL ni se aplicaron cambios a la base.
+
+
+### Seguridad del constraint trigger de recepciones/devoluciones — 18/12/2026
+
+Se cerró documentalmente el modelo objetivo de ejecución: función SECURITY DEFINER de solo lectura, propietaria de un rol técnico NOLOGIN sin BYPASSRLS ni propiedad de tablas, con SELECT limitado y política RLS tenant-only en las siete tablas de validación. La lectura transversal interna no amplía el alcance de sucursal del runtime. Se mantienen pendientes la definición física del rol, políticas/grants SQL, ACL, pruebas PostgreSQL y revisión independiente. No hay implementación y M06 permanece bloqueado. Ver `docs/CONTRATO_SEGURIDAD_FUNCION_TRIGGER_INTEGRIDAD_RECEPCIONES_DEVOLUCIONES_2026-12-18.md`.

@@ -85,7 +85,7 @@ Reglas:
 
 **Ámbito:** B/H, ledger append-only del efectivo físico.
 
-Campos: id, business_id, branch_id, cash_register_id, cash_session_id, movement_number BIGINT, movement_type, direction (in/out), amount, currency_code, occurred_at_server, created_by_membership_id, description, reason_code, payment_method_id nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, expense_payment_component_id, internal_cash_transfer_id, cash_count_adjustment_id, reversal_of_cash_movement_id), device_id/local_sequence/occurred_at_device nullable, idempotency_key, created_at.
+Campos: id, business_id, branch_id, cash_register_id, cash_session_id, movement_number BIGINT, movement_type, direction (in/out), amount, currency_code, occurred_at_server, created_by_membership_id, description, reason_code, payment_method_id nullable, FK fuente concreta nullable (payment_component_id, supplier_payment_component_id, expense_payment_component_id, internal_cash_transfer_event_id, cash_fund_transfer_id, cash_count_adjustment_id, reversal_of_cash_movement_id), device_id/local_sequence/occurred_at_device nullable, idempotency_key, created_at.
 
 Tipos: opening_float, customer_collection, supplier_payment, expense_payment, manual_income, manual_withdrawal, transfer_dispatch, transfer_receipt, reversal, cash_count_adjustment.
 
@@ -144,13 +144,13 @@ Reglas:
 
 **Ámbito:** B/H, registro inmutable de una decisión de regularización.
 
-Campos: id, business_id, branch_id, cash_count_id, adjustment_amount_signed, currency_code, status (requested/approved/rejected/posted/cancelled_by_reversal), reason, requested_by_membership_id, approved_by_membership_id nullable, requested_at, approved_at nullable, posted_cash_movement_id nullable, idempotency_key, created_at.
+Campos: id, business_id, branch_id, cash_count_id, adjustment_amount_signed, currency_code, status (requested/approved/rejected/posted/cancelled_by_reversal), reason, requested_by_membership_id, approved_by_membership_id nullable, requested_at, approved_at nullable, (sin FK inversa; `cash_movements` apunta al ajuste), idempotency_key, created_at.
 
 Reglas:
 - El ajuste referencia un arqueo cerrado/revisado y no modifica sus valores.
 - El signo y el importe deben corresponder a la diferencia que se autoriza; no puede exceder el saldo de diferencia aún no regularizado.
 - La aprobación requiere permiso específico y, cuando aplique, actor distinto del solicitante.
-- La publicación genera un único cash_movement tipo cash_count_adjustment vinculado al registro; la FK posted_cash_movement_id es única.
+- La publicación genera un único `cash_movements` tipo `cash_count_adjustment` que referencia el ajuste como fuente. La unicidad se impone en el ledger; el ajuste no guarda FK inversa.
 - Rechazo/cancelación no genera movimiento. Corrección posterior requiere reversión compensatoria y nuevo ajuste.
 - El registro de ajuste no puede modificarse ni eliminarse después de solicitado; los cambios de estado se registran como eventos o transiciones auditadas.
 
@@ -235,7 +235,7 @@ Reglas:
 
 **Ámbito:** B/H. Puente explícito entre efectivo y cuenta de fondos.
 
-Campos: id, business_id, branch_id, source_cash_register_id nullable, source_cash_session_id nullable, destination_fund_account_id nullable, direction (cash_to_fund/fund_to_cash), amount, currency_code, status (prepared/dispatched/credited/received/discrepancy/cancelled_before_dispatch), prepared_by, dispatched_by nullable, confirmed_by nullable, prepared_at, dispatched_at nullable, confirmed_at nullable, external_reference nullable, evidence_file_id nullable, reason, idempotency_key.
+Campos: id, business_id, branch_id, cash_register_id nullable, cash_session_id nullable, fund_account_id nullable, direction (cash_to_fund/fund_to_cash), amount, currency_code, status (prepared/dispatched/credited/received/discrepancy/cancelled_before_dispatch), prepared_by, dispatched_by nullable, confirmed_by nullable, prepared_at, dispatched_at nullable, confirmed_at nullable, external_reference nullable, evidence_file_id nullable, reason, idempotency_key.
 
 Reglas:
 - cash_to_fund: despacho genera salida de efectivo y saldo en tránsito; la cuenta se acredita solo al confirmar el depósito.
@@ -289,7 +289,7 @@ Entidad de detalle — expense_payment_components:
 Reglas:
 - UNIQUE(business_id, expense_payment_id, component_sequence).
 - Suma de componentes exactamente igual al importe del pago de gasto.
-- Exactamente uno de cash_movement_id/fund_movement_id cuando corresponda; efectivo exige caja/sesión, medio bancario/electrónico vincula cuenta de fondos.
+- Los ledgers de caja/fondos referencian el componente como fuente; el componente no guarda FK inversa al movimiento. El tipo de medio determina si se genera efectivo, fondos o pendiente.
 - Componentes confirmados inmutables; una reversión debe coordinar gasto, pago y movimiento fuente.
 - El mismo componente no puede originar dos movimientos de caja/fondos.
 - expenses conserva documento; expense_payments conserva cada pago.
@@ -305,9 +305,9 @@ Reglas:
 
 settlements: id, business_id, fund_account_id, operator_name_snapshot, external_settlement_reference, period_start, period_end, gross_amount, commission_amount, withholding_amount, adjustment_amount, net_amount, expected_credit_at nullable, actual_credit_at nullable, status (draft/submitted/partially_reconciled/reconciled/disputed/cancelled_by_reversal), currency_code, created_at/by, idempotency_key.
 
-settlement_items: id, business_id, settlement_id, payment_component_id nullable, supplier_payment_component_id nullable, gross_amount, included_at. Exactamente una FK de componente según flujo. Un componente no se incluye dos veces en liquidaciones incompatibles.
+settlement_items: id, business_id, settlement_id, payment_component_id nullable, supplier_payment_component_id nullable, gross_amount, included_at. CHECK exige exactamente una de las dos fuentes; FK tipadas tenant-safe. UNIQUE por componente evita incluirlo en liquidaciones incompatibles.
 
-settlement_adjustments: id, business_id, settlement_id, adjustment_type (commission/withholding/refund/chargeback/difference/other), amount, currency_code, description, external_reference nullable, fund_movement_id nullable, created_at, created_by_membership_id.
+settlement_adjustments: id, business_id, settlement_id, adjustment_type (commission/withholding/refund/chargeback/difference/other), amount, currency_code, description, external_reference nullable, created_at, created_by_membership_id. `fund_movements` referencia el ajuste como fuente; no existe FK inversa desde el ajuste.
 
 Reglas:
 - Cobro registrado y liquidación son eventos distintos.
@@ -414,7 +414,7 @@ El cierre offline conserva efectivo contado y secuencia final. El servidor proce
 - Unicidad idempotente de cash_movements y fund_movements por comercio/operación.
 - Unicidad de referencia fuente de componente financiero en ledger correspondiente.
 - cash_counts(business_id, cash_session_id, count_number) UNIQUE.
-- cash_count_adjustments(business_id, cash_count_id, idempotency_key) UNIQUE; posted_cash_movement_id UNIQUE.
+- cash_count_adjustments(business_id, cash_count_id, idempotency_key) UNIQUE; UNIQUE parcial en cash_movements(cash_count_adjustment_id).
 - internal_cash_transfers(business_id, transfer_number) UNIQUE.
 - internal_cash_transfer_events(internal_cash_transfer_id, idempotency_key) UNIQUE.
 - fund_accounts(business_id, account_scope, code) UNIQUE.

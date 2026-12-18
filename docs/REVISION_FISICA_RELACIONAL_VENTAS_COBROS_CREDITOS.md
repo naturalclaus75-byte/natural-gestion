@@ -90,10 +90,10 @@ El importe de una aplicación no tiene columna de moneda porque v1 opera con una
 
 El ledger conserva un solo titular: `(business_id,client_id)`. Las referencias deben usar claves compuestas que incluyan ese titular:
 
-- `source_payment_id` → cobro del mismo comercio/cliente.
-- `source_return_id` → devolución del mismo comercio/cliente, solo si la devolución es nominativa.
-- `source_sale_id` → venta del mismo comercio/cliente cuando el evento lo requiera.
-- `target_receivable_id` → obligación del mismo comercio/cliente.
+- `source_payment_id` → cobro mediante `(business_id,origin_branch_id,source_payment_id,client_id)` a `receivable_payments(business_id,branch_id,id,client_id)`.
+- `source_return_id` → devolución mediante `(business_id,client_id,source_return_id)` a `sale_returns(business_id,client_id,id)`, solo si la devolución es nominativa.
+- `source_sale_id` → venta mediante `(business_id,client_id,source_sale_id)` a `sales(business_id,client_id,id)` cuando el evento lo requiera.
+- `target_receivable_id` → obligación mediante `(business_id,client_id,target_receivable_id)` a `receivables(business_id,client_id,id)`.
 - `source_credit_entry_id` y `reversal_of_entry_id` → asiento anterior del mismo comercio/cliente.
 
 Los campos anteriores son referencias alternativas, no una bolsa de FK independientes. Incorporar CHECK por `event_type` para restringir qué combinación de fuentes se admite; la coherencia entre devolución y venta original, y que la fuente sea un asiento de crédito elegible, se valida mediante constraint trigger/servicio transaccional.

@@ -43,7 +43,7 @@
 | `on_hand_quantity` | NUMERIC(24,9) | No | Stock físico neto; puede ser negativo si la política lo permite |
 | `reserved_quantity` | NUMERIC(24,9) | No | Total de reservas activas no consumidas ni liberadas |
 | `movement_sequence` | BIGINT | No | Última secuencia de inventario aplicada a esta combinación |
-| `last_movement_id` | UUID | Sí | Último movimiento aplicado |
+| `last_movement_id` | UUID | Sí | Último movimiento aplicado; FK compuesta por comercio/sucursal/producto |
 | `last_reconciled_at` | TIMESTAMPTZ | Sí | Última conciliación completa |
 | `updated_at` | TIMESTAMPTZ | No | Servidor |
 
@@ -171,7 +171,7 @@ Restricciones:
 | `created_at` | TIMESTAMPTZ | No | Servidor |
 
 Restricciones:
-- FK tenant-safe a cabecera, producto, unidad y movimiento.
+- FK tenant-safe a cabecera, producto y unidad. El movimiento generado referencia este detalle mediante `inventory_adjustment_item_id`; no se almacena FK inversa en el detalle.
 - UNIQUE `(business_id,adjustment_id,product_id)` salvo que una futura regla aprobada requiera varias líneas separadas por lote/condición.
 - CHECK cantidades válidas; `quantity_delta_base = counted_quantity - system_quantity_at_confirmation` calculado/validado por servidor. El snapshot inicial se conserva para explicar cambios ocurridos durante la preparación.
 - No permitir detalle de producto `tracks_stock=false`.
@@ -239,7 +239,7 @@ Restricciones:
 
 Restricciones:
 - UNIQUE `(business_id,stock_count_id,product_id)`.
-- FK tenant-safe a sesión, producto, unidad, membresías y movimiento.
+- FK tenant-safe a sesión, producto, unidad y membresías. El movimiento de ajuste generado al conciliar referencia el detalle/ajuste correspondiente; el conteo no guarda FK inversa al movimiento.
 - El detalle solo contiene productos incluidos en el alcance. Ausencia de renglón significa no contado, nunca stock cero.
 - La secuencia por producto/sucursal identifica exactamente qué movimientos forman el saldo al corte. El corte no se identifica únicamente con timestamp.
 - La cantidad contada no puede ser negativa salvo que el proceso de conteo permita documentar explícitamente un saldo negativo de sistema; la existencia física observada no puede ser menor que cero.
@@ -335,7 +335,7 @@ Restricciones:
 - `quantity_dispatched NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `origin_unit_cost_snapshot NUMERIC(20,6) NULL`, `inventory_movement_id UUID NOT NULL`, `cost_event_id UUID NULL`.
 - `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a despacho, renglón, unidad y movimiento; FK a evento de costo cuando aplique.
+- FK compuestas a despacho, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_dispatch_item_id`.
 - CHECK cantidad positiva.
 - El movimiento de inventario origen es negativo; el tránsito aumenta por la misma cantidad. El evento de costo conserva el valor contable de origen.
 - El detalle y el movimiento se insertan atómicamente; no se despacha parcialmente un renglón sin registrar exactamente la cantidad efectiva.
@@ -355,7 +355,7 @@ Restricciones:
 - `quantity_received NUMERIC(24,9) NOT NULL`, `base_unit_id UUID NOT NULL`.
 - `condition_code TEXT NOT NULL` (por ejemplo, aceptada o dañada; catálogo controlado).
 - `inventory_movement_id UUID NULL`, `cost_event_id UUID NULL`, `created_at TIMESTAMPTZ NOT NULL`.
-- FK compuestas a recepción, renglón, unidad, movimiento y evento de costo.
+- FK compuestas a recepción, renglón y unidad; FK a evento de costo cuando aplique. El movimiento de inventario referencia este detalle mediante `stock_transfer_receipt_item_id`.
 - CHECK cantidad positiva.
 - Solo la cantidad aceptada como inventariable genera incremento de stock destino. Mercadería dañada/no aceptada no se incorpora como disponible; se documenta como diferencia y sigue el proceso de resolución.
 - La suma acumulada recibida por renglón no supera la cantidad despachada.
@@ -479,7 +479,7 @@ En la primera versión Android offline:
 Índices mínimos a materializar en el DDL:
 - `inventory_balances(business_id,branch_id,product_id)` como PK/índice de acceso.
 - `inventory_movements(business_id,branch_id,product_id,movement_sequence)` para historial ordenado.
-- `inventory_movements(business_id,source_domain,source_id,source_line_id)` para trazabilidad de origen, con unicidad parcial según el adaptador.
+- Índices UNIQUE parciales por cada FK tipada de origen en `inventory_movements`, además de tenant/sucursal/producto/secuencia.
 - `inventory_movements(business_id,recorded_at)` y por sucursal/fecha para informes.
 - `inventory_adjustments(business_id,branch_id,status,created_at)`.
 - `stock_counts(business_id,branch_id,status,created_at)` y detalles por sesión/producto.

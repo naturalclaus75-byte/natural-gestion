@@ -2,7 +2,7 @@
 
 **Fecha:** 17 de diciembre de 2026.  
 **Estado:** especificación relacional de cierre documental; requiere revisión técnica antes del DDL.  
-**Base auditada:** matriz maestra de 193 entidades y diccionarios físicos vigentes.  
+**Base auditada originalmente:** matriz maestra de 193 entidades; tras los seis anclajes tipados de reversión documentados el 18/12/2026, la matriz e inventario vigentes contienen 199 entidades.  
 **Alcance:** PK/FK, unicidad, restricciones declarativas, invariantes transaccionales, concurrencia, idempotencia, borrado y cobertura de entidades.  
 **No es:** SQL ejecutable, migración, prueba PostgreSQL ni aprobación del DDL.
 
@@ -10,7 +10,7 @@
 
 Esta matriz transforma las relaciones descriptivas existentes en un contrato relacional verificable. Se adopta el principio de integridad por construcción: toda relación comercial debe demostrar que sus extremos pertenecen al mismo comercio y, cuando corresponda, a la misma sucursal o al mismo titular. La autorización de negocio sigue siendo adicional: una FK válida no concede permiso.
 
-La matriz maestra y el inventario RLS contienen 193 entidades cada uno, sin faltantes ni duplicados según la auditoría cruzada integral. Esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
+La auditoría cruzada integral confirmó inicialmente 193 entidades idénticas entre matriz maestra e inventario RLS. La etapa posterior de reversos incorporó seis entidades y elevó ambos inventarios a 199; esta matriz cubre sus relaciones por dominios y registra las reglas comunes aplicables. **No se inventan columnas, PK ni nombres de constraints que los diccionarios aún no definieron.** Cuando una relación está descrita funcionalmente pero faltan sus columnas concretas, se identifica como cierre físico obligatorio antes del DDL.
 
 ### 1.1 Convenciones
 
@@ -509,7 +509,7 @@ La cobertura se basa en las 199 entidades vigentes de la matriz maestra y sus pe
 - Identidad/tenant: users, businesses, branches, business_memberships, roles, permissions, role_permissions, membership_roles, membership_branch_scopes, membership_branches, business_ownership_periods, business_invitations, business_invitation_roles, business_invitation_branches, ownership_transfer_requests, business_recovery_cases/evidence/events/notifications, auth_sessions, registered_devices, role_permission_events, membership_scope_events, business_settings y branch_settings.
 - Catálogo/costos: categories, unit_definitions, units_of_measure, unit_conversions, products, product_branch_settings, product_presentations, price_lists, price_list_versions, product_prices, branch_product_prices, price_history, branch_price_history, costing_policies, costing_policy_history, product_branch_cost_state, product_cost_events, negative_stock_cost_layers, negative_stock_cost_regularizations e items.
 - Inventario: inventory_balances, inventory_movements, inventory_adjustments/items, stock_counts/items, stock_reservations/items/events, stock_transfers/items, stock_transfer_dispatches/items, stock_transfer_receipts/items, stock_transfer_discrepancies, stock_transfer_charges y allocations.
-- Compras/ventas/cuentas: suppliers, purchases/items, purchase_receipts/items, discrepancies/events, purchase_item_closures, purchase_returns/items, clients, sales/items, sale_returns/items, sale_item_tax_snapshots, sale_discount_allocations, sale_return_receipts, business_credit_policies, client_credit_settings, credit_policy_events, credit_authorizations, payment_promises/receivables/events, account_statement_exports, receivables, receivable_payments, payment_components, receivable_applications, customer_credit_ledger, payables, supplier_payments/components, supplier_payment_reversals/components, payable_applications, supplier_credit_ledger, expenses, expense_payments, expense_allocations y acquisition_cost_allocations.
+- Compras/ventas/cuentas: suppliers, purchases/items, purchase_receipts/items, discrepancies/events, purchase_item_closures, purchase_returns/items, clients, sales/items, sale_returns/items, sale_reversals/items/refund_components, receivable_adjustments, sale_item_tax_snapshots, sale_discount_allocations, sale_return_receipts, business_credit_policies, client_credit_settings, credit_policy_events, credit_authorizations, payment_promises/receivables/events, account_statement_exports, receivables, receivable_payments, payment_components, receivable_applications, customer_credit_ledger, payables, supplier_payments/components, supplier_payment_reversals/components, payable_applications, supplier_credit_ledger, expenses, expense_payments, expense_allocations y acquisition_cost_allocations.
 - Caja/fondos: cash_registers, cash_sessions/events/closures, cash_movements, cash_counts/items, cash_count_adjustments, internal_cash_transfers/events, payment_methods, branch_payment_methods, fund_accounts/movements, fund_transfers, cash_fund_transfers, settlements/items/adjustments y expense_payment_components.
 - Club: loyalty_programs/events, loyalty_memberships/events, loyalty_point_lots, loyalty_point_ledger, loyalty_lot_consumptions, loyalty_rewards, loyalty_redemptions/events y loyalty_point_expiration_runs.
 - Catálogo público/producción: catalog_settings, catalog_products/media, web_orders/items/events, order_partial_proposals, order_deliveries/items, delivery_sales, order_shipping_charges/allocations, recipes/items, production_orders/consumptions/outputs, combos y combo_items.
@@ -553,7 +553,7 @@ El plano G/H y G/X de plataforma no recibe RLS tenant genérica ni se expone dir
 
 **Límite probatorio offline:** el reloj local, una firma del grant y una secuencia local no demuestran por sí solos tiempo absoluto. Si no existe evidencia temporal confiable que ubique una operación antes de la suspensión efectiva, debe quedar en revisión y no confirmarse automáticamente.
 
-Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. Esta incorporación no crea DDL ni cambia la matriz maestra de 193 entidades.
+Los hallazgos SaaS-01 a SaaS-16, casos de aceptación y pendientes de arquitectura quedan registrados en el documento específico. La revisión SaaS original no creó DDL ni agregó entidades en su alcance; el inventario global vigente posterior es de 199 entidades.
 
 ## 15. Revisión física de auditoría, seguridad, alertas y notificaciones
 
@@ -568,7 +568,7 @@ La revisión [`REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACI
 - Proyección de alerta e historial atómicos; estados de entrega independientes de atención.
 - Reutilización de `notifications`/`notification_deliveries` y de `report_runs`/`report_exports`; no duplicar colas ni exportaciones.
 
-Se mantienen 193 entidades. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
+En la revisión de ese dominio no se agregaron entidades; el inventario global vigente es de 199. Las columnas, claves candidatas, constraints y predicados RLS siguen pendientes de aprobación antes de SQL ejecutable.
 
 ## 16. Cierre relacional de archivos, informes y exportaciones
 
@@ -693,7 +693,7 @@ El contrato [CONTRATO_FISICO_REVERSO_CANJES_CLUB.md](CONTRATO_FISICO_REVERSO_CAN
 - Locks por canje, membresía, asiento y lotes; idempotencia por comercio/operación; constraints agregadas mediante procedimiento transaccional o constraint trigger diferible. No basta CHECK por fila.
 - Beneficios digitales emitidos/activados/consumidos no admiten reversión ordinaria. No se genera movimiento de caja ni crédito monetario.
 
-Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra conserva 193 entidades.
+Los nombres finales de columnas, tuplas FK y CHECK se incorporarán al cierre columna por columna previo al DDL. La matriz maestra vigente conserva 199 entidades.
 
 
 ## 13. Cierre físico de ledger, deuda y lotes del Club

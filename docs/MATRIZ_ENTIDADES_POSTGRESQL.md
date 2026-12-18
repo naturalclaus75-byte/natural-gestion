@@ -271,7 +271,7 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `notification_deliveries` | X/T | `id`; idempotencia por evento/destinatario/canal | Entregas tenant-scoped; los avisos SaaS se materializan por servicio en el tenant destinatario, después de validar su membresía; no almacena secretos del proveedor |
 | `business_device_registrations` | X/T | `id`; UNIQUE(`business_id,device_id`) | Vincula dispositivo global con un comercio y usuario/membresía autorizados; revocable |
 | `device_sync_cursors` | X/T | `id` | Versiones/cursor de datos y configuración |
-| `sync_operations` | X/T | `id`; UNIQUE(`business_id,idempotency_key`) | Payload versionado, dispositivo, secuencia, estado y resultado |
+| `sync_operations` | X/T | `id`; UNIQUE(`business_id,device_registration_id,idempotency_key`), UNIQUE por client_operation_id y secuencia de dispositivo | Payload inmutable versionado, hash canónico, dispositivo, secuencia, estado y respuesta terminal persistida |
 | `sync_conflicts` | X/T | `id` | Entidad, operación, motivo, revisión y resolución |
 | `audit_events` | H/T + G/H plataforma | `id` | Libro append-only común; eventos tenant y eventos de plataforma con ámbito explícito, sin tenant ficticio |
 | `security_alerts` | X/T | `id`; idempotencia/deduplicación por tenant y regla | Alerta derivada, origen, severidad, estado de atención y política/versión aplicada |
@@ -846,3 +846,10 @@ Se reutilizan `stored_files` para importaciones, medios, adjuntos y exportacione
 El diccionario físico preliminar [DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md](DICCIONARIO_FISICO_PEDIDOS_RESERVAS_CATALOGO_ENTREGAS_PRODUCCION.md) desarrolla las entidades ya incluidas en esta matriz: `catalog_settings`, `catalog_products`, `catalog_product_media`, `web_orders`, `web_order_items`, `web_order_events`, `order_partial_proposals`, `order_deliveries`, `order_delivery_items`, `delivery_sales`, `order_shipping_charges`, `order_shipping_allocations`, `stock_reservations`, `stock_reservation_items`, `stock_reservation_events`, `recipes`, `recipe_items`, `production_orders`, `production_consumptions`, `production_outputs`, `combos` y `combo_items`.
 
 No se agrega ninguna entidad: el total continúa en **193**. Las claves compuestas deben asegurar coincidencia de tenant y sucursal entre pedido, renglón, reserva, entrega, venta, movimiento, receta, orden de producción y producto. Las reservas no mueven stock físico; las entregas parciales generan ventas independientes idempotentes; la producción consume ingredientes y genera salida en una sola transacción. Los combos descuentan componentes por defecto o SKU terminado, nunca ambos. El detalle de columnas, índices, RLS y pruebas está en el diccionario enlazado; sigue pendiente DDL y validación PostgreSQL.
+
+
+## 18. Contrato de sincronización offline
+
+Las cuatro entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se desarrollan columna por columna en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). No se incorporan entidades nuevas; el total permanece en 193.
+
+La idempotencia se limita por comercio, registro de dispositivo y clave. `sync_operations` conserva además unicidad de `client_operation_id` y de secuencia local por dispositivo. El cursor de pull es opaco y separado del ACK de aplicación local. `sync_conflicts` se vincula por FK compuesta a la operación. Dispositivo, membresía, tenant, sucursal, permisos y suscripción se validan en servidor; el payload no los establece como autoridad.

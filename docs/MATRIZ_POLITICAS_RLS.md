@@ -353,6 +353,10 @@ No se habilita acceso anónimo directo a tablas internas. Los predicados SQL, el
 La reversión de canje usa las entidades Club existentes y conserva tenant/sucursal. Requiere permiso específico de reversión y escritura solo mediante función transaccional autorizada; no se concede UPDATE/DELETE a canjes confirmados, eventos, ledger, lotes ni consumos. La lectura de historial respeta alcance de sucursal y permiso consolidado. El efecto compensatorio solo puede restaurar puntos al lote original vigente; los vencidos no vuelven al saldo. La recepción física de recompensas requiere autorización sobre sucursal receptora. Los predicados SQL y pruebas con roles runtime quedan pendientes.
 
 
+## Catálogo canónico de permisos
+
+Los códigos de autorización de todos los módulos se centralizan en [CATALOGO_ATOMICO_PERMISOS.md](CATALOGO_ATOMICO_PERMISOS.md). Esta matriz define predicados y perfiles de acceso; no crea códigos alternativos. Los permisos se evalúan en la API/servicio de dominio y RLS aplica aislamiento tenant/sucursal. Los permisos `platform.*` no se conceden a membresías comerciales.
+
 ## 17. Políticas RLS específicas — Club de Beneficios (cierre documental 18-12-2026)
 
 ### 17.1 Predicados de lectura

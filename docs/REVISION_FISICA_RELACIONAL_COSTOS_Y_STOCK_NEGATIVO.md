@@ -146,3 +146,14 @@ También permanece sin algoritmo aprobado la transición de método, incluida la
 La auditoría [AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md) precisa las igualdades de cantidad de venta cubierta/no cubierta, consumo FIFO de capas y reparto de recepción entre regularización y stock positivo. La diferencia de costo por capa se expresa como fórmula algebraica candidata, no como política contable aprobada.
 
 La auditoría mantiene abiertos el redondeo y moneda snapshot de valuación, `value_delta` por tipo, devolución inventariable, reversos parciales monetarios, transición entre métodos y regularización mediante transferencia entrante. No se debe traducir esos puntos a CHECK/trigger monetario definitivo hasta su aprobación. El avance es documental; no hay SQL ni ejecución PostgreSQL y M06 permanece bloqueado.
+
+
+## 11. Auditoría monetaria de devoluciones y reversiones parciales — 19/12/2026
+
+La auditoría [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md) precisa que:
+- purchase_return_item_id conserva la cadena de recepción y el snapshot de costo de origen, pero la fórmula de valor de salida a proveedor no está aprobada;
+- sale_return_receipt_id solo origina entrada física/costo cuando la recepción está aceptada como utilizable; el importe de crédito al cliente no es costo;
+- la valuación de devolución de cliente no está resuelta para costo histórico, costo vigente, otra sucursal ni capas negativas;
+- las reversiones parciales deben bloquear el evento original y limitar cantidad/valor acumulados; prorrateo, residuo, moneda y redondeo permanecen abiertos.
+
+No se agregan FK/índices ni se propone DDL monetario nuevo. M06 permanece bloqueado.

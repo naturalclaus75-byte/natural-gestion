@@ -157,3 +157,10 @@ No se altera el estado de los bloqueos ni se declara una fórmula monetaria prod
 6. Traducir solo invariantes aprobadas a CHECK, FK, índices y constraint triggers; las reglas agregadas requieren servicio/trigger transaccional, no CHECK fila-a-fila.
 
 **Estado real:** revisión documental. No se generó DDL, no se modificó PostgreSQL y no se ejecutó el harness. M06 permanece bloqueado.
+
+
+## 5.2 Extensión: devoluciones inventariables y reversiones parciales — 19/12/2026
+
+El análisis complementario [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md) confirma límites de cantidad para devolución a proveedor, devolución de cliente y compensaciones. Se distingue el crédito comercial de cliente de la entrada física aceptada, y el snapshot de costo de origen del proveedor de la valuación monetaria que aún debe aprobarse.
+
+No se fija una ecuación de value_delta para devoluciones. El prorrateo de reversos parciales, residuo, moneda y redondeo también sigue pendiente. El avance es documental; no habilita DDL monetario ni M06.

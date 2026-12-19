@@ -854,3 +854,15 @@ Evidencia: [Auditoría transversal de locks — ventas, cobros, caja, Club y out
 - [ ] Ejecutar pruebas PostgreSQL de rollback, concurrencia, lease, timeout y proveedor externo.
 
 Evidencia: [Contrato outbox transaccional y orquestación comercial](CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md). No se generó DDL ni tabla, no se modificó PostgreSQL y no se ejecutó harness. M06 continúa bloqueado.
+
+### Preflight de fuentes ejecutables — 19/12/2026
+
+- [x] Inspeccionar árbol de la rama main del repositorio.
+- [x] Confirmar que la raíz visible contiene README, documentación y tests; no migraciones ni código de dominio ejecutable.
+- [x] Delimitar el harness RLS existente como sintético y no representativo de ventas/cobros/caja/Club/reservas/outbox.
+- [x] Registrar por qué no puede certificarse el orden real de locks ni ejecutarse pruebas concurrentes de dominio.
+- [ ] Identificar/incorporar el repositorio autoritativo de migraciones, funciones PL/pgSQL y servicios.
+- [ ] Mapear locks explícitos e implícitos desde fuentes reales.
+- [ ] Ejecutar pruebas concurrentes representativas en PostgreSQL.
+
+Evidencia: [Preflight de artefactos ejecutables y bloqueo de validación de locks](PREFLIGHT_ARTEFACTOS_EJECUTABLES_Y_BLOQUEO_VALIDACION_LOCKS_2026-12-19.md). La ausencia se refiere únicamente al árbol inspeccionado; no presupone que no exista código en otro entorno. M06 sigue bloqueado.

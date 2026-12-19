@@ -129,3 +129,8 @@ Estas piezas no tienen equivalente suficiente en el modelo inicial y no deben se
 El modelo histórico conserva valor como relevamiento conceptual, pero no es una fuente física normativa. La mayor parte de sus conceptos tiene correspondencia actual, aunque varios se dividen en múltiples agregados y ledgers. Las correspondencias marcadas como parciales o pendientes requieren cotejo adicional; no deben resolverse mediante tablas genéricas improvisadas.
 
 **No se generó DDL, no se modificó PostgreSQL, no se migraron datos, no se alteró la rama histórica y no se ejecutaron pruebas. M06 permanece bloqueado.**
+
+
+## Actualización — cobertura cruzada de matrices y RLS (19/12/2026)
+
+La auditoría de cobertura cruzada confirma que el inventario vigente es de 202 entidades en la matriz maestra y el inventario físico/RLS. Este mapa sigue siendo la correspondencia del modelo histórico, no un inventario exhaustivo de todas las entidades actuales. Los perfiles RLS agrupados no equivalen a políticas SQL por tabla/rol/operación. Ver [auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). No se modificó el modelo físico ni se habilitó M06.

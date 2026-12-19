@@ -54,7 +54,7 @@ No se encontró en los documentos revisados un catálogo exhaustivo y autoritati
 
 ## 5. Columnas: cierre parcial y dependencia pendiente
 
-La matriz maestra fija la clave compuesta `(business_id, branch_id, key)`, pero no existe todavía una definición física autoritativa completa de `business_settings` con la que pueda cotejarse la representación del valor. En consecuencia, se cierra el siguiente núcleo lógico, pero no se certifican nombres/tipos finales de columnas de payload:
+La matriz maestra fija la clave compuesta `(business_id, branch_id, key)`. La ficha preliminar de `business_settings` está en `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md`; propone una representación canónica `value_json JSONB` escalar, pero aún no la aprueba ni cierra la FK concreta a `currency_definitions`. La representación de ambas entidades debe aprobarse conjuntamente. En consecuencia, se cierra el siguiente núcleo lógico, pero no se certifican nombres/tipos finales de columnas de payload:
 
 | Campo lógico | Nulabilidad | Requisito |
 |---|---:|---|
@@ -64,7 +64,7 @@ La matriz maestra fija la clave compuesta `(business_id, branch_id, key)`, pero 
 | Valor de configuración | NOT NULL para una excepción presente | Debe usar exactamente la representación y validación compatibles con `business_settings`; tipo SQL aún no aprobado |
 | Metadatos de creación/actualización | Según convención compartida | Timestamps generados por servidor; no aceptar marcas del cliente |
 
-**Bloqueo explícito:** antes de elegir `JSONB`, columnas tipadas, `value_text` u otra representación, hay que cerrar la ficha física de `business_settings` y el catálogo tipado de claves. No se declara un tipo por conveniencia ni se crea una estructura paralela incompatible.
+**Bloqueo explícito:** antes de generar DDL, aprobar conjuntamente `value_json JSONB` (recomendación preliminar) o columnas tipadas, cerrar el catálogo tipado de claves y cotejar la FK de moneda. No se crea una estructura paralela incompatible.
 
 Si el contrato final utiliza filas de valor tipado, debe existir una sola representación canónica por clave y validación server-side; no permitir valores ambiguos en varias columnas simultáneas. Si utiliza JSON, el esquema/validador por clave debe ser cerrado y versionado. La elección queda pendiente del cotejo mencionado.
 
@@ -132,7 +132,7 @@ Estas pruebas son criterios documentales; no se ejecutaron en PostgreSQL.
 
 ## 10. Dependencias para el cierre físico completo
 
-1. Completar `business_settings`: columnas, tipos, representación de valores, defaults, catálogo de claves, constraints, auditoría y RLS.
+1. Aprobar y completar `business_settings`: representación de valores, defaults, catálogo de claves, FK de moneda, constraints, auditoría y RLS.
 2. Definir el catálogo de claves con ámbito `business` o `branch_override`, tipo, validador, default, sensibilidad y compatibilidad.
 3. Cotejar cada clave contra reglas funcionales y eliminar cualquier duplicación con `product_branch_settings`.
 4. Fijar la representación física compartida del valor y entonces completar columnas, CHECK, índices y migración.

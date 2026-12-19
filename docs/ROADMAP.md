@@ -826,3 +826,18 @@ Evidencia: [Decisiones de contrato físico — apertura y consumo de reservas](D
 - [ ] Implementar y ejecutar pruebas PostgreSQL reales con sesiones concurrentes, RLS/ACL y rollback.
 
 Evidencia: [Matriz de estados de reservas y orden global de bloqueos](MATRIZ_ESTADOS_RESERVAS_Y_ORDEN_GLOBAL_LOCKS_2026-12-19.md). Propuesta pre-DDL, no implementación. M06 permanece bloqueado.
+
+### Auditoría transversal de locks — ventas, cobros, caja, Club y outbox — 19/12/2026
+
+- [x] Cotejar los subcontratos de venta, crédito de cliente, cobros/aplicaciones, caja/fondos y Club.
+- [x] Identificar dependencias y riesgos de inversión entre venta, inventario, caja, membresía y outbox.
+- [x] Recomendar conversión transaccional única para entrega probatoria, venta, puente, consumo de reserva e inventario/costo.
+- [x] Definir 12 pruebas LK-T01..LK-T12 para concurrencia, deadlocks, rollback, idempotencia y workers.
+- [ ] Aprobar precedencia de locks cliente/crédito respecto de venta.
+- [ ] Aprobar precedencia de sesión/caja/fondos respecto de componente de pago.
+- [ ] Cerrar ubicación de Club en la jerarquía transversal.
+- [ ] Definir contrato físico común de outbox, lease, deduplicación, orden y recuperación.
+- [ ] Aprobar si `delivered` y conversión a venta son una sola transacción o requieren estado intermedio explícito.
+- [ ] Incorporar la jerarquía global aprobada en todos los diccionarios y ejecutar pruebas PostgreSQL reales.
+
+Evidencia: [Auditoría transversal de locks — ventas, cobros, caja, Club y outbox](AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md). Es un análisis documental; no se ha demostrado un deadlock SQL real, no se generó DDL, no se modificó PostgreSQL ni se ejecutó harness. M06 permanece bloqueado.

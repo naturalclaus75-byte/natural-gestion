@@ -121,3 +121,10 @@ Pruebas adicionales obligatorias:
 6. Cotejar RLS, grants, índices hijos y triggers diferibles de las nuevas referencias.
 
 Hasta entonces no generar migración SQL ni declarar M06 habilitado.
+## 5. Seguimiento — estados agregados y locks (19/12/2026)
+
+La tabla de transición completa y la jerarquía de bloqueos se desarrollan en [MATRIZ_ESTADOS_RESERVAS_Y_ORDEN_GLOBAL_LOCKS_2026-12-19.md](MATRIZ_ESTADOS_RESERVAS_Y_ORDEN_GLOBAL_LOCKS_2026-12-19.md).
+
+La propuesta mantiene los cinco estados físicos actuales y deriva el estado de cabecera desde remanentes/eventos de todos los detalles. Se establece `active` cuando hay remanente sin consumo neto, `partially_consumed` cuando hay consumo y remanente, y estados terminales solo cuando todo remanente es cero. El cierre mixto `released/expired` y la precedencia de `expired` quedan sujetos a aprobación.
+
+Se alinea el orden inicial ya documentado para conversión de entrega: pedido/renglones → entrega/detalles → reserva/detalles → venta/puente y documentos asociados → productos → balances → costos. El suborden de ventas/cobros/caja/Club todavía debe cotejarse antes de certificarlo como jerarquía global.

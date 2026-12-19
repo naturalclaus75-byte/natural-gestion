@@ -281,3 +281,7 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Decisiones de contrato físico — apertura y consumo de reservas](docs/DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md): propone reutilizar `reason_code='opening_balance'` reservado dentro de ajustes y enlazar consumo de reserva web con `order_delivery_item_id`, derivando la venta desde `delivery_sales`. Define secuencia y compensación de eventos.
 - Los diccionarios, auditoría y matriz de pruebas incorporan el cotejo. La clave única de apertura, manifiesto de migración, estados mixtos de reservas y locks globales siguen pendientes. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.
+### Máquina de estados de reservas y orden global de bloqueos (19/12/2026)
+
+- [Matriz de estados de reservas y orden global de bloqueos](docs/MATRIZ_ESTADOS_RESERVAS_Y_ORDEN_GLOBAL_LOCKS_2026-12-19.md): deriva estados de cabecera desde remanentes por detalle, define consumo/liberación/expiración/renovación y propone orden de locks coherente con entregas.
+- La precedencia de estados terminales mixtos y el suborden de ventas/cobros/caja/Club/outbox siguen pendientes de aprobación y cotejo. Se agregaron 14 escenarios concurrentes; ninguno fue ejecutado. No hay DDL productivo ni cambios en PostgreSQL; M06 sigue bloqueado.

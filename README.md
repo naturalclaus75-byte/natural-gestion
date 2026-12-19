@@ -273,3 +273,7 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - [Auditoría de saldos iniciales, aperturas y ledger de reservas](docs/AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md): distingue baseline de migración/apertura de ajustes ordinarios y coteja la reconstrucción append-only de reservas, consumo, liberación, expiración e idempotencia.
 - Se recomienda reutilizar el flujo tipado de ajustes para la apertura, sujeto a subtipo inequívoco y unicidad por producto/sucursal. El ledger de reservas requiere secuencia autoritativa, semántica cuantitativa de eventos y vínculo tipado de consumo con fulfillment/venta.
 - Es documentación pre-DDL. No se generó SQL productivo, no se modificó PostgreSQL ni se ejecutaron pruebas/harness; M06 continúa bloqueado.
+### Consultas de conciliación y matriz de pruebas — apertura y reservas (19/12/2026)
+
+- [Plan de consultas de conciliación y matriz de pruebas de apertura y reservas](docs/PLAN_CONSULTAS_CONCILIACION_Y_MATRIZ_PRUEBAS_APERTURA_RESERVAS_2026-12-19.md): contiene controles de movimientos/proyecciones (QI), controles actuales de reservas (QR) y matriz de pruebas transaccionales, concurrentes, RLS, rollback e idempotencia.
+- QR-04/QR-05 permanecen bloqueadas por la secuencia y semántica aún no cerradas del ledger de eventos. Las consultas son plantillas pre-DDL, no scripts productivos ejecutados. PostgreSQL no fue modificado y M06 sigue bloqueado.

@@ -6,12 +6,12 @@ Fecha de corte: 19/12/2026. Fuente primaria: `docs/MATRIZ_ENTIDADES_POSTGRESQL.m
 
 Este manifiesto enumera las entidades del inventario maestro y conserva su ámbito, clave y resumen relacional declarados. La presencia en una matriz no demuestra que columnas, índices, FK, constraints, triggers, RLS o servicios estén implementados. Los estados de diccionario, relación y RLS deben verificarse contra sus documentos especializados; no se marcan como cerrados por inferencia.
 
-Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y una entidad de catálogo global, `currency_definitions`, definida en el apartado de moneda funcional. Las referencias previas de cobertura de diccionarios indicaban 5 entidades sin ficha física y 9 referencias parciales. La ficha de `branch_settings` se amplió el 19/12/2026, pero su cierre físico depende de `business_settings`: el estado actualizado es 4 entidades sin ficha y 10 con definición parcial/condicionada. 92 entidades tienen fila en auditorías específicas de columnas; son conteos preliminares, no certificación de cierre.
+Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y una entidad de catálogo global, `currency_definitions`, definida en el apartado de moneda funcional. Las referencias previas de cobertura de diccionarios indicaban 5 entidades sin ficha física y 9 referencias parciales. Las fichas preliminares de `business_settings` y `branch_settings` se documentaron el 19/12/2026; ambas mantienen pendientes compartidos de representación del valor, catálogo de claves y cierre de moneda/RLS. Estado: 4 entidades sin ficha y 10 con definición parcial/condicionada. 92 entidades tienen fila en auditorías específicas de columnas; son conteos preliminares, no certificación de cierre.
 
 | Control | Estado |
 |---|---|
 | Inventario maestro | 202 entidades (201 filas tabulares + `currency_definitions`) |
-| Diccionarios físicos | 4 ausentes y 10 parciales/condicionados tras ficha de `branch_settings` |
+| Diccionarios físicos | 4 ausentes y 10 parciales/condicionados; `business_settings` y `branch_settings` cuentan con fichas preliminares |
 | Auditoría de columnas | 92/202 con fila específica |
 | RLS | Perfiles agrupados; falta desglose tabla/rol/operación |
 | Relaciones | Falta validar individualmente claves candidatas, FK y sus índices |
@@ -272,8 +272,8 @@ Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y 
 
 ## Brechas prioritarias ya detectadas
 
-- Sin diccionario físico localizado: `branch_settings`, `import_runs`, `import_rows`, `notification_preferences`, `security_alert_prevention_events`.
-- Con referencias parciales: `business_settings`, `stock_transfer_charges`, `stock_transfer_charge_allocations`, `expenses`, `expense_payments`, `expense_allocations`, `expense_payment_components`, `subscription_backup_jobs`, `currency_definitions`.
+- Sin diccionario físico localizado: `import_runs`, `import_rows`, `notification_preferences`, `security_alert_prevention_events`.
+- Con referencias parciales o fichas preliminares aún incompletas: `business_settings`, `branch_settings`, `stock_transfer_charges`, `stock_transfer_charge_allocations`, `expenses`, `expense_payments`, `expense_allocations`, `expense_payment_components`, `subscription_backup_jobs`, `currency_definitions`.
 - `currency_definitions` requiere ficha y relaciones explícitas con las referencias monetarias.
 - `security_alert_prevention_events` requiere decidir si se conserva como ledger separado relacionado con `security_alert_preventions` o si se consolida para evitar duplicación.
 - La cobertura RLS debe desglosarse por tabla, rol y operación, con `USING`, `WITH CHECK`, grants, funciones permitidas y pruebas con roles runtime.

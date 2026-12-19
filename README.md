@@ -251,3 +251,8 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Auditoría cuantitativa de ajustes, transferencias y reversiones](docs/AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md): fija relaciones de cantidad para ajustes revalidados, transferencias parciales y compensaciones; separa tránsito de stock de sucursal y mantiene abiertos los criterios monetarios no aprobados.
 - La revisión es documental. No hay DDL, cambios en PostgreSQL ni ejecución del harness. M06 continúa bloqueado.
+
+### Auditoría monetaria de ajustes, transferencias y transición de costeo
+
+- [Auditoría monetaria de ajustes, transferencias y transición de costeo](docs/AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md): coteja costo de origen, tránsito, promedio ponderado, ajustes por motivo y transición entre métodos. Las ecuaciones de transferencia simple son candidatas acotadas, no reglas aprobadas.
+- La regularización de capas negativas mediante transferencia entrante permanece bloqueada. La transición de método, la valuación de ajustes, moneda snapshot y redondeo siguen pendientes. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 continúa bloqueado.

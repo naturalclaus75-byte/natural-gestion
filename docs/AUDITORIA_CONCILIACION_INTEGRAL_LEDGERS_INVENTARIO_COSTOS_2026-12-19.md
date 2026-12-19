@@ -165,3 +165,13 @@ El harness sintético existente no prueba estas cadenas completas ni las tablas 
 7. Ejecutar pruebas con PostgreSQL real, incluyendo rollback, concurrencia, idempotencia, reconstrucción y RLS/ACL.
 
 **Estado real:** solo auditoría documental. No se generó DDL ni SQL productivo, no se modificó PostgreSQL, no se ejecutó el harness y no se habilitó M06.
+## 10. Seguimiento — apertura y reservas (19/12/2026)
+
+La auditoría complementaria [AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md](AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md) cotejó los diccionarios físicos de inventario y de pedidos/reservas.
+
+- Para saldo inicial se recomienda reutilizar el flujo tipado de ajustes, con subtipo inequívoco `opening_balance`, primera ancla única por producto/sucursal y corte de migración documentado. La recomendación requiere cerrar el subtipo, unicidad y secuencias preexistentes antes del DDL.
+- Para reservas se identificó la falta de secuencia autoritativa de eventos, semántica inequívoca de `quantity_delta_base`, clasificación de eventos de cabecera/detalle y FK tipada de consumo a fulfillment/venta.
+- Los acumuladores por detalle y `inventory_balances.reserved_quantity` deben tratarse como proyecciones reconstruibles desde eventos; la disponibilidad continúa siendo `on_hand_quantity - reserved_quantity`.
+- La conciliación física y de reservas queda especificada a nivel de invariantes, pero no certificada con consultas ejecutables ni pruebas PostgreSQL reales.
+
+Por lo tanto, los dos pendientes identificados en §9 avanzan documentalmente, pero no se consideran cerrados para DDL: permanecen bloqueados hasta completar las definiciones físicas y ejecutar las pruebas correspondientes. No se generó SQL productivo ni se modificó PostgreSQL.

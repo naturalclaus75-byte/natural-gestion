@@ -157,3 +157,12 @@ La auditoría [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md
 - las reversiones parciales deben bloquear el evento original y limitar cantidad/valor acumulados; prorrateo, residuo, moneda y redondeo permanecen abiertos.
 
 No se agregan FK/índices ni se propone DDL monetario nuevo. M06 permanece bloqueado.
+
+
+## 12. Conciliación integral de ledgers — 19/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md](AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md) fija la separación entre fuente tipada, ledger físico, ledger de costo y proyecciones.
+
+Se mantiene como control estructural que los eventos físicos de costo deben apuntar al movimiento que representa la misma fuente/efecto. No se presupone una cardinalidad uno-a-uno para todos los tipos: la venta puede particionarse entre sale_issue y negative_stock_provisional compartiendo un movimiento. Las proyecciones se comparan al mismo corte y bajo secuencias propias.
+
+Se detecta una brecha previa al DDL: no se identifica un evento/baseline tipado de saldo inicial por producto/sucursal. También falta cotejar el ledger completo de reservas. La conciliación monetaria sigue bloqueada por fórmulas, moneda, redondeo y transición de métodos. No se crea DDL ni se habilita M06.

@@ -922,7 +922,7 @@ Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MA
 - [x] Crear manifiesto individual con diccionario, línea maestra, perfil RLS, política, relaciones, PK/UNIQUE y estado.
 - [x] Detectar 5 entidades sin referencia en diccionarios, 33 menciones agrupadas/contextuales, 10 sin mención relacional y 39 sin fila relacional propia.
 - [x] Detectar que solo 13 entidades tienen fila individual en la matriz de políticas RLS; 189 siguen agrupadas.
-- [~] `branch_settings`: ficha de alcance, PK/FK tenant-safe, herencia, límites de override, RLS conceptual y 14 pruebas documentada en `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`; falta cerrar columnas/tipos y catálogo de claves junto con `business_settings`.
+- [~] `business_settings` y `branch_settings`: fichas preliminares en `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` y `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`; se documentaron claves confirmadas, herencia, PK/FK lógica, validaciones, auditoría, RLS conceptual y pruebas. Pendientes representación canónica del valor, catálogo completo, FK de moneda y RLS por rol/operación.
 - [ ] Completar diccionarios de `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
 - [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas, incluida `currency_definitions`.
 - [ ] Incorporar filas relacionales para las nueve entidades de alertas de seguridad y `currency_definitions`; revisar las 39 menciones contextuales y justificar N/A cuando corresponda.
@@ -941,3 +941,16 @@ Evidencia: [Manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_2
 - [ ] Desglosar RLS por rol/operación y ejecutar pruebas PostgreSQL reales.
 
 Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`. Avance documental parcial; no se generó DDL ni se modificó PostgreSQL. M06 sigue bloqueado.
+
+
+### Fichas de configuración del comercio y sucursales — 19/12/2026
+
+- [x] Identificar las claves funcionales confirmadas: `functional_currency_code` y `allow_negative_stock`.
+- [x] Establecer `business_settings` como configuración tenant-scoped y `branch_settings` como excepciones explícitas; `allow_negative_stock` no admite override.
+- [x] Documentar PK lógica, integridad tenant-safe, auditoría, concurrencia, RLS conceptual y pruebas de aceptación.
+- [x] Proponer una representación canónica única de valor JSON escalar, expresamente pendiente de aprobación/cotejo antes de DDL.
+- [ ] Cerrar FK y catálogo `currency_definitions`, tipo físico definitivo y defaults por país.
+- [ ] Aprobar catálogo de claves y su ámbito; completar columnas/constraints compartidos en ambas fichas.
+- [ ] Desglosar RLS por tabla/rol/operación y ejecutar pruebas PostgreSQL reales.
+
+Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` y `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`. Avance documental preliminar; no se generó DDL ni se modificó PostgreSQL. M06 sigue bloqueado.

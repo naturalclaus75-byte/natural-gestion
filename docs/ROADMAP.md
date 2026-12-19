@@ -765,3 +765,19 @@ Evidencia: [Auditoría monetaria de ajustes, transferencias y transición de cos
 - [ ] Incorporar y ejecutar pruebas PostgreSQL concurrentes de sobre-devolución, doble recepción, sobre-reversión, idempotencia y rollback.
 
 Evidencia: [Auditoría monetaria de devoluciones y reversiones parciales](docs/AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md). Especificación documental; no hay DDL ni ejecución PostgreSQL. M06 permanece bloqueado.
+
+
+### Auditoría de conciliación integral de ledgers de inventario y costos — 19/12/2026
+
+- [x] Definir controles de encadenamiento de movimientos y comparación con inventory_balances al mismo corte.
+- [x] Formalizar correlación por fuente tipada entre documentos, movimientos y eventos de costo, incluida venta cubierta/provisional.
+- [x] Separar secuencias de inventario y valuación; no usar timestamps como orden autoritativo.
+- [x] Identificar la brecha de ancla tipada para saldo inicial y la necesidad de cotejar el ledger de reservas.
+- [x] Separar controles estructurales de cantidad de la reconstrucción monetaria todavía bloqueada.
+- [ ] Aprobar mecanismo auditable de saldo inicial/apertura/migración.
+- [ ] Completar y cotejar ledger/transiciones de reservas y su reconstrucción al mismo corte.
+- [ ] Aprobar ecuaciones monetarias, moneda snapshot, precisión y redondeo para reconstruir product_branch_cost_state.
+- [ ] Definir si operaciones de costo sin movimiento requieren correlation_id común.
+- [ ] Implementar consultas/servicios de conciliación y ejecutar pruebas PostgreSQL reales de rollback, concurrencia, idempotencia y reconstrucción.
+
+Evidencia: [Auditoría de conciliación integral de ledgers de inventario y costos](docs/AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md). Solo especificación documental; M06 permanece bloqueado.

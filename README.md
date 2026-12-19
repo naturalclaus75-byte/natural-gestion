@@ -291,3 +291,5 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - [Contrato outbox transaccional y orquestación comercial](docs/CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md) — frontera de atomicidad, publicación al menos una vez, workers idempotentes y jerarquía candidata de locks; pendiente validación SQL y pruebas.
 
 - [Preflight de artefactos ejecutables y bloqueo de validación de locks](docs/PREFLIGHT_ARTEFACTOS_EJECUTABLES_Y_BLOQUEO_VALIDACION_LOCKS_2026-12-19.md) — no se encontraron migraciones ni procedimientos comerciales en el árbol inspeccionado; la validación real de locks requiere las fuentes autoritativas.
+
+- [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](docs/AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md) — identifica decisiones históricas obsoletas y conceptos reutilizables; la rama histórica permanece intacta.

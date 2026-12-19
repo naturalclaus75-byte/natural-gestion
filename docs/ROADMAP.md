@@ -889,3 +889,16 @@ Evidencia: [Preflight de artefactos ejecutables y bloqueo de validación de lock
 - [ ] Mapear entidad por entidad el modelo inicial a los agregados físicos vigentes antes de DDL.
 
 Evidencia: [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md). Es cotejo documental; no se generó DDL ni se migraron datos. M06 permanece bloqueado.
+
+
+### Mapa entidad por entidad del modelo inicial — 19/12/2026
+
+- [x] Inventariar las entidades explícitas del modelo histórico y cotejarlas contra los diccionarios físicos vigentes.
+- [x] Clasificar correspondencias 1:1, divisiones, reemplazos, ampliaciones, entidades nuevas y equivalencias parciales/pendientes.
+- [x] Identificar entidades que no deben migrarse literalmente: movimientos polimórficos, saldos/reservas, costos simples, pagos, Club, sincronización y auditoría.
+- [x] Registrar capacidades actuales ausentes en el modelo inicial y bloqueos que impiden diseñar una migración segura.
+- [ ] Resolver las correspondencias parciales de branding/archivos, reglas de precios, categorías/promociones del Club y contadores SaaS contra sus diccionarios maestros.
+- [ ] Cerrar bloqueos de unidades/moneda/costos, apertura/reservas, RLS y locks con contratos y fuentes ejecutables.
+- [ ] Elaborar plan de migración por dominio con IDs, huérfanos, snapshots, fechas y conciliaciones; no ejecutar migraciones todavía.
+
+Evidencia: [Mapa de correspondencia entidad por entidad del modelo inicial vs. físico actual](MAPA_CORRESPONDENCIA_ENTIDADES_MODELO_INICIAL_VS_FISICO_ACTUAL_2026-12-19.md) y [auditoría de compatibilidad](AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md). Es un trabajo documental. No se generó DDL, no se migraron datos, no se modificó PostgreSQL ni se habilitó M06.

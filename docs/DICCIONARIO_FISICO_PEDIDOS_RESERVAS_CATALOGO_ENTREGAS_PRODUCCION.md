@@ -757,4 +757,20 @@ En ambos ledgers, los índices hijos de estas fuentes son UNIQUE parciales por l
 Un constraint trigger diferible/servicio transaccional valida que la orden, la versión de receta y el detalle correspondan al mismo tenant y sucursal; que el producto del consumo sea el ingrediente de `recipe_item_id`, o el producto de salida corresponda a la orden; que la unidad usada sea `products.base_unit_id`; que el consumo genere signo negativo y la salida signo positivo solo por `quantity_usable_base`; y que movimiento/evento compartan fuente, producto, sucursal y cantidad normalizada. Los ledgers no duplican `production_order_id` ni `recipe_item_id`.
 
 Todas las FK a fuentes históricas usan `ON DELETE RESTRICT ON UPDATE RESTRICT`. Las claves candidatas y reglas aquí descritas no crean constraints desplegadas ni sustituyen las pruebas PostgreSQL.
+## 16. Addendum de auditoría — ledger de reservas (19/12/2026)
 
+El cotejo confirma las entidades existentes `stock_reservations`, `stock_reservation_items` y `stock_reservation_events`. No se agrega una entidad paralela. Antes del DDL deben cerrarse estas precisiones:
+
+1. `stock_reservation_events` necesita una secuencia autoritativa monotónica y no reutilizable por reserva; `occurred_at` no reemplaza el orden de aplicación. La granularidad recomendada es secuencia por cabecera, con detalles ordenados dentro de cada evento.
+2. `quantity_delta_base` debe significar exclusivamente cambio firmado de saldo reservado: positivo en `created`, negativo en `consumed`, `released` y `expired`, cero en `renewed`. Todo evento cuantitativo debe apuntar a `reservation_item_id`; renovación puede ser de cabecera o detalle, pero debe declararse.
+3. `quantity_consumed_base` y `quantity_released_base` en `stock_reservation_items` son acumuladores/proyecciones reconstruibles desde eventos, no historia autoritativa. Mantener `consumed + released <= reserved`; remanente = reservado - consumido - liberado.
+4. `inventory_balances.reserved_quantity` debe coincidir con la suma de remanentes activos por comercio/sucursal/producto al mismo corte. Disponible = on_hand - reserved; nunca se suma tránsito.
+5. El evento de compensación debe identificar el evento original mediante FK tipada, respetar su saldo reversible y conservar ambos eventos. No se permite compensar más de lo no revertido.
+6. El consumo debe vincularse tipadamente con el renglón de entrega/venta que lo satisface. Consumo, venta, salida física, evento de costo y proyecciones se confirman atómicamente, evitando doble descuento.
+7. La expiración libera solo el remanente; no mueve stock ni cancela automáticamente el pedido. Worker server-side con claim/lease, revalidación e idempotencia.
+8. Cancelación parcial, reasignación de sucursal y reserva con varios productos deben preservar el detalle y su historia; no consumir desde otra sucursal.
+9. Ventas offline no crean, renuevan ni consumen reservas. Al sincronizar, el servidor revalida disponibilidad y reservas vigentes.
+
+La reconstrucción se ejecuta en snapshot consistente: eventos ordenados por secuencia → acumuladores por detalle → suma por producto/sucursal → comparación con `inventory_balances.reserved_quantity`. Cualquier diferencia se trata como incidente y se corrige reconstruyendo proyecciones, nunca editando eventos históricos.
+
+Estas precisiones no habilitan DDL: quedan pendientes la secuencia física, el FK exacto de consumo a fulfillment/venta y la política final de transición de cabecera para consumos/liberaciones/expiraciones parciales.

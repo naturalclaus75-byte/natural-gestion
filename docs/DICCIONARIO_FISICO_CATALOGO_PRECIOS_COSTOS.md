@@ -718,7 +718,7 @@ Como candidatas algebraicas, y solo para escenarios simples sin diferencias ni s
 La revisión también resuelve una contradicción documental: la propuesta antigua de permitir que `transfer_in` regularice capas negativas no es una decisión aprobada. Se mantiene bloqueada hasta definir el algoritmo completo. No se genera DDL ni se habilita M06.
 
 
-## 26. Auditoría monetaria de devoluciones y reversiones parciales — 19/12/2026
+## 27. Auditoría monetaria de devoluciones y reversiones parciales — 19/12/2026
 
 La auditoría [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md) coteja customer_return, supplier_return y reversal con los documentos físicos fuente.
 

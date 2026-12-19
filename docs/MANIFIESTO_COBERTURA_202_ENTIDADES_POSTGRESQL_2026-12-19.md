@@ -6,12 +6,12 @@ Fecha de corte: 19/12/2026. Fuente primaria: `docs/MATRIZ_ENTIDADES_POSTGRESQL.m
 
 Este manifiesto enumera las entidades del inventario maestro y conserva su ámbito, clave y resumen relacional declarados. La presencia en una matriz no demuestra que columnas, índices, FK, constraints, triggers, RLS o servicios estén implementados. Los estados de diccionario, relación y RLS deben verificarse contra sus documentos especializados; no se marcan como cerrados por inferencia.
 
-Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y una entidad de catálogo global, `currency_definitions`, definida en el apartado de moneda funcional. Las referencias previas de cobertura de diccionarios indican 5 entidades sin ficha física, 9 referencias parciales y 92 entidades incluidas en auditorías específicas de columnas; son conteos preliminares, no certificación de cierre.
+Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y una entidad de catálogo global, `currency_definitions`, definida en el apartado de moneda funcional. Las referencias previas de cobertura de diccionarios indicaban 5 entidades sin ficha física y 9 referencias parciales. La ficha de `branch_settings` se amplió el 19/12/2026, pero su cierre físico depende de `business_settings`: el estado actualizado es 4 entidades sin ficha y 10 con definición parcial/condicionada. 92 entidades tienen fila en auditorías específicas de columnas; son conteos preliminares, no certificación de cierre.
 
 | Control | Estado |
 |---|---|
 | Inventario maestro | 202 entidades (201 filas tabulares + `currency_definitions`) |
-| Diccionarios físicos | 5 ausentes y 9 parciales identificados en auditoría preliminar |
+| Diccionarios físicos | 4 ausentes y 10 parciales/condicionados tras ficha de `branch_settings` |
 | Auditoría de columnas | 92/202 con fila específica |
 | RLS | Perfiles agrupados; falta desglose tabla/rol/operación |
 | Relaciones | Falta validar individualmente claves candidatas, FK y sus índices |

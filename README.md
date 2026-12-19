@@ -277,3 +277,7 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Plan de consultas de conciliación y matriz de pruebas de apertura y reservas](docs/PLAN_CONSULTAS_CONCILIACION_Y_MATRIZ_PRUEBAS_APERTURA_RESERVAS_2026-12-19.md): contiene controles de movimientos/proyecciones (QI), controles actuales de reservas (QR) y matriz de pruebas transaccionales, concurrentes, RLS, rollback e idempotencia.
 - QR-04/QR-05 permanecen bloqueadas por la secuencia y semántica aún no cerradas del ledger de eventos. Las consultas son plantillas pre-DDL, no scripts productivos ejecutados. PostgreSQL no fue modificado y M06 sigue bloqueado.
+### Decisiones de contrato físico — apertura y consumo de reservas (19/12/2026)
+
+- [Decisiones de contrato físico — apertura y consumo de reservas](docs/DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md): propone reutilizar `reason_code='opening_balance'` reservado dentro de ajustes y enlazar consumo de reserva web con `order_delivery_item_id`, derivando la venta desde `delivery_sales`. Define secuencia y compensación de eventos.
+- Los diccionarios, auditoría y matriz de pruebas incorporan el cotejo. La clave única de apertura, manifiesto de migración, estados mixtos de reservas y locks globales siguen pendientes. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.

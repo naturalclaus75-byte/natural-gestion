@@ -56,7 +56,7 @@ La conciliación no es una relación uno-a-uno universal. La cardinalidad depend
 | Operación | Movimiento físico | Evento(s) de costo | Regla de conciliación |
 |---|---|---|---|
 | Recepción inventariable | 1 positivo | 1 purchase_receipt | Fuente, sucursal, producto, unidad y cantidad iguales |
-| Venta inventariable | 1 negativo por cantidad total | 0–2: sale_issue y/o negative_stock_provisional | Suma absoluta de cantidades valuadas = cantidad física total; ambos pueden compartir movimiento |
+| Venta inventariable | 1 negativo por cantidad total | 1–2: sale_issue y/o negative_stock_provisional para una venta inventariable de cantidad positiva | Suma absoluta de cantidades valuadas = cantidad física total; ambos pueden compartir movimiento |
 | Devolución cliente aceptada | 1 positivo | 1 customer_return | Fuente de recepción aceptada y cantidad coincidente; valuación sigue bloqueada |
 | Devolución proveedor despachada | 1 negativo | 1 supplier_return | Fuente de detalle de devolución, cantidad y sucursal coincidentes; valuación sigue bloqueada |
 | Ajuste físico | 1 movimiento no nulo | 1 adjustment | Misma fuente y cantidad; costo por motivo pendiente |

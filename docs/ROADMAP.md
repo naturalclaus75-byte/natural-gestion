@@ -909,7 +909,7 @@ Evidencia: [Mapa de correspondencia entidad por entidad del modelo inicial vs. f
 - [x] Cotejar mapa histórico contra matriz maestra, inventario RLS, matriz relacional y matriz de políticas.
 - [x] Confirmar 202 como denominador vigente; conservar 193/200/201 como cortes históricos, no como totales actuales.
 - [x] Identificar que el mapa histórico no es catálogo exhaustivo de las 202 entidades y que la matriz RLS sigue agrupada por dominio.
-- [x] Construir y verificar el [manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md): diccionario/sección, matriz maestra, RLS, relaciones/FK, PK/UNIQUE y estado de índices/constraints.
+- [x] Construir y verificar el [manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_POSTGRESQL_2026-12-19.md): diccionario/sección, matriz maestra, RLS, relaciones/FK, PK/UNIQUE y estado de índices/constraints.
 - [ ] Descomponer perfiles RLS agrupados en políticas por tabla, rol y operación antes del SQL.
 - [ ] Cerrar correspondencias parciales del mapa antes de diseñar migraciones.
 
@@ -928,4 +928,4 @@ Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MA
 - [ ] Descomponer RLS para 202 entidades por tabla, operación y rol; completar USING/WITH CHECK, grants y pruebas.
 - [ ] Completar manifiesto exhaustivo de índices, constraints, claves candidatas y ON DELETE/UPDATE; verificar contra DDL e introspección PostgreSQL cuando exista.
 
-Evidencia: [Manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md) y [auditoría cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). No se generó DDL, no se modificó PostgreSQL ni se ejecutaron pruebas. M06 permanece bloqueado.
+Evidencia: [Manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_POSTGRESQL_2026-12-19.md) y [auditoría cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). No se generó DDL, no se modificó PostgreSQL ni se ejecutaron pruebas. M06 permanece bloqueado.

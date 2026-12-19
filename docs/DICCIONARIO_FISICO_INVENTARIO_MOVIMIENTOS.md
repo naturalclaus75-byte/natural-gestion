@@ -786,3 +786,18 @@ La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12
 - Las secuencias son crecientes/no reutilizables, no necesariamente contiguas; sus saltos no prueban pérdida de datos por sí solos.
 
 No se genera DDL ni se declara implementado el proceso de conciliación. M06 permanece bloqueado.
+## 16. Addendum de auditoría — apertura y saldo inicial (19/12/2026)
+
+La auditoría específica de apertura recomienda reutilizar el flujo tipado existente `inventory_adjustments` / `inventory_adjustment_items`, sujeto a una extensión explícita de subtipo/motivo `opening_balance`. No se habilita una fuente polimórfica ni un saldo escrito directamente en `inventory_balances`.
+
+Contrato que debe incorporarse antes del DDL:
+
+- Una apertura confirmada genera exactamente un `inventory_movements` con fuente tipada `inventory_adjustment_item_id`; el documento conserva el subtipo inequívoco de apertura.
+- Para la primera ancla de una cadena nueva: `quantity_before = 0`, `quantity_delta_base = quantity_after = opening_quantity_base`, en unidad base y NUMERIC(24,9). Una apertura de cantidad cero inicializa la proyección sin movimiento.
+- Unicidad de apertura por comercio/sucursal/producto y versión de baseline. La segunda apertura se rechaza; correcciones posteriores son ajustes o compensaciones auditadas.
+- Registrar corte, origen/evidencia, actor, autorización, idempotency key, unidad base y cantidad. Documento, movimiento y proyección se confirman en una sola transacción.
+- En migración, el baseline debe representar un corte inequívoco. No se importa historia anterior y se suma de nuevo si ya está incluida en el saldo de apertura. Si se importa ledger histórico completo, no duplicar el baseline.
+- La apertura ordinaria negativa queda prohibida; una excepción de legado requiere expediente y aprobación de migración separados. Productos `tracks_stock=false` no generan apertura ni movimiento.
+- Una apertura no define por sí sola el costo inicial; la valuación monetaria continúa bajo las decisiones pendientes del diccionario de costos.
+
+La recomendación es documental y condicionada: falta resolver el subtipo físico, la unicidad parcial, la convivencia con secuencias ya existentes y el procedimiento de importación histórica. No es DDL aprobado.

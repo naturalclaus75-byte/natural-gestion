@@ -902,3 +902,15 @@ Evidencia: [Auditoría de compatibilidad del modelo inicial vs. contratos actual
 - [ ] Elaborar plan de migración por dominio con IDs, huérfanos, snapshots, fechas y conciliaciones; no ejecutar migraciones todavía.
 
 Evidencia: [Mapa de correspondencia entidad por entidad del modelo inicial vs. físico actual](MAPA_CORRESPONDENCIA_ENTIDADES_MODELO_INICIAL_VS_FISICO_ACTUAL_2026-12-19.md) y [auditoría de compatibilidad](AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md). Es un trabajo documental. No se generó DDL, no se migraron datos, no se modificó PostgreSQL ni se habilitó M06.
+
+
+### Auditoría de cobertura cruzada del mapa, matrices y RLS — 19/12/2026
+
+- [x] Cotejar mapa histórico contra matriz maestra, inventario RLS, matriz relacional y matriz de políticas.
+- [x] Confirmar 202 como denominador vigente; conservar 193/200/201 como cortes históricos, no como totales actuales.
+- [x] Identificar que el mapa histórico no es catálogo exhaustivo de las 202 entidades y que la matriz RLS sigue agrupada por dominio.
+- [ ] Construir manifiesto de cobertura de 202 entidades: diccionario/sección, matriz maestra, RLS, relaciones/FK, claves candidatas, índices, constraints y estado.
+- [ ] Descomponer perfiles RLS agrupados en políticas por tabla, rol y operación antes del SQL.
+- [ ] Cerrar correspondencias parciales del mapa antes de diseñar migraciones.
+
+Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). El conteo igual no demuestra cierre físico, implementación ni pruebas; M06 sigue bloqueado.

@@ -128,3 +128,15 @@ La tabla de transición completa y la jerarquía de bloqueos se desarrollan en [
 La propuesta mantiene los cinco estados físicos actuales y deriva el estado de cabecera desde remanentes/eventos de todos los detalles. Se establece `active` cuando hay remanente sin consumo neto, `partially_consumed` cuando hay consumo y remanente, y estados terminales solo cuando todo remanente es cero. El cierre mixto `released/expired` y la precedencia de `expired` quedan sujetos a aprobación.
 
 Se alinea el orden inicial ya documentado para conversión de entrega: pedido/renglones → entrega/detalles → reserva/detalles → venta/puente y documentos asociados → productos → balances → costos. El suborden de ventas/cobros/caja/Club todavía debe cotejarse antes de certificarlo como jerarquía global.
+
+## 6. Seguimiento — cotejo transversal de ventas, cobros, caja, Club y outbox (19/12/2026)
+
+El cotejo se documenta en [AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md](AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md).
+
+Se confirma que la conversión de entrega debe coordinar venta, puente, consumo de reserva, inventario/costo y efectos iniciales en una unidad atómica o recuperable. El Club aporta el suborden fuente comercial → membresía → ledger/lotes FEFO; las aplicaciones de cobros bloquean pago y obligaciones; caja exige sesión válida y efecto único por componente. Ninguno de los diccionarios publica todavía un orden global compatible entre cliente/crédito, venta, inventario, caja/fondos, Club y outbox.
+
+**No se aprueba aún la jerarquía global de locks.** Permanecen pendientes la precedencia del lock cliente/crédito frente a `sales`, el lock de sesión/caja/fondos frente al componente, la posición global de Club y el contrato transversal de outbox. No se ha demostrado un ciclo SQL real porque no se dispone de procedimientos ejecutables; sí se identifican riesgos de inversión que impiden certificar el orden.
+
+La recomendación es una única operación de conversión que registre evidencia probatoria `delivered`, venta, `delivery_sales`, consumo de reserva e inventario/costo. Si se separa, deberá existir un estado intermedio no consumible y recuperación durable. No permitir I/O externo con locks de dominio abiertos.
+
+No se genera DDL ni se habilita M06 hasta cerrar estas decisiones y ejecutar pruebas PostgreSQL concurrentes.

@@ -306,3 +306,11 @@ El mapa coteja cada entidad del borrador histórico con los diccionarios actuale
 ### Auditoría de cobertura de matrices y RLS
 
 - [Auditoría de cobertura cruzada del mapa, matriz maestra, relaciones y RLS](docs/AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md) — confirma 202 entidades como corte vigente y documenta brechas de cobertura por columna, FK, constraints y políticas SQL. No implica implementación ni habilita M06.
+
+
+### Manifiesto de cobertura de las 202 entidades
+
+- [Manifiesto de cobertura entidad por entidad](docs/MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md) — 202/202 entidades cotejadas con el inventario RLS; identifica 5 entidades sin referencia en diccionarios, 33 agrupadas/contextuales, 10 sin mención relacional y 189 sin política RLS individual.
+- [Auditoría de cobertura cruzada](docs/AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md) — resumen de brechas y acciones pendientes.
+
+El manifiesto es documental: no certifica DDL, índices desplegados, constraints ejecutadas ni pruebas PostgreSQL. M06 permanece bloqueado.

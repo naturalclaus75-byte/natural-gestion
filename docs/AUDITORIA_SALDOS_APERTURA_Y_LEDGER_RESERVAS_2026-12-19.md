@@ -153,3 +153,12 @@ Las diferencias entre ledger, acumuladores de detalle y `inventory_balances` son
 **No cerrado:** la extensión exacta del subtipo de apertura, la forma física final de la secuencia de reservas, el FK de consumo a fulfillment/venta y el diseño de migración histórica requieren cierre antes del DDL. Los umbrales de stock negativo siguen gobernados por la política comercial ya pendiente; esta auditoría no los redefine.
 
 **Estado real:** solo revisión y especificación documental. No se creó DDL ni SQL productivo, no se modificó PostgreSQL, no se ejecutaron pruebas ni harness y M06 permanece bloqueado.
+## 8. Cotejo físico adicional — 19/12/2026
+
+El diccionario de inventario confirma que `inventory_adjustments` ya dispone de `reason_code` controlado, snapshots de saldo y ecuación de conteo. La opción de menor impacto es reservar `reason_code='opening_balance'`, conservando `movement_type='adjustment'` y la fuente tipada existente. No se requiere un nuevo movement_type para la apertura. La clave única de apertura y el manifiesto de corte/migración siguen pendientes de aprobación y DDL.
+
+El diccionario de pedidos confirma que `order_delivery_items` expone el renglón de pedido, producto y cantidad entregada, y que `delivery_sales` relaciona entrega con venta. Para consumo de reservas web, se recomienda FK tipada desde evento a `order_delivery_item_id`; la venta se deriva por la entrega y no se duplica `sale_id` en el evento.
+
+Se propone incorporar `event_sequence`, `order_delivery_item_id` y `compensates_event_id` a `stock_reservation_events`, con delta firmado del saldo reservado y evento por detalle. La derivación exhaustiva de estado de cabecera, compensaciones parciales y orden global de locks siguen sin cerrar. Véase [DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md](DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md).
+
+Estas son recomendaciones de diseño basadas en los diccionarios existentes, no DDL aprobado ni implementado.

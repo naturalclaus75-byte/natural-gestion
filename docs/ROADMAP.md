@@ -803,3 +803,14 @@ Evidencia: [Auditoría de saldos iniciales, aperturas y ledger de reservas](docs
 - [ ] Implementar fixture de tablas reales y ejecutar PostgreSQL, dos sesiones concurrentes, RLS/ACL, rollback y EXPLAIN.
 
 Evidencia: [Plan de consultas de conciliación y matriz de pruebas de apertura y reservas](PLAN_CONSULTAS_CONCILIACION_Y_MATRIZ_PRUEBAS_APERTURA_RESERVAS_2026-12-19.md). Las consultas son plantillas de diseño, no SQL productivo ni evidencia de ejecución. No se modificó PostgreSQL ni se habilitó M06.
+### Cotejo físico de contratos de apertura y consumo de reservas — 19/12/2026
+
+- [x] Confirmar que apertura puede expresarse con `reason_code='opening_balance'` reservado en `inventory_adjustments`, conservando `movement_type='adjustment'` y FK fuente existente.
+- [x] Cotejar `order_delivery_items` y `delivery_sales`; recomendar `order_delivery_item_id` como referencia tipada del consumo de reserva web.
+- [x] Especificar propuesta de `event_sequence`, `compensates_event_id` y semántica de delta firmado de saldo reservado.
+- [x] Ampliar matriz con pruebas de concurrencia de apertura, vínculo de consumo, compensación, renovación y expiración parcial.
+- [ ] Aprobar clave única de apertura, manifiesto/corte de migración y tratamiento de productos con historia previa.
+- [ ] Aprobar columnas/FK/índices de eventos de reserva, estados de cabecera y orden global de locks.
+- [ ] Completar matriz RLS/ACL/triggers y ejecutar PostgreSQL real con dos sesiones concurrentes.
+
+Evidencia: [Decisiones de contrato físico — apertura y consumo de reservas](DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md). Propuestas documentales, no DDL aprobado ni ejecutado. M06 sigue bloqueado.

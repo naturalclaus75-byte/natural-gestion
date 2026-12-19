@@ -256,3 +256,9 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Auditoría monetaria de ajustes, transferencias y transición de costeo](docs/AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md): coteja costo de origen, tránsito, promedio ponderado, ajustes por motivo y transición entre métodos. Las ecuaciones de transferencia simple son candidatas acotadas, no reglas aprobadas.
 - La regularización de capas negativas mediante transferencia entrante permanece bloqueada. La transición de método, la valuación de ajustes, moneda snapshot y redondeo siguen pendientes. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 continúa bloqueado.
+
+
+### Auditoría monetaria de devoluciones inventariables y reversiones parciales
+
+- [Auditoría monetaria de devoluciones y reversiones parciales](docs/AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md): separa devolución comercial, recepción física aceptada, devolución a proveedor, reversión integral y compensación parcial. Cierra invariantes de cantidad y correlación, pero mantiene sin aprobar la valuación de devoluciones, el prorrateo/residuo de reversos parciales, moneda snapshot y redondeo.
+- La candidata de prorrateo no es una regla aprobada. No se generó DDL ni se ejecutó PostgreSQL/harness; M06 continúa bloqueado.

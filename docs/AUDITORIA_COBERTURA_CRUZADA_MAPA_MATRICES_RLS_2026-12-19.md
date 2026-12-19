@@ -87,8 +87,8 @@ El mapa ya identifica estas divisiones conceptuales. Falta una tabla de transfor
 - [x] Establecer 202 como denominador vigente de la auditoría.
 - [x] Distinguir conteos históricos 193/200/201 del corte actual.
 - [x] Confirmar que el mapa histórico es una matriz de correspondencia, no un catálogo exhaustivo de las 202 entidades.
-- [ ] Corregir en `AUDITORIA_PENDIENTES_REALES_DICCIONARIOS_FISICOS_2026-12-18.md` la referencia de 201 a 202 en el plan de cobertura.
-- [ ] Construir manifiesto de cobertura de 202 entidades con: entidad, diccionario/ sección, matriz maestra, perfil RLS, matriz RLS, relaciones/FK aplicables, claves candidatas, índices, constraints y estado.
+- [x] Corregir en `AUDITORIA_PENDIENTES_REALES_DICCIONARIOS_FISICOS_2026-12-18.md` la referencia de 201 a 202 en el plan de cobertura.
+- [x] Construir el [manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md), con diccionario/sección, matriz maestra, perfil RLS, matriz RLS, relaciones/FK, PK/UNIQUE y estado de índices/constraints.
 - [ ] Marcar explícitamente N/A cuando una entidad no requiera FK saliente o RLS tenant (por ejemplo, catálogo global), con justificación.
 - [ ] Descomponer los perfiles RLS agrupados en una matriz ejecutable por tabla, rol y operación.
 - [ ] Completar correspondencia física de las entidades marcadas parciales en §4.1 antes de diseñar migración.
@@ -97,6 +97,33 @@ El mapa ya identifica estas divisiones conceptuales. Falta una tabla de transfor
 
 La cobertura documental es consistente en su inventario global vigente de **202 entidades** entre matriz maestra e inventario RLS, y la matriz relacional reconoce el mismo total tras las altas documentadas. Sin embargo, esa coincidencia de conteos no prueba cobertura de cada columna, FK, constraint, índice ni política SQL. La matriz RLS está agrupada por dominios y el mapa histórico no pretende enumerar una por una todas las entidades nuevas.
 
-El siguiente entregable necesario es el manifiesto de cobertura entidad por entidad de las 202 entidades, no una nueva auditoría narrativa ni DDL. Priorizar las entidades nuevas y las relaciones transversales de inventario/costos, ventas/cobros/caja, pedidos/entregas/reservas, Club, offline/outbox y seguridad.
+El manifiesto entidad por entidad ya fue creado. El siguiente entregable necesario es cerrar sus brechas: diccionarios ausentes/agrupados, filas relacionales faltantes, políticas RLS por tabla/operación e índices/constraints exhaustivos.
 
 **No se generó DDL, no se modificó PostgreSQL, no se migraron datos y no se ejecutaron pruebas. M06 permanece bloqueado.**
+
+
+## 8. Resultado del manifiesto de cobertura — 19/12/2026
+
+Se generó [MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md) y se verificó que contiene exactamente 202 filas de entidades, sin duplicados.
+
+| Control | Resultado |
+|---|---:|
+| Matriz maestra e inventario RLS | 202/202 |
+| Diccionario con encabezado específico | 164 |
+| Mención agrupada/contextual en diccionario | 33 |
+| Sin referencia en diccionarios físicos | 5 |
+| Fila propia en matriz relacional | 153 |
+| Mención contextual sin fila propia | 39 |
+| Sin mención en matriz relacional | 10 |
+| Fila individual en matriz de políticas RLS | 13 |
+| Reglas agrupadas sin fila individual | 189 |
+
+Las cinco entidades sin referencia en los diccionarios son `branch_settings`, `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`. `currency_definitions` sí aparece como mención contextual en el diccionario de catálogo/precios/costos, pero no tiene sección propia.
+
+La matriz relacional no menciona nueve entidades de alertas de seguridad y tampoco `currency_definitions`. Las 39 entidades con mención contextual deben revisarse para decidir si requieren fila FK propia o N/A justificado. No convertir la ausencia de fila en N/A automático.
+
+La matriz de políticas RLS individualiza 13 entidades; las otras 189 solo quedan bajo reglas de familia/transversales, aunque el inventario RLS sí tiene perfil individual para las 202. Antes del DDL se debe descomponer la matriz por entidad, operación y rol.
+
+La cifra corregida de diccionarios es **33 agrupadas/contextuales y 5 sin referencia**; `currency_definitions` se cuenta como contextual, no como ausente.
+
+**El manifiesto es documental. No acredita columnas completas, constraints implementadas, índices desplegados ni pruebas. M06 permanece bloqueado.**

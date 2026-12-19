@@ -133,6 +133,14 @@ Esta sección resuelve las tuplas fuente que habían quedado parciales en §5. P
 
 El evento `policy_transition` puede ser puramente valuatorio y no exige `inventory_movement_id`; el resto de su fuente tipada, motivo y efecto debe permanecer auditable. No se crea FK falsa que atribuya sucursal/producto al historial de política.
 
+## 10.1 Reconciliación monetaria posterior — 19/12/2026
+
+La revisión específica [AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md](AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md) examinó el costo de origen en transferencias, ajustes por motivo y transición entre `last_cost` y `weighted_average`.
+
+**Aclaración de estado:** la frase de §8 que indica que el contrato “propone permitir” regularización de stock negativo mediante transferencia entrante registra una alternativa de diseño, no una decisión aprobada. Prevalece el bloqueo posterior de las auditorías cuantitativas: `transfer_in` no puede consumir capas negativas hasta que se aprueben su fórmula de valuación, asignación FIFO, relación con tránsito y tratamiento de diferencia contra el costo provisional.
+
+También permanece sin algoritmo aprobado la transición de método, incluida la inicialización de costo por sucursal/producto y el tratamiento de capas negativas abiertas. No se crean reglas monetarias por inferencia.
+ 
 ## 10. Auditoría cuantitativa posterior — 18/12/2026
 
 La auditoría [AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md](AUDITORIA_INVARIANTES_CUANTITATIVOS_LEDGERS_COSTOS_2026-12-18.md) precisa las igualdades de cantidad de venta cubierta/no cubierta, consumo FIFO de capas y reparto de recepción entre regularización y stock positivo. La diferencia de costo por capa se expresa como fórmula algebraica candidata, no como política contable aprobada.

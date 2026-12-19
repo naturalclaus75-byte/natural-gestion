@@ -268,3 +268,8 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Auditoría de conciliación integral de ledgers de inventario y costos](docs/AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md): establece controles de reconstrucción física, correlación fuente/movimiento/evento, conciliación de reservas y límites actuales de reconstrucción monetaria.
 - Se detecta que falta definir un ancla tipada de saldo inicial y completar el cotejo del ledger de reservas. La conciliación monetaria no puede certificarse hasta cerrar fórmulas, moneda, redondeo y transición de costeo. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 sigue bloqueado.
+### Auditoría de saldos iniciales, aperturas y ledger de reservas — 19/12/2026
+
+- [Auditoría de saldos iniciales, aperturas y ledger de reservas](docs/AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md): distingue baseline de migración/apertura de ajustes ordinarios y coteja la reconstrucción append-only de reservas, consumo, liberación, expiración e idempotencia.
+- Se recomienda reutilizar el flujo tipado de ajustes para la apertura, sujeto a subtipo inequívoco y unicidad por producto/sucursal. El ledger de reservas requiere secuencia autoritativa, semántica cuantitativa de eventos y vínculo tipado de consumo con fulfillment/venta.
+- Es documentación pre-DDL. No se generó SQL productivo, no se modificó PostgreSQL ni se ejecutaron pruebas/harness; M06 continúa bloqueado.

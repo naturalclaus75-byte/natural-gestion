@@ -141,7 +141,7 @@ Aún requieren cierre:
 
 ## 5. Orden de trabajo recomendado — sin repetir etapas cerradas
 
-1. **Matriz de cobertura columna por columna:** recorrer las 201 entidades, enlazando cada columna a su diccionario y marcando tipo, nullability, default, PK/UNIQUE, FK, CHECK, índice, mutabilidad y perfil RLS. No volver a contar entidades como sustituto de este control.
+1. **Matriz de cobertura columna por columna:** recorrer las 202 entidades, enlazando cada columna a su diccionario y marcando tipo, nullability, default, PK/UNIQUE, FK, CHECK, índice, mutabilidad y perfil RLS. No volver a contar entidades como sustituto de este control.
 2. **Matriz de FK exactas:** cerrar cada tupla hija→padre y su clave candidata, incluida sucursal origen/destino.
 3. **Matriz de invariantes agregadas:** identificar cuáles requieren CHECK, UNIQUE parcial, exclusión, trigger diferible, lock o servicio transaccional.
 4. **Conciliación de proyecciones y ledgers:** caja/fondos, cuentas corrientes, crédito proveedor/cliente, inventario/costo y Club.
@@ -154,3 +154,8 @@ Aún requieren cierre:
 Esta auditoría detecta pendientes explícitos y contradicciones documentales visibles en los diccionarios revisados. No afirma que cada una de las 201 entidades haya sido todavía verificada campo por campo; ese es precisamente el primer trabajo pendiente. Tampoco afirma que RLS, constraints, índices, triggers o servicios existan en PostgreSQL.
 
 **Estado:** especificación documental. No se generó SQL, no se crearon tablas y no se implementó backend.
+
+
+### Actualización de denominador — 19/12/2026
+
+La matriz maestra y el inventario físico/RLS vigentes contienen **202 entidades**. La cifra 201 de versiones anteriores corresponde al corte previo a la incorporación de `stock_transfer_discrepancy_events`. El plan de cobertura columna por columna de este documento queda actualizado a 202; no implica que el relevamiento campo por campo esté completado. Ver [auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md).

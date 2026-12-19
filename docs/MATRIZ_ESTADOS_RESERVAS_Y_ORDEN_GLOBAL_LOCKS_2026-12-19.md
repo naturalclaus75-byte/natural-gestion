@@ -176,3 +176,15 @@ La recomendación es que una sola operación transaccional registre evidencia pr
 Se agregan pruebas LK-T01..LK-T12 para crédito concurrente, venta directa/entrega, aplicaciones cruzadas, cierre de caja, exclusión caja/fondos, Club, devoluciones, expiración, rollback, timeout/idempotencia y recuperación de workers.
 
 **M06 continúa bloqueado.** No se generó DDL, no se modificó PostgreSQL y no se ejecutó harness.
+
+## 7. Contrato outbox y frontera de atomicidad (19/12/2026)
+
+Se incorpora [CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md](CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md).
+
+Regla documental: venta, obligación, aplicaciones iniciales, inventario/costo, caja/fondos cuando correspondan, Club y conversión de entrega/reserva permanecen en la transacción de dominio cuando los contratos actuales los declaran atómicos. El outbox se inserta en ese mismo commit y publica después para notificaciones, integraciones y proyecciones externas; no sustituye atomicidad entre ledgers PostgreSQL.
+
+Se define contrato lógico de evento versionado, idempotencia/hash, claim/lease, reintentos, dead-letter, consumidor idempotente y pruebas OB-01..OB-12. Se define una jerarquía candidata de clases A–H, pero **no se declara orden total C–G certificado**. La posición exacta de crédito, pagos, caja/fondos, inventario/costos y Club exige revisar procedimientos/locks SQL reales y probar carreras.
+
+La recomendación de conversión de entrega sigue siendo una transacción única: evidencia `delivered`, venta, puente, consumo, inventario/costos y efectos internos requeridos. No usar outbox para dejar incompletos esos ledgers internos.
+
+**Estado:** especificación documental; sin DDL, sin tabla outbox creada, sin cambios en PostgreSQL ni pruebas ejecutadas. M06 continúa bloqueado.

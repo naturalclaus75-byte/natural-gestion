@@ -240,3 +240,14 @@ Estas reglas de cantidad no aprueban `value_delta`, no permiten inferir cantidad
 No se debe escribir CHECK/trigger monetario definitivo hasta aprobar los bloqueos de §§5 y 8–10. Sí se puede preparar, por separado, un borrador de validaciones cuantitativas de cantidad, fuente y correlación, siempre que no incluya una fórmula monetaria aún no aprobada.
 
 **Estado real:** auditoría documental. No se generó DDL, no se modificó PostgreSQL y no se ejecutó el harness. M06 permanece bloqueado.
+
+
+## 12. Cotejo cuantitativo de devoluciones y reversiones parciales — 19/12/2026
+
+Se agregan como invariantes de cantidad/fuente, sujetos a validación transaccional:
+- proveedor: cantidad devuelta despachada acumulada por detalle de recepción ≤ cantidad aceptada original menos devoluciones netas previas;
+- cliente: cantidad devuelta confirmada neta de reversiones ≤ cantidad vendida; cantidad físicamente recibida ≤ cantidad devuelta pendiente de recepción;
+- solo cantidad físicamente recibida y aceptada como utilizable incrementa stock; dañada/no retornada no genera movimiento positivo;
+- reversión: acumulado compensado de cantidad y valor no supera el efecto original neto de compensaciones previas, con lock del original.
+
+Estos límites no determinan la valuación de customer_return/supplier_return. La candidata de prorrateo de reversión parcial y su residuo se documenta como no aprobada en [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md). Moneda snapshot y redondeo siguen bloqueantes.

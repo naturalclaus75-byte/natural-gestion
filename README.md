@@ -289,3 +289,5 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - [Auditoría transversal de locks — ventas, cobros, caja, Club y outbox](docs/AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md) — análisis documental pre-DDL; el orden global aún no está certificado y M06 continúa bloqueado.
 
 - [Contrato outbox transaccional y orquestación comercial](docs/CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md) — frontera de atomicidad, publicación al menos una vez, workers idempotentes y jerarquía candidata de locks; pendiente validación SQL y pruebas.
+
+- [Preflight de artefactos ejecutables y bloqueo de validación de locks](docs/PREFLIGHT_ARTEFACTOS_EJECUTABLES_Y_BLOQUEO_VALIDACION_LOCKS_2026-12-19.md) — no se encontraron migraciones ni procedimientos comerciales en el árbol inspeccionado; la validación real de locks requiere las fuentes autoritativas.

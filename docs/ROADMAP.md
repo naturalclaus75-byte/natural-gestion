@@ -751,3 +751,17 @@ Evidencia: [Auditoría cuantitativa de ajustes, transferencias y reversiones](do
 - [ ] Probar reconstrucción, concurrencia e idempotencia antes de DDL monetario.
 
 Evidencia: [Auditoría monetaria de ajustes, transferencias y transición de costeo](docs/AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md). Especificación documental; no se generó DDL, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.
+
+
+### Auditoría monetaria de devoluciones inventariables y reversiones parciales — 19/12/2026
+
+- [x] Separar devolución comercial de cliente, recepción física aceptada y devolución física a proveedor.
+- [x] Cotejar límites de cantidad contra recepción/venta original y compensaciones previas.
+- [x] Confirmar que reversión integral de venta no se confunde con devolución posterior a entrega y conserva snapshots históricos.
+- [x] Identificar la necesidad de lock del evento original y límite acumulado para reversiones parciales.
+- [ ] Aprobar valuación de devolución a proveedor y relación entre snapshot de origen y value_delta.
+- [ ] Aprobar valuación de devolución de cliente, incluidos costo histórico/vigente, sucursal receptora distinta y capas negativas.
+- [ ] Aprobar moneda snapshot, escala, precisión, prorrateo, redondeo y residuo de reversos parciales.
+- [ ] Incorporar y ejecutar pruebas PostgreSQL concurrentes de sobre-devolución, doble recepción, sobre-reversión, idempotencia y rollback.
+
+Evidencia: [Auditoría monetaria de devoluciones y reversiones parciales](docs/AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md). Especificación documental; no hay DDL ni ejecución PostgreSQL. M06 permanece bloqueado.

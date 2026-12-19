@@ -301,3 +301,8 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](docs/AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md)
 
 El mapa coteja cada entidad del borrador histórico con los diccionarios actuales, clasifica divisiones/reemplazos y señala entidades nuevas y bloqueos de migración. Las equivalencias parciales no son decisiones de esquema. El modelo histórico sigue siendo referencia conceptual no normativa; no se generó DDL ni se migraron datos. M06 continúa bloqueado.
+
+
+### Auditoría de cobertura de matrices y RLS
+
+- [Auditoría de cobertura cruzada del mapa, matriz maestra, relaciones y RLS](docs/AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md) — confirma 202 entidades como corte vigente y documenta brechas de cobertura por columna, FK, constraints y políticas SQL. No implica implementación ni habilita M06.

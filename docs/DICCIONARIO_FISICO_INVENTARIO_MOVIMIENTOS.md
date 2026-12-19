@@ -773,3 +773,16 @@ La revisión de invariantes de ajustes, transferencias y reversiones se consolid
 Se explicita como relación de control por renglón de transferencia: cantidad despachada = cantidad aceptada recibida + diferencias resueltas + cantidad en tránsito. La recepción parcial solo incrementa el stock de destino por la cantidad aceptada; las diferencias abiertas permanecen en tránsito y el tránsito no integra disponibilidad de sucursal. En ajustes, la diferencia se calcula contra el saldo revalidado bajo lock, no contra el snapshot inicial de preparación. Las compensaciones físicas se registran como nuevos movimientos opuestos vinculados al original.
 
 Estas precisiones son invariantes documentales de cantidad. No cierran la valuación monetaria de ajustes/diferencias, la regularización de capas negativas mediante transferencias ni el redondeo de reversos parciales. No son DDL ni implementación.
+
+
+## 22. Auditoría de conciliación integral de ledgers — 19/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md](AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md) establece la cadena de reconstrucción fuente → movimiento → evento de costo → proyección.
+
+- El saldo físico se reconstruye por comercio/sucursal/producto, ordenado por movement_sequence; cada quantity_after debe ser quantity_before + quantity_delta_base y encadenar con el movimiento anterior.
+- inventory_balances.on_hand_quantity debe coincidir con el saldo final al mismo corte; movement_sequence y last_movement_id deben señalar el último movimiento aplicado.
+- No está identificado un evento tipado de apertura/baseline para anclar saldos iniciales. Se debe aprobar antes de certificar reconstrucción histórica desde cero.
+- reserved_quantity se concilia con el ledger de reservas activas, separado del stock físico; el contrato completo de reservas todavía requiere cotejo.
+- Las secuencias son crecientes/no reutilizables, no necesariamente contiguas; sus saltos no prueban pérdida de datos por sí solos.
+
+No se genera DDL ni se declara implementado el proceso de conciliación. M06 permanece bloqueado.

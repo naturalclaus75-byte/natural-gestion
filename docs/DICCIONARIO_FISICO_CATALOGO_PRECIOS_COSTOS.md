@@ -701,3 +701,18 @@ Se explicita que el movimiento de inventario refleja toda la salida física, mie
 Se formalizan las igualdades de cantidad de recepción (`quantity_applied_to_negative + quantity_entering_positive_stock = received_quantity`), consumo acumulado de capas y correlación fuente/movimiento/evento. Se incorpora como fórmula algebraica candidata de diferencia por capa `quantity_regularized × (receipt_unit_cost - provisional_unit_cost)`, pero no se aprueba aún su redondeo, moneda ni asignación definitiva a `value_delta`.
 
 Permanecen bloqueadas la valuación de devoluciones inventariables, las ecuaciones monetarias por tipo, la reversión parcial monetaria, la transición entre métodos de costeo y la moneda snapshot de eventos/capas. No se autoriza DDL monetario por inferencia. M06 permanece bloqueado.
+
+## 26. Auditoría monetaria de ajustes, transferencias y transición de costeo — 19/12/2026
+
+La revisión [AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md](AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md) coteja la política `last_cost/weighted_average`, los snapshots de transferencia, los ajustes y las proyecciones por sucursal/producto.
+
+Se confirma documentalmente que:
+- el snapshot `origin_unit_cost_snapshot` se conserva desde despacho en recepciones parciales y no se reemplaza por el costo previo del destino;
+- el valor de tránsito no tiene todavía subledger/proyección monetaria definida;
+- el método es único por comercio, mientras el estado de costo es por sucursal/producto;
+- no está definido el algoritmo de inicialización de la política destino ni el tratamiento de capas negativas abiertas;
+- el `currency_code` de eventos/capas de costo o una referencia histórica inmutable de moneda sigue faltando.
+
+Como candidatas algebraicas, y solo para escenarios simples sin diferencias ni stock negativo, se registran la transferencia de valor `-q × c_origen` en origen y `+q × c_origen` en destino, y la combinación ponderada `(V_destino + q × c_origen)/(Q_destino + q)`. Ninguna se considera aún regla monetaria aprobada. La transición entre métodos y la valuación de ajustes por motivo permanecen bloqueadas.
+
+La revisión también resuelve una contradicción documental: la propuesta antigua de permitir que `transfer_in` regularice capas negativas no es una decisión aprobada. Se mantiene bloqueada hasta definir el algoritmo completo. No se genera DDL ni se habilita M06.

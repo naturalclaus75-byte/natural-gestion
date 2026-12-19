@@ -922,10 +922,22 @@ Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MA
 - [x] Crear manifiesto individual con diccionario, línea maestra, perfil RLS, política, relaciones, PK/UNIQUE y estado.
 - [x] Detectar 5 entidades sin referencia en diccionarios, 33 menciones agrupadas/contextuales, 10 sin mención relacional y 39 sin fila relacional propia.
 - [x] Detectar que solo 13 entidades tienen fila individual en la matriz de políticas RLS; 189 siguen agrupadas.
-- [ ] Completar diccionarios de `branch_settings`, `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
+- [~] `branch_settings`: ficha de alcance, PK/FK tenant-safe, herencia, límites de override, RLS conceptual y 14 pruebas documentada en `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`; falta cerrar columnas/tipos y catálogo de claves junto con `business_settings`.
+- [ ] Completar diccionarios de `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
 - [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas, incluida `currency_definitions`.
 - [ ] Incorporar filas relacionales para las nueve entidades de alertas de seguridad y `currency_definitions`; revisar las 39 menciones contextuales y justificar N/A cuando corresponda.
 - [ ] Descomponer RLS para 202 entidades por tabla, operación y rol; completar USING/WITH CHECK, grants y pruebas.
 - [ ] Completar manifiesto exhaustivo de índices, constraints, claves candidatas y ON DELETE/UPDATE; verificar contra DDL e introspección PostgreSQL cuando exista.
 
 Evidencia: [Manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_POSTGRESQL_2026-12-19.md) y [auditoría cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). No se generó DDL, no se modificó PostgreSQL ni se ejecutaron pruebas. M06 permanece bloqueado.
+
+
+### Ficha de configuración por sucursal — 19/12/2026
+
+- [x] Confirmar herencia de `business_settings` y excepciones explícitas por sucursal.
+- [x] Mantener `allow_negative_stock` exclusivamente a nivel comercio y evitar duplicar `product_branch_settings`.
+- [x] Documentar PK compuesta, FK tenant-safe, reglas de mutabilidad, auditoría, RLS conceptual y 14 pruebas.
+- [ ] Completar columnas/tipos del valor tras cerrar el diccionario físico de `business_settings` y el catálogo de claves sobrescribibles.
+- [ ] Desglosar RLS por rol/operación y ejecutar pruebas PostgreSQL reales.
+
+Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`. Avance documental parcial; no se generó DDL ni se modificó PostgreSQL. M06 sigue bloqueado.

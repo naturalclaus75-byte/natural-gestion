@@ -841,3 +841,16 @@ Evidencia: [Matriz de estados de reservas y orden global de bloqueos](MATRIZ_EST
 - [ ] Incorporar la jerarquía global aprobada en todos los diccionarios y ejecutar pruebas PostgreSQL reales.
 
 Evidencia: [Auditoría transversal de locks — ventas, cobros, caja, Club y outbox](AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md). Es un análisis documental; no se ha demostrado un deadlock SQL real, no se generó DDL, no se modificó PostgreSQL ni se ejecutó harness. M06 permanece bloqueado.
+
+### Contrato outbox y frontera de atomicidad — 19/12/2026
+
+- [x] Separar ledgers internos atómicos de efectos externos asíncronos.
+- [x] Definir evento outbox lógico versionado, idempotencia/hash, lease, reintentos, dead-letter y consumidor idempotente.
+- [x] Definir 12 pruebas OB-01..OB-12.
+- [x] Establecer jerarquía candidata por clases y prohibición de inversión/reentrada de locks.
+- [ ] Inspeccionar procedimientos/funciones reales y locks implícitos de FK/índices.
+- [ ] Resolver orden total entre cliente/crédito, pagos/obligaciones, caja/fondos, inventario/costos y Club.
+- [ ] Aprobar esquema físico, retención, privacidad y operación del outbox.
+- [ ] Ejecutar pruebas PostgreSQL de rollback, concurrencia, lease, timeout y proveedor externo.
+
+Evidencia: [Contrato outbox transaccional y orquestación comercial](CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md). No se generó DDL ni tabla, no se modificó PostgreSQL y no se ejecutó harness. M06 continúa bloqueado.

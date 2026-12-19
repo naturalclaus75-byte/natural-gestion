@@ -262,3 +262,9 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 
 - [Auditoría monetaria de devoluciones y reversiones parciales](docs/AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md): separa devolución comercial, recepción física aceptada, devolución a proveedor, reversión integral y compensación parcial. Cierra invariantes de cantidad y correlación, pero mantiene sin aprobar la valuación de devoluciones, el prorrateo/residuo de reversos parciales, moneda snapshot y redondeo.
 - La candidata de prorrateo no es una regla aprobada. No se generó DDL ni se ejecutó PostgreSQL/harness; M06 continúa bloqueado.
+
+
+### Auditoría de conciliación integral de ledgers de inventario y costos
+
+- [Auditoría de conciliación integral de ledgers de inventario y costos](docs/AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md): establece controles de reconstrucción física, correlación fuente/movimiento/evento, conciliación de reservas y límites actuales de reconstrucción monetaria.
+- Se detecta que falta definir un ancla tipada de saldo inicial y completar el cotejo del ledger de reservas. La conciliación monetaria no puede certificarse hasta cerrar fórmulas, moneda, redondeo y transición de costeo. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 sigue bloqueado.

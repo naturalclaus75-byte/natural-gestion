@@ -97,15 +97,15 @@ Orden propuesto para flujos de pedido/entrega/reserva:
 
 1. **Idempotencia/comando:** reclamar o verificar la clave tenant-scoped; no mantener locks externos mientras se espera un recurso remoto.
 2. **Pedido y renglones:** `web_orders`, luego `web_order_items` ordenados por ID. Serializa aceptación, cancelación y cantidades pendientes.
-3. **Reserva:** `stock_reservations`, luego `stock_reservation_items` ordenados por ID. Serializa secuencia de eventos, consumo/liberación/renovación y vencimiento.
-4. **Entrega:** `order_deliveries`, luego `order_delivery_items` ordenados por ID. Serializa confirmación y cantidades entregadas.
+3. **Entrega:** `order_deliveries`, luego `order_delivery_items` ordenados por ID. Serializa confirmación y cantidades entregadas.
+4. **Reserva:** `stock_reservations`, luego `stock_reservation_items` ordenados por ID. Serializa secuencia de eventos, consumo/liberación/renovación y vencimiento.
 5. **Venta y renglones/puente:** cabecera `sales`, detalles `sale_items`, `delivery_sales` y documentos financieros en el orden que defina el diccionario maestro de ventas/caja. Este suborden aún debe cotejarse con el lock order de ventas y cobros.
 6. **Productos:** filas `products` por `(business_id,product_id)` para congelar `tracks_stock` y `base_unit_id`, siguiendo la regla física vigente.
 7. **Inventario:** `inventory_balances` por `(business_id,branch_id,product_id)` ascendente.
 8. **Costos:** `product_branch_cost_state` por la misma clave ascendente; luego eventos/capas de costo y proyecciones monetarias según el orden aprobado de costos.
 9. **Efectos posteriores:** outbox, Club, caja y auditoría mediante efectos transaccionales idempotentes; si alguna de estas tablas necesita lock de dominio previo, su posición debe incorporarse a la matriz global y nunca improvisarse en un servicio.
 
-Esta es una jerarquía de trabajo para armonizar, no un orden final certificado: el diccionario general de ventas/cobros y las operaciones de caja/Club deben cotejarse antes de adoptarla como regla transversal. En particular, no se deben mantener locks de filas de inventario mientras se espera una llamada de red, confirmación de cliente o worker externo.
+Esta jerarquía respeta el orden ya documentado para confirmar entrega/venta (pedido/renglones → entrega → reservas → saldos). Es una propuesta para armonizar, no un orden final certificado: el diccionario general de ventas/cobros y las operaciones de caja/Club deben cotejarse antes de adoptarla como regla transversal. En particular, no se deben mantener locks de filas de inventario mientras se espera una llamada de red, confirmación de cliente o worker externo.
 
 ### 5.3 Reglas de adquisición
 

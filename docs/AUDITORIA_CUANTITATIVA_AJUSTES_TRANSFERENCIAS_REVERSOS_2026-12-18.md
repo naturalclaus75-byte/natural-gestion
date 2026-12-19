@@ -136,6 +136,17 @@ No se debe imponer igualdad individual entre un reverso parcial y el original co
 | Reversión física | Cerrable: compensación opuesta y acumulado no mayor al original | No aplica al movimiento por sí solo |
 | Reversión de costo | Cantidad acumulada limitada; referencia obligatoria al original | Prorrateo, residual y redondeo pendientes |
 
+## 5.1 Resultado de revisión monetaria posterior — 19/12/2026
+
+La auditoría [AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md](AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md) amplía el análisis monetario:
+- no existe aún una regla aprobada por motivo para sobrante, faltante, merma/daño o ajuste puramente valuatorio;
+- el costo de origen de una transferencia se conserva, pero el valor monetario del tránsito carece de subledger definido;
+- la fórmula de promedio ponderado en destino solo es candidata para recepción íntegra, sin capas negativas ni diferencias;
+- la regularización de capas negativas mediante `transfer_in` permanece no aprobada, aunque una revisión relacional anterior la mencionara como propuesta;
+- el algoritmo de transición entre `last_cost` y `weighted_average` no está definido.
+
+No se altera el estado de los bloqueos ni se declara una fórmula monetaria productiva.
+
 ## 6. Condiciones antes de convertir a DDL
 
 1. Completar las ecuaciones monetarias por tipo de ajuste, transferencia y reversión.

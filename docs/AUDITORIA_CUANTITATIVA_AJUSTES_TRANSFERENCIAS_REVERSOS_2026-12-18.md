@@ -159,7 +159,7 @@ No se altera el estado de los bloqueos ni se declara una fórmula monetaria prod
 **Estado real:** revisión documental. No se generó DDL, no se modificó PostgreSQL y no se ejecutó el harness. M06 permanece bloqueado.
 
 
-## 5.2 Extensión: devoluciones inventariables y reversiones parciales — 19/12/2026
+### Nota complementaria: devoluciones inventariables y reversiones parciales — 19/12/2026
 
 El análisis complementario [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md) confirma límites de cantidad para devolución a proveedor, devolución de cliente y compensaciones. Se distingue el crédito comercial de cliente de la entrada física aceptada, y el snapshot de costo de origen del proveedor de la valuación monetaria que aún debe aprobarse.
 

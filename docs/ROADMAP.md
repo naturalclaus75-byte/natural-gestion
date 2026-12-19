@@ -737,3 +737,17 @@ Evidencia: [Auditoría de invariantes cuantitativos de ledgers y costos](AUDITOR
 - [ ] Traducir únicamente reglas aprobadas a constraints/servicios transaccionales y ejecutar pruebas PostgreSQL reales.
 
 Evidencia: [Auditoría cuantitativa de ajustes, transferencias y reversiones](docs/AUDITORIA_CUANTITATIVA_AJUSTES_TRANSFERENCIAS_REVERSOS_2026-12-18.md). Especificación documental; no se generó DDL, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.
+
+### Auditoría monetaria de ajustes, transferencias y transición de costeo — 19/12/2026
+
+- [x] Cotejar reglas de política `last_cost` y `weighted_average` con proyecciones por sucursal/producto.
+- [x] Identificar candidatas algebraicas de transferencia simple y promedio ponderado en destino, limitadas a casos sin diferencias ni stock negativo.
+- [x] Resolver contradicción documental: regularización de capas negativas por `transfer_in` continúa bloqueada, no aprobada.
+- [ ] Aprobar costo de referencia por motivo de ajuste (sobrante, faltante, merma/daño y ajuste valuatorio).
+- [ ] Definir el subledger/conciliación monetaria de tránsito y el tratamiento de diferencias.
+- [ ] Definir costo vigente de destino bajo `last_cost` tras transferencia.
+- [ ] Aprobar el algoritmo de transición global entre métodos, con barrera de secuencia, stock cero/negativo y capas abiertas.
+- [ ] Incorporar moneda snapshot, precisión, redondeo, modo de empate y residuo a eventos/capas.
+- [ ] Probar reconstrucción, concurrencia e idempotencia antes de DDL monetario.
+
+Evidencia: [Auditoría monetaria de ajustes, transferencias y transición de costeo](docs/AUDITORIA_MONETARIA_AJUSTES_TRANSFERENCIAS_TRANSICION_COSTEO_2026-12-19.md). Especificación documental; no se generó DDL, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.

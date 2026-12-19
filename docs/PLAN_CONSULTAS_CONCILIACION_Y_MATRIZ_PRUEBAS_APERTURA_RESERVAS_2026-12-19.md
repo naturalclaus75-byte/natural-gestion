@@ -281,3 +281,19 @@ Cada prueba debe ejecutarse sobre fixture aislada y repetible, con datos identif
 Las consultas QI-01 a QI-05 y QR-01 a QR-03 son plantillas de lectura sujetas a cotejo con el DDL definitivo; QR-04/QR-05 quedan bloqueadas por decisiones del ledger de reservas. La matriz OP/RS define casos reproducibles, no pruebas ya ejecutadas.
 
 No se creó SQL productivo ni migración, no se modificó PostgreSQL, no se ejecutó el harness ni se habilitó M06.
+## 9. Addendum — pruebas de contrato físico propuestas (19/12/2026)
+
+A partir del cotejo de diccionarios, agregar a la matriz:
+
+- OP-10: reason_code reservado `opening_balance` solo es aceptado por flujo de apertura autorizado; un ajuste ordinario no puede usarlo.
+- OP-11: dos sesiones intentan apertura simultánea del mismo producto/sucursal; solo una confirma, aunque usen claves idempotentes diferentes.
+- OP-12: un producto con historia operativa previa no puede recibir apertura retroactiva que duplique saldo; se exige manifiesto/corte validado.
+- RS-18: evento `consumed` debe apuntar a `order_delivery_item_id` del mismo pedido, producto y sucursal.
+- RS-19: consumo acumulado no supera simultáneamente remanente reservado ni cantidad entregada.
+- RS-20: consumo y venta/puente/movimiento/costo se confirman atómicamente; rollback no deja evento huérfano.
+- RS-21: compensar un evento de reserva no genera movimiento físico; devolución física sigue su flujo tipado.
+- RS-22: secuencia de eventos de una reserva es única y monotónica bajo dos sesiones concurrentes.
+- RS-23: `renewed` es evento de cabecera con delta NULL; no cambia reservado ni reactiva una reserva terminal.
+- RS-24: expiración parcial crea un evento por detalle y libera exactamente su remanente.
+
+Estas pruebas no se consideran ejecutadas. Las pruebas de estado mixto de cabecera quedan pendientes hasta aprobar la tabla exhaustiva de transiciones.

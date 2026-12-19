@@ -251,3 +251,15 @@ Se agregan como invariantes de cantidad/fuente, sujetos a validación transaccio
 - reversión: acumulado compensado de cantidad y valor no supera el efecto original neto de compensaciones previas, con lock del original.
 
 Estos límites no determinan la valuación de customer_return/supplier_return. La candidata de prorrateo de reversión parcial y su residuo se documenta como no aprobada en [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md). Moneda snapshot y redondeo siguen bloqueantes.
+
+
+## 13. Auditoría de conciliación integral — 19/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md](AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md) consolida controles de reconstrucción:
+- ledger físico: encadenamiento exacto de quantity_before/quantity_after y saldo final contra inventory_balances al mismo corte;
+- fuente/movimiento/evento: correlación por fuente tipada, sucursal, producto, unidad y cantidad, respetando la partición de venta cubierta/provisional;
+- proyección de reservas separada de stock físico;
+- capas negativas: cantidades regularizadas acumuladas no superiores al original y FIFO determinista;
+- secuencias de inventario y costos independientes; no se comparan entre sí ni se ordena por timestamp como autoridad.
+
+Se identifica la falta de ancla documental inequívoca para saldos iniciales y el contrato de reservas aún incompleto. La conciliación monetaria integral no puede certificarse hasta aprobar value_delta, moneda snapshot, redondeo, devoluciones, ajustes, transferencias, reversos y transición de método. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 sigue bloqueado.

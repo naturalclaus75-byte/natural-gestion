@@ -774,3 +774,24 @@ El cotejo confirma las entidades existentes `stock_reservations`, `stock_reserva
 La reconstrucción se ejecuta en snapshot consistente: eventos ordenados por secuencia → acumuladores por detalle → suma por producto/sucursal → comparación con `inventory_balances.reserved_quantity`. Cualquier diferencia se trata como incidente y se corrige reconstruyendo proyecciones, nunca editando eventos históricos.
 
 Estas precisiones no habilitan DDL: quedan pendientes la secuencia física, el FK exacto de consumo a fulfillment/venta y la política final de transición de cabecera para consumos/liberaciones/expiraciones parciales.
+## 17. Precisión de referencias y secuencia del ledger de reservas — 19/12/2026
+
+El cotejo de entidades de entrega confirma que `order_delivery_items` contiene `web_order_item_id`, `product_id` y `quantity_delivered_base`, mientras `delivery_sales` enlaza la entrega confirmada con su venta. Para reservas originadas en pedidos web, el vínculo tipado de consumo recomendado es `order_delivery_item_id`; la venta se deriva por `order_delivery_item_id.order_delivery_id → delivery_sales.sale_id`. No agregar `sale_id` redundante al evento.
+
+Extensión propuesta de `stock_reservation_events`:
+- `event_sequence BIGINT NOT NULL`, UNIQUE por `(business_id,stock_reservation_id,event_sequence)`, asignada al bloquear la cabecera de reserva.
+- `order_delivery_item_id UUID NULL`, obligatorio para `consumed`, FK tenant-safe a `order_delivery_items`.
+- `compensates_event_id UUID NULL`, obligatorio para `compensated`, FK compuesta a evento de la misma reserva/detalle.
+
+Semántica propuesta de `quantity_delta_base`:
+- `created`: positivo, requiere detalle;
+- `consumed`, `released`, `expired`: negativo, requieren detalle;
+- `renewed`: NULL, evento de cabecera que conserva vencimiento anterior/nuevo y evidencia;
+- `compensated`: signo inverso del evento compensado, requiere detalle y referencia.
+Los eventos cuantitativos no admiten cero. La cantidad del evento es el delta firmado de saldo reservado, no cantidad física ni acumulado consumido.
+
+En `consumed`, servicio/constraint diferible verifica mismo tenant, sucursal, pedido, renglón y producto entre reserva y entrega; acumulado consumido no excede remanente reservado ni cantidad entregada. Consumo, venta, puente `delivery_sales`, movimiento físico, evento de costo y proyecciones se confirman atómicamente. Una entrega sin reserva no crea evento de consumo.
+
+Compensar un evento de reserva no devuelve stock físico. Si hay retorno físico, corresponde al flujo de devolución; si se revierte una operación no entregada, corresponde al flujo de reversión de venta. La compensación del ledger de reservas solo corrige el saldo reservado y nunca modifica el evento original.
+
+La cabecera conserva estados existentes, pero su derivación completa ante mezcla de consumos, liberaciones y expiraciones parciales aún requiere una tabla de decisión exhaustiva. También falta cerrar el orden global de locks entre pedido, reserva, entrega, venta y balances. Estas propuestas no habilitan DDL.

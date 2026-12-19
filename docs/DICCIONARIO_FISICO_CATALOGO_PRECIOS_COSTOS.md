@@ -716,3 +716,16 @@ Se confirma documentalmente que:
 Como candidatas algebraicas, y solo para escenarios simples sin diferencias ni stock negativo, se registran la transferencia de valor `-q × c_origen` en origen y `+q × c_origen` en destino, y la combinación ponderada `(V_destino + q × c_origen)/(Q_destino + q)`. Ninguna se considera aún regla monetaria aprobada. La transición entre métodos y la valuación de ajustes por motivo permanecen bloqueadas.
 
 La revisión también resuelve una contradicción documental: la propuesta antigua de permitir que `transfer_in` regularice capas negativas no es una decisión aprobada. Se mantiene bloqueada hasta definir el algoritmo completo. No se genera DDL ni se habilita M06.
+
+
+## 26. Auditoría monetaria de devoluciones y reversiones parciales — 19/12/2026
+
+La auditoría [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md](AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md) coteja customer_return, supplier_return y reversal con los documentos físicos fuente.
+
+- El snapshot de costo de origen de devolución a proveedor es evidencia histórica, pero no determina por sí solo value_delta.
+- El crédito comercial de devolución de cliente se calcula con snapshots de venta y no es costo de inventario. Solo una recepción física aceptada como utilizable genera entrada de stock.
+- La valuación de customer_return queda abierta, incluyendo devoluciones recibidas en otra sucursal y ventas parcialmente cubiertas por stock negativo.
+- Las reversiones parciales requieren prorrateo acumulado, residuo determinista y lock del evento original; no se aprueba todavía una fórmula monetaria.
+- Moneda snapshot, escala, precisión y redondeo de eventos/capas siguen siendo bloqueantes.
+
+No se cambia la estructura física ni se aprueba value_delta; M06 continúa bloqueado.

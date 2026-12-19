@@ -814,3 +814,15 @@ Evidencia: [Plan de consultas de conciliación y matriz de pruebas de apertura y
 - [ ] Completar matriz RLS/ACL/triggers y ejecutar PostgreSQL real con dos sesiones concurrentes.
 
 Evidencia: [Decisiones de contrato físico — apertura y consumo de reservas](DECISIONES_CONTRATO_APERTURA_Y_CONSUMO_RESERVAS_2026-12-19.md). Propuestas documentales, no DDL aprobado ni ejecutado. M06 sigue bloqueado.
+### Máquina de estados de reservas y orden global de locks — 19/12/2026
+
+- [x] Cotejar estados físicos existentes de reservas y entregas.
+- [x] Definir transición agregada desde remanentes por detalle, consumo, liberación, expiración y renovación.
+- [x] Definir reglas para cierre mixto, compensaciones y consumo ligado a entrega confirmada.
+- [x] Alinear orden inicial de locks con el flujo existente: pedido/renglones → entrega/detalles → reserva/detalles → venta/puente → productos → balances → costos.
+- [x] Agregar 14 pruebas de concurrencia y transición.
+- [ ] Aprobar precedencia de estado terminal en cierres mixtos y momento exacto de consumo/conversión.
+- [ ] Cotejar suborden de locks de ventas, cobros, caja, Club y outbox; consolidar matriz global transversal.
+- [ ] Implementar y ejecutar pruebas PostgreSQL reales con sesiones concurrentes, RLS/ACL y rollback.
+
+Evidencia: [Matriz de estados de reservas y orden global de bloqueos](MATRIZ_ESTADOS_RESERVAS_Y_ORDEN_GLOBAL_LOCKS_2026-12-19.md). Propuesta pre-DDL, no implementación. M06 permanece bloqueado.

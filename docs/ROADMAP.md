@@ -793,3 +793,13 @@ Evidencia: [Auditoría de conciliación integral de ledgers de inventario y cost
 - [ ] Implementar consultas/servicios de reconstrucción y ejecutar pruebas PostgreSQL reales de apertura, concurrencia, expiración, consumo, rollback e idempotencia.
 
 Evidencia: [Auditoría de saldos iniciales, aperturas y ledger de reservas](docs/AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md). Los addenda de los diccionarios registran las precisiones pendientes. Especificación documental únicamente: no se generó DDL ni SQL productivo, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.
+### Consultas de conciliación y matriz de pruebas de apertura/reservas — 19/12/2026
+
+- [x] Traducir invariantes físicos a plantillas QI-01 a QI-05 para ecuación de movimiento, unicidad de secuencia, encadenamiento, proyección y elegibilidad de stock.
+- [x] Definir controles QR-01 a QR-03 para acumuladores, vencimientos y comparación de proyecciones de reserva.
+- [x] Identificar QR-04/QR-05 como bloqueadas hasta cerrar semántica, secuencia y cardinalidad del ledger de eventos.
+- [x] Definir matriz OP-01..OP-09 y RS-01..RS-17 con idempotencia, concurrencia, rollback, RLS y conciliación.
+- [ ] Cerrar DDL físico de apertura y ledger de reservas; cotejar cada plantilla con columnas, claves, constraints, RLS y snapshot final.
+- [ ] Implementar fixture de tablas reales y ejecutar PostgreSQL, dos sesiones concurrentes, RLS/ACL, rollback y EXPLAIN.
+
+Evidencia: [Plan de consultas de conciliación y matriz de pruebas de apertura y reservas](PLAN_CONSULTAS_CONCILIACION_Y_MATRIZ_PRUEBAS_APERTURA_RESERVAS_2026-12-19.md). Las consultas son plantillas de diseño, no SQL productivo ni evidencia de ejecución. No se modificó PostgreSQL ni se habilitó M06.

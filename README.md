@@ -293,3 +293,11 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - [Preflight de artefactos ejecutables y bloqueo de validación de locks](docs/PREFLIGHT_ARTEFACTOS_EJECUTABLES_Y_BLOQUEO_VALIDACION_LOCKS_2026-12-19.md) — no se encontraron migraciones ni procedimientos comerciales en el árbol inspeccionado; la validación real de locks requiere las fuentes autoritativas.
 
 - [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](docs/AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md) — identifica decisiones históricas obsoletas y conceptos reutilizables; la rama histórica permanece intacta.
+
+
+### Correspondencia del modelo histórico
+
+- [Mapa entidad por entidad: modelo inicial vs. modelo físico actual](docs/MAPA_CORRESPONDENCIA_ENTIDADES_MODELO_INICIAL_VS_FISICO_ACTUAL_2026-12-19.md)
+- [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](docs/AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md)
+
+El mapa coteja cada entidad del borrador histórico con los diccionarios actuales, clasifica divisiones/reemplazos y señala entidades nuevas y bloqueos de migración. Las equivalencias parciales no son decisiones de esquema. El modelo histórico sigue siendo referencia conceptual no normativa; no se generó DDL ni se migraron datos. M06 continúa bloqueado.

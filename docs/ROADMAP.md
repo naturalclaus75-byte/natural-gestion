@@ -781,3 +781,15 @@ Evidencia: [Auditoría monetaria de devoluciones y reversiones parciales](docs/A
 - [ ] Implementar consultas/servicios de conciliación y ejecutar pruebas PostgreSQL reales de rollback, concurrencia, idempotencia y reconstrucción.
 
 Evidencia: [Auditoría de conciliación integral de ledgers de inventario y costos](docs/AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md). Solo especificación documental; M06 permanece bloqueado.
+### Auditoría de saldos iniciales, aperturas y ledger de reservas — 19/12/2026
+
+- [x] Cotejar el contrato de apertura contra `inventory_adjustments`, `inventory_adjustment_items` e `inventory_movements`.
+- [x] Diferenciar migración inicial, apertura de sucursal, alta de producto con saldo, alta en cero, ajuste ordinario y conversión de unidad.
+- [x] Recomendar apertura tipada mediante el flujo de ajuste existente, con subtipo inequívoco, baseline único y corte documentado; no permitir escritura directa de saldo.
+- [x] Cotejar `stock_reservations`, `stock_reservation_items` y `stock_reservation_events`, incluyendo TTL, eventos, consumo, liberación, expiración e idempotencia.
+- [x] Precisar ecuaciones de remanente, saldo reservado y disponibilidad, y distinguir acumuladores de proyecciones.
+- [ ] Cerrar el subtipo físico/índice único de apertura y el procedimiento de migración histórica.
+- [ ] Definir secuencia autoritativa, semántica final de evento y FK tipada de consumo a fulfillment/venta.
+- [ ] Implementar consultas/servicios de reconstrucción y ejecutar pruebas PostgreSQL reales de apertura, concurrencia, expiración, consumo, rollback e idempotencia.
+
+Evidencia: [Auditoría de saldos iniciales, aperturas y ledger de reservas](docs/AUDITORIA_SALDOS_APERTURA_Y_LEDGER_RESERVAS_2026-12-19.md). Los addenda de los diccionarios registran las precisiones pendientes. Especificación documental únicamente: no se generó DDL ni SQL productivo, no se modificó PostgreSQL ni se ejecutó el harness. M06 permanece bloqueado.

@@ -153,3 +153,11 @@ Outbox no sustituye una transacción atómica cuando varios ledgers PostgreSQL d
 4. Aprobar el contrato común de outbox.
 5. Aprobar la operación única `delivered + delivery_sales + sale + reservation consumption` o diseñar el estado intermedio explícito.
 6. Incorporar el orden transversal final en los diccionarios de ventas, caja, Club, reservas y en la matriz maestra de locks.
+
+## 11. Frontera de atomicidad y contrato de outbox
+
+El contrato complementario [CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md](CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md) distingue hechos internos y efectos externos. Los ledgers internos que los diccionarios declaran atómicos no deben moverse a consumidores asíncronos independientes. El evento outbox se inserta en la transacción productora y solo se publica después del commit.
+
+Se propone publicación al menos una vez con deduplicación/idempotencia del consumidor; no se promete exactly-once extremo a extremo. El worker usa claim/lease y no mantiene locks de dominio durante I/O. Se detallan 12 pruebas OB-01..OB-12.
+
+La jerarquía de recursos se expresa por clases candidatas, sin certificar el orden total entre crédito, pagos, caja/fondos, inventario/costos y Club. Para cerrar ese orden es indispensable cotejar los procedimientos y locks SQL efectivos, incluidos los locks implícitos de FKs/índices, y ejecutar pruebas PostgreSQL concurrentes.

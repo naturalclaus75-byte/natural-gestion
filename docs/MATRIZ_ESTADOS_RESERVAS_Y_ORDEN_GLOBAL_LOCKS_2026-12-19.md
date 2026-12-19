@@ -148,3 +148,31 @@ Esta jerarquía respeta el orden ya documentado para confirmar entrega/venta (pe
 ## 8. Estado
 
 La máquina de estados y la jerarquía son propuestas explícitas que permiten revisión y pruebas; no se consideran aprobadas ni implementadas hasta cotejar ventas/cobros/caja/Club y aprobar las decisiones de §7. No se generó DDL ni SQL productivo, no se modificó PostgreSQL, no se ejecutaron pruebas/harness y M06 permanece bloqueado.
+
+## 6. Cotejo transversal con ventas, cobros, caja, Club y outbox (19/12/2026)
+
+La auditoría [AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md](AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md) confirma los subcontratos siguientes:
+
+- Venta/entrega requiere efectos atómicos o recuperables e idempotentes; la conversión de entrega conserva pedido → entrega → reserva → venta/puente → inventario/costos.
+- Venta nominativa y crédito se serializan por cliente/comercio; las aplicaciones bloquean pago y obligaciones destino en orden estable.
+- Caja requiere sesión válida al contabilizar; un componente produce como máximo un efecto en caja o fondos, no ambos.
+- Club ordena fuente comercial → membresía → ledger/lotes; canjes y expiraciones bloquean lotes FEFO.
+- Outbox aparece como alternativa en flujos puntuales, pero no existe todavía un contrato transversal cotejado de estados, lease, deduplicación, orden y recuperación.
+
+**Resultado:** la jerarquía de la §5 sigue siendo propuesta parcial, no orden global certificado. No se demostró un ciclo SQL real sin procedimientos ejecutables, pero existen brechas de precedencia entre cliente/crédito, venta, inventario, caja/fondos y Club. La secuencia 4–6 y la posición de Club requieren cierre explícito. No se deben mantener locks de dominio durante I/O externo.
+
+### 6.1 Entrega probatoria y conversión
+
+La recomendación es que una sola operación transaccional registre evidencia probatoria `delivered`, venta/renglones, `delivery_sales`, consumo de reserva, inventario/costo y efectos iniciales correspondientes. Si se separan entrega y conversión, hace falta un estado intermedio explícito no consumible; no dejar `delivered` con efectos pendientes sin reconciliación durable.
+
+### 6.2 Pendientes globales agregados
+
+1. Precedencia del lock cliente/crédito respecto de `sales`.
+2. Precedencia de caja/sesión/cuenta de fondos respecto del componente de pago.
+3. Decidir qué efectos permanecen en la transacción PostgreSQL y cuáles usan outbox.
+4. Aprobar contrato físico transversal de outbox.
+5. Cerrar orden transversal e incorporar la misma secuencia en diccionarios de ventas, caja, Club y reservas.
+
+Se agregan pruebas LK-T01..LK-T12 para crédito concurrente, venta directa/entrega, aplicaciones cruzadas, cierre de caja, exclusión caja/fondos, Club, devoluciones, expiración, rollback, timeout/idempotencia y recuperación de workers.
+
+**M06 continúa bloqueado.** No se generó DDL, no se modificó PostgreSQL y no se ejecutó harness.

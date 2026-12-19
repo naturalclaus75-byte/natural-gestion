@@ -878,3 +878,14 @@ Evidencia: [Preflight de artefactos ejecutables y bloqueo de validación de lock
 - [ ] Ejecutar pruebas concurrentes representativas en PostgreSQL.
 
 Evidencia: [Preflight de artefactos ejecutables y bloqueo de validación de locks](PREFLIGHT_ARTEFACTOS_EJECUTABLES_Y_BLOQUEO_VALIDACION_LOCKS_2026-12-19.md). La ausencia se refiere únicamente al árbol inspeccionado; no presupone que no exista código en otro entorno. M06 sigue bloqueado.
+
+### Compatibilidad del modelo inicial — 19/12/2026
+
+- [x] Cotejar modelo de datos y arquitectura de la rama histórica `docs/modelo-datos-inicial` contra contratos actuales de main.
+- [x] Identificar precisiones numéricas obsoletas, movimientos polimórficos, esquema simplificado de pagos/caja, Club sin lotes, reservas ausentes y mezcla de cola offline/outbox.
+- [x] Registrar conceptos históricos compatibles y reglas que no deben copiarse.
+- [x] Mantener intacta la rama histórica y documentar main como fuente normativa actual.
+- [ ] Saneamiento del índice documental para marcar explícitamente los borradores históricos como no normativos.
+- [ ] Mapear entidad por entidad el modelo inicial a los agregados físicos vigentes antes de DDL.
+
+Evidencia: [Auditoría de compatibilidad del modelo inicial vs. contratos actuales](AUDITORIA_COMPATIBILIDAD_MODELO_INICIAL_VS_CONTRATOS_ACTUALES_2026-12-19.md). Es cotejo documental; no se generó DDL ni se migraron datos. M06 permanece bloqueado.

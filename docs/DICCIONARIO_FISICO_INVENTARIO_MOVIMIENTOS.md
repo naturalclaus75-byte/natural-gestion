@@ -801,3 +801,18 @@ Contrato que debe incorporarse antes del DDL:
 - Una apertura no define por sí sola el costo inicial; la valuación monetaria continúa bajo las decisiones pendientes del diccionario de costos.
 
 La recomendación es documental y condicionada: falta resolver el subtipo físico, la unicidad parcial, la convivencia con secuencias ya existentes y el procedimiento de importación histórica. No es DDL aprobado.
+## 23. Precisión del contrato de apertura — 19/12/2026
+
+El cotejo de §5 confirma que el esquema conceptual de `inventory_adjustments` no tiene `adjustment_type`; sí tiene `reason_code` obligatorio y tipado/controlado. Por ello, la recomendación se precisa: apertura mediante `reason_code='opening_balance'` reservado, manteniendo `movement_type='adjustment'` y la FK tipada `inventory_adjustment_item_id`. No se agrega una fuente ni un tipo físico nuevo al ledger.
+
+Para cada apertura positiva:
+- `system_quantity_snapshot=0` y `system_quantity_at_confirmation=0`;
+- `counted_quantity=opening_quantity_base>0`;
+- `quantity_delta_base=counted_quantity-system_quantity_at_confirmation`;
+- movimiento con `quantity_before=0`, delta positivo y `quantity_after=opening_quantity_base`.
+
+El servicio debe impedir que un ajuste ordinario use el código reservado, fijar el motivo al confirmar y garantizar una única apertura confirmada por comercio/sucursal/producto, independientemente de la clave idempotente. La apertura cero inicializa proyección sin movimiento; no se admite movimiento de delta cero. La apertura negativa ordinaria se rechaza.
+
+El baseline de migración debe fijar corte inequívoco y evitar importar dos veces cantidades ya incluidas. La secuencia es creciente/no reutilizable, no necesariamente contigua. La apertura no establece costo monetario inicial por inferencia.
+
+**Pendiente de aprobación pre-DDL:** clave única física/índice parcial, tratamiento de productos con historia operativa anterior sin apertura, manifiesto/hash de migración y pruebas concurrentes. Esta precisión no constituye DDL ejecutado.

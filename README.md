@@ -70,6 +70,7 @@ Consultar:
 - [Inventario físico y perfiles RLS](docs/INVENTARIO_FISICO_Y_PERFILES_RLS.md)
 - [Catálogo atómico de permisos](docs/CATALOGO_ATOMICO_PERMISOS.md)
 - [Diccionario físico del núcleo de identidad y tenant](docs/DICCIONARIO_FISICO_CORE_IDENTIDAD_TENANCY.md)
+- [Ficha física de configuración por sucursal (`branch_settings`)](docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md)
 - [Diccionario físico de gobierno de identidad, titularidad, invitaciones y sesiones](docs/DICCIONARIO_FISICO_GOBIERNO_IDENTIDAD_SESIONES.md)
 - [Identidad, titularidad y recuperación](docs/IDENTIDAD_TITULARIDAD_Y_RECUPERACION.md)
 - [Seguridad, autenticación, sesiones y RLS](docs/SEGURIDAD_AUTENTICACION_SESIONES_RLS.md)

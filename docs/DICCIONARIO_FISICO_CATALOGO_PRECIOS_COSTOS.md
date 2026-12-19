@@ -729,3 +729,16 @@ La auditoría [AUDITORIA_MONETARIA_DEVOLUCIONES_REVERSOS_PARCIALES_2026-12-19.md
 - Moneda snapshot, escala, precisión y redondeo de eventos/capas siguen siendo bloqueantes.
 
 No se cambia la estructura física ni se aprueba value_delta; M06 continúa bloqueado.
+
+
+## 28. Auditoría de conciliación integral de ledgers — 19/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md](AUDITORIA_CONCILIACION_INTEGRAL_LEDGERS_INVENTARIO_COSTOS_2026-12-19.md) diferencia controles estructurales de eventos/proyecciones y conciliación monetaria aún no certificable.
+
+- product_cost_events debe conciliar su secuencia y last_cost_event_id con product_branch_cost_state. Su secuencia es independiente de movement_sequence.
+- Los eventos físicos se enlazan al movimiento correspondiente y a la misma fuente tipada. La venta es una cardinalidad especial: sale_issue y negative_stock_provisional pueden compartir un movimiento y sus cantidades absolutas suman la salida física.
+- Las capas negativas se concilian en cantidad por original menos regularizaciones confirmadas, con FIFO y límite bajo lock. La reconciliación exacta de su valor permanece bloqueada por moneda/escala/redondeo y semántica de value_delta.
+- No se puede reconstruir current_unit_cost ni certificar inventory_value_positive/provisional_negative_value hasta aprobar las ecuaciones por evento y la transición entre métodos.
+- product_cost_events no declara correlation_id común; debe evaluarse si las fuentes tipadas y la referencia al movimiento bastan también para operaciones de costo sin movimiento.
+
+No se agregan columnas ni se aprueban fórmulas monetarias. M06 permanece bloqueado.

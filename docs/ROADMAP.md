@@ -909,8 +909,23 @@ Evidencia: [Mapa de correspondencia entidad por entidad del modelo inicial vs. f
 - [x] Cotejar mapa histórico contra matriz maestra, inventario RLS, matriz relacional y matriz de políticas.
 - [x] Confirmar 202 como denominador vigente; conservar 193/200/201 como cortes históricos, no como totales actuales.
 - [x] Identificar que el mapa histórico no es catálogo exhaustivo de las 202 entidades y que la matriz RLS sigue agrupada por dominio.
-- [ ] Construir manifiesto de cobertura de 202 entidades: diccionario/sección, matriz maestra, RLS, relaciones/FK, claves candidatas, índices, constraints y estado.
+- [x] Construir y verificar el [manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md): diccionario/sección, matriz maestra, RLS, relaciones/FK, PK/UNIQUE y estado de índices/constraints.
 - [ ] Descomponer perfiles RLS agrupados en políticas por tabla, rol y operación antes del SQL.
 - [ ] Cerrar correspondencias parciales del mapa antes de diseñar migraciones.
 
 Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). El conteo igual no demuestra cierre físico, implementación ni pruebas; M06 sigue bloqueado.
+
+
+### Manifiesto de cobertura de las 202 entidades — 19/12/2026
+
+- [x] Comparar automáticamente los 202 nombres de la matriz maestra contra el inventario RLS: coincidencia 202/202, sin duplicados.
+- [x] Crear manifiesto individual con diccionario, línea maestra, perfil RLS, política, relaciones, PK/UNIQUE y estado.
+- [x] Detectar 5 entidades sin referencia en diccionarios, 33 menciones agrupadas/contextuales, 10 sin mención relacional y 39 sin fila relacional propia.
+- [x] Detectar que solo 13 entidades tienen fila individual en la matriz de políticas RLS; 189 siguen agrupadas.
+- [ ] Completar diccionarios de `branch_settings`, `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
+- [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas, incluida `currency_definitions`.
+- [ ] Incorporar filas relacionales para las nueve entidades de alertas de seguridad y `currency_definitions`; revisar las 39 menciones contextuales y justificar N/A cuando corresponda.
+- [ ] Descomponer RLS para 202 entidades por tabla, operación y rol; completar USING/WITH CHECK, grants y pruebas.
+- [ ] Completar manifiesto exhaustivo de índices, constraints, claves candidatas y ON DELETE/UPDATE; verificar contra DDL e introspección PostgreSQL cuando exista.
+
+Evidencia: [Manifiesto de cobertura de las 202 entidades](MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md) y [auditoría cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md). No se generó DDL, no se modificó PostgreSQL ni se ejecutaron pruebas. M06 permanece bloqueado.

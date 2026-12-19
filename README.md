@@ -287,3 +287,5 @@ Nota de precisión cuantitativa: la auditoría distingue el movimiento físico t
 - La precedencia de estados terminales mixtos y el suborden de ventas/cobros/caja/Club/outbox siguen pendientes de aprobación y cotejo. Se agregaron 14 escenarios concurrentes; ninguno fue ejecutado. No hay DDL productivo ni cambios en PostgreSQL; M06 sigue bloqueado.
 
 - [Auditoría transversal de locks — ventas, cobros, caja, Club y outbox](docs/AUDITORIA_ORDEN_LOCKS_VENTAS_COBROS_CAJA_CLUB_OUTBOX_2026-12-19.md) — análisis documental pre-DDL; el orden global aún no está certificado y M06 continúa bloqueado.
+
+- [Contrato outbox transaccional y orquestación comercial](docs/CONTRATO_OUTBOX_TRANSACCIONAL_Y_ORQUESTACION_COMERCIAL_2026-12-19.md) — frontera de atomicidad, publicación al menos una vez, workers idempotentes y jerarquía candidata de locks; pendiente validación SQL y pruebas.

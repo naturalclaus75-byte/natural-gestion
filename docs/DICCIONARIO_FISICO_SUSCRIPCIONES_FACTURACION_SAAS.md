@@ -158,3 +158,10 @@ No se consideran cerradas las políticas RLS ni los grants ejecutables.
 ## 10. Estado de implementación
 
 Esta ficha es documental y deliberadamente parcial. No se generó DDL, no se ejecutó SQL/PostgreSQL, no se conectó una pasarela, no se emitieron facturas y no se implementaron suscripciones, pagos, webhooks, RLS ni jobs. La etapa general del proyecto sigue siendo Etapa 2. M06 permanece bloqueado.
+
+
+## 11. Cierre de seguridad del plano de control
+
+El contrato detallado de roles funcionales, GRANT/REVOKE, RLS, proyecciones tenant, funciones privilegiadas, soporte JIT y pruebas negativas se registra en [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md).
+
+Regla esencial: `business_id` en una fila G/H identifica el comercio contratado, pero no convierte esa fila en tenant-owned ni habilita acceso SQL directo. El runtime comercial consulta mediante API/proyección autorizada. Los roles de servicio y privilegios PostgreSQL reales aún no están definidos ni implementados.

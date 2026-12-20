@@ -1044,3 +1044,14 @@ Evidencia: `docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` y `docs/A
 - [ ] Aprobar el contrato de seguridad y habilitarlo mediante migraciones revisadas.
 
 Evidencia: `docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md`. Avance documental; no se crearon roles, grants, políticas RLS ni funciones. M06 permanece bloqueado.
+
+
+## Ciclo de vida de suscripciones SaaS — 20/12/2026
+
+- [x] Completar documentalmente la matriz de transiciones de alta, activación, renovación, gracia, suspensión, reactivación, cancelación, retención y cierre, con actores, precondiciones, efectos, eventos, idempotencia, concurrencia y pruebas de aceptación.
+- [ ] Resolver decisiones contractuales/legales y monetarias abiertas: inicio exacto de gracia, anclaje mensual 29–31, moneda/precisión/fiscalidad, proveedor de pagos, conciliación, reembolsos/contracargos y evidencia temporal offline.
+- [ ] Completar el modelo físico columna por columna, claves, restricciones, índices, grants/RLS y proyecciones del plano de control.
+- [ ] Implementar servicios de suscripción, períodos, facturación, conciliación, webhooks, avisos, grants y retención.
+- [ ] Ejecutar pruebas de transición, concurrencia, idempotencia, seguridad, sincronización offline y restauración en PostgreSQL aislado.
+
+Evidencia: `docs/MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md`. El avance es documental; no hay DDL, PostgreSQL ni servicios implementados. M06 permanece bloqueado.

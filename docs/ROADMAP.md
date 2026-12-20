@@ -1003,3 +1003,16 @@ La revisión ampliada recuperó y cotejó `DICCIONARIO_FISICO_COMPRAS_PROVEEDORE
 - [ ] Ejecutar pruebas PostgreSQL reales de aislamiento, sumas, reversos, concurrencia, idempotencia y conciliación.
 
 Evidencia: [Matriz de cobertura monetaria global](MATRIZ_COBERTURA_MONETARIA_GLOBAL_2026-12-20.md) y [auditoría del inventario de referencias monetarias](AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md). El trabajo es documental; no se generó DDL ni se ejecutó SQL/PostgreSQL. Ningún dominio monetario queda certificado para despliegue y M06 permanece bloqueado.
+
+
+### Ficha física preliminar de gastos — 20/12/2026
+
+- [x] Crear `DICCIONARIO_FISICO_GASTOS.md` con alcance controlado y trazabilidad de campos demostrados.
+- [x] Consolidar `expense_payment_components` y sus invariantes de suma, inmutabilidad y fuente única de caja/fondos.
+- [x] Resolver `component_sequence` como ordinal canónico y corregir la referencia inconsistente `component_number`.
+- [x] Documentar expresamente las columnas no verificadas de `expenses`, `expense_payments` y `expense_allocations`, sin inferirlas.
+- [ ] Obtener/cotejar la fuente autoritativa de diseño para completar columnas, tipos, nulabilidad, defaults y claves de las tres entidades incompletas.
+- [ ] Cerrar moneda de cabecera, FK/UNIQUE/índices, restricciones agregadas, reversos y RLS.
+- [ ] Preparar y ejecutar pruebas PostgreSQL reales de pagos parciales, suma de componentes, doble ledger, concurrencia, rollback y aislamiento.
+
+Evidencia: `docs/DICCIONARIO_FISICO_GASTOS.md` y `docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md`. La ficha es documental y parcial; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

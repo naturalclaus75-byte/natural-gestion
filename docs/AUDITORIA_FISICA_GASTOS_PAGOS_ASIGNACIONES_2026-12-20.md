@@ -32,7 +32,7 @@ El diccionario físico de cajas/fondos sí define parcialmente `expense_payment_
 
 Se documentan unicidad por comercio/pago/secuencia, suma exacta de componentes igual al importe del pago, inmutabilidad de componentes confirmados y referencia unidireccional desde los ledgers. El componente efectivo produce salida en `cash_movements`; el componente bancario/electrónico produce `fund_movements`. La fuente no puede duplicar el efecto en ambos ledgers salvo una transferencia caja-fondo explícita.
 
-**Brecha:** el diccionario contiene una mención de índice `(expense_payment_id, component_number)`, mientras que el texto de campos usa `component_sequence`. Debe resolverse el nombre canónico antes del DDL; no asumir que son sinónimos.
+**Resolución documental (20/12/2026):** se adopta `component_sequence` como nombre canónico. La lista de campos y la restricción UNIQUE del apartado de gastos ya lo usan; la mención aislada a `component_number` en el índice general era inconsistente y fue corregida. No se crea una segunda columna ni un alias.
 
 ### 2.3 Gasto y pagos
 
@@ -127,3 +127,10 @@ No se creó un diccionario físico definitivo inventando campos. No se generó D
 - `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` cobertura de gastos y caja/fondos.
 - `MATRIZ_POLITICAS_RLS.md`.
 - `AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md` §§9.3 y 10.
+
+
+## 9. Ficha física de alcance controlado — 20/12/2026
+
+Se creó [Diccionario físico de gastos](DICCIONARIO_FISICO_GASTOS.md). La ficha consolida los campos confirmados de `expense_payment_components`, resuelve `component_sequence` como ordinal canónico y separa los contratos funcionales conocidos de las columnas aún no verificadas en `expenses`, `expense_payments` y `expense_allocations`.
+
+El diccionario no inventa cabeceras, impuestos, fechas, estados, moneda de documento, importes ni claves. Mantiene como pendientes los tipos SQL/nulabilidad/defaults, las FK exactas, RLS, restricciones agregadas y pruebas PostgreSQL. Por tanto el dominio de gastos sigue físicamente incompleto; el avance no habilita DDL.

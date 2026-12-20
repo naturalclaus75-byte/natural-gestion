@@ -958,3 +958,14 @@ Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`. Avance documenta
 - [ ] Desglosar RLS por tabla/rol/operación y ejecutar pruebas PostgreSQL reales.
 
 Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` y `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`. Avance documental preliminar; no se generó DDL ni se modificó PostgreSQL. M06 sigue bloqueado.
+
+
+### Inventario de referencias monetarias — 20/12/2026
+
+- [x] Cotejar documentalmente las columnas monetarias explícitas en precios, ventas/cobros/créditos, devoluciones/reintegros y reversos de pagos a proveedores; distinguir moneda de cabecera, snapshots y requisitos conceptuales.
+- [x] Registrar brechas de FK, catálogo y moneda histórica en eventos/capas de costo.
+- [ ] Completar cotejo físico de compras/proveedores/pagos, caja/fondos/cuentas corrientes, gastos y facturación SaaS.
+- [ ] Formalizar FK de `business_settings.functional_currency_code` y el inventario exacto de referencias `currency_code` con sus claves candidatas e índices.
+- [ ] Resolver snapshot de moneda de `product_cost_events` y `negative_stock_cost_layers`, cambio de moneda funcional y pruebas de consistencia.
+
+Evidencia: [Auditoría del inventario de referencias monetarias](AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md). El inventario es parcial, no exhaustivo. No se generó DDL ni se ejecutó SQL/PostgreSQL; M06 permanece bloqueado.

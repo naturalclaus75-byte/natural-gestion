@@ -358,3 +358,8 @@ Se consolidó el cotejo de monedas, importes y snapshots entre catálogo/precios
 - [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md)
 
 No se generó DDL, no se ejecutó SQL/PostgreSQL y M06 permanece bloqueado.
+
+
+### Diccionario físico preliminar de gastos — 20/12/2026
+
+Se creó [DICCIONARIO_FISICO_GASTOS.md](docs/DICCIONARIO_FISICO_GASTOS.md) como ficha de alcance controlado. Identifica los campos conocidos de expense_payment_components, fija component_sequence como ordinal canónico y documenta invariantes de pagos/ledgers. No inventa columnas de expenses, expense_payments ni expense_allocations: el dominio continúa incompleto y no habilita DDL.

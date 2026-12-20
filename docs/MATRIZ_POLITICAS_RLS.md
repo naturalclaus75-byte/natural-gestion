@@ -458,3 +458,17 @@ Se incorpora `tests/postgresql/rls_integrity_harness/`, fixture sintética y ais
 La fixture contiene una demostración explícita: una GUC personalizada puede ser cambiada por un rol con SQL arbitrario. Por ello, el contexto GUC solo es confiable si la conexión SQL queda bajo control exclusivo de la API autenticada y no se expone SQL al cliente. No resiste por sí mismo a un runtime comprometido/inyección SQL. Si ese escenario está dentro del modelo de amenaza, la estrategia de contexto debe rediseñarse antes del DDL.
 
 Los scripts son sintéticos, no reproducen el esquema físico completo, no fueron ejecutados y no habilitan M06. Instrucciones: `tests/postgresql/rls_integrity_harness/README.md`.
+
+
+## 15. Cierre de seguridad del plano de control SaaS
+
+El detalle de perfiles, privilegios SQL, proyecciones y pruebas negativas se desarrolla en [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md). Se fijan estas aclaraciones:
+
+- Las filas G/H de plataforma asociadas a `business_id` siguen siendo propiedad de plataforma; esa columna identifica el contrato, no autoriza SELECT/INSERT/UPDATE/DELETE directo desde el tenant.
+- El runtime comercial no recibe GRANT directo sobre tablas G/H o G/X. El comercio consulta proyecciones/API que derivan tenant de identidad autenticada y validan membresía, permiso específico y estado contractual.
+- H expresa historial/inmutabilidad, no transforma datos de plataforma en ledger tenant ni habilita una política H/T genérica.
+- Los servicios de suscripciones, facturación, webhooks, conciliación, soporte JIT, auditoría e infraestructura deben tener privilegios separados y mínimos. Los perfiles documentados son lógicos; los roles PostgreSQL reales aún no existen/están verificados.
+- GRANT/REVOKE, ownership, RLS/FORCE RLS, vistas/funciones, SECURITY DEFINER, credenciales de runtime/migración y pruebas negativas deben cerrarse antes del DDL.
+- La restauración tenant-level siempre reconcilia contra el estado autoritativo independiente del plano de control.
+
+No hay políticas SQL, grants ni pruebas PostgreSQL ejecutadas. M06 permanece bloqueado.

@@ -431,7 +431,7 @@ El cierre offline conserva efectivo contado y secuencia final. El servidor proce
 - cash_fund_transfers(business_id, transfer_number) UNIQUE.
 - settlements(business_id, fund_account_id, external_settlement_reference) UNIQUE cuando exista referencia.
 - settlement_items(settlement_id, payment_component_id) UNIQUE y equivalente para componente de proveedor.
-- expense_payment_components(expense_payment_id, component_number) UNIQUE.
+- expense_payment_components(business_id, expense_payment_id, component_sequence) UNIQUE. La referencia anterior a component_number era inconsistente y queda sustituida por el nombre canónico documentado en §16.3.
 - FK compuestas para tenant, sucursal, caja, sesión, cuenta y documento fuente.
 La matriz inicial de índices por FK y tabla hija está en `MATRIZ_INDICES_SOPORTE_FK_COMPRAS_INVENTARIO_COSTOS_FONDOS_2026-12-18.md`. Antes del DDL, cotejar las tuplas completas y predicados contra las FK de `cash_movements` y `fund_movements`: componentes de cobro/pago/reversión, ledger de crédito, liquidaciones/ajustes, transferencias, sucursal, caja/sesión, cuenta y membresía. Los índices UNIQUE parciales por fuente solo se consideran soporte cuando sus columnas y predicado coinciden con la relación concreta.
 - La exclusión entre `cash_movements` y `fund_movements` para una misma fuente es transversal a dos tablas; además de índices únicos parciales propios, requiere lock compartido y validación transaccional/constraint trigger diferible. No puede garantizarse con un UNIQUE ordinario aislado.

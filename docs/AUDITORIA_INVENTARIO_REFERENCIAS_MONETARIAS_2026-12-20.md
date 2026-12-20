@@ -86,3 +86,65 @@
 El inventario queda **parcialmente trazado**, no exhaustivo. Se identifican referencias explícitas en precios, ventas/cobros/créditos, devoluciones/reintegros y reversos de pagos a proveedores; también requisitos conceptuales en facturación SaaS. Permanecen sin cotejo físico suficiente compras/caja/fondos/gastos y faltan FK exactas en varios dominios. La brecha de moneda histórica de costos es crítica.
 
 Este documento no modifica fórmulas contables, no crea DDL, no ejecuta SQL ni valida PostgreSQL. **M06 permanece bloqueado.**
+## 9. Ampliación del cotejo: compras, proveedor, caja y fondos
+
+Se recuperaron los diccionarios físicos que faltaban en el primer corte. Esta sección sustituye la observación anterior de que no se había recuperado un diccionario específico de compras/caja: esos diccionarios sí existen y permiten un inventario más preciso.
+
+### 9.1 Compras y proveedores
+
+| Entidad | Campos monetarios/moneda expresamente definidos | Observación |
+|---|---|---|
+| purchases | currency_code CHAR(3), exchange_rate_snapshot NUMERIC(20,8) nullable, subtotal_amount, discount_amount, tax_amount, other_charges_amount, total_amount NUMERIC(24,6) | La tasa solo contempla registro externo expresado en otra moneda; no habilita multimoneda funcional en v1. Documento conserva snapshots. |
+| purchase_items | unit_cost_document NUMERIC(20,6), unit_cost_base_snapshot NUMERIC(20,6), discount_amount, tax_amount, line_total | La moneda es la de la compra; no se declara currency_code propio por renglón. |
+| purchase_receipt_items | unit_cost_base_snapshot NUMERIC(20,6) | Snapshot de costo de adquisición por unidad base; deriva de renglón/documento y cargos capitalizables aprobados. No se declara moneda propia en el detalle. |
+| purchase_returns / purchase_return_items | unit_cost_origin_snapshot NUMERIC(20,6), quantity_returned_base | Conserva costo original para trazabilidad; moneda gobierna la compra/obligación, pero la valuación monetaria de devolución sigue pendiente. |
+| payables | currency_code CHAR(3), original_amount NUMERIC(24,6) | Obligación inmutable derivada del documento financiero; clave candidata incluye proveedor y moneda. |
+| supplier_payments | currency_code CHAR(3), total_amount NUMERIC(24,6) | Pago independiente, puede aplicarse a varias obligaciones del mismo proveedor. |
+| supplier_payment_components | amount NUMERIC(24,6), currency_code CHAR(3) | Moneda debe coincidir con pago; la revisión advierte que requiere constraint trigger diferible o validación equivalente al COMMIT, no queda demostrada por FK actual. |
+| payable_applications | amount NUMERIC(24,6), currency_code CHAR(3) | Fuente y obligación deben coincidir en proveedor y moneda; aplicaciones y reversos acumulados requieren control transaccional. |
+| supplier_credit_ledger | amount_delta NUMERIC(24,6), currency_code CHAR(3) | Crédito/anticipo del mismo proveedor; signo deriva de tipo de evento. |
+| supplier_payment_reversals / components | currency_code en clave candidata; importes de reversión por componente | Misma moneda que pago y componente original; acumulado de modalidades no puede superar componente original. |
+| acquisition_cost_allocations | Importe de asignación en el contrato de costos | No crea segundo pago ni egreso; capitalización sigue pendiente y no debe presumirse moneda independiente de la fuente. |
+
+**Conclusión de compras:** el dominio está sustancialmente especificado a nivel documental para moneda de compra, obligación, pago, componentes, aplicaciones y crédito. Sigue pendiente la decisión contable sobre capitalización de cargos, devolución a proveedor y costo de inventario; además deben formalizarse constraints agregadas y probarse. El campo exchange_rate_snapshot es una excepción informativa para datos externos, no una política de conversión de saldos.
+
+### 9.2 Caja, fondos y arqueos
+
+| Entidad | Campos monetarios/moneda expresamente definidos | Observación |
+|---|---|---|
+| cash_sessions | opening_amount, closing_amount_declared, currency_code | Moneda snapshot de sesión; debe ser la funcional del comercio. |
+| cash_movements | amount, currency_code | Ledger de efectivo; cada movimiento tiene fuente tipada y dirección in/out. Saldo derivado, no editable. |
+| cash_count_items | counted_amount, theoretical_amount, difference_amount, currency_code | Importes por medio/denominación; compatibilidad con medio y moneda de sucursal. |
+| cash_count_adjustments | adjustment_amount_signed, currency_code | Ajuste de diferencia; publicación genera un único movimiento de caja. |
+| internal_cash_transfers | amount, currency_code | Transferencia entre cajas; despacho/recepción parcial y diferencia por eventos. |
+| fund_accounts | currency_code, opening_balance_snapshot | Cuenta de fondos con moneda y saldo inicial snapshot; alcance comercio/sucursal. |
+| fund_movements | amount, currency_code | Ledger de fondos, con estados pending/confirmed/reversed y fuente tipada. |
+| fund_transfers | amount, currency_code | Cuentas distintas del mismo comercio y moneda funcional; débito/crédito vinculados. |
+| cash_fund_transfers | amount, currency_code | Movimiento entre efectivo y fondos; no altera ventas, cobros, pagos ni gastos. |
+| settlements | gross_amount, commission_amount, withholding_amount, adjustment_amount, net_amount, currency_code | Conciliación de liquidación del operador; neto debe conciliar con componentes y ajustes. |
+| settlement_items | gross_amount | Hereda moneda de settlement; fuente tipada de componente de cobro cliente o pago proveedor. |
+| settlement_adjustments | amount, currency_code | Ajuste ligado a liquidación; fund_movements referencia el ajuste como fuente. |
+| expense_payment_components | amount, currency_code | Componentes multimedio de pago de gasto; suman exactamente pago. |
+
+El diccionario de cajas/fondos también confirma que cash_movements y fund_movements son ledgers separados, con referencia unidireccional al componente fuente; no debe existir doble efecto por el mismo componente. La revisión relacional exige misma empresa, sucursal cuando corresponda y moneda funcional. Los saldos se derivan de ledgers y partidas pendientes.
+
+### 9.3 Gastos: límite del detalle recuperado
+
+El diccionario de cajas/fondos especifica expense_payment_components con amount y currency_code, expense_payments como hechos de pago, expenses como documento y expense_allocations como distribución. Sin embargo, no se ha cotejado en esta etapa un diccionario independiente completo de expenses/expense_payments: no se declara inventario exhaustivo de sus columnas, moneda de cabecera, impuestos, saldo pendiente ni reglas de reconocimiento. La revisión de compras indica además que la capitalización de gastos de adquisición no es automática y sigue pendiente.
+
+### 9.4 Facturación SaaS de plataforma
+
+El diccionario físico SaaS confirma los conceptos siguientes, pero no aporta en las secciones revisadas un esquema columna-por-columna con nombres y tipos SQL completos:
+- subscription_periods: precio, moneda, periodicidad y prestaciones snapshot.
+- subscription_invoices: base/impuestos cuando correspondan, total, moneda, fechas, estado y snapshot.
+- subscription_payments: importe/moneda, fecha, canal/proveedor, referencia externa y estado de confirmación.
+- subscription_payment_applications: importe aplicado y moneda; un pago puede quedar parcialmente no aplicado.
+- subscription_adjustments: moneda e importe si se habilitan créditos/descuentos/notas.
+
+Estas entidades son G/H de plataforma, no ledgers financieros del comercio ni tablas sujetas a RLS tenant genérica. En v1 no se aplican pagos entre monedas distintas; no se convierte silenciosamente. El proveedor de pago, reembolsos/contracargos y política de conversión siguen pendientes.
+
+## 10. Dictamen actualizado
+
+Con los diccionarios físicos recuperados, el dominio de compras/proveedores/pagos y el de caja/fondos/liquidaciones ya tienen columnas monetarias identificables en la documentación. El primer corte subestimó esa cobertura porque no había recuperado esos archivos; queda corregido aquí. La brecha residual se concentra en: (a) diccionario integral de gastos y columnas de cabecera, (b) definición física columna-por-columna del SaaS de plataforma, (c) constraints/FK monetarias que aún se describen como validación transaccional o trigger, y (d) moneda histórica de eventos/capas de costo. Por lo tanto el inventario global sigue siendo parcial, pero compras y caja/fondos dejan de figurar como dominios sin diccionario físico.
+
+Esta ampliación es documental. No se modificaron fórmulas contables, no se creó DDL, no se ejecutó SQL ni se validó PostgreSQL. M06 continúa bloqueado.

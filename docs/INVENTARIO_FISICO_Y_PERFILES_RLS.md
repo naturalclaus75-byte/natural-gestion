@@ -528,3 +528,18 @@ El inventario incorpora ocho entidades nuevas para cobros, cumplimiento y revers
 ### RLS de evidencia de cumplimiento de ventas
 
 `sale_fulfillment_events` es H/B, tenant/sucursal-scoped, con FK compuestas a venta y renglón del mismo documento, actor y testigo de membresías del mismo comercio, y evidencia privada mediante `stored_files`. Lectura exige permiso de ventas y alcance de sucursal; INSERT solo por servicio de dominio con evidencia verificada. Eventos confirmados append-only; UPDATE/DELETE runtime denegados. La evidencia documental no concede por sí sola autorización de cancelación: `sales.cancel` y `sales.cancel.approve` se evalúan por separado. Archivos solo se leen por servicio autorizado; no exponer rutas públicas.
+
+
+## 6. Perfil de acceso del plano de control SaaS
+
+Para las entidades `subscription_*` clasificadas G/H o G/X, aplicar el contrato de [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md):
+
+- G/H conserva propiedad y control de plataforma aunque la fila contenga `business_id`; no se trata como T/H.
+- G/X contiene procesos y grants técnicos de plataforma; no se consulta directamente desde el runtime comercial.
+- El runtime comercial no recibe privilegios SQL directos sobre estas entidades. La consulta del comercio ocurre mediante API/proyección filtrada por tenant derivado de autenticación y permisos.
+- Los servicios de suscripción, facturación, webhooks, conciliación, soporte JIT, auditoría y restauración son perfiles funcionales separados. Sus nombres PostgreSQL, credenciales y GRANT efectivos quedan pendientes de diseño.
+- RLS no sustituye GRANT/REVOKE, ownership, separación de roles ni controles de funciones/vistas privilegiadas.
+- No conceder BYPASSRLS, propiedad de tablas ni credenciales de migración al runtime comercial.
+- Las pruebas deben usar los roles equivalentes a producción, no owner/superuser, e incluir intentos de acceso cruzado y restauración.
+
+Esta sección es una clasificación documental, no crea roles ni políticas SQL.

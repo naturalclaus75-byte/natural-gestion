@@ -384,3 +384,10 @@ Reglas incorporadas:
 La regla mensual para anclajes en días 29–31 queda propuesta técnicamente como conservación del día original y uso del último día disponible en meses cortos; debe quedar formalizada en contrato antes del DDL. Hasta definir política de cambio de moneda, las aplicaciones se realizan solo en la misma moneda. La numeración fiscal, proveedor de pago, RPO/RTO y fuente temporal atestada continúan pendientes de arquitectura/contrato.
 
 Esta sección complementa la especificación física. No constituye DDL ni implementación.
+
+
+## 12. Matriz de transiciones del ciclo de vida SaaS — 20/12/2026
+
+La [matriz de transiciones del ciclo de vida de suscripciones](MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md) formaliza actores autorizados, precondiciones, efectos contractuales y de acceso, pagos conciliados, cancelación, retención, grants offline, idempotencia, concurrencia, eventos append-only y pruebas de aceptación.
+
+La matriz mantiene separados el estado contractual, el período, la factura, el pago, el acceso y la retención. No define nombres físicos de columnas, proveedor de pago, fiscalidad ni decisiones monetarias pendientes. Es especificación pre-DDL; no hay implementación ni pruebas PostgreSQL y M06 permanece bloqueado.

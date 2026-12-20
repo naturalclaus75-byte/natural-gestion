@@ -272,11 +272,11 @@ Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y 
 
 ## Brechas prioritarias ya detectadas
 
-- Sin diccionario físico localizado: `security_alert_prevention_events`.
+- Diccionario físico preliminar incorporado: `security_alert_prevention_events` en `docs/DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md`; no equivale a cierre físico ni a DDL.
 - Diccionarios preliminares incorporados: `import_runs` y `import_rows` en conjunto; `notification_preferences`. Sus pendientes físicos y de validación se mantienen en las respectivas fichas.
 - Con referencias parciales o fichas preliminares aún incompletas: `business_settings`, `branch_settings`, `stock_transfer_charges`, `stock_transfer_charge_allocations`, `expenses`, `expense_payments`, `expense_allocations`, `expense_payment_components`, `subscription_backup_jobs`, `currency_definitions`.
 - `currency_definitions` requiere ficha y relaciones explícitas con las referencias monetarias.
-- `security_alert_prevention_events` requiere decidir si se conserva como ledger separado relacionado con `security_alert_preventions` o si se consolida para evitar duplicación.
+- `security_alert_prevention_events` se conserva preliminarmente como ledger append-only separado de `security_alert_preventions`, para no sobrescribir detección, reevaluación, resolución y reapertura. Quedan pendientes FK/índices exactos, taxonomías, criterio de recurrencia, retención y validación PostgreSQL.
 - La cobertura RLS debe desglosarse por tabla, rol y operación, con `USING`, `WITH CHECK`, grants, funciones permitidas y pruebas con roles runtime.
 - Para entidades raíz/globales sin FK saliente, documentar N/A con justificación.
 

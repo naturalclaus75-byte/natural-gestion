@@ -981,3 +981,10 @@ La revisión ampliada recuperó y cotejó `DICCIONARIO_FISICO_COMPRAS_PROVEEDORE
 - [Auditoría física de gastos, pagos y asignaciones](AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md): confirma que el modelo enumera gastos, pagos, componentes y asignaciones, pero falta el diccionario físico integral. Identifica la discrepancia component_sequence/component_number, brechas de moneda/cabecera/impuestos/reversos/FK/RLS y controles requeridos para no duplicar egresos.
 - Mantener capitalización en cero/no automática hasta política explícita; no generar DDL a partir de campos inferidos.
 - Próximo paso: obtener una fuente de diseño autoritativa y completar el diccionario físico columna por columna, luego revisar FK/constraints/RLS y pruebas. No se ejecutó PostgreSQL; M06 sigue bloqueado.
+
+
+### Cotejo monetario de facturación SaaS — 20/12/2026
+
+- [Auditoría física monetaria de suscripciones y facturación SaaS](AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md): confirma reglas de negocio y separación de planos, pero no hay columnas monetarias SQL completas y verificables para planes, períodos, facturas, pagos, aplicaciones y ajustes.
+- Pendiente definir moneda propia del plano de control, precio/moneda snapshot, precisión, redondeo, fiscalidad, proveedor de pagos y constraints de aplicaciones.
+- Próximo paso: cerrar el diccionario físico SaaS columna por columna con decisiones de negocio/fiscales y cotejarlo con matrices y catálogo de monedas. No DDL ni pruebas PostgreSQL; M06 permanece bloqueado.

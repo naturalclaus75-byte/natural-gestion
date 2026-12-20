@@ -373,3 +373,9 @@ Se creó [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md](docs/DICCIONARIO
 ### Seguridad del plano de control SaaS — 20/12/2026
 
 Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md), que separa los perfiles funcionales de plataforma, el runtime comercial y las proyecciones tenant. Define controles pendientes de GRANT/REVOKE, ownership, RLS/FORCE RLS, vistas/funciones privilegiadas, soporte JIT y pruebas negativas. No crea roles ni políticas ejecutables; M06 sigue bloqueado.
+
+
+### Ciclo de vida de suscripciones SaaS — 20/12/2026
+
+- [Matriz de transiciones del ciclo de vida de suscripciones](docs/MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md): documenta alta, activación, renovación, gracia, suspensión, reactivación, cancelación, retención y cierre; define autoridad, validaciones, efectos de acceso, pagos conciliados, idempotencia, concurrencia, eventos y pruebas requeridas.
+- La matriz es especificación pre-DDL. No implementa suscripciones, pagos, workers, API, webhooks ni grants offline; las decisiones monetarias/fiscales y de proveedor pendientes siguen abiertas. M06 permanece bloqueado.

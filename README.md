@@ -348,3 +348,13 @@ Se cotejaron gastos, pagos parciales, componentes multimedio y asignaciones con 
 ### Auditoría monetaria SaaS — 20/12/2026
 
 La separación del plano de control de plataforma respecto de las finanzas tenant está definida, pero falta el inventario columna-por-columna de importes, monedas, precisión y redondeo en planes/versiones, períodos, facturas, pagos, aplicaciones y ajustes. La moneda funcional del comercio no se extrapola a la facturación de la plataforma. Ver [auditoría física monetaria SaaS](docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md). Sin DDL ni ejecución PostgreSQL; M06 continúa bloqueado.
+
+
+## Cobertura monetaria global — 20/12/2026
+
+Se consolidó el cotejo de monedas, importes y snapshots entre catálogo/precios, ventas/cobros, costos, compras/proveedores, caja/fondos, gastos y facturación SaaS. La cobertura sigue siendo documental y parcial: compras y caja/fondos tienen campos monetarios identificados, mientras que gastos y facturación SaaS requieren completar sus diccionarios físicos; costos conserva bloqueos de moneda histórica y fórmulas. Ningún dominio queda autorizado para DDL productivo.
+
+- [Matriz de cobertura monetaria global](docs/MATRIZ_COBERTURA_MONETARIA_GLOBAL_2026-12-20.md)
+- [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md)
+
+No se generó DDL, no se ejecutó SQL/PostgreSQL y M06 permanece bloqueado.

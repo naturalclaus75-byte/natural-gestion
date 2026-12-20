@@ -333,3 +333,6 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 ### Auditoría del inventario de referencias monetarias — 20/12/2026
 
 - [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md): identifica columnas monetarias expresamente documentadas, moneda gobernante, snapshots y brechas de FK. La cobertura es parcial: compras/caja/fondos/gastos requieren cotejo físico adicional; `product_cost_events` y `negative_stock_cost_layers` siguen sin moneda histórica inequívoca. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+**Ampliación del cotejo (20/12/2026):** la auditoría monetaria se amplió con los diccionarios físicos existentes de compras/proveedores/recepciones y cajas/fondos/arqueos, además de sus revisiones relacionales. Esos dominios sí tienen campos monetarios identificados; el pendiente de cobertura se concentra ahora en el diccionario integral de gastos, el esquema físico detallado SaaS y el cierre de constraints/FK. Ver la sección 9–10 de la auditoría.

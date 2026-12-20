@@ -969,3 +969,8 @@ Evidencia: `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` y `docs/DICCIONAR
 - [ ] Resolver snapshot de moneda de `product_cost_events` y `negative_stock_cost_layers`, cambio de moneda funcional y pruebas de consistencia.
 
 Evidencia: [Auditoría del inventario de referencias monetarias](AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md). El inventario es parcial, no exhaustivo. No se generó DDL ni se ejecutó SQL/PostgreSQL; M06 permanece bloqueado.
+
+
+### Corrección del alcance de la auditoría monetaria — 20/12/2026
+
+La revisión ampliada recuperó y cotejó `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` y `DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md`, junto con sus revisiones relacionales. Compras/proveedores/pagos y caja/fondos/liquidaciones sí cuentan con columnas monetarias documentadas; no deben mantenerse como dominios sin diccionario. Pendientes de cobertura: diccionario integral de gastos, columnas físicas completas del SaaS de plataforma, constraints/FK monetarias y moneda histórica de eventos/capas de costo. Evidencia y detalle: `docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md` §§9–10. Sin DDL ni ejecución PostgreSQL; M06 sigue bloqueado.

@@ -328,3 +328,8 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 ### Catálogo global de monedas y moneda funcional
 
 - [Diccionario físico preliminar de monedas](docs/DICCIONARIO_FISICO_MONEDAS.md): define alcance global de `currency_definitions`, moneda funcional por comercio, relaciones candidatas, escalas, precisión interna, redondeo y snapshots históricos. Se mantienen pendientes la fuente/versionado del catálogo, PK definitiva, FK de configuración, inventario completo de columnas monetarias, moneda histórica en eventos de costo y procedimiento de cambio de moneda. No es DDL ni implementación.
+
+
+### Auditoría del inventario de referencias monetarias — 20/12/2026
+
+- [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md): identifica columnas monetarias expresamente documentadas, moneda gobernante, snapshots y brechas de FK. La cobertura es parcial: compras/caja/fondos/gastos requieren cotejo físico adicional; `product_cost_events` y `negative_stock_cost_layers` siguen sin moneda histórica inequívoca. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

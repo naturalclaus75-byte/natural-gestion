@@ -363,3 +363,8 @@ No se generó DDL, no se ejecutó SQL/PostgreSQL y M06 permanece bloqueado.
 ### Diccionario físico preliminar de gastos — 20/12/2026
 
 Se creó [DICCIONARIO_FISICO_GASTOS.md](docs/DICCIONARIO_FISICO_GASTOS.md) como ficha de alcance controlado. Identifica los campos conocidos de expense_payment_components, fija component_sequence como ordinal canónico y documenta invariantes de pagos/ledgers. No inventa columnas de expenses, expense_payments ni expense_allocations: el dominio continúa incompleto y no habilita DDL.
+
+
+### Diccionario físico controlado de suscripciones y facturación SaaS — 20/12/2026
+
+Se creó [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md) como ficha documental de alcance controlado. Distingue reglas funcionales de columnas SQL verificadas y no inventa nombres, tipos, precisión ni defaults monetarios. Siguen pendientes moneda contractual de plataforma, fiscalidad, proveedor de pagos, columnas físicas completas, FK/constraints y RLS/grants. No habilita DDL ni M06.

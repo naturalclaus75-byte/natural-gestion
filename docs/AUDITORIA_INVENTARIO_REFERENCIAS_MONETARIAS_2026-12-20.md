@@ -158,3 +158,13 @@ La revisión confirma reglas parciales de pagos, componentes multimedio, saldo p
 Se creó [Auditoría física de gastos, pagos y asignaciones](AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md), que clasifica evidencia, brechas, reglas de no duplicación, relación con costos de adquisición, pruebas propuestas y secuencia de cierre. No se inventó un diccionario definitivo ni se aprobaron impuestos, política de capitalización, fórmulas ni moneda de cabecera.
 
 **Dictamen:** gastos está parcialmente modelado, pero físicamente incompleto. El inventario monetario global sigue siendo parcial; la brecha de gastos queda ahora caracterizada con precisión. No hay DDL ni ejecución PostgreSQL; M06 continúa bloqueado.
+
+## 12. Cotejo físico monetario de facturación SaaS — 20/12/2026
+
+Se revisaron el diccionario físico SaaS, la revisión relacional, la matriz de entidades, la matriz de relaciones, RLS y el diccionario global de monedas. La separación del plano de control está definida, al igual que snapshots de precio, factura inmutable, pagos idempotentes, aplicaciones limitadas por pago/saldo, prohibición de conversión silenciosa y separación de los ledgers tenant.
+
+Sin embargo, el diccionario SaaS no declara columnas SQL monetarias con nombre/tipo para subscription_plans/versiones, subscription_periods, subscription_invoices, subscription_payments, subscription_payment_applications ni subscription_adjustments. Los importes y la moneda están descritos conceptualmente, no como inventario físico completo. Tampoco están definidos precisión, escala y redondeo de facturación SaaS.
+
+Se creó [Auditoría física monetaria de suscripciones y facturación SaaS](AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md), con inventario por entidad, reglas vigentes, relaciones por materializar, riesgos, pruebas propuestas y secuencia de cierre. Se destaca que la moneda funcional del tenant no debe extrapolarse al plano de control de la plataforma; la moneda de facturación SaaS debe definirse explícitamente.
+
+**Dictamen:** la estructura monetaria SaaS sigue físicamente incompleta. No se inventaron nombres de columnas ni tipos SQL, no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.

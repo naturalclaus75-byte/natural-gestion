@@ -323,3 +323,8 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 ### Eventos de prevención de alertas de seguridad
 
 - [Diccionario físico preliminar de eventos de prevención](docs/DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md): separa el episodio/proyección `security_alert_preventions` del ledger append-only `security_alert_prevention_events`; propone secuencia e idempotencia por tenant, transiciones, RLS y 16 pruebas. La FK compuesta, las taxonomías y la regla episodio nuevo/reapertura siguen pendientes. No es DDL ni implementación; M06 permanece bloqueado.
+
+
+### Catálogo global de monedas y moneda funcional
+
+- [Diccionario físico preliminar de monedas](docs/DICCIONARIO_FISICO_MONEDAS.md): define alcance global de `currency_definitions`, moneda funcional por comercio, relaciones candidatas, escalas, precisión interna, redondeo y snapshots históricos. Se mantienen pendientes la fuente/versionado del catálogo, PK definitiva, FK de configuración, inventario completo de columnas monetarias, moneda histórica en eventos de costo y procedimiento de cambio de moneda. No es DDL ni implementación.

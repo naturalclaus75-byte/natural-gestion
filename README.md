@@ -114,6 +114,7 @@ Consultar:
 - [Relevamiento de operaciones comerciales](docs/RELEVAMIENTO_OPERACIONES_COMERCIALES.md)
 - [Relevamiento de importaciones, informes, catálogo y copias de seguridad](docs/RELEVAMIENTO_IMPORTACIONES_INFORMES_CATALOGO_BACKUPS.md)
 - [Diccionario físico preliminar de importaciones](docs/DICCIONARIO_FISICO_IMPORTACIONES.md)
+- [Diccionario físico preliminar de preferencias de notificación](docs/DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md)
 
 
 - [Auditoría cruzada integral de diccionarios físicos y matrices](docs/AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md)

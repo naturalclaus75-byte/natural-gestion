@@ -974,3 +974,10 @@ Evidencia: [Auditoría del inventario de referencias monetarias](AUDITORIA_INVEN
 ### Corrección del alcance de la auditoría monetaria — 20/12/2026
 
 La revisión ampliada recuperó y cotejó `DICCIONARIO_FISICO_COMPRAS_PROVEEDORES_RECEPCIONES.md` y `DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md`, junto con sus revisiones relacionales. Compras/proveedores/pagos y caja/fondos/liquidaciones sí cuentan con columnas monetarias documentadas; no deben mantenerse como dominios sin diccionario. Pendientes de cobertura: diccionario integral de gastos, columnas físicas completas del SaaS de plataforma, constraints/FK monetarias y moneda histórica de eventos/capas de costo. Evidencia y detalle: `docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md` §§9–10. Sin DDL ni ejecución PostgreSQL; M06 sigue bloqueado.
+
+
+### Dominio de gastos — cierre de auditoría documental (20/12/2026)
+
+- [Auditoría física de gastos, pagos y asignaciones](AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md): confirma que el modelo enumera gastos, pagos, componentes y asignaciones, pero falta el diccionario físico integral. Identifica la discrepancia component_sequence/component_number, brechas de moneda/cabecera/impuestos/reversos/FK/RLS y controles requeridos para no duplicar egresos.
+- Mantener capitalización en cero/no automática hasta política explícita; no generar DDL a partir de campos inferidos.
+- Próximo paso: obtener una fuente de diseño autoritativa y completar el diccionario físico columna por columna, luego revisar FK/constraints/RLS y pruebas. No se ejecutó PostgreSQL; M06 sigue bloqueado.

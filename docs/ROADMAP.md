@@ -988,3 +988,18 @@ La revisión ampliada recuperó y cotejó `DICCIONARIO_FISICO_COMPRAS_PROVEEDORE
 - [Auditoría física monetaria de suscripciones y facturación SaaS](AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md): confirma reglas de negocio y separación de planos, pero no hay columnas monetarias SQL completas y verificables para planes, períodos, facturas, pagos, aplicaciones y ajustes.
 - Pendiente definir moneda propia del plano de control, precio/moneda snapshot, precisión, redondeo, fiscalidad, proveedor de pagos y constraints de aplicaciones.
 - Próximo paso: cerrar el diccionario físico SaaS columna por columna con decisiones de negocio/fiscales y cotejarlo con matrices y catálogo de monedas. No DDL ni pruebas PostgreSQL; M06 permanece bloqueado.
+
+
+### Consolidación de cobertura monetaria global — 20/12/2026
+
+- [x] Cotejar auditorías y diccionarios de monedas, catálogo/precios/costos, ventas/cobros, compras/proveedores, caja/fondos, gastos y facturación SaaS.
+- [x] Clasificar cada dominio por amplitud de evidencia física, moneda gobernante/snapshot y brechas de integridad.
+- [x] Separar campos monetarios documentados de requisitos conceptuales y de constraints todavía no materializadas.
+- [x] Identificar dominios con cobertura documental amplia (precios, compras/proveedores, caja/fondos) y dominios parciales/incompletos (ventas/cobros/crédito, costos, gastos y SaaS), sin equiparar cobertura a aprobación de DDL.
+- [ ] Completar diccionarios físicos integrales de gastos y facturación SaaS.
+- [ ] Cerrar moneda histórica, precisión, fórmulas y redondeo de costos, devoluciones, ajustes, transferencias y transiciones de costeo.
+- [ ] Consolidar manifiesto exacto de columnas monetarias, FK, índices, constraints y snapshots por entidad.
+- [ ] Completar RLS/grants por entidad/rol/operación y orden global de locks.
+- [ ] Ejecutar pruebas PostgreSQL reales de aislamiento, sumas, reversos, concurrencia, idempotencia y conciliación.
+
+Evidencia: [Matriz de cobertura monetaria global](MATRIZ_COBERTURA_MONETARIA_GLOBAL_2026-12-20.md) y [auditoría del inventario de referencias monetarias](AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md). El trabajo es documental; no se generó DDL ni se ejecutó SQL/PostgreSQL. Ningún dominio monetario queda certificado para despliegue y M06 permanece bloqueado.

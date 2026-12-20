@@ -1016,3 +1016,17 @@ Evidencia: [Matriz de cobertura monetaria global](MATRIZ_COBERTURA_MONETARIA_GLO
 - [ ] Preparar y ejecutar pruebas PostgreSQL reales de pagos parciales, suma de componentes, doble ledger, concurrencia, rollback y aislamiento.
 
 Evidencia: `docs/DICCIONARIO_FISICO_GASTOS.md` y `docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md`. La ficha es documental y parcial; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+### Ficha física controlada de suscripciones y facturación SaaS — 20/12/2026
+
+- [x] Crear `DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` como inventario de alcance controlado por entidad.
+- [x] Separar reglas funcionales de precio, moneda, impuestos, pagos y aplicaciones de columnas SQL monetarias demostradas.
+- [x] Registrar explícitamente que no se verificaron nombres/tipos SQL monetarios, precisión, nulabilidad ni defaults para planes/versiones, períodos, facturas, pagos, aplicaciones y ajustes.
+- [ ] Aprobar moneda contractual/facturación de la plataforma y catálogo de planes/precios/versiones.
+- [ ] Definir entidad emisora, jurisdicción, régimen, impuestos, numeración y documentos correctivos con revisión legal/contable.
+- [ ] Seleccionar proveedor de pagos y cerrar cuenta/ambiente, webhooks, conciliación, comisiones, reembolsos y contracargos.
+- [ ] Completar columnas físicas a partir de una fuente autoritativa; cerrar precisión, redondeo, FK/UNIQUE/índices, constraints agregadas y RLS/grants.
+- [ ] Preparar DDL y ejecutar pruebas reales en PostgreSQL aislado solo después de aprobar los bloqueantes.
+
+Evidencia: `docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` y `docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md`. Avance exclusivamente documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.

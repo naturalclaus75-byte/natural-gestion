@@ -110,3 +110,10 @@ Ninguna clase equivale por sí sola a “lista para producción”. La clase A p
 ## 9. Actualización del dominio de gastos — 20/12/2026
 
 Se creó `DICCIONARIO_FISICO_GASTOS.md` como ficha de alcance controlado. Consolida únicamente campos demostrados de `expense_payment_components`, fija `component_sequence` como nombre canónico y registra las invariantes agregadas de pago/ledgers. No completa por inferencia las columnas de `expenses`, `expense_payments` ni `expense_allocations`. La clasificación del dominio mejora de ausencia de ficha a contrato parcial, pero sigue sin estar listo para DDL.
+
+
+## 10. Ficha física controlada de facturación SaaS — 20/12/2026
+
+Se creó `DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` como inventario físico de alcance controlado. La clasificación SaaS permanece en clase D: el documento separa entidades y reglas funcionales de columnas SQL efectivamente demostradas, y confirma que no hay campos monetarios físicos con nombre/tipo verificados para planes/versiones, períodos, facturas, pagos, aplicaciones ni ajustes.
+
+La ficha no resuelve moneda contractual de plataforma, precisión/redondeo, fiscalidad, proveedor de pagos, FK/constraints agregadas ni RLS/grants. No debe interpretarse como cierre del diccionario monetario ni como habilitación de DDL. M06 permanece bloqueado.

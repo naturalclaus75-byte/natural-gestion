@@ -1030,3 +1030,17 @@ Evidencia: `docs/DICCIONARIO_FISICO_GASTOS.md` y `docs/AUDITORIA_FISICA_GASTOS_P
 - [ ] Preparar DDL y ejecutar pruebas reales en PostgreSQL aislado solo después de aprobar los bloqueantes.
 
 Evidencia: `docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` y `docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md`. Avance exclusivamente documental; no se generó DDL ni se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+### Seguridad del plano de control SaaS — 20/12/2026
+
+- [x] Auditar la frontera entre entidades G/H y G/X de plataforma y el runtime comercial.
+- [x] Definir perfiles funcionales separados para suscripciones, facturación, webhooks, conciliación, soporte JIT, auditoría e infraestructura.
+- [x] Especificar el principio de no acceso SQL directo del tenant y consulta mediante API/proyección autorizada.
+- [x] Documentar controles pre-DDL de GRANT/REVOKE, ownership, RLS/FORCE RLS, vistas/funciones privilegiadas y restauración.
+- [ ] Definir los roles/principales reales de plataforma y su segregación formal.
+- [ ] Diseñar grants por esquema/tabla/función/vista y proyecciones tenant autorizadas.
+- [ ] Implementar pruebas negativas con roles equivalentes a producción en PostgreSQL aislado.
+- [ ] Aprobar el contrato de seguridad y habilitarlo mediante migraciones revisadas.
+
+Evidencia: `docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md`. Avance documental; no se crearon roles, grants, políticas RLS ni funciones. M06 permanece bloqueado.

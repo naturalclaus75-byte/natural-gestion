@@ -333,7 +333,8 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 ### Auditoría del inventario de referencias monetarias — 20/12/2026
 
 - [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md)
-- [Auditoría física de gastos, pagos y asignaciones](docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md): identifica columnas monetarias expresamente documentadas, moneda gobernante, snapshots y brechas de FK. La cobertura es parcial: compras/caja/fondos/gastos requieren cotejo físico adicional; `product_cost_events` y `negative_stock_cost_layers` siguen sin moneda histórica inequívoca. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+- [Auditoría física de gastos, pagos y asignaciones](docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md)
+- [Auditoría física monetaria de suscripciones y facturación SaaS](docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md): identifica columnas monetarias expresamente documentadas, moneda gobernante, snapshots y brechas de FK. La cobertura es parcial: compras/caja/fondos/gastos requieren cotejo físico adicional; `product_cost_events` y `negative_stock_cost_layers` siguen sin moneda histórica inequívoca. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
 
 
 **Ampliación del cotejo (20/12/2026):** la auditoría monetaria se amplió con los diccionarios físicos existentes de compras/proveedores/recepciones y cajas/fondos/arqueos, además de sus revisiones relacionales. Esos dominios sí tienen campos monetarios identificados; el pendiente de cobertura se concentra ahora en el diccionario integral de gastos, el esquema físico detallado SaaS y el cierre de constraints/FK. Ver la sección 9–10 de la auditoría.
@@ -342,3 +343,8 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 ### Cierre documental del dominio de gastos — 20/12/2026
 
 Se cotejaron gastos, pagos parciales, componentes multimedio y asignaciones con las matrices, caja/fondos y compras/proveedores. El dominio está parcialmente modelado, pero falta el diccionario físico integral y la definición columna-por-columna de las cabeceras, moneda, impuestos, reversos y asignaciones. Se documentaron las brechas y pruebas requeridas en [Auditoría física de gastos, pagos y asignaciones](docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md). La capitalización de gastos permanece deshabilitada por defecto hasta política explícita. No hay DDL ni pruebas PostgreSQL ejecutadas; M06 continúa bloqueado.
+
+
+### Auditoría monetaria SaaS — 20/12/2026
+
+La separación del plano de control de plataforma respecto de las finanzas tenant está definida, pero falta el inventario columna-por-columna de importes, monedas, precisión y redondeo en planes/versiones, períodos, facturas, pagos, aplicaciones y ajustes. La moneda funcional del comercio no se extrapola a la facturación de la plataforma. Ver [auditoría física monetaria SaaS](docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md). Sin DDL ni ejecución PostgreSQL; M06 continúa bloqueado.

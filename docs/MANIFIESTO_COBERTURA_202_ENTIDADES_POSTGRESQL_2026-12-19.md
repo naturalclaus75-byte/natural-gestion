@@ -272,7 +272,8 @@ Conteo deduplicado: **202 entidades**. La matriz contiene 201 filas tabulares y 
 
 ## Brechas prioritarias ya detectadas
 
-- Sin diccionario físico localizado: `import_runs`, `import_rows`, `notification_preferences`, `security_alert_prevention_events`.
+- Sin diccionario físico localizado: `security_alert_prevention_events`.
+- Diccionarios preliminares incorporados: `import_runs` y `import_rows` en conjunto; `notification_preferences`. Sus pendientes físicos y de validación se mantienen en las respectivas fichas.
 - Con referencias parciales o fichas preliminares aún incompletas: `business_settings`, `branch_settings`, `stock_transfer_charges`, `stock_transfer_charge_allocations`, `expenses`, `expense_payments`, `expense_allocations`, `expense_payment_components`, `subscription_backup_jobs`, `currency_definitions`.
 - `currency_definitions` requiere ficha y relaciones explícitas con las referencias monetarias.
 - `security_alert_prevention_events` requiere decidir si se conserva como ledger separado relacionado con `security_alert_preventions` o si se consolida para evitar duplicación.

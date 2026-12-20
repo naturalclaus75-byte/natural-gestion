@@ -168,3 +168,15 @@ Sin embargo, el diccionario SaaS no declara columnas SQL monetarias con nombre/t
 Se creó [Auditoría física monetaria de suscripciones y facturación SaaS](AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md), con inventario por entidad, reglas vigentes, relaciones por materializar, riesgos, pruebas propuestas y secuencia de cierre. Se destaca que la moneda funcional del tenant no debe extrapolarse al plano de control de la plataforma; la moneda de facturación SaaS debe definirse explícitamente.
 
 **Dictamen:** la estructura monetaria SaaS sigue físicamente incompleta. No se inventaron nombres de columnas ni tipos SQL, no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+## 13. Consolidación global de cobertura monetaria — 20/12/2026
+
+Se cotejaron conjuntamente este inventario, el diccionario global de monedas, el diccionario de catálogo/precios/costos, las matrices de entidades/relaciones/RLS y las revisiones de costos, compras/proveedores, caja/fondos, gastos y facturación SaaS.
+
+La cobertura se clasifica por dominio: catálogo de monedas (preliminar transversal); precios/listas (inventario físico documental amplio); ventas/cobros/crédito y costos (contrato parcial con cierres de integridad y moneda histórica pendientes); compras/proveedores y caja/fondos/liquidaciones (campos monetarios identificados, pero constraints agregadas, reversos y pruebas aún abiertos); gastos (físicamente incompleto); SaaS (requisitos conceptuales sin columnas monetarias SQL completas).
+
+Se creó [Matriz de cobertura monetaria global](MATRIZ_COBERTURA_MONETARIA_GLOBAL_2026-12-20.md), que detalla clases de cobertura, moneda gobernante, snapshots, relaciones, controles, RLS, concurrencia, evidencia de pruebas y secuencia de cierre. La matriz distingue inventario documental amplio de autorización de DDL: ningún dominio queda certificado para despliegue.
+
+**Dictamen actualizado:** el inventario monetario global continúa parcial. No se debe fijar NUMERIC universal, inferir moneda histórica de costos ni derivar la moneda SaaS de la moneda tenant. Gastos y SaaS requieren completar sus diccionarios físicos; los demás dominios necesitan cotejo final de constraints, RLS, locks y pruebas PostgreSQL.
+
+No se generó DDL ni migración, no se ejecutó SQL ni PostgreSQL y no se habilitó M06.

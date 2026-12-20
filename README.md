@@ -318,3 +318,8 @@ El mapa coteja cada entidad del borrador histórico con los diccionarios actuale
 - [Auditoría de cobertura cruzada](docs/AUDITORIA_COBERTURA_CRUZADA_MAPA_MATRICES_RLS_2026-12-19.md) — resumen de brechas y acciones pendientes.
 
 El manifiesto es documental: no certifica DDL, índices desplegados, constraints ejecutadas ni pruebas PostgreSQL. M06 permanece bloqueado.
+
+
+### Eventos de prevención de alertas de seguridad
+
+- [Diccionario físico preliminar de eventos de prevención](docs/DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md): separa el episodio/proyección `security_alert_preventions` del ledger append-only `security_alert_prevention_events`; propone secuencia e idempotencia por tenant, transiciones, RLS y 16 pruebas. La FK compuesta, las taxonomías y la regla episodio nuevo/reapertura siguen pendientes. No es DDL ni implementación; M06 permanece bloqueado.

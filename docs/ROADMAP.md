@@ -923,7 +923,8 @@ Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MA
 - [x] Detectar 5 entidades sin referencia en diccionarios, 33 menciones agrupadas/contextuales, 10 sin mención relacional y 39 sin fila relacional propia.
 - [x] Detectar que solo 13 entidades tienen fila individual en la matriz de políticas RLS; 189 siguen agrupadas.
 - [~] `business_settings` y `branch_settings`: fichas preliminares en `docs/DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` y `docs/DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md`; se documentaron claves confirmadas, herencia, PK/FK lógica, validaciones, auditoría, RLS conceptual y pruebas. Pendientes representación canónica del valor, catálogo completo, FK de moneda y RLS por rol/operación.
-- [ ] Completar diccionarios de `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
+- [~] `import_runs` y `import_rows`: diccionario físico preliminar en `docs/DICCIONARIO_FISICO_IMPORTACIONES.md`; pendientes FK exactas, tipos/constraints, permisos atómicos, política de atomicidad, retención, límites y pruebas PostgreSQL.
+- [ ] Completar diccionarios de `notification_preferences` y `security_alert_prevention_events`.
 - [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas, incluida `currency_definitions`.
 - [ ] Incorporar filas relacionales para las nueve entidades de alertas de seguridad y `currency_definitions`; revisar las 39 menciones contextuales y justificar N/A cuando corresponda.
 - [ ] Descomponer RLS para 202 entidades por tabla, operación y rol; completar USING/WITH CHECK, grants y pruebas.

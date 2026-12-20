@@ -368,3 +368,8 @@ Se creó [DICCIONARIO_FISICO_GASTOS.md](docs/DICCIONARIO_FISICO_GASTOS.md) como 
 ### Diccionario físico controlado de suscripciones y facturación SaaS — 20/12/2026
 
 Se creó [DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md](docs/DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md) como ficha documental de alcance controlado. Distingue reglas funcionales de columnas SQL verificadas y no inventa nombres, tipos, precisión ni defaults monetarios. Siguen pendientes moneda contractual de plataforma, fiscalidad, proveedor de pagos, columnas físicas completas, FK/constraints y RLS/grants. No habilita DDL ni M06.
+
+
+### Seguridad del plano de control SaaS — 20/12/2026
+
+Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md), que separa los perfiles funcionales de plataforma, el runtime comercial y las proyecciones tenant. Define controles pendientes de GRANT/REVOKE, ownership, RLS/FORCE RLS, vistas/funciones privilegiadas, soporte JIT y pruebas negativas. No crea roles ni políticas ejecutables; M06 sigue bloqueado.

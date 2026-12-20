@@ -148,3 +148,13 @@ Estas entidades son G/H de plataforma, no ledgers financieros del comercio ni ta
 Con los diccionarios físicos recuperados, el dominio de compras/proveedores/pagos y el de caja/fondos/liquidaciones ya tienen columnas monetarias identificables en la documentación. El primer corte subestimó esa cobertura porque no había recuperado esos archivos; queda corregido aquí. La brecha residual se concentra en: (a) diccionario integral de gastos y columnas de cabecera, (b) definición física columna-por-columna del SaaS de plataforma, (c) constraints/FK monetarias que aún se describen como validación transaccional o trigger, y (d) moneda histórica de eventos/capas de costo. Por lo tanto el inventario global sigue siendo parcial, pero compras y caja/fondos dejan de figurar como dominios sin diccionario físico.
 
 Esta ampliación es documental. No se modificaron fórmulas contables, no se creó DDL, no se ejecutó SQL ni se validó PostgreSQL. M06 continúa bloqueado.
+
+## 11. Cierre documental del dominio de gastos — 20/12/2026
+
+Se realizó un cotejo específico de `expenses`, `expense_payments`, `expense_payment_components` y `expense_allocations` contra la matriz maestra, matriz relacional, diccionario de caja/fondos, revisión relacional de caja/fondos, compras/proveedores y contratos de integridad agregada.
+
+La revisión confirma reglas parciales de pagos, componentes multimedio, saldo pendiente derivado y asignaciones a costos. No se encontró `docs/DICCIONARIO_FISICO_GASTOS.md`; tampoco hay definición columna-por-columna suficiente de cabeceras, importes, impuestos, moneda de gasto, pagos, reversos y asignaciones. El componente `expense_payment_components` sí tiene campos explícitos, pero existe una discrepancia documental entre `component_sequence` y el índice descrito con `component_number`, que debe resolverse antes del DDL.
+
+Se creó [Auditoría física de gastos, pagos y asignaciones](AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md), que clasifica evidencia, brechas, reglas de no duplicación, relación con costos de adquisición, pruebas propuestas y secuencia de cierre. No se inventó un diccionario definitivo ni se aprobaron impuestos, política de capitalización, fórmulas ni moneda de cabecera.
+
+**Dictamen:** gastos está parcialmente modelado, pero físicamente incompleto. El inventario monetario global sigue siendo parcial; la brecha de gastos queda ahora caracterizada con precisión. No hay DDL ni ejecución PostgreSQL; M06 continúa bloqueado.

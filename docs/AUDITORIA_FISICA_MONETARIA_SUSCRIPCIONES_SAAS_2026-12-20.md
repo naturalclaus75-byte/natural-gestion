@@ -118,3 +118,9 @@ No se generó DDL, no se ejecutó SQL/PostgreSQL, no se conectó una pasarela ni
 - MATRIZ_ENTIDADES_POSTGRESQL.md; MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md §14.
 - MATRIZ_POLITICAS_RLS.md §§13–14; DICCIONARIO_FISICO_MONEDAS.md.
 - AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md.
+
+## 11. Ficha física de alcance controlado — 20/12/2026
+
+Se creó `DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` para consolidar el inventario por entidad, las reglas monetarias funcionales y los bloqueantes físicos sin convertir conceptos en columnas ficticias. La ficha confirma expresamente que no hay nombres ni tipos SQL monetarios demostrados para planes/versiones, períodos, facturas, pagos, aplicaciones o ajustes. Tampoco asigna precisión, nulabilidad ni defaults.
+
+La nueva ficha no reemplaza este informe ni el diccionario de continuidad: los complementa como registro de alcance controlado. Para completar columnas físicas sigue siendo necesaria una fuente autoritativa de diseño/DDL y las decisiones de moneda contractual, fiscalidad, proveedor y precisión. No se habilita DDL ni M06.

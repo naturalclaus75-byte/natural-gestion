@@ -474,7 +474,7 @@ Evidencia: [AUDITORIA_COBERTURA_COLUMNAS_IDENTIDAD_2026-12-18.md](AUDITORIA_COBE
 - [x] Incorporar FK compuesta de `product_branch_cost_state.last_cost_event_id` a su evento del mismo tenant/sucursal/producto.
 - [x] Documentar FK de moneda global y validación transaccional contra moneda funcional al publicar precios.
 - [x] Registrar la FK pendiente de imagen de producto a archivo tenant-safe, condicionada al cierre del diccionario de archivos.
-- [ ] Cerrar catálogo/escala de moneda y configuración `business_settings`.
+- [~] Cerrar catálogo/escala de moneda y configuración `business_settings`: ficha preliminar creada; faltan fuente autoritativa, PK, FK explícita y cierre de cambio de moneda funcional.
 - [ ] Cerrar diccionario de archivos y FK propietaria de imagen.
 - [ ] Resolver fórmula de precio sugerido, recargos, redondeo y selección de múltiples listas.
 - [ ] Cerrar moneda snapshot y constraints agregadas de eventos/capas de costo.
@@ -927,8 +927,9 @@ Evidencia: [Auditoría de cobertura cruzada](AUDITORIA_COBERTURA_CRUZADA_MAPA_MA
 - [~] `import_runs` y `import_rows`: diccionario físico preliminar en `docs/DICCIONARIO_FISICO_IMPORTACIONES.md`; pendientes FK exactas, tipos/constraints, permisos atómicos, política de atomicidad, retención, límites y pruebas PostgreSQL.
 - [~] `notification_preferences`: diccionario físico preliminar en `docs/DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md`; pendientes catálogos, defaults, consentimiento/obligatoriedad, relación exacta con membresías, permisos y pruebas PostgreSQL.
 - [ ] Completar diccionario de `security_alert_prevention_events`.
-- [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas, incluida `currency_definitions`.
-- [ ] Incorporar filas relacionales para las nueve entidades de alertas de seguridad y `currency_definitions`; revisar las 39 menciones contextuales y justificar N/A cuando corresponda.
+- [~] `currency_definitions`: diccionario físico preliminar en `docs/DICCIONARIO_FISICO_MONEDAS.md`; pendientes fuente/versionado del catálogo, PK definitiva, FK de `business_settings`, inventario completo de `currency_code`, moneda snapshot de costos y precisión/redondeo por dominio.
+- [ ] Definir sección física propia o alcance contextual suficiente para las 33 entidades agrupadas restantes.
+- [~] Incorporar referencias relacionales de moneda: `product_prices`, `branch_product_prices` e historiales referencian el catálogo global; formalizar FK de `business_settings.functional_currency_code` y completar inventario de columnas monetarias. Revisar las 39 menciones contextuales restantes y justificar N/A cuando corresponda.
 - [ ] Descomponer RLS para 202 entidades por tabla, operación y rol; completar USING/WITH CHECK, grants y pruebas.
 - [ ] Completar manifiesto exhaustivo de índices, constraints, claves candidatas y ON DELETE/UPDATE; verificar contra DDL e introspección PostgreSQL cuando exista.
 

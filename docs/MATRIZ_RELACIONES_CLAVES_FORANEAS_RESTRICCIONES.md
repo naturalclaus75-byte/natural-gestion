@@ -933,3 +933,13 @@ Los CHECK/XOR exhaustivos, los índices de las FK no listadas aquí, RLS/ACL y e
 ### 15.1 Índice de soporte de FK con múltiples tipos de evento
 
 Para `product_cost_events.sale_item_id`, la FK abarca tanto `sale_issue` como `negative_stock_provisional`. Se requiere índice B-tree no único `(business_id,branch_id,product_id,sale_item_id) WHERE sale_item_id IS NOT NULL` para cubrir todas las filas referenciantes, más dos índices UNIQUE parciales por `event_type` para imponer un efecto máximo de cada tipo. Los índices parciales separados no sustituyen el índice general de soporte de FK.
+
+
+### Catálogo global de monedas — referencias y límites
+
+- `currency_definitions.code` es clave candidata global UNIQUE y destino de referencias de moneda; el catálogo tiene ámbito G y no lleva `business_id`.
+- `business_settings.functional_currency_code` debe incorporar FK a `currency_definitions(code)`; la FK queda pendiente de formalización en la matriz y en el diccionario físico de configuración del comercio.
+- `product_prices.currency_code`, `branch_product_prices.currency_code` y los historiales de precio referencian `currency_definitions(code)`; la coincidencia con la moneda funcional se valida al publicar la versión, dentro de la transacción.
+- Los documentos comerciales/financieros conservan `currency_code` y snapshots; en v1 el valor debe coincidir con la moneda funcional vigente al confirmar. Completar el inventario de columnas y sus FK por entidad antes de DDL, sin inferir relaciones no cotejadas.
+- `product_cost_events` y `negative_stock_cost_layers` carecen de referencia histórica inequívoca de moneda según las auditorías monetarias; no interpretar esos valores con la moneda funcional actual hasta cerrar el snapshot histórico.
+- El catálogo global no fija por sí solo NUMERIC(p,s), precisión intermedia ni redondeo de valuación. El redondeo comercial ARS a $0,50 no se aplica automáticamente a costos internos.

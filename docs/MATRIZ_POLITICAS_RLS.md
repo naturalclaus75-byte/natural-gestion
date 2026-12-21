@@ -472,3 +472,12 @@ El detalle de perfiles, privilegios SQL, proyecciones y pruebas negativas se des
 - La restauración tenant-level siempre reconcilia contra el estado autoritativo independiente del plano de control.
 
 No hay políticas SQL, grants ni pruebas PostgreSQL ejecutadas. M06 permanece bloqueado.
+
+
+## 6. Auditoría de cobertura individual — 20/12/2026
+
+La comparación exacta con las 202 entidades de la matriz maestra identifica 13 filas individualizadas y 189 entidades todavía cubiertas por reglas generales/de familia. La lista exacta de las 189 y el análisis de brecha por SELECT/INSERT/UPDATE/DELETE están en [AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md](AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md).
+
+Esta cifra no significa que las 13 políticas estén completas ni que las 189 carezcan de toda regla conceptual: describe el nivel de individualización documental. Para cada entidad deben quedar explícitos principal, operación, `USING`, `WITH CHECK`, grants, alcance T/B/H/X/G, campos inmutables, retención y pruebas positivas/negativas. No se deben copiar predicados genéricos a entidades G/H/G/X ni suponer que una política tenant autoriza una operación de negocio.
+
+No se generó SQL, no se habilitó RLS en PostgreSQL y no se ejecutaron pruebas. M06 permanece bloqueado.

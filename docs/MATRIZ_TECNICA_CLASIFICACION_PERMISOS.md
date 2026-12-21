@@ -3,7 +3,7 @@
 **Estado:** especificación documental normativa propuesta para revisión previa al DDL.  
 **Fecha:** 18 de diciembre de 2026.  
 **Fuente única de códigos:** `CATALOGO_ATOMICO_PERMISOS.md`.  
-**Cobertura:** 202 identificadores concretos; `platform.*` se trata como espacio reservado, no como permiso asignable.
+**Cobertura:** 203 identificadores concretos; `platform.*` se trata como espacio reservado, no como permiso asignable.
 
 ## 1. Semántica de las columnas
 

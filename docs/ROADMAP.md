@@ -1580,3 +1580,18 @@ Evidencia: `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_202
 - [ ] Emitir ADR y obtener revisión de seguridad antes de DDL productivo/M06.
 
 Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Avance estático/documental; no se compiló código ni se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Diseño de aislamiento de sucursal para alternativa C — 21/12/2026
+
+- [x] Confirmar que C tenant-only no satisface el requisito de aislamiento sucursal ante SQL arbitrario.
+- [x] Definir C1 como candidato de principal/login fijo por tenant+sucursal, con `session_user` y pools segregados.
+- [x] Descartar GUC branch libre, filtro solo API y membresías a múltiples roles de sucursal como garantías equivalentes.
+- [x] Diseñar pruebas C-O…C-W para acceso cruzado, pool, revocación, consolidación y transferencias.
+- [ ] Confirmar soporte de proveedor/pooler para múltiples identidades PostgreSQL por sucursal.
+- [ ] Diseñar mapeo protegido de principal a tenant/sucursal y policies por familia.
+- [ ] Resolver informes consolidados y transferencias entre sucursales sin principal runtime global.
+- [ ] Implementar y ejecutar fixture C1 en PostgreSQL aislado.
+- [ ] Comparar C1 con B2 y aprobar ADR/revisión de seguridad antes de M06.
+
+Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Diseño documental; no se implementó ni ejecutó PostgreSQL. M06 continúa bloqueado.

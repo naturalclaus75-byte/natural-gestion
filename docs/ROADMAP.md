@@ -1506,3 +1506,19 @@ Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Plan docume
 - [ ] Comparar B1/B2/C y aprobar mecanismo final antes de DDL/M06.
 
 Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Investigación documental; no se ejecutó PostgreSQL ni se implementó criptografía, funciones o roles.
+
+
+## Contrato del verificador HMAC para RLS — 21/12/2026
+
+- [x] Definir la secuencia API–DB dentro de una transacción y el sobre firmado con claims mínimos.
+- [x] Definir vinculación a backend PID y transaction ID para impedir replay entre conexiones/transacciones.
+- [x] Especificar la interfaz lógica de verificación, salida tipada y comportamiento fail-closed.
+- [x] Separar roles lógicos runtime, propietario NOLOGIN del verificador, administración de claves, migraciones y operaciones de plataforma.
+- [x] Documentar registro/rotación/revocación de claves, acceso mínimo a estado de membresía y controles de SECURITY DEFINER.
+- [x] Definir 18 pruebas de aceptación específicas H01–H18 y criterios de descarte de B1.
+- [ ] Convertir el contrato en prototipo aislado sin migraciones de dominio.
+- [ ] Revisar si el propietario NOLOGIN y el modelo de clave DB cumplen el threat model y las restricciones del proveedor.
+- [ ] Ejecutar las 18 pruebas con roles reales, dos o más tenants y pool representativo.
+- [ ] Comparar B1 con B2 (si extensión asimétrica aceptable) y C; aprobar decisión final por ADR.
+
+Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. Especificación lógica pre-DDL; no se crearon roles, tablas, funciones ni policies y no se ejecutó PostgreSQL. M06 continúa bloqueado.

@@ -89,7 +89,7 @@ M06-B17 incluye cerrar si la publicación de eventos externos utilizará una out
 M06-B18 incluye pruebas de crash/recovery y reentrega de eventos además de RLS, concurrencia, idempotencia y conciliación financiera.
 
 
-## 2.5 Bloqueantes específicos de orden global y outbox server-side — 21/12/2026
+## 2.5 Bloqueantes específicos de orden global y publicación recuperable — 21/12/2026
 
 | ID | Dominio | Bloqueante | Clase | Criterio de salida |
 |---|---|---|---|---|
@@ -113,3 +113,8 @@ M06-B26 continúa abierto: los flujos documentales son compatibles en términos 
 M06-B27 continúa abierto: no se agrega outbox genérica. Se mantiene la separación entre `sync_operations` (comandos entrantes), `audit_events` (auditoría), `notifications` (evento lógico tenant), `notification_deliveries` (entrega por canal) y `subscription_notices` (planificación G/X SaaS). Falta demostrar columnas, FK, índices, estados, deduplicación, claim/lease, backoff, retención, RLS, revalidación de destinatarios y recuperación tras caída.
 
 Esta actualización no cierra bloqueantes ni habilita DDL. No se ejecutaron pruebas PostgreSQL.
+
+
+## 2.8 Precisión terminológica de M06-B27 — 21/12/2026
+
+La etiqueta histórica «outbox server-side» de versiones anteriores de este bloqueante queda reemplazada por **publicación recuperable de notificaciones**. La decisión vigente para v1 es no crear outbox genérica: el cierre físico y operativo se limita a `notifications`, `notification_deliveries` y la materialización de `subscription_notices`. No se debe interpretar M06-B27 como autorización para diseñar una tabla outbox nueva. Los requisitos pendientes y el criterio de salida de §2.5/§2.6/§2.7 se mantienen.

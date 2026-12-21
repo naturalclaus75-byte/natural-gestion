@@ -405,3 +405,10 @@ Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGUR
 ### Proveedor de pagos SaaS diferido — 20/12/2026
 
 El proveedor de cobros de suscripciones será definido más adelante. Mientras tanto, se documentó un [contrato neutral de adaptador de pagos](docs/CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.md), que permite avanzar con el dominio interno sin incorporar SDK, API, webhooks ni credenciales de un proveedor no elegido. La integración real y los bloqueantes monetarios/fiscales continúan pendientes; M06 sigue bloqueado.
+
+
+### Cierre relacional del dominio de gastos — 21/12/2026
+
+- [Auditoría de cierre relacional de gastos](docs/AUDITORIA_CIERRE_RELACIONAL_GASTOS_2026-12-21.md): identifica relaciones confirmadas y brechas de FK/índices de gastos, pagos, componentes, asignaciones, caja/fondos y capitalización.
+- Se normalizó en la matriz maestra `component_sequence` como ordinal canónico de `expense_payment_components`.
+- Las cabeceras físicas de gastos, pagos y asignaciones continúan incompletas. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.

@@ -746,3 +746,47 @@ Se individualizan veintitrés entidades de proveedores/clientes, compras, recepc
 6. Los snapshots fiscales son administrativos y no constituyen comprobantes fiscales en v1.
 
 **Estado:** veintitrés filas RLS individualizadas para compras, ventas, recepciones y devoluciones. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 14. Matriz RLS individual — crédito, cuentas corrientes, pagos y gastos — 20/12/2026
+
+Se individualizan veinticuatro entidades de políticas de crédito, autorizaciones, promesas, cuentas por cobrar/pagar, cobros, pagos a proveedores, créditos y gastos. Los saldos se derivan de ledgers/aplicaciones y no se editan directamente.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `business_credit_policies` | T | Tenant exacto; permiso de administración de políticas de crédito. | Permiso de administración de crédito; una política vigente por comercio. | Cambios versionados/auditados; no reescribir snapshots de ventas o deudas. | Cerrar vigencia/versionar; DELETE físico denegado. |
+| `client_credit_settings` | T | Tenant y cliente; permiso de consulta de crédito/datos financieros. | Permiso de configuración de crédito por cliente; cliente del mismo comercio. | Permiso específico; override no modifica snapshots ni operaciones previas. | Retirar override por flujo autorizado; no borrar historia si fue aplicado. |
+| `credit_policy_events` | H/T | Tenant; permiso de auditoría/crédito. | Servicio transaccional al cambiar política/override; append-only. | Denegado. | Denegado. |
+| `credit_authorizations` | B/H | Sucursal de venta autorizada; permiso de consulta de autorizaciones especiales. | Solo usuario con permiso especial; motivo, venta/cliente y alcance validados; autorización puntual e idempotente. | Denegado tras emitir/usar; no ampliar ni reutilizar autorización. | Denegado; conservar evidencia de autorización. |
+| `payment_promises` | T | Tenant y cliente; permiso de consultar promesas/deuda. | Permiso de crear promesa; una activa por cliente/comercio; fecha y alcance validados. | Modificación/cancelación con permiso especial y autorización individual; eventos y auditoría. | No DELETE físico; vencer/cancelar mediante transición. |
+| `payment_promise_receivables` | H/T | Tenant/cliente y alcance de cada obligación vinculada; no exponer sucursales no autorizadas. | Servicio de asociación; promesa y obligación del mismo cliente/comercio. | No reescribir asociaciones tras confirmación; cambios mediante evento/operación autorizada. | No borrar asociaciones históricas. |
+| `payment_promise_events` | H/T | Tenant y permiso de consulta de historial de promesas. | Servicio transaccional para cumplimiento/incumplimiento/modificación/cancelación; append-only. | Denegado. | Denegado. |
+| `account_statement_exports` | H/T | Permiso específico de estado de cuenta y alcance exacto de sucursales del snapshot; columnas sensibles filtradas. | Generador autorizado; cliente, report_run, corte, filtros y sucursales congelados; idempotencia. | Snapshot inmutable; no cambiar filtros, cliente, corte ni archivo vinculado. | No borrar exportación histórica; artefacto expira por retención separada. |
+| `receivables` | B/H | Tenant; sucursal de origen; consolidado por cliente solo con permiso y alcance explícito. | Derivado de venta/documento confirmado por servicio; cliente/venta/sucursal coherentes. | No editar saldo; cambios mediante aplicaciones/ajustes compensatorios. | DELETE denegado si existe historia. |
+| `receivable_payments` | B/H | Sucursal receptora y permiso financiero; consolidado requiere permiso. | Servicio de cobro autorizado; online/offline según regla del dominio, caja/fondo y cliente validados. | Confirmado inmutable; corrección por reversión compensatoria. | Denegado tras confirmar. |
+| `payment_components` | B/H | Sucursal y permiso de cobros; componente y medio del mismo tenant. | Servicio de cobro; múltiples componentes, suma exacta al pago y medio habilitado. | Denegado tras confirmar; cambios por reversión y nuevo pago. | Denegado. |
+| `receivable_applications` | B/H | Permiso financiero y alcance de sucursales de origen y destino; aplicación cruzada requiere ambos. | Servicio transaccional; mismo cliente/comercio, crédito/pago disponible y obligación pendiente; idempotente. | Append-only; reversión por aplicación compensatoria tipada. | Denegado. |
+| `customer_credit_ledger` | H/B | Permiso financiero/consolidado; movimientos conservan sucursal y origen; consulta consolidada autorizada. | Solo servicio de crédito/devolución/aplicación; append-only. | Denegado; saldo no editable. | Denegado. |
+| `payables` | B | Sucursal de origen; cuenta proveedor consolidada solo con permiso explícito. | Derivado de compra/documento confirmado por servicio; proveedor/tenant/sucursal coherentes. | No editar saldo derivado; aplicaciones y ajustes separados. | DELETE denegado con historia. |
+| `supplier_payments` | B/H | Sucursal pagadora autorizada; permiso de pago a proveedor. | Solo flujo online autorizado; proveedor/cuenta/caja/fondo/moneda validados; idempotente. | Confirmado inmutable; reversión por expediente compensatorio. | Denegado tras confirmar. |
+| `supplier_payment_components` | B/H | Sucursal pagadora y permiso financiero; medios habilitados. | Servicio de pago; suma igual al pago y caja/fondo del mismo alcance. | Denegado tras confirmar. | Denegado. |
+| `supplier_payment_reversals` | B/H | Sucursal pagadora y permiso especial de reversión. | Servicio autorizado; reversión total/parcial dentro de saldo no revertido; idempotente. | Append-only al confirmar; no reescribir pago original. | Denegado. |
+| `supplier_payment_reversal_components` | B/H | Sucursal pagadora y permiso financiero; componente original correspondiente. | Servicio de reversión; detalle no supera componente disponible; reintegro solo al confirmarse efectivamente. | Denegado tras confirmar. | Denegado. |
+| `payable_applications` | H/T | Tenant/sucursal autorizada y permiso de cuenta corriente proveedor. | Servicio transaccional; pago/crédito/reversión y obligación del mismo comercio/proveedor; límites disponibles. | Append-only; corrección por aplicación compensatoria. | Denegado. |
+| `supplier_credit_ledger` | H/T | Permiso financiero y consulta consolidada por proveedor/comercio; sucursal de origen según permiso. | Solo servicio de pagos/devoluciones/aplicaciones; append-only. | Denegado; saldo no editable. | Denegado. |
+| `expenses` | T/B | Si scope business: permiso consolidado; si branch: sucursal autorizada; no mezclar ámbitos. | Crear con tenant obligatorio y branch según alcance de fila; permiso de gastos. | Editar borrador; confirmado requiere corrección/ajuste auditado; WITH CHECK valida scope. | Baja lógica de borrador; no borrar gasto confirmado. |
+| `expense_payments` | B/H | Sucursal pagadora autorizada y permiso de gastos/pagos. | Servicio de pago; caja/fondo y medios habilitados; idempotencia. | Confirmado inmutable; reversión compensatoria. | Denegado tras confirmar. |
+| `expense_allocations` | H/T | Tenant y alcance de sucursal de los destinos; permiso de gastos/consolidación. | Servicio de distribución/prorrateo; append-only al confirmar; suma conciliada. | Denegado tras confirmar; ajuste por nueva asignación compensatoria. | Denegado. |
+| `acquisition_cost_allocations` | H/B | Tenant/sucursal y permiso de costos; lectura de capitalización según rol. | Servicio autorizado solo bajo política de capitalización; fuente tipada; evita doble asignación. | Append-only tras confirmar; reversión compensatoria. | Denegado. |
+
+### 14.1 Invariantes del dominio
+
+1. Las autorizaciones por deuda vencida o exceso de crédito son puntuales, con permiso especial, motivo y evidencia; no se heredan ni se reutilizan.
+2. Promesas de pago son compromisos de gestión, no movimientos financieros; modificaciones/cancelaciones requieren permisos y eventos separados.
+3. Saldos de clientes/proveedores se derivan de obligaciones, pagos, aplicaciones, créditos y compensaciones; no se editan como campos libres.
+4. Aplicaciones cruzadas entre sucursales requieren autorización sobre origen y destino y no duplican entradas/salidas de caja.
+5. Pagos y componentes confirmados son inmutables; reversiones y reintegros son hechos compensatorios separados.
+6. Gastos pueden tener alcance de comercio o sucursal por fila; RLS debe aplicar el alcance explícito, no asumir que toda fila T/B es igual.
+7. Estados de cuenta y exportaciones de deuda son información sensible y requieren permiso específico, filtros y sucursales del snapshot.
+
+**Estado:** veinticuatro filas RLS individualizadas para crédito, cuentas corrientes, pagos y gastos. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

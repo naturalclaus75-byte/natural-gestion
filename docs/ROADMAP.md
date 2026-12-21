@@ -1376,3 +1376,15 @@ Evidencia: sección 8 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_20
 - [ ] Ejecutar pruebas negativas de sucursal no autorizada y transferencias con origen/destino cruzados en PostgreSQL real.
 
 Evidencia: sección 9 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de cajas, fondos y conciliación — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para veinte entidades de caja, arqueos, transferencias internas, cuentas de fondos y conciliación.
+- [x] Diferenciar cuentas business/branch y autorización sobre origen/destino.
+- [x] Actualizar cobertura de 70 a 90 entidades individualizadas; 112 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar sesiones de caja, cierres, arqueos, transferencias y conciliación bajo concurrencia.
+- [ ] Ejecutar pruebas negativas de acceso consolidado, sucursal y cuentas de fondos en PostgreSQL real.
+
+Evidencia: sección 10 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

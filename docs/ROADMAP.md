@@ -1364,3 +1364,15 @@ Evidencia: sección 7 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_20
 - [ ] Ejecutar pruebas negativas de publicación, modificación de snapshots, costeo y aislamiento con PostgreSQL real.
 
 Evidencia: sección 8 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de inventario, reservas y transferencias — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para dieciocho entidades de inventario, conteos, reservas y transferencias.
+- [x] Distinguir acceso por sucursal, permisos de origen/destino y eventos append-only.
+- [x] Actualizar cobertura de 52 a 70 entidades individualizadas; 132 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar con concurrencia los ajustes, reservas, despachos, recepciones y resoluciones de diferencias.
+- [ ] Ejecutar pruebas negativas de sucursal no autorizada y transferencias con origen/destino cruzados en PostgreSQL real.
+
+Evidencia: sección 9 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

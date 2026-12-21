@@ -114,3 +114,42 @@ La misma exclusión debe probarse bajo lock del componente original y clave idem
 ## 9. Límites
 
 Esta matriz no crea entidades ni decide política de liquidación, proveedor, comisiones, tratamiento fiscal ni capitalización. No se generó DDL ni se ejecutó PostgreSQL. Las fuentes son requisitos documentales, no constraints desplegadas. M06 permanece bloqueado.
+
+
+## 10. Conciliación de ledgers de crédito de clientes y proveedores
+
+### 10.1 Crédito de clientes — customer_credit_ledger
+
+La fuente física define estos tipos de evento: advance_created, payment_excess_credited, return_credit_issued, sale_cancellation_credit_issued, credit_applied, credit_application_reversed, credit_reversed y adjustment_authorized.
+
+| Evento | Efecto de saldo | Referencia de origen/destino documentada | Control que debe cerrarse |
+|---|---|---|---|
+| advance_created | Aumenta | source_payment_id | Pago del mismo cliente/comercio; no duplicar crédito por reintento |
+| payment_excess_credited | Aumenta | source_payment_id | Solo excedente separado del importe aplicado |
+| return_credit_issued | Aumenta | source_return_id; source_sale_id cuando corresponda | Devolución confirmada, cliente y venta coincidentes |
+| sale_cancellation_credit_issued | Aumenta | source_sale_reversal_id | Solo cuando la cancelación resuelve el dinero cobrado como crédito, no como reintegro |
+| credit_applied | Disminuye | source_credit_entry_id + target_receivable_id | Crédito elegible y obligación del mismo cliente; no superar ambos saldos |
+| credit_application_reversed | Restaura | source_credit_entry_id + reversal_of_entry_id; destino original | Solo compensación válida de la aplicación original; no revertir una reversión |
+| credit_reversed | Disminuye | reversal_of_entry_id | No superar el crédito original neto de aplicaciones/reversiones |
+| adjustment_authorized | Según signo aprobado | Actor, motivo y autorización; fuente según tipo aprobado | No permitir saldo negativo ni ajuste sin evidencia |
+
+La tabla de aplicaciones receivable_applications registra cobros posteriores o componentes de cobro inicial. No es el registro de consumo del crédito comercial. La aplicación del crédito se representa en customer_credit_ledger mediante credit_applied y su compensación. Por tanto, no se presume duplicación entre ambos dominios. El saldo de crédito se deriva del ledger de crédito y sus compensaciones, mientras que el saldo de obligación incorpora tanto aplicaciones de cobros como aplicaciones de crédito.
+
+### 10.2 Crédito de proveedores — supplier_credit_ledger
+
+La fuente física define advance_created, payment_excess_created, credit_note_received, return_credit_confirmed, payment_reversal_credit_issued, refund_received, reversal y adjustment. La aplicación del crédito a obligaciones se registra exclusivamente en payable_applications, que referencia el asiento fuente; no se duplica con un evento credit_applied.
+
+| Evento | Efecto de saldo de crédito | Fuente documentada | Efecto de caja/fondos |
+|---|---|---|---|
+| advance_created | Aumenta | source_supplier_payment_id | El pago original ya generó su salida; no duplicarla |
+| payment_excess_created | Aumenta | source_supplier_payment_id | No crea otra salida |
+| credit_note_received | Aumenta | external_document_reference | Ninguno por sí mismo |
+| return_credit_confirmed | Aumenta | source_purchase_return_id; detalle opcional | Ninguno por la devolución física sola |
+| payment_reversal_credit_issued | Aumenta | source_supplier_payment_reversal_id + componente | Ninguno; es saldo para compras futuras |
+| refund_received | Disminuye | Fuente/evidencia de reintegro; movimiento de fondos asociado | Entrada solo al recibir dinero efectivamente |
+| reversal | Compensa asiento original | reversal_of_entry_id y fuente de reversión | Según el hecho compensatorio, sin duplicación |
+| adjustment | Según signo aprobado | Actor, motivo y autorización | No automático |
+
+La aplicación de crédito de proveedor se registra una sola vez en payable_applications. El movimiento de fondos puede referenciar supplier_credit_entry_id únicamente cuando el asiento represente reintegro monetario efectivamente recibido. Un crédito comercial para futuras compras no es dinero recibido. Un pago rechazado/no liquidado cierra el pendiente sin entrada de fondos ni crédito ficticio.
+
+**Pendiente físico:** completar el CHECK/XOR exacto por tipo para ambas tablas, columnas de fuente obligatoria/prohibida, signos, FK compuestas, claves candidatas, índices y acumulados. Esta matriz resume el contrato documental; no declara constraints desplegadas.

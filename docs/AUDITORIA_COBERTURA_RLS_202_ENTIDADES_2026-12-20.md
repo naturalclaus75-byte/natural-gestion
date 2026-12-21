@@ -6,11 +6,11 @@
 
 ## 1. Dictamen
 
-La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **132 entidades cubiertas solo por reglas generales/de familia**.
+La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **112 entidades cubiertas solo por reglas generales/de familia**.
 
-Las 132 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
+Las 112 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
 
-## 2. Las 70 entidades individualizadas en la matriz RLS
+## 2. Las 90 entidades individualizadas en la matriz RLS
 
 - `businesses`
 - `branches`
@@ -91,7 +91,30 @@ Las 52 filas individualizadas no prueban que existan policies SQL ni que cada pr
 
 Las 70 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
 
-## 3. Las 132 entidades bajo reglas generales/de familia
+- `cash_registers`
+- `cash_sessions`
+- `cash_session_events`
+- `cash_session_closures`
+- `cash_movements`
+- `cash_counts`
+- `cash_count_items`
+- `cash_count_adjustments`
+- `internal_cash_transfers`
+- `internal_cash_transfer_events`
+- `payment_methods`
+- `branch_payment_methods`
+- `fund_accounts`
+- `fund_movements`
+- `fund_transfers`
+- `cash_fund_transfers`
+- `settlements`
+- `settlement_items`
+- `settlement_adjustments`
+- `expense_payment_components`
+
+Las 90 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
+
+## 3. Las 112 entidades bajo reglas generales/de familia
 
 ### Identidad, tenant y autorización
 
@@ -150,26 +173,6 @@ Las 70 filas individualizadas no prueban que existan policies SQL ni que cada pr
 - `acquisition_cost_allocations`
 
 ### Cajas, fondos y conciliación
-- `cash_registers`
-- `cash_sessions`
-- `cash_session_events`
-- `cash_session_closures`
-- `cash_movements`
-- `cash_counts`
-- `cash_count_items`
-- `cash_count_adjustments`
-- `internal_cash_transfers`
-- `internal_cash_transfer_events`
-- `payment_methods`
-- `branch_payment_methods`
-- `fund_accounts`
-- `fund_movements`
-- `fund_transfers`
-- `cash_fund_transfers`
-- `settlements`
-- `settlement_items`
-- `settlement_adjustments`
-- `expense_payment_components`
 
 ### Club de beneficios
 - `loyalty_programs`
@@ -247,7 +250,7 @@ Las 70 filas individualizadas no prueban que existan policies SQL ni que cada pr
 
 ## 4. Brecha por operación
 
-Para cada una de las 132 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
+Para cada una de las 112 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
 
 | Operación | Especificación necesaria por entidad |
 |---|---|
@@ -301,7 +304,7 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 
 - 202 entidades nominales cotejadas con la matriz maestra.
 - 52 filas individualizadas en la matriz de políticas RLS.
-- 132 entidades con reglas generales/de familia, enumeradas en §3.
+- 112 entidades con reglas generales/de familia, enumeradas en §3.
 - No se crearon políticas SQL, grants, tablas, funciones ni migraciones.
 - No se ejecutó PostgreSQL ni se certificó aislamiento real.
 - M06 permanece bloqueado.
@@ -311,16 +314,21 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 
 ## Actualización de cobertura RLS — lote identidad — 20/12/2026
 
-Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **70 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
+Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **90 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
 
 Las nuevas filas especifican SELECT, INSERT, UPDATE y DELETE a nivel de intención, con límites diferenciados para G/X, T/B y H. No son predicados SQL ni grants desplegados. M06 continúa bloqueado.
 
 
 ## Actualización de cobertura RLS — lote catálogo/precios/costos — 20/12/2026
 
-Se incorporaron diecinueve filas individuales para catálogo, unidades, precios y costeo. La matriz pasa a **70 entidades individualizadas** y **150 bajo reglas generales/de familia**. Se separa explícitamente el catálogo global `unit_definitions`, los datos tenant/sucursal y los ledgers/proyecciones de costo.
+Se incorporaron diecinueve filas individuales para catálogo, unidades, precios y costeo. La matriz pasa a **90 entidades individualizadas** y **150 bajo reglas generales/de familia**. Se separa explícitamente el catálogo global `unit_definitions`, los datos tenant/sucursal y los ledgers/proyecciones de costo.
 
 
 ## Actualización de cobertura RLS — lote inventario/transferencias — 20/12/2026
 
-Se incorporaron dieciocho filas individuales para movimientos, ajustes, conteos, reservas, transferencias, despachos, recepciones y diferencias. La cobertura pasa a **70 entidades individualizadas** y **132 bajo reglas generales/de familia**. Se documenta la exigencia de alcance de ambas sucursales y la separación entre hechos inmutables y eventos de resolución.
+Se incorporaron dieciocho filas individuales para movimientos, ajustes, conteos, reservas, transferencias, despachos, recepciones y diferencias. La cobertura pasa a **90 entidades individualizadas** y **132 bajo reglas generales/de familia**. Se documenta la exigencia de alcance de ambas sucursales y la separación entre hechos inmutables y eventos de resolución.
+
+
+## Actualización de cobertura RLS — lote cajas/fondos/conciliación — 20/12/2026
+
+Se agregaron veinte filas individuales para cajas, sesiones, arqueos, transferencias internas, cuentas/movimientos de fondos y conciliaciones. La cobertura pasa a **90 entidades individualizadas** y **112 bajo reglas generales/de familia**. Se explicita el requisito de autorización sobre ambos extremos de transferencias y el alcance de cuentas business/branch.

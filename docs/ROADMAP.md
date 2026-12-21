@@ -1628,3 +1628,8 @@ Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. D
 - [ ] Comparar C1b con B2; revisión de seguridad y ADR antes de M06.
 
 Evidencia: `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. Sin DDL ni pruebas ejecutadas.
+
+
+## Seguridad RLS: evaluación operativa C1b
+
+Se agregó la evaluación documental `docs/EVALUACION_OPERATIVA_C1B_POOLING_REVOCACION_CONTAMINACION_2026-12-21.md`. El principal C1b debe mantenerse como usuario backend autenticado individual. Pooling de transacción solo es candidato si los backends permanecen separados por login; usuario backend forzado común queda descartado. La revocación debe cerrar sesiones existentes y denegar la siguiente sentencia dentro de un SLA aún pendiente. Gates C-POOL-01…C-POOL-10 agregados. Sin proveedor seleccionado ni prueba PostgreSQL ejecutada; C1b no aprobado y M06 bloqueado.

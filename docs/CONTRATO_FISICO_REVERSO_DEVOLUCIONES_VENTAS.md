@@ -116,24 +116,24 @@ El crédito monetario y los puntos se procesan por separado.
 
 ## 6. Orden transaccional y concurrencia
 
-Orden mínimo de validación/locks, ajustado al orden global de locks del proyecto:
+Se aplica la precedencia global de [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). Para la reversión de una devolución, la secuencia es:
 
-1. Comercio, membresía/permiso y sucursal de ejecución.
-2. Devolución original y renglones afectados.
-3. Venta/renglones originales y acumulados netos devueltos/revertidos.
-4. Saldo de crédito del cliente, aplicaciones y asientos monetarios fuente.
-5. Recepciones físicas, movimientos de inventario y saldos producto/sucursal.
-6. Eventos de costo relacionados.
-7. Membresía, ledger de puntos, lotes FEFO y consumos afectados.
-8. Numeración, clave idempotente y registros de auditoría/outbox.
+1. Reclamar clave idempotente y validar contexto tenant, membresía de usuario, permisos, sucursal y estado SaaS.
+2. Bloquear documentos fuente/destino y detalles conforme al rango global: devolución original, venta/renglones y documento de reversión/detalles, sin invertir el rango por la relación «original/compensatorio».
+3. Bloquear cliente y productos maestros necesarios.
+4. Bloquear inventory_balances y, cuando corresponda, product_branch_cost_state, por claves ordenadas.
+5. Bloquear obligaciones, aplicaciones de cobros/crédito y asientos de customer_credit_ledger pertinentes; revalidar el saldo y el remanente no revertido.
+6. Bloquear componentes de reintegro y caja/fondos, si hay efecto monetario real, respetando exclusividad por fuente.
+7. Bloquear programa/membresía Club, ledger, lotes y consumos en orden FEFO.
+8. Insertar documentos y asientos compensatorios, proyecciones, auditoría, notificación si corresponde y resultado idempotente.
 
-La implementación deberá reconciliar este orden con el orden global de locks de la matriz relacional; no debe introducir inversión de locks con ventas, cobros, inventario o Club.
+La secuencia anterior reemplaza el orden previo que colocaba crédito/aplicaciones antes de inventario/costo. Ninguna operación puede volver a adquirir una clase anterior. La transacción confirma todos los efectos monetarios, físicos, de costo y Club aplicables o rechaza la reversión integral.
 
 En una sola transacción:
 - Insertar documento de reversión y sus renglones.
 - Insertar asientos compensatorios monetarios, físicos, de costo y de puntos que correspondan.
 - Actualizar proyecciones derivadas.
-- Registrar autorización/auditoría y outbox, si aplica.
+- Registrar autorización/auditoría y la notificación transaccional que corresponda.
 - Confirmar la clave idempotente y la respuesta de dominio.
 
 Si cualquier validación o efecto falla, se revierte todo. Un reintento con la misma clave y mismo payload devuelve el resultado persistido; misma clave con payload distinto es conflicto. Las sumas y acumulados se validan bajo locks/constraints diferibles, no con lecturas sin bloqueo.

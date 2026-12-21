@@ -126,3 +126,12 @@ Se incorpora `CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCESO_P
 - Soporte privilegiado permanece JIT, temporal y auditado.
 
 El contrato no fija endpoints, códigos físicos de permisos, vistas, funciones, TTL ni URL de descarga. Se deben cotejar con el catálogo y esquema reales antes de materializar. No se crearon objetos PostgreSQL ni se ejecutaron pruebas; M06 sigue bloqueado.
+
+
+## 11. Solicitudes comerciales de revisión de pagos — 20/12/2026
+
+Se cierra documentalmente la brecha de autorización para que el comercio solicite revisión de una discrepancia de pago propio mediante el permiso tenant `subscription.payment_review.request_own`, de ámbito `self`. La capacidad se limita a presentar referencias/evidencia permitida y consultar posteriormente una proyección pública del caso; no habilita acceso JIT, lectura de notas internas, confirmación, conciliación, aplicación, reembolso ni reactivación.
+
+El caso conserva historial append-only e idempotencia; los estados y decisiones internas pertenecen a soporte/plataforma. La clasificación propuesta es no especial, delegable con autoridad de delegación, auditoría obligatoria y sin segundo actor por defecto, dado que la presentación no modifica el contrato ni los pagos. Cualquier acción privilegiada posterior sigue el modelo de segregación de plataforma.
+
+El contrato es documental. No se demostró ni creó un motor físico de casos, almacenamiento/escaneo de adjuntos, vistas/proyecciones, permisos SQL, API o interfaz. Los plazos de respuesta, canales, escalamiento y política de conservación de evidencia deben aprobarse antes de producción. M06 continúa bloqueado.

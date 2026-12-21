@@ -1563,3 +1563,20 @@ Evidencia: `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md`, sec
 - [ ] Comparar rendimiento/costo operativo y emitir ADR antes de cualquier DDL productivo/M06.
 
 Evidencia: `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_2026-12-21.md` y sección 13 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Investigación documental; no se instaló extensión ni se ejecutó PostgreSQL.
+
+
+## Auditoría de código B2 y diseño de fixture C — 21/12/2026
+
+- [x] Inspeccionar estáticamente `pg_ecdsa_verify` 1.2.4 y su crate ECDSA subyacente.
+- [x] Corregir el estado de compatibilidad: fuente PG13–18; CI de extensión aún configurado en PG17.
+- [x] Documentar riesgos de parsing de clave/firma, rutas panic, aritmética criptográfica propia y cobertura CI incompleta.
+- [x] Diseñar fixture C tenant-only, roles conceptuales, pruebas de pool, revocación, SET ROLE y manipulación GUC.
+- [x] Mantener explícito que C tenant-only no satisface aislamiento de sucursal frente a SQL arbitrario.
+- [ ] Obtener revisión criptográfica independiente o descartar B2-ECDSA.
+- [ ] Reproducir build/test PG18 y añadir pruebas adversarias/fuzzing/vectores de referencia.
+- [ ] Confirmar proveedor PostgreSQL y soporte para extensiones nativas.
+- [ ] Implementar y ejecutar fixture C en entorno PostgreSQL descartable.
+- [ ] Resolver aislamiento de sucursal y comparar costo/rendimiento B2/C.
+- [ ] Emitir ADR y obtener revisión de seguridad antes de DDL productivo/M06.
+
+Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Avance estático/documental; no se compiló código ni se ejecutó PostgreSQL. M06 continúa bloqueado.

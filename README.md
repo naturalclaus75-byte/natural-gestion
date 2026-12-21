@@ -412,3 +412,10 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 - [Auditoría de cierre relacional de gastos](docs/AUDITORIA_CIERRE_RELACIONAL_GASTOS_2026-12-21.md): identifica relaciones confirmadas y brechas de FK/índices de gastos, pagos, componentes, asignaciones, caja/fondos y capitalización.
 - Se normalizó en la matriz maestra `component_sequence` como ordinal canónico de `expense_payment_components`.
 - Las cabeceras físicas de gastos, pagos y asignaciones continúan incompletas. No se generó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.
+
+
+### Matriz de cierre monetario SaaS — 21/12/2026
+
+- [Matriz de cierre monetario SaaS pre-DDL](docs/MATRIZ_CIERRE_MONETARIO_SAAS_PRE_DDL_2026-12-21.md): consolida responsabilidades de plan, período, factura, pago y aplicación; separa moneda contractual de plataforma de la moneda funcional tenant; fija invariantes y 15 pruebas de aceptación pendientes.
+- Se mantiene `subscription_plans` como nombre canónico, `subscription_adjustments` sin habilitar y el adaptador de pagos neutral al proveedor. Moneda de plataforma, precisión/redondeo, fiscalidad/emisor/numeración y columnas físicas siguen pendientes.
+- No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

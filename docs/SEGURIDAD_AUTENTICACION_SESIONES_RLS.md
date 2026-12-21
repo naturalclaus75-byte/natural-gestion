@@ -165,3 +165,8 @@ Los scripts no fueron ejecutados y la fixture no representa el esquema físico c
 La especificación anterior describe GUC transaccionales, pero no debe interpretarse como autenticación criptográfica. SET LOCAL limpia el contexto al cerrar la transacción; no impide que SQL arbitrario bajo el mismo rol runtime cambie una GUC personalizada. Se mantiene la prohibición de conexión SQL desde clientes web/Android, y se agrega como decisión pendiente el alcance de protección frente a SQL arbitrario bajo runtime.
 
 Las alternativas y la recomendación preliminar están en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. Hasta resolver esa amenaza, no se aprueba el diseño físico de policies ni M06.
+
+
+## 11. Decisión adoptada: contexto RLS resistente a SQL arbitrario
+
+Se adopta como requisito que el aislamiento PostgreSQL resista SQL arbitrario/inyección bajo la credencial común de runtime, siempre que el proceso/host API no esté comprometido. La GUC simple no puede ser la única barrera. Se prototipará primero contexto firmado validado por PostgreSQL y se comparará con roles/credenciales por tenant. La clave no puede quedar legible ni utilizable por SQL runtime ordinario; la verificación debe ser fail-closed y con ACL/privilegios mínimos. La decisión no define todavía algoritmo, biblioteca, custodia/rotación de claves ni proveedor, y no equivale a implementación aprobada. M06 permanece bloqueado hasta superar pruebas reales.

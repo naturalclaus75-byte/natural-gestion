@@ -94,6 +94,9 @@ Los nombres son etiquetas de diseño, no roles PostgreSQL creados.
 - Runtime no tendrá privilegios sobre tablas/esquemas de claves, no podrá alterar funciones, cambiar propietarios, crear objetos en esquemas confiables ni asumir roles administrativos.
 - Revisar privilegios heredados, PUBLIC, default privileges, CREATE en esquemas, TEMP, SET ROLE y funciones indirectas; no basta con revisar GRANT explícitos sobre la tabla.
 - La función debe devolver error uniforme y seguro; no filtrar si un key id existe, qué clave falló ni el MAC esperado.
+- La comparación entre MAC calculado y recibido debe ser de tiempo constante y de longitud fija. No se asumirá que la igualdad ordinaria de bytea, operadores SQL o una comparación PL/pgSQL son constant-time.
+- pgcrypto expone el cálculo HMAC, no una primitiva documentada de verificación con comparación constant-time. El prototipo debe identificar y revisar una primitiva de comparación segura soportada por el proveedor; si requiere una extensión externa, se audita y se prueba. No escribir un comparador criptográfico casero en PL/pgSQL.
+- Si no existe una comparación constant-time mantenida y permitida por el proveedor, B1 no supera el gate y debe evaluarse B2 o C.
 
 ## 6. Registro de claves y revocación
 
@@ -164,6 +167,7 @@ B1 se descarta si ocurre cualquiera de estos casos:
 - no puede vincularse de forma confiable a backend y transacción con el pool previsto;
 - el modelo de amenaza no acepta que administradores/host DB puedan acceder a la clave compartida;
 - pruebas negativas muestran lectura indirecta de clave, falsificación, replay cross-tenant o escape de función;
+- no se puede disponer de comparación MAC constant-time mantenida, revisable y permitida por el proveedor;
 - el costo de verificación por sentencia resulta inaceptable y no puede optimizarse sin debilitar el control.
 
 Si B1 se descarta, no se degrada automáticamente a GUC simple: se evalúa B2 con extensión asimétrica aceptable o C, y se mantiene bloqueado M06.

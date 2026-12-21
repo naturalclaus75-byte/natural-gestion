@@ -234,3 +234,12 @@ No se inspeccionó un proveedor externo ni se verificó cuenta o contrato de tic
 ## 17. Estado
 
 Especificación documental. No se verificó un sistema externo de tickets, no se crearon tablas, endpoints, permisos desplegados, almacenamiento, workers ni interfaz, y no se conectó ni ejecutó PostgreSQL. No se realizaron pruebas automatizadas. M06 permanece bloqueado hasta cerrar los bloqueantes y validar físicamente el modelo.
+
+
+## 18. Cotejo de autorización y brechas del catálogo — 20/12/2026
+
+La matriz `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` coteja el catálogo actual. `subscription.payment_review.request_own` cubre solo presentación de solicitud propia. `subscription.read_own` no se amplía a lectura de casos o mensajes. No hay códigos aprobados para lectura pública, respuesta, adjuntos, descarga ni reapertura por el comercio.
+
+Los códigos `platform.support_access.request`, `.approve` y `.execute` gobiernan acceso privilegiado JIT, no las capacidades funcionales de triage, asignación, mensajes, resolución o cierre. No se inventan códigos `platform.support_cases.*`: se requiere definir primero principales/roles reales de plataforma y segregación por operación. JIT, autorización funcional y autorización de lectura son controles distintos y acumulativos.
+
+Se corrigió además la omisión de `subscription.payment_review.request_own` en la matriz de segregación. La clase mínima es `none`, con auditoría de presentación/adjuntos; no habilita ninguna operación posterior.

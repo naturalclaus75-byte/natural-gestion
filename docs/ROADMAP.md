@@ -1326,3 +1326,17 @@ Evidencia: `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md`
 - [ ] Ejecutar introspección y pruebas PostgreSQL reales en entorno aislado antes de solicitar aprobación M06.
 
 Evidencia: `DICCIONARIO_FISICO_IMPORTACIONES.md`, `DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md`, `REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md`, `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md` y sección 20 de la matriz central. Cobertura nominal documental completa; no hay DDL ejecutable ni pruebas PostgreSQL. M06 continúa bloqueado.
+
+
+## Auditoría de cobertura RLS de las 202 entidades — 20/12/2026
+
+- [x] Comparar por nombre exacto la matriz RLS con las 202 entidades maestras.
+- [x] Confirmar 13 filas individualizadas y enumerar las 189 entidades aún agrupadas por reglas generales/de familia.
+- [x] Documentar brechas por SELECT, INSERT, UPDATE y DELETE sin inventar predicados ni grants.
+- [ ] Completar matriz entidad × operación × principal para las 202 entidades.
+- [ ] Definir `USING`, `WITH CHECK`, roles/grants, alcance de sucursal y funciones privilegiadas por tabla.
+- [ ] Conciliar permisos atómicos de negocio con identidades técnicas de PostgreSQL y workers.
+- [ ] Implementar y probar RLS efectivo con roles equivalentes a producción, sin BYPASSRLS ni propiedad de tablas.
+- [ ] Ejecutar pruebas negativas de aislamiento, cambio de contexto, sucursal, privilegios y concurrencia antes de M06.
+
+Evidencia: `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md` y sección 6 de `MATRIZ_POLITICAS_RLS.md`. Estado documental; no se crearon policies SQL ni grants y no se ejecutó PostgreSQL. M06 permanece bloqueado.

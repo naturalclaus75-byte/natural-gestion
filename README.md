@@ -466,3 +466,6 @@ La matriz de fuentes tipadas distingue el crédito comercial de clientes y prove
 
 
 **Aclaración de reversión de créditos:** no se demuestra doble contabilización entre aplicaciones de cobros y consumo de crédito. Queda pendiente aclarar si la reversión de un crédito aplicado se representa solo en customer_credit_ledger o también requiere un asiento relacionado en receivable_applications, cuyo discriminador actual solo tipa fuentes de cobro.
+
+
+Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional server-side) a la matriz de bloqueantes. Ambos siguen pendientes de diseño reconciliado y pruebas PostgreSQL.

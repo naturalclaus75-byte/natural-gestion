@@ -112,3 +112,17 @@ Este documento agrega un contrato de seguridad previo al DDL. No crea roles, gra
 - `MATRIZ_ENTIDADES_POSTGRESQL.md` §10.
 - `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md`.
 - `DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md`.
+
+
+## 10. Contrato de proyección comercial y frontera de acceso — 20/12/2026
+
+Se incorpora `CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCESO_PREIMPLEMENTACION_2026-12-20.md` como complemento del cierre de seguridad.
+
+- El comercio consulta su suscripción y documentos mediante una proyección de solo lectura construida por servicios autenticados; no recibe acceso SQL directo a G/H ni a procesos G/X.
+- El tenant se deriva de identidad y membresía vigentes server-side; business_id, branch_id, rol o alcance enviados por el cliente no constituyen autoridad.
+- Lectura contractual, descarga documental, cancelación, cambio de plan y gestión de usuarios/dispositivos son capacidades separadas.
+- El resumen de pagos excluye credenciales, tokens, datos completos de instrumentos, payloads y referencias externas innecesarias.
+- La proyección no autoriza operaciones, no reemplaza la fuente contractual ni extiende grants offline; caché atrasada no habilita escrituras.
+- Soporte privilegiado permanece JIT, temporal y auditado.
+
+El contrato no fija endpoints, códigos físicos de permisos, vistas, funciones, TTL ni URL de descarga. Se deben cotejar con el catálogo y esquema reales antes de materializar. No se crearon objetos PostgreSQL ni se ejecutaron pruebas; M06 sigue bloqueado.

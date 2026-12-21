@@ -1014,3 +1014,25 @@ Esta sección convierte nueve entidades que tenían únicamente mención context
 7. Las restricciones e índices descritos son contratos candidatos. No se han generado DDL ni ejecutado pruebas PostgreSQL.
 
 **Resultado de cobertura:** nueve entidades con fila relacional individual añadida. La cobertura nominal pasa de 163 a 172 entidades con fila propia; quedan 30 menciones contextuales para revisar por dominio.
+
+
+## 18. Relaciones explícitas de unidades, cumplimiento de venta, ajustes de cuentas y Club — 20/12/2026
+
+Esta pasada integra cuatro entidades que estaban mencionadas en las matrices/diccionarios de dominio, pero no tenían fila relacional individual. Las relaciones se apoyan en los contratos de catálogo/unidades, ventas y reversos, y Club de Beneficios.
+
+| Entidad | Padre(s) / referencia(s) | Cardinalidad / integridad requerida |
+|---|---|---|
+| `unit_definitions` | N/A saliente; catálogo global referenciado por `units_of_measure` | Raíz G de definiciones/unidades canónicas. No lleva `business_id`; la FK entrante desde `units_of_measure` es opcional cuando la unidad tenant se basa en una definición global compatible. La clave destino y el catálogo de dimensiones/unidades deben cerrarse en el diccionario antes del DDL; no inferir columnas ni permitir que el catálogo global se edite desde tenant. |
+| `sale_fulfillment_events` | `sales`, `sale_items`, membresías confirmantes/testigos, `stored_files` | N:1 con venta y renglón del mismo tenant/sucursal; FK compuesta de renglón exige clave candidata `(business_id,branch_id,sale_id,id)`. Actores referencian membresías del mismo comercio; evidencia referencia metadatos privados `stored_files(business_id,id)`. UNIQUE por idempotencia y por venta/renglón/secuencia. Cantidad confirmada acumulada no supera cantidad vendida; intento no completado no acumula entrega. Evidencia verificable y archivo privado; eventos append-only. |
+| `receivable_adjustments` | `clients`, `receivables`, `sale_reversals` | Asiento compensatorio H/T asociado a cliente, obligación original y cabecera de reversión del mismo comercio. FK compuesta candidata `(business_id,client_id,receivable_id,sale_reversal_id)`; UNIQUE por reversión para evitar duplicar el ajuste. La obligación original no se edita: se agrega compensación append-only, validando que cliente/obligación/reversión correspondan y que el importe no exceda lo reversible. |
+| `loyalty_programs` | `businesses` | N:1; configuración única por comercio, clave candidata `UNIQUE(business_id,id)` y UNIQUE(`business_id`) si se mantiene el modelo de un programa por comercio. Los eventos referencian programa del mismo tenant; reglas/versiones publicadas son inmutables, vigencias excluyentes y desactivación no elimina socios, lotes ni ledger. Programa compartido entre sucursales. |
+
+### 18.1 Límites de cierre
+
+1. Para `unit_definitions`, la clave física exacta y el catálogo autoritativo de unidades/dimensiones siguen pendientes; la fila no inventa una PK ni columnas.
+2. Para `sale_fulfillment_events`, la evidencia y los actores requieren metadatos de archivo/ACL y claves candidatas publicadas en diccionarios; la suma de cantidades exige trigger diferible o servicio transaccional con locks.
+3. `receivable_adjustments` debe conservar la fuente tipada de reversión y la obligación/cliente coherentes; no sustituye ni modifica el ledger comercial original.
+4. `loyalty_programs` no se duplica por sucursal; la unicidad de un programa por comercio debe ser declarativa y los cambios de reglas se versionan con eventos append-only.
+5. Índices hijos, tipos, CHECK/XOR, reglas ON DELETE/UPDATE, RLS/GRANT y pruebas reales siguen pendientes.
+
+**Resultado de cobertura:** cuatro entidades con fila individual añadida. La cobertura nominal pasa de 172 a 176 entidades con fila propia; quedan 26 menciones contextuales para revisar.

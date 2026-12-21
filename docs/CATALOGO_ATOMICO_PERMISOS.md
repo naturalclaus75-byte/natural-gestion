@@ -324,3 +324,14 @@ La clasificación especial exige motivo, auditoría y controles de segregación 
 5. Implementar grants, RLS y pruebas negativas de escalamiento, sucursal, tenant, múltiples roles, revocación y concurrencia.
 
 No se incorporan entidades nuevas. La especificación no afirma que el catálogo, los roles o la autorización estén implementados.
+
+
+## Contrato de comandos contractuales SaaS — 20/12/2026
+
+La matriz [MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md](MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md) especifica el uso de los permisos SaaS existentes, sin agregar alias ni códigos:
+- `subscription.read_own`, `subscription.documents.download_own`, `subscription.plan.change_request`, `subscription.cancel.request`, `subscription.cancel.withdraw`, `subscription.payment_method.manage_own` y `subscription.data.export_own` se mantienen como capacidades tenant separadas.
+- Las operaciones de activación, renovación, confirmación/conciliación de pagos, suspensión/reactivación y retención son autoridad de plataforma mediante servicios segregados; nunca se habilitan desde un permiso tenant.
+- Se registra como brecha pendiente que el catálogo no contiene una capacidad tenant específica para solicitar formalmente revisión de una discrepancia de pago. No se reutiliza `platform.billing.reconcile` para ese fin.
+- Se conserva la clasificación de segregación ya definida para cancelación, retirada, medio de pago y exportación; los disparadores efectivos se evalúan en la política versionada, sin asumir aprobación doble universal.
+
+Esta referencia es documental. No concede grants ni implementa autorización.

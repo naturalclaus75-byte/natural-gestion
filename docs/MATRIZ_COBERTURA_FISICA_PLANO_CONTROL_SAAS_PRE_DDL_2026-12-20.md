@@ -237,3 +237,12 @@ La matriz `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_20
 ## 18. Contrato físico preliminar de casos comerciales — 20/12/2026
 
 Se documentó una propuesta neutral a proveedor en `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Incluye cuatro entidades candidatas, relaciones tenant-safe, referencias no resueltas al plano G/H, auditoría/notificaciones compartidas, concurrencia, proyección tenant y bloqueantes de RLS/roles/storage/outbox. No se agregaron entidades al inventario aprobado ni se generó DDL; el cotejo físico productivo continúa pendiente.
+
+
+## 19. Matriz consolidada de bloqueantes y decisiones — 20/12/2026
+
+La consolidación transversal se encuentra en `MATRIZ_CONSOLIDADA_BLOQUEANTES_FISICOS_Y_DECISIONES_SAAS_PRE_DDL_2026-12-20.md`. Esa matriz amplía el alcance del plano de control a identidad, tenancy, principals, RLS, integridad relacional, transacciones, locks, idempotencia, outbox/inbox/jobs, conciliación, offline, storage, backups, cifrado, observabilidad y despliegue.
+
+Criterio de lectura: los diccionarios y matrices son evidencia de diseño documental; no prueban tablas, políticas, workers ni servicios desplegados. Se distinguen prioridades P0 (seguridad/autoridad), P1 (integridad/continuidad) y P2 (operación/proveedores). Los bloqueantes de pagos, autenticación, infraestructura, claves, RPO/RTO y evidencia temporal offline permanecen pendientes; no se inventan proveedores ni parámetros.
+
+La nueva matriz conserva las decisiones funcionales cerradas, mantiene diferida la decisión ticketing externo vs módulo propio y propone gates verificables antes de M06. No sustituye el inventario maestro ni aprueba entidades candidatas. No se generó DDL ni se ejecutó PostgreSQL.

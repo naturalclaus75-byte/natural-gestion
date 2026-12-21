@@ -870,3 +870,28 @@ El responsable del producto adoptó el requisito de que el aislamiento PostgreSQ
 - M06 continúa bloqueado hasta pruebas negativas reproducibles con roles reales y esquema físico representativo.
 
 Documento rector: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Contrato técnico pre-DDL: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`.
+
+
+## 7. Requisito adicional de identidad de membresía y sucursal — 21/12/2026
+
+La variante C1 (un login por tenant+sucursal) no representa usuarios diferentes de una misma sucursal. No debe considerarse suficiente para aplicar permisos de membresía en DB ante SQL arbitrario. Se incorpora como candidato C1b un principal fijo por `(business_id, membership_id, branch_id)`, mapeado desde `session_user` a un registro protegido. La API sigue autenticando y autorizando; PostgreSQL debe volver a comprobar tenant, membresía, permiso requerido y branch cuando el threat model exija resistencia a SQL arbitrario.
+
+Reglas:
+1. El principal no puede cambiar tenant, membership ni branch mediante GUC, parámetros, `SET ROLE` o `current_user`.
+2. El mapeo principal→tenant/membresía/sucursal no es modificable por runtime.
+3. Cada policy debe combinar tenant exacto, estado de membresía, permiso de la acción y scope branch.
+4. Las entidades T son compartidas dentro del tenant, pero no quedan abiertas a toda membresía: requieren permiso de DB y grants/columnas acordes.
+5. Las entidades B y los eventos H/B exigen coincidencia con la sucursal fija. Los históricos heredan el scope de la fuente.
+6. Las entidades mixtas T/B y T/H/B requieren discriminador explícito e inmutable o separación de proyecciones/filas por alcance.
+7. Los procesos de plataforma, backups, restauración, workers y soporte JIT usan identidades separadas, nunca el principal comercial.
+8. Las operaciones entre sucursales deben coordinar extremos con principals acotados; no conceder un rol runtime global.
+9. La revocación de membresía, rol, permiso o sucursal debe afectar sesiones abiertas dentro de un SLA definido; no depender de una caché indefinida.
+10. El uso de funciones auxiliares privilegiadas queda sujeto a gate específico de SECURITY DEFINER, propietario, search_path, ACL, PUBLIC EXECUTE y pruebas de escape.
+
+La matriz de diseño y el apéndice nominal de 202 entidades están en `MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`.
+
+### 7.1 Diferencias entre diccionario y matriz RLS
+
+El crosswalk automatizado encuentra 202 entidades en cada documento, pero 26 diferencias en la clasificación de ámbito. No se deben corregir mecánicamente. Las diferencias se enumeran en la sección 12 de la matriz de scope; deben conciliarse antes de escribir DDL, con prioridad en transferencias stock origen/destino, `stock_transfers`, `stock_count_items`, `fund_movements`, `stored_files` y entidades de alertas.
+
+**Estado:** C1b es candidato documental, no aprobado. No se crearon principals, roles, grants ni policies; no se ejecutó PostgreSQL. M06 sigue bloqueado.

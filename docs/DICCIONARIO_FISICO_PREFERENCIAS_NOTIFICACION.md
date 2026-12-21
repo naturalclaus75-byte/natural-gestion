@@ -136,3 +136,12 @@ Queda documentado el propósito, la clave tenant/user/channel/event_type, la sep
 La ficha es **parcial/preliminar** porque aún faltan el contrato de valores/default, catálogos de canales y eventos, semántica de notificaciones obligatorias, reglas de consentimiento, administración de preferencias, relación exacta con membresías, tipos/constraints/FK y pruebas con PostgreSQL real.
 
 No se genera DDL, no se modifica PostgreSQL, no se habilitan proveedores de mensajería ni se certifica la implementación. M06 continúa bloqueado.
+
+
+## 10. Precedencia del contrato común de notificaciones — 21/12/2026
+
+La evaluación de preferencias se integra con el contrato global de publicación recuperable. `notification_preferences` es configuración consultada al resolver destinatario/canal; no es cola ni entrega. La notificación lógica se persiste en `notifications` dentro de la transacción de origen y el despacho/reintento por canal corresponde a `notification_deliveries`. No se agrega outbox genérica en v1.
+
+Antes de cada despacho se revalidan membresía, autorización sobre el recurso, canal habilitado, preferencia aplicable, consentimiento/destino verificado y vigencia. El resultado de un intento no reescribe preferencias ni historial. Las reglas sobre defaults, obligatoriedad/no silenciables, catálogos, consentimiento y ventanas de silencio siguen siendo pendientes de producto/plataforma y no se presumen resueltas por esta alineación. No se modifica la PK propuesta ni se agrega FK a membresía; la cardinalidad histórica/reingreso continúa requiriendo definición física.
+
+Ver [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md) y [AUDITORIA_CONCILIACION_LOCKS_DOMINIOS_RESTANTES_NOTIFICACIONES_2026-12-21.md](AUDITORIA_CONCILIACION_LOCKS_DOMINIOS_RESTANTES_NOTIFICACIONES_2026-12-21.md). M06-B27 permanece abierto. No hay DDL ni pruebas PostgreSQL ejecutadas.

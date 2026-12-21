@@ -60,3 +60,14 @@ Ningún bloqueante se cierra por estar listado. M06 solo pasa a evaluación de h
 | M06-B22 | Puente SaaS/tenant | Materialización segura de `subscription_notices` G/X a `notifications` X/T y permiso self de revisión de pago propio | Seguridad/ejecución | Servicio idempotente y destinatario revalidado server-side; runtime sin acceso G/H/G/X; proyección self limitada sin confirmación, conciliación, aplicación, reembolso ni reactivación; pruebas negativas. |
 
 Estos dos puntos afinan bloqueantes ya existentes (M06-B04, B05 y B11); no los sustituyen ni reducen su alcance.
+
+
+## 2.2 Bloqueantes transversales añadidos — integridad de ledgers financieros 21/12/2026
+
+| ID | Dominio | Bloqueante | Clase | Criterio de salida |
+|---|---|---|---|---|
+| M06-B23 | Crédito de clientes | Doble representación potencial de aplicación entre receivable_applications y customer_credit_ledger.credit_applied/credit_application_reversed | Integridad/contable | Definir fuente autoritativa de saldo, vínculo uno-a-uno si ambos registros se conservan, idempotencia y reconciliación; demostrar que el consumo se computa una sola vez. |
+| M06-B24 | Caja/fondos | Exclusión ejecutable entre cash_movements y fund_movements para el mismo componente | Integridad/concurrencia | Constraint/procedimiento transaccional serializado que impida doble efecto incluso con reintentos y carreras; pruebas PostgreSQL concurrentes. |
+| M06-B25 | Fuentes financieras | Cobertura de FK/UNIQUE/índices para componentes de cobros iniciales/posteriores, pagos, gastos y reversos; etapas de transferencias | Físico/transaccional | Matriz exhaustiva de fuentes tipadas, dirección, etapa, moneda y unicidad; transferencias parciales sin duplicación; pruebas de conciliación. |
+
+Estos bloqueantes afinan M06-B04, B15, B16 y B18; no los sustituyen ni habilitan M06.

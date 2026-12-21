@@ -114,3 +114,18 @@ Los plazos de respuesta, horario, canales de escalamiento y retención legal no 
 ## 9. Estado
 
 Cotejo documental completado: reutilización de auditoría/notificaciones, no reutilización del agregado de incidencias de seguridad. No se ha inspeccionado un sistema externo de tickets, no se ha demostrado DDL ejecutable y no se ha aprobado ni creado tabla alguna. M06 permanece bloqueado.
+
+
+## 10. Modelo de atención: asignación, estados y conversación — 20/12/2026
+
+El workflow complementario queda documentado en `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md`.
+
+- El estado del caso es independiente de clasificación, asignación, prioridad interna, conversación y evidencia.
+- La asignación interna no utiliza grupos de notificación y no concede acceso/JIT por sí misma.
+- Los mensajes públicos y notas internas tienen canales de visibilidad separados e inmutables; las correcciones se registran como nuevos eventos/mensajes.
+- La secuencia lógica propuesta es `received → triaged → under_review ↔ awaiting_customer → resolved → closed`; reapertura y cierre excepcional permanecen sujetos a política aprobada.
+- No se define SLA, calendario, prioridad, equipos, vencimientos ni retención por inferencia.
+- Las capacidades tenant de lectura/respuesta/adjuntos y las capacidades de plataforma siguen pendientes de mapeo explícito al catálogo.
+- No se elige ticketing externo ni se determina aún la cardinalidad física del agregado.
+
+Este avance no cambia el dictamen de no reutilizar alertas de seguridad ni acredita DDL, servicios o almacenamiento. M06 permanece bloqueado.

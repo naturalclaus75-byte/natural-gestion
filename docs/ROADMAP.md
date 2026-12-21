@@ -1388,3 +1388,15 @@ Evidencia: sección 9 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles
 - [ ] Ejecutar pruebas negativas de acceso consolidado, sucursal y cuentas de fondos en PostgreSQL real.
 
 Evidencia: sección 10 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS del Club de Beneficios — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para las once entidades del Club.
+- [x] Diferenciar configuración tenant, historial append-only, ledger/lotes/consumos, canjes y workers de expiración.
+- [x] Actualizar cobertura de 90 a 101 entidades individualizadas; 101 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar acreditaciones que compensan deuda, FEFO, reversión de canje, concurrencia e idempotencia con PostgreSQL real.
+- [ ] Verificar que canjes offline se rechacen y que ventas offline solo acrediten puntos tras aceptación del servidor.
+
+Evidencia: sección 11 de `MATRIZ_POLITICAS_RLS.md`, diccionario y revisión relacional del Club. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

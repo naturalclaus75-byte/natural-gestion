@@ -26,7 +26,7 @@ Esto reduce el riesgo de que un rol runtime que logre leer datos ordinarios pued
 
 **Candidato B2-ECDSA: `pg_ecdsa_verify`**
 
-La documentación pública consultada describe una extensión Rust basada en pgrx, solo de verificación, con ECDSA secp256r1/secp256k1 y SHA-256. El paquete publica versiones hasta 1.2.4 (30/09/2025) y declara compatibilidad PostgreSQL 13–17. La instalación documentada requiere toolchain Rust/pgrx y compilación/instalación de la extensión; no demuestra que un servicio PostgreSQL administrado permita instalarla.
+La documentación pública consultada describe una extensión Rust basada en pgrx, solo de verificación, con ECDSA secp256r1/secp256k1 y SHA-256. El paquete publica versiones hasta 1.2.4 (30/09/2025). La fuente actual 1.2.4 declara features PostgreSQL 13–18 y usa PG18 como predeterminada; el commit 6cca981b2019192945613096eebd89f62c0c5b23 actualizó a PG18. Sin embargo, el workflow CI inspeccionado continúa ejecutando pruebas en PG17, por lo que la compatibilidad PG18 declarada aún requiere reproducirse en CI/proveedor. La instalación documentada requiere toolchain Rust/pgrx y compilación/instalación de la extensión; no demuestra que un servicio PostgreSQL administrado permita instalarla.
 
 Aspectos positivos:
 - Interfaz orientada únicamente a verificación, sin necesidad funcional de firmar en DB.
@@ -168,3 +168,20 @@ No elegir una de estas opciones sin dimensionar cardinalidad, operaciones entre 
 - pg_ed25519: https://github.com/cardano-community/pg_ed25519
 
 Las afirmaciones de compatibilidad, mantenimiento y funciones de extensiones reflejan las páginas consultadas al 21/12/2026. Deben reconfirmarse contra releases, proveedor y versión PostgreSQL concretos antes de cualquier adopción.
+
+
+## Addendum de inspección estática del código B2-ECDSA — 21/12/2026
+
+La revisión directa de `pg_ecdsa_verify` 1.2.4 y de su dependencia `ecdsa_verify` 1.1.x actualiza y precisa la evaluación anterior. La compatibilidad declarada ahora incluye PostgreSQL 18, pero el workflow de la extensión inspeccionado sigue probando PostgreSQL 17.
+
+Hallazgos que impiden aprobar el candidato:
+- La función SQL/Rust corta clave pública y firma en slices fijos sin validar previamente que ambas tengan exactamente 64 bytes. Entradas cortas pueden alcanzar una ruta de pánico; entradas largas pueden recibir tratamiento no canónico.
+- Los nombres de curva/hash no admitidos usan `panic!` en lugar de un rechazo controlado.
+- El crate subyacente implementa operaciones ECDSA/curva elíptica propias con `num-bigint`; requiere revisión especializada y comparación diferencial con bibliotecas de referencia.
+- Existe una suite opcional `advanced-tests` con generación de claves y bit-flips, pero el workflow del crate inspeccionado ejecuta `cargo test` sin activar esa feature.
+- El workflow de la extensión inspeccionado prueba PG17, no PG18.
+- El archivo control declara `superuser = true` para instalar la extensión; los grants/owner/SECURITY INVOKER/DEFINER de la función deben verificarse en PostgreSQL real antes de conceder ejecución.
+
+Estos son hallazgos de revisión estática, no vulnerabilidades explotables demostradas ni resultados de pruebas ejecutadas. Se exige validar longitudes, errores, fuzzing, vectores oficiales, CI PG18 y revisión criptográfica independiente.
+
+**Dictamen actualizado:** B2-ECDSA sigue siendo candidato de investigación y queda no aprobado. El detalle reproducible está en `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`.

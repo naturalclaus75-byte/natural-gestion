@@ -115,3 +115,7 @@ Se incorpora `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PR
 - Se mantiene pendiente confirmar si existe un sistema externo de tickets antes de decidir integración o módulo propio.
 
 El documento no aprueba entidades/tablas ni códigos nuevos, no implementa API/DDL/almacenamiento y no habilita M06.
+
+## 12. Contrato físico preliminar — 20/12/2026
+
+La propuesta de entidades, claves tenant-safe, referencias al plano de control, historial, mensajes, adjuntos, concurrencia y proyección tenant se encuentra en `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Los cuatro nombres de entidad son candidatos, no entidades aprobadas ni añadidas al inventario maestro. Se mantienen pendientes la elección ticketing externo/módulo propio, permisos de lectura/respuesta/descarga, principales de plataforma, FK financieras, RLS/GRANT, storage/retención y DDL compartido. No se genera DDL ni se habilita M06.

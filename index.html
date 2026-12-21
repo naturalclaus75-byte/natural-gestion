@@ -24,10 +24,33 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr 1fr}table{min-width:650px}.tablewrap{overflow:auto}.card{padding:14px}}
 @media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:19px}}
+
+/* Tema oscuro opcional */
+:root[data-theme="dark"]{color-scheme:dark;background:#111a17;color:#e5eee9}
+:root[data-theme="dark"] body{background:#111a17;color:#e5eee9}
+:root[data-theme="dark"] header{background:#102b24}
+:root[data-theme="dark"] .notice{background:#302a1b;border-color:#66552b;color:#f0dca8}
+:root[data-theme="dark"] .tab{background:#1b2923;color:#d0e0d7;border-color:#35483e}
+:root[data-theme="dark"] .tab.active{background:#34745d;color:white;border-color:#34745d}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .metric{background:#1a2721;border-color:#304239;box-shadow:0 2px 8px #0004}
+:root[data-theme="dark"] .muted,:root[data-theme="dark"] .field label,:root[data-theme="dark"] .metric span{color:#a8b9af}
+:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .toolbar input{background:#111c17;color:#e5eee9;border-color:#405449}
+:root[data-theme="dark"] input::placeholder{color:#82958a}
+:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-bottom-color:#304239}
+:root[data-theme="dark"] th{color:#a4b5aa}
+:root[data-theme="dark"] .empty,:root[data-theme="dark"] footer{color:#91a399}
+:root[data-theme="dark"] .btn.secondary{background:#30453a;color:#dce9e1}
+:root[data-theme="dark"] .btn.danger{background:#512c29;color:#ffd5ce}
+:root[data-theme="dark"] .tag{background:#254536;color:#c7ead5}
+:root[data-theme="dark"] .tag.low{background:#4c3b20;color:#f5d69b}
+:root[data-theme="dark"] .cartline{border-bottom-color:#304239}
+.theme-toggle{border:1px solid #ffffff55;background:#ffffff15;color:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.theme-toggle:hover{background:#ffffff25}
+
 </style>
 </head>
 <body>
-<header><div class="brand">NaturalGestion<small>Gestión simple para tu comercio</small></div><div class="status">Versión inicial · Datos locales en este dispositivo</div></header>
+<header><div class="brand">NaturalGestion<small>Gestión simple para tu comercio</small></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="status">Versión inicial · Datos locales en este dispositivo</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button></div></header>
 <main>
 <div class="notice"><strong>Importante:</strong> esta primera versión guarda la información en este navegador. No borres sus datos ni uses el sistema en modo incógnito. Todavía no hay sincronización entre dispositivos ni copias en servidor.</div>
 <div class="metrics">
@@ -292,6 +315,10 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-ventas.csv','\ufeff'+csv,'text/csv;charset=utf-8');
  });
+ const themeKey='naturalgestion-theme';
+ function applyTheme(theme){document.documentElement.dataset.theme=theme;const dark=theme==='dark';$('themeToggle').textContent=dark?'☀️ Modo claro':'🌙 Modo oscuro';$('themeToggle').setAttribute('aria-label',dark?'Cambiar a modo claro':'Cambiar a modo oscuro');const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#102b24':'#173b32'}
+ const savedTheme=localStorage.getItem(themeKey)||'light';applyTheme(savedTheme);
+ $('themeToggle').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem(themeKey,next);applyTheme(next)});
  render();
 })();
 </script>

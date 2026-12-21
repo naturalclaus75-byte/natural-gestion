@@ -1199,3 +1199,16 @@ Evidencia: `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20
 - [ ] Verificar físicamente grants/RLS/API y ejecutar pruebas negativas antes de DDL productivo.
 
 Evidencia: `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`, `MATRIZ_SEGREGACION_POR_PERMISO.md` y `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md`. Avance documental; no se agregaron códigos ni permisos desplegados. M06 continúa bloqueado.
+
+
+## Evaluación de ticketing externo frente a módulo propio — 20/12/2026
+
+- [x] Definir condiciones eliminatorias de seguridad, aislamiento multi-tenant, permisos, auditoría, idempotencia, adjuntos, retención, portabilidad y operación.
+- [x] Definir frontera de autoridad si se integra ticketing externo: NaturalGestion conserva identidad, permisos y verdad financiera/contractual.
+- [x] Definir método de evaluación con prueba de concepto y costo total, sin seleccionar proveedor por inferencia.
+- [ ] Inventariar herramientas de tickets/casos ya utilizadas o contratadas fuera del repositorio.
+- [ ] Evaluar documentación técnica, plan, contrato, seguridad, residencia, API, webhooks, exportación y costos del producto concreto.
+- [ ] Ejecutar prueba de concepto con tenants ficticios y casos negativos antes de decidir integración.
+- [ ] Si no existe alternativa que cumpla las condiciones, aprobar expresamente alcance, costo y operación de un módulo propio.
+
+Evidencia: `MARCO_EVALUACION_TICKETING_EXTERNO_VS_MODULO_PROPIO_SAAS_PREIMPLEMENTACION_2026-12-20.md`. No se inspeccionaron cuentas externas ni se seleccionó proveedor. No se implementó módulo ni integración. M06 continúa bloqueado.

@@ -1,3 +1,27 @@
+# Cambio de prioridad — MVP funcional para un comercio (21/12/2026)
+
+El proyecto cambia su orden de ejecución: se pausa el cierre documental de la arquitectura SaaS y se prioriza un producto pequeño que pueda utilizarse y probarse. NaturalClaus es únicamente referencia funcional; su repositorio y sus procesos no se modifican.
+
+## Entrega inicial
+
+- [x] Crear una primera aplicación web estática en `index.html`.
+- [x] Implementar alta/edición/eliminación de productos.
+- [x] Implementar consulta y ajuste manual de stock.
+- [x] Implementar armado y confirmación de ventas con descuento de stock.
+- [x] Implementar historial y exportación CSV.
+- [x] Implementar respaldo y restauración manual JSON.
+- [ ] Probar los flujos completos en navegador de escritorio y teléfono.
+- [ ] Corregir errores detectados durante las pruebas.
+- [ ] Definir y construir compras/proveedores y clientes/cuenta corriente como siguientes módulos.
+
+## Límites conocidos de esta primera base
+
+Los datos se guardan en `localStorage` del navegador. No hay servidor, inicio de sesión, sincronización entre dispositivos, respaldo automático, ni aislamiento multiusuario. No usar todavía como único registro de un comercio ni para datos críticos sin exportar respaldos. La implementación inicial es un prototipo funcional para validar operaciones, no una versión productiva.
+
+El resto de este documento conserva el relevamiento y diseño SaaS previo como material de referencia futura; sus etapas no deben bloquear el desarrollo del MVP.
+
+---
+
 # Roadmap de NaturalGestion
 
 Este roadmap refleja el estado documental real del proyecto. Las etapas son secuenciales: una tarea marcada como definida no significa que esté programada ni desplegada. No se migrarán datos reales ni se intervendrá Natural Claus durante el desarrollo.

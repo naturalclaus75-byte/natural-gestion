@@ -1412,3 +1412,15 @@ Evidencia: sección 11 de `MATRIZ_POLITICAS_RLS.md`, diccionario y revisión rel
 - [ ] Ejecutar pruebas negativas de acceso público a datos privados y de manipulación de snapshots en PostgreSQL real.
 
 Evidencia: sección 12 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de compras, ventas, recepciones y devoluciones — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para veintitrés entidades de proveedores, clientes, compras, recepciones, ventas, cobros iniciales, cumplimiento y reversiones.
+- [x] Separar documentos confirmados, snapshots, eventos append-only y compensaciones financieras/físicas.
+- [x] Actualizar cobertura de 120 a 143 entidades individualizadas; 59 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar autorización de venta/devolución/reversión, evidencia de entrega, cobro sin cliente y límites de stock/costo en PostgreSQL real.
+- [ ] Ejecutar pruebas negativas de sucursal, doble reintegro y modificación de snapshots.
+
+Evidencia: sección 13 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

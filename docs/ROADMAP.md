@@ -1283,3 +1283,17 @@ Evidencia: `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12
 - [ ] Completar índices de soporte, constraints, RLS/GRANT y pruebas PostgreSQL reales.
 
 Evidencia: `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md` y sección 17 de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`. Avance documental únicamente; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Revisión relacional de catálogo, cumplimiento de venta, cuentas y Club — 20/12/2026
+
+- [x] Revisar las relaciones de `unit_definitions`, `sale_fulfillment_events`, `receivable_adjustments` y `loyalty_programs` contra sus contratos de dominio.
+- [x] Incorporar cuatro filas individuales a la matriz central, diferenciando raíz global, hecho de cumplimiento, asiento compensatorio y configuración tenant.
+- [x] Actualizar cobertura a 176 entidades con fila propia y 26 contextuales pendientes.
+- [ ] Cerrar clave física del catálogo global de unidades y sus dimensiones.
+- [ ] Cerrar constraints de cantidad/evidencia de cumplimiento de venta y referencias a archivos privados.
+- [ ] Cerrar tuplas, índices y límites agregados de ajustes de cuentas por reversión.
+- [ ] Cerrar índices/constraints agregadas de Club, incluyendo acreditaciones que compensan saldo negativo y restauración de lotes por reversión de canje.
+- [ ] Continuar con las 26 entidades contextuales restantes y completar RLS/GRANT y pruebas PostgreSQL reales.
+
+Evidencia: `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`, `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md`, secciones 13.1.2 y reversos de la matriz relacional, y sección 18 de dicha matriz. Avance documental; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.

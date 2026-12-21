@@ -391,3 +391,9 @@ Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGUR
 
 - [Matriz de cobertura física del plano de control SaaS](docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md): coteja entidades contractuales y dependencias compartidas, diferencia campos lógicos respaldados de candidatos y registra bloqueantes antes del DDL.
 - La matriz no acredita columnas SQL, tablas ejecutables ni implementación. No se creó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.
+
+
+### Cotejo de dependencias compartidas del plano SaaS — 20/12/2026
+
+- [Auditoría de dependencias compartidas SaaS](docs/AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md): confirma la reutilización documental del motor de notificaciones y del vínculo de dispositivos; identifica outbox, inbox de webhooks y motor de jobs como dependencias sin evidencia física suficiente.
+- No se crearon tablas ni servicios ni se ejecutó PostgreSQL. La auditoría no habilita M06.

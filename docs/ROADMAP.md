@@ -1424,3 +1424,15 @@ Evidencia: sección 12 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfile
 - [ ] Ejecutar pruebas negativas de sucursal, doble reintegro y modificación de snapshots.
 
 Evidencia: sección 13 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de crédito, cuentas corrientes, pagos y gastos — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para veinticuatro entidades de crédito, promesas, cuentas por cobrar/pagar, cobros, pagos a proveedores, ledgers y gastos.
+- [x] Separar autorización puntual, permisos de gestión y efectos financieros append-only.
+- [x] Actualizar cobertura de 143 a 167 entidades individualizadas; 35 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar límites de crédito/mora, autorización especial, promesas, pagos parciales, aplicaciones cruzadas y reversos con PostgreSQL real.
+- [ ] Ejecutar pruebas negativas de sucursal, cliente/proveedor cruzado y sobreaplicación concurrente.
+
+Evidencia: sección 14 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

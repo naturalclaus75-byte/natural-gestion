@@ -133,7 +133,7 @@ La fuente física define estos tipos de evento: advance_created, payment_excess_
 | credit_reversed | Disminuye | reversal_of_entry_id | No superar el crédito original neto de aplicaciones/reversiones |
 | adjustment_authorized | Según signo aprobado | Actor, motivo y autorización; fuente según tipo aprobado | No permitir saldo negativo ni ajuste sin evidencia |
 
-La tabla de aplicaciones receivable_applications registra cobros posteriores o componentes de cobro inicial. No es el registro de consumo del crédito comercial. La aplicación del crédito se representa en customer_credit_ledger mediante credit_applied y su compensación. Por tanto, no se presume duplicación entre ambos dominios. El saldo de crédito se deriva del ledger de crédito y sus compensaciones, mientras que el saldo de obligación incorpora tanto aplicaciones de cobros como aplicaciones de crédito.
+La tabla receivable_applications registra cobros posteriores o componentes de cobro inicial; customer_credit_ledger registra el consumo del crédito comercial mediante credit_applied y su compensación. No se demuestra duplicación de consumos. No obstante, el contrato de reversión de devoluciones menciona ambos mecanismos para deshacer una aplicación de crédito, mientras que el discriminador físico de receivable_applications solo enumera fuentes de cobro. Debe aclararse si la reversión se registra solo en customer_credit_ledger o si requiere un asiento compensatorio relacionado en receivable_applications; si ambos, deben quedar vinculados y computarse una sola vez en el saldo de obligación. El saldo de crédito deriva de customer_credit_ledger; el saldo de obligación incorpora aplicaciones de cobros y de crédito una sola vez.
 
 ### 10.2 Crédito de proveedores — supplier_credit_ledger
 

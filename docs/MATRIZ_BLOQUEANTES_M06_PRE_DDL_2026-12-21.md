@@ -118,3 +118,10 @@ Esta actualización no cierra bloqueantes ni habilita DDL. No se ejecutaron prue
 ## 2.8 Precisión terminológica de M06-B27 — 21/12/2026
 
 La etiqueta histórica «outbox server-side» de versiones anteriores de este bloqueante queda reemplazada por **publicación recuperable de notificaciones**. La decisión vigente para v1 es no crear outbox genérica: el cierre físico y operativo se limita a `notifications`, `notification_deliveries` y la materialización de `subscription_notices`. No se debe interpretar M06-B27 como autorización para diseñar una tabla outbox nueva. Los requisitos pendientes y el criterio de salida de §2.5/§2.6/§2.7 se mantienen.
+
+
+## 2.9 Aprobación individual WhatsApp como condición de M06-B27 — 21/12/2026
+
+El cierre físico de `notification_deliveries` debe incluir la evidencia de aprobación individual por mensaje ya establecida en la matriz de disparadores y el cotejo de aprobaciones: solicitante, aprobador/fecha, cinco campos comunes de política/hash/vencimiento/consumo y hash del contenido exacto/versionado más destinatario normalizado. El worker debe denegar el despacho si la aprobación falta, venció, fue consumida, no corresponde al hash/destinatario o si el consentimiento/destino/canal dejó de ser válido. El reintento conserva el mismo hash y clave; cualquier cambio exige nueva entrega y aprobación.
+
+Este requisito no crea una tabla nueva ni una outbox. Se incorpora a la salida de M06-B27 y a las pruebas GL-13/GL-14 del contrato global. M06-B27 continúa abierto hasta definición de columnas/constraints/RLS y pruebas PostgreSQL de concurrencia, rollback y recuperación.

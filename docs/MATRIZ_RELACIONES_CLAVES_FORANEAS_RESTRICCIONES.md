@@ -943,3 +943,45 @@ Para `product_cost_events.sale_item_id`, la FK abarca tanto `sale_issue` como `n
 - Los documentos comerciales/financieros conservan `currency_code` y snapshots; en v1 el valor debe coincidir con la moneda funcional vigente al confirmar. Completar el inventario de columnas y sus FK por entidad antes de DDL, sin inferir relaciones no cotejadas.
 - `product_cost_events` y `negative_stock_cost_layers` carecen de referencia histórica inequívoca de moneda según las auditorías monetarias; no interpretar esos valores con la moneda funcional actual hasta cerrar el snapshot histórico.
 - El catálogo global no fija por sí solo NUMERIC(p,s), precisión intermedia ni redondeo de valuación. El redondeo comercial ARS a $0,50 no se aplica automáticamente a costos internos.
+
+
+## 16. Reconciliación relacional explícita de alertas de seguridad y monedas — 20/12/2026
+
+Esta sección convierte en filas relacionales explícitas las entidades que el manifiesto de cobertura del 19/12 marcaba sin fila propia. Se basa en REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md, DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md, DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md y DICCIONARIO_FISICO_MONEDAS.md.
+
+Las columnas y claves indicadas son candidatas cuando así lo señala el diccionario. La inclusión de una fila cierra la omisión documental de relaciones, no certifica que todas las columnas, constraints o índices estén aprobados ni que exista DDL.
+
+| Entidad | Padre(s) / referencia(s) | Cardinalidad / integridad requerida |
+|---|---|---|
+| `security_alert_events` | `security_alerts`; actor tipado | N:1 con alerta del mismo `business_id`; FK compuesta tenant-safe; secuencia única por alerta; idempotencia por transición; append-only. Proyección e historial se actualizan en la misma transacción. |
+| `security_alert_policies` | `businesses` | N:1 con comercio; raíz lógica tenant-scoped; clave candidata `UNIQUE(business_id,id)`; código/severidad y unicidad funcional por comercio a cerrar. |
+| `security_alert_policy_versions` | `security_alert_policies` | 1:N; FK compuesta al padre del mismo comercio; `UNIQUE(business_id,policy_id,version_number)` candidato; versión inmutable una vez publicada. |
+| `security_alert_escalation_stages` | `security_alert_policy_versions` | 1:N; FK compuesta a versión de la misma política/comercio; orden único por versión; etapas y transiciones publicadas atómicamente con la versión. |
+| `security_alert_escalation_runs` | `security_alerts`, `security_alert_policy_versions`, `security_alert_escalation_stages` | N:1 con cada referencia, todas del mismo tenant y combinación política/versión/etapa; unicidad por alerta + versión + etapa + ordinal/clave idempotente; claim/lease para workers. |
+| `security_alert_escalation_recipients` | `security_alert_escalation_runs`, usuario/membresía efectiva y procedencia de asignación | N:1 con ejecución; snapshot tenant-safe de usuario/membresía, canal, alcance y procedencia; UNIQUE por ejecución + usuario/membresía + canal; preservar procedencias sin duplicar entrega. |
+| `security_alert_configuration_incidents` | `security_alerts`, `security_alert_policy_versions`, `security_alert_escalation_stages` | Incidencia por falta de destinatarios efectivos en etapa final; FK compuestas tenant-safe; unicidad parcial de incidente activo por alerta/etapa; resolverla no cierra la alerta original. |
+| `security_alert_preventions` | `businesses`, `security_alert_policy_versions`, `security_alert_escalation_stages` | Episodio preventivo tenant-scoped; referencias de política/versión/etapa deben corresponder al mismo comercio; conservar episodios y correlación de recurrencia; no reemplaza alertas críticas. |
+| `security_alert_prevention_events` | `security_alert_preventions`; actor/origen tipado | N:1 con episodio del mismo `business_id`; FK candidata `(business_id,prevention_id)`; UNIQUE `(business_id,prevention_id,event_sequence)` e idempotencia tenant-scoped; append-only. Secuencia y proyección del padre se actualizan atómicamente. |
+| `currency_definitions` | Catálogo global referenciado por `business_settings`, precios, historiales y documentos monetarios | Entidad G, sin `business_id`; UNIQUE global por `code` es clave candidata confirmada. `business_settings.functional_currency_code` y columnas `currency_code` identificadas en catálogo/precios/historiales deben referenciar el código global. La FK exacta debe formalizarse en los diccionarios fuente. |
+
+### 16.1 Restricciones cruzadas de alertas
+
+1. Toda FK entre alerta, política, versión, etapa, ejecución, destinatario e incidencia debe incluir `business_id` y probar que las referencias pertenecen a la misma combinación lógica.
+2. Las versiones y sus etapas/asignaciones se publican como conjunto consistente; una versión publicada no se modifica.
+3. `security_alert_recipient_assignments` —ya contemplada en la matriz— debe referenciar etapa/versión coherentes y exactamente un destino tipado (membresía/usuario, rol o grupo); no usar `target_id` polimórfico como única integridad.
+4. `security_alert_escalation_runs` debe impedir doble ejecución de una etapa/ordinal, incluso tras expiración de lease o recuperación de worker.
+5. `security_alert_escalation_recipients` conserva snapshot y procedencia; cambios posteriores de grupo, rol o membresía no reescriben ejecuciones pasadas.
+6. La incidencia de configuración y la prevención son agregados separados: resolver uno no atiende ni cierra la alerta crítica.
+7. `security_alert_prevention_events` no usa `trigger_reference` como FK polimórfica libre. Si se requiere integridad del disparador, usar referencias tipadas o validación auditable de servicio.
+8. `audit_events`, `notifications` y `notification_deliveries` se reutilizan; no crear ledgers ni colas paralelas para alertas.
+
+### 16.2 Restricciones cruzadas de monedas
+
+1. `currency_definitions.code` es global y no hereda RLS tenant.
+2. La FK de `business_settings.functional_currency_code` debe apuntar al catálogo global; la selección de una moneda habilitada se valida en servidor.
+3. Precios, excepciones e historiales conservan código de moneda; su coincidencia con la moneda funcional se valida al publicar la versión, no con un CHECK de fila aislado.
+4. Los documentos confirmados conservan `currency_code` como snapshot. En v1 debe coincidir con la moneda funcional vigente al confirmar.
+5. La elección entre PK natural `code` y PK UUID + UNIQUE(`code`) sigue pendiente; no fijar ambas claves sin justificarlo.
+6. No inferir la moneda histórica de `product_cost_events` ni `negative_stock_cost_layers` desde la configuración actual del comercio.
+
+**Estado:** 10 entidades reciben fila relacional explícita en esta sección. Persisten pendientes de columnas exactas, claves candidatas completas, índices hijos, constraints, RLS/GRANT y pruebas PostgreSQL. No se genera DDL ni se habilita M06.

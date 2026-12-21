@@ -1157,3 +1157,15 @@ Evidencia: `docs/MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTA
 - [ ] Materializar permisos, casos, proyecciones, almacenamiento privado, RLS/API y pruebas negativas.
 
 Evidencia: `docs/CONTRATO_SOLICITUDES_REVISION_PAGOS_SAAS_Y_ATENCION_CASOS_PREIMPLEMENTACION_2026-12-20.md` y actualización del catálogo y clasificación técnica. Avance exclusivamente documental; no hay sistema de tickets ni permisos desplegados. M06 permanece bloqueado.
+
+
+## Cotejo de incidencias de seguridad frente a casos comerciales SaaS — 20/12/2026
+
+- [x] Determinar que `security_alerts` y `security_alert_configuration_incidents` no se reutilizan para reclamos de pagos.
+- [x] Reutilizar conceptualmente `audit_events`, `notifications` y `notification_deliveries`, sin duplicar el motor de notificaciones.
+- [x] Separar expediente comercial, historial, mensajes públicos/privados y adjuntos del ciclo de vida de alertas de seguridad.
+- [ ] Confirmar si existe un sistema externo de tickets/casos que deba integrarse.
+- [ ] Definir permisos de consulta/respuesta del comercio, asignación interna, SLA, escalamiento y retención.
+- [ ] Verificar DDL, RLS, outbox, jobs, almacenamiento privado y antimalware antes de diseñar tablas o endpoints.
+
+Evidencia: `docs/DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`. Decisión documental; no se crearon entidades ni se implementó un sistema de casos. M06 permanece bloqueado.

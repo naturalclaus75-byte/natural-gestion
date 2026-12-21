@@ -1400,3 +1400,15 @@ Evidencia: sección 10 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfile
 - [ ] Verificar que canjes offline se rechacen y que ventas offline solo acrediten puntos tras aceptación del servidor.
 
 Evidencia: sección 11 de `MATRIZ_POLITICAS_RLS.md`, diccionario y revisión relacional del Club. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de catálogo público, pedidos, entregas y producción — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para diecinueve entidades de catálogo público, pedidos web, entregas, recetas, combos y producción.
+- [x] Separar proyección pública de acceso tenant directo y conservar snapshots/historiales.
+- [x] Actualizar cobertura de 101 a 120 entidades individualizadas; 82 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL, roles/grants y funciones de dominio.
+- [ ] Probar publicación pública, aceptación parcial, entrega, conversión a venta y producción con aislamiento de sucursal.
+- [ ] Ejecutar pruebas negativas de acceso público a datos privados y de manipulación de snapshots en PostgreSQL real.
+
+Evidencia: sección 12 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

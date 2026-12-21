@@ -1185,3 +1185,17 @@ Evidencia: `docs/DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-
 - [ ] Verificar DDL/RLS/outbox/jobs/notificaciones y ejecutar pruebas PostgreSQL reales antes de cualquier DDL productivo.
 
 Evidencia: `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`, `CONTRATO_SOLICITUDES_REVISION_PAGOS_SAAS_Y_ATENCION_CASOS_PREIMPLEMENTACION_2026-12-20.md` y `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md`. Avance documental exclusivamente; no hay sistema de tickets, API, DDL, storage ni servicios implementados. M06 continúa bloqueado.
+
+
+## Cotejo de permisos para atención de casos comerciales — 20/12/2026
+
+- [x] Verificar que `subscription.payment_review.request_own` cubre solo la presentación de una solicitud propia.
+- [x] Confirmar que `subscription.read_own` no implica lectura de casos, mensajes ni adjuntos.
+- [x] Detectar y corregir la ausencia de `subscription.payment_review.request_own` en la matriz de segregación.
+- [x] Separar permisos funcionales de soporte, autorización de lectura y acceso privilegiado JIT.
+- [ ] Aprobar permisos tenant para consulta, respuesta, carga/descarga de evidencia y eventual reapertura.
+- [ ] Definir principales/roles y capacidades operativas de plataforma para triage, asignación, mensajes, resolución y cierre.
+- [ ] Reconciliar exhaustivamente y automatizar el cotejo de los 203 códigos entre catálogo, matriz técnica y segregación.
+- [ ] Verificar físicamente grants/RLS/API y ejecutar pruebas negativas antes de DDL productivo.
+
+Evidencia: `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`, `MATRIZ_SEGREGACION_POR_PERMISO.md` y `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md`. Avance documental; no se agregaron códigos ni permisos desplegados. M06 continúa bloqueado.

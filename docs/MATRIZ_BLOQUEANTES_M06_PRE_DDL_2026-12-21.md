@@ -102,3 +102,14 @@ M06-B26 y B27 precisan M06-B15 a B18. La precedencia y la decisión de no agrega
 ## 2.6 Estado actualizado de M06-B26/B27 — 21/12/2026
 
 El contrato global de precedencia de locks ya está documentado y propagado a los contratos principales. M06-B26 pasa de brecha de diseño global a pendiente de conciliación exhaustiva de excepciones, materialización y pruebas de concurrencia. La arquitectura v1 decide no crear una outbox genérica: M06-B27 se limita al cierre físico/operativo de notifications, notification_deliveries y subscription_notices, y a mantener diferidas las integraciones externas no definidas. No se considera resuelto ninguno de los dos bloqueantes hasta tener evidencia PostgreSQL.
+
+
+## 2.7 Conciliación de dominios restantes y notificaciones — 21/12/2026
+
+La auditoría `AUDITORIA_CONCILIACION_LOCKS_DOMINIOS_RESTANTES_NOTIFICACIONES_2026-12-21.md` revisa pedidos, reservas, entregas, producción, ajustes, conteos, transferencias, plano SaaS y notificaciones.
+
+M06-B26 continúa abierto: los flujos documentales son compatibles en términos generales con la precedencia global, pero faltan cierres de orden estable para operaciones cruzadas (entrega/venta, producción con productos compartidos, transferencias parciales y conteos concurrentes), cotejo exhaustivo de servicios y pruebas PostgreSQL. Se agregan ocho hallazgos RLN-01 a RLN-08 y doce casos RLN-T01 a RLN-T12.
+
+M06-B27 continúa abierto: no se agrega outbox genérica. Se mantiene la separación entre `sync_operations` (comandos entrantes), `audit_events` (auditoría), `notifications` (evento lógico tenant), `notification_deliveries` (entrega por canal) y `subscription_notices` (planificación G/X SaaS). Falta demostrar columnas, FK, índices, estados, deduplicación, claim/lease, backoff, retención, RLS, revalidación de destinatarios y recuperación tras caída.
+
+Esta actualización no cierra bloqueantes ni habilita DDL. No se ejecutaron pruebas PostgreSQL.

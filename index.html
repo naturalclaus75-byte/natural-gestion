@@ -38,7 +38,9 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 <nav>
  <button class="tab active" data-tab="products">Productos y stock</button>
  <button class="tab" data-tab="sale">Nueva venta</button>
+ <button class="tab" data-tab="purchases">Compras</button>
  <button class="tab" data-tab="history">Historial de ventas</button>
+ <button class="tab" data-tab="purchaseHistory">Historial de compras</button>
  <button class="tab" data-tab="backup">Respaldo de datos</button>
 </nav>
 <section id="products" class="panel active">
@@ -72,6 +74,22 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  </div>
  <div class="card"><h2>Detalle de venta</h2><div id="cartLines"><div class="empty">Todavía no agregaste productos.</div></div><div class="total" id="cartTotal">Total: $ 0,00</div><div class="actions"><button class="btn" id="finishSale" type="button" disabled>Confirmar venta</button><button class="btn secondary" id="clearCart" type="button">Vaciar</button></div></div>
 </section>
+<section id="purchases" class="panel">
+ <div class="card"><h1>Registrar compra</h1><p class="muted">Ingresá la recepción de mercadería. El stock aumenta y el costo se recalcula por promedio ponderado.</p>
+  <div class="grid">
+   <div class="field"><label for="purchaseSupplier">Proveedor</label><input id="purchaseSupplier" maxlength="100" placeholder="Nombre del proveedor"></div>
+   <div class="field"><label for="purchaseProduct">Producto</label><select id="purchaseProduct"></select></div>
+   <div class="field"><label for="purchaseQty">Cantidad recibida</label><input id="purchaseQty" type="number" min="0.001" step="0.001" value="1"></div>
+   <div class="field"><label for="purchaseCost">Costo unitario ($)</label><input id="purchaseCost" type="number" min="0" step="0.01" value="0"></div>
+   <div class="actions"><button class="btn" id="registerPurchase" type="button">Registrar compra</button></div>
+  </div>
+ </div>
+ <div class="card"><h2>Resumen de recepción</h2><p class="muted">Cada registro se confirma inmediatamente y actualiza las existencias del producto.</p><div id="purchasePreview" class="muted">Seleccioná un producto para ver su stock y costo actual.</div></div>
+</section>
+<section id="purchaseHistory" class="panel">
+ <div class="card"><div class="toolbar"><div><h1>Historial de compras</h1><p class="muted" style="margin:4px 0 0">Recepciones registradas en este navegador.</p></div><button class="btn secondary" id="exportPurchases">Exportar CSV</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Proveedor</th><th>Producto</th><th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Total</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+</section>
 <section id="history" class="panel">
  <div class="card"><div class="toolbar"><div><h1>Historial de ventas</h1><p class="muted" style="margin:4px 0 0">Operaciones confirmadas en este navegador.</p></div><button class="btn secondary" id="exportSales">Exportar CSV</button></div>
  <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
@@ -91,14 +109,14 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
  const qty=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:3}).format(Number(n)||0);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?x:{products:[],sales:[]}}catch{return{products:[],sales:[]}}}
+ function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[]}:{products:[],sales:[],purchases:[]}}catch{return{products:[],sales:[],purchases:[]}}}
  function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
  function id(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2))}
  function render(){
   $('mProducts').textContent=state.products.length;
   $('mStock').textContent=qty(state.products.reduce((a,p)=>a+Number(p.stock||0),0));
   $('mSales').textContent=state.sales.length;
-  renderProducts();renderProductSelect();renderCart();renderSales();
+  renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();
  }
  function renderProducts(){
   const q=$('productSearch').value.trim().toLowerCase();
@@ -114,9 +132,36 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+esc(x.name)+' × '+qty(x.qty)+'<br><small>'+money(x.price)+' c/u</small></span><strong>'+money(x.price*x.qty)+' <button class="btn danger" data-remove-cart="'+i+'" style="padding:5px 8px;margin-left:6px">Quitar</button></strong></div>').join(''):'<div class="empty">Todavía no agregaste productos.</div>';
   const total=cart.reduce((a,x)=>a+x.price*x.qty,0);$('cartTotal').textContent='Total: '+money(total);$('finishSale').disabled=!cart.length;
  }
+ function renderPurchaseSelect(){
+  $('purchaseProduct').innerHTML=state.products.length?state.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join(''):'<option value="">Primero cargá productos</option>';
+ }
+ function renderPurchasePreview(){
+  const p=state.products.find(x=>x.id===$('purchaseProduct').value);
+  $('purchasePreview').textContent=p?'Stock actual: '+qty(p.stock)+' · Costo promedio actual: '+money(p.cost):'Seleccioná un producto para ver su stock y costo actual.';
+ }
+ function renderPurchases(){
+  $('purchaseRows').innerHTML=state.purchases.length?[...state.purchases].reverse().map(p=>'<tr><td>'+new Date(p.date).toLocaleString('es-AR')+'</td><td>'+esc(p.number)+'</td><td>'+esc(p.supplier||'Sin proveedor')+'</td><td>'+esc(p.productName)+'</td><td class="num">'+qty(p.qty)+'</td><td class="num">'+money(p.unitCost)+'</td><td class="num">'+money(p.total)+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Todavía no hay compras registradas.</td></tr>';
+ }
  function renderSales(){
   $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';
  }
+ $('purchaseProduct').addEventListener('change',renderPurchasePreview);
+ $('registerPurchase').addEventListener('click',()=>{
+  const p=state.products.find(x=>x.id===$('purchaseProduct').value),n=Number($('purchaseQty').value),cost=Number($('purchaseCost').value),supplier=$('purchaseSupplier').value.trim();
+  if(!p){alert('Primero cargá un producto.');return}
+  if(!Number.isFinite(n)||n<=0||!Number.isFinite(cost)||cost<0){alert('Ingresá una cantidad y un costo unitario válidos.');return}
+  const oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0,newStock=oldStock+n;
+  p.cost=newStock>0?Number(((oldStock*oldCost+n*cost)/newStock).toFixed(4)):cost;
+  p.stock=Number(newStock.toFixed(3));
+  const purchase={id:id(),number:String(state.purchases.length+1).padStart(6,'0'),date:new Date().toISOString(),supplier,productId:p.id,productName:p.name,qty:n,unitCost:cost,total:Number((n*cost).toFixed(2)),averageCost:p.cost};
+  state.purchases.push(purchase);save();$('purchaseQty').value='1';$('purchaseCost').value='0';$('purchaseSupplier').value='';
+  alert('Compra '+purchase.number+' registrada. Nuevo stock: '+qty(p.stock)+'. Nuevo costo promedio: '+money(p.cost));
+ });
+ $('exportPurchases').addEventListener('click',()=>{
+  const rows=[['Numero','Fecha','Proveedor','Producto','Cantidad','Costo unitario','Total','Costo promedio resultante']];
+  state.purchases.forEach(p=>rows.push([p.number,p.date,p.supplier,p.productName,p.qty,p.unitCost,p.total,p.averageCost]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-compras.csv','\\ufeff'+csv,'text/csv;charset=utf-8');
+ });
  function resetForm(){editingId=null;$('productForm').reset();$('pCost').value='0';$('pPrice').value='0';$('pStock').value='0';$('pMin').value='0';$('saveProduct').textContent='Guardar producto';$('cancelEdit').hidden=true}
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
  $('productForm').addEventListener('submit',e=>{
@@ -155,7 +200,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  });
  function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
  $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
- $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos y ventas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos y ventas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[]};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
  $('exportSales').addEventListener('click',()=>{
   const rows=[['Numero','Fecha','Cliente','Producto','Cantidad','Precio unitario','Subtotal']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));

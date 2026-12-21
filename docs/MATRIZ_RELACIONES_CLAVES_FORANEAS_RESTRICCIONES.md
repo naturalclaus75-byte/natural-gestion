@@ -1143,3 +1143,12 @@ La auditoría [AUDITORIA_INTEGRIDAD_TRANSVERSAL_LEDGERS_FINANCIEROS_2026-12-21.m
 Dictamen: el modelo separa documento, obligación, pago/cobro, componente, aplicación, crédito y movimiento de fondos; los ledgers confirmados son append-only y los errores se compensan. No obstante, la aplicación de crédito de cliente aparece tanto en receivable_applications como en los eventos credit_applied/credit_application_reversed de customer_credit_ledger, por lo que debe definirse la fuente autoritativa del saldo y su vínculo uno-a-uno si ambos registros se conservan. También falta formalizar y probar la exclusión concurrente entre cash_movements y fund_movements para un mismo componente.
 
 Se requiere cerrar la cobertura de fuentes tipadas de cobros iniciales/posteriores, pagos a proveedor, gastos y reversos; en transferencias la unicidad debe distinguir fuente, lado/dirección y etapa, incluyendo recepciones parciales. Las sumas de componentes, aplicaciones, créditos y compensaciones exigen transacciones/locks y pruebas agregadas; no quedan demostradas por FK o CHECK de fila aislado. Se agregan M06-B23 a M06-B25. No hay DDL, ejecución PostgreSQL ni pruebas; M06 continúa bloqueado.
+
+
+## 27. Matriz de fuentes tipadas de caja y fondos — 21/12/2026
+
+La [matriz de fuentes tipadas de caja y fondos](MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md) enumera las fuentes previstas de cash_movements y fund_movements, su hecho origen, dirección/etapa, unicidad y controles especiales para componentes, transferencias y liquidaciones.
+
+Se confirma que cash_movements referencia eventos de transferencias físicas para distinguir despacho y recepciones parciales; fund_transfers requiere dos lados únicos por dirección; cash_fund_transfers utiliza cabecera más tipo/dirección/etapa y no puede habilitar recepciones parciales repetibles sin fuente de evento tipada. settlement_items conserva la inclusión única de componentes y settlement/adjustment son fuentes de movimientos de fondos diferenciadas.
+
+Hallazgo añadido: supplier_credit_entry_id en fund_movements debe quedar limitado a un asiento que represente dinero efectivamente recibido. Un crédito comercial a favor para futuras compras no es entrada de caja/fondos; un pago no liquidado tampoco crea entrada ni crédito ficticio. La exclusión debe validarse por tipo y bajo concurrencia. La matriz complementa M06-B25; no habilita DDL ni M06.

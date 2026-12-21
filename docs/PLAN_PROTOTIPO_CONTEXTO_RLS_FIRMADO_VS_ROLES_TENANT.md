@@ -315,3 +315,20 @@ La revisión fue documental; no se instaló extensión, no se ejecutó PostgreSQ
 - [ ] Comparar B2/C y emitir ADR con revisión de seguridad antes de DDL productivo/M06.
 
 Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md` y addendum de `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_2026-12-21.md`. Revisión estática y diseño documental; no se compiló ni ejecutó la extensión, no se ejecutó PostgreSQL y M06 continúa bloqueado.
+
+
+## 15. Variante C1: principal autenticado por tenant+sucursal — 21/12/2026
+
+- [x] Comparar C tenant-only con el requisito de sucursal del threat model.
+- [x] Definir C1 como candidato: login PostgreSQL por par fijo `(business_id, branch_id)`, mapeado desde `session_user` y sin membresías cruzadas.
+- [x] Descartar C0 tenant-only, C2 GUC branch libre, C3 filtro solo API y C4 membresía a varios roles branch como solución integral al requisito vigente.
+- [x] Incorporar costos de cardinalidad de roles, pooling, usuarios multi-sucursal, informes consolidados y transferencias.
+- [x] Definir pruebas C-O…C-W para acceso branch cruzado, manipulación GUC, cambio de rol, pool, consolidación y transferencias.
+- [ ] Confirmar que el proveedor/pooler conserva identidad `session_user` distinta por principal y permite credenciales por sucursal.
+- [ ] Diseñar modelo de mapeo protegido principal→tenant/sucursal y policies/grants por familia de entidad.
+- [ ] Diseñar fan-out de informes consolidados con corte temporal y evidencia de sucursales.
+- [ ] Diseñar workflow de transferencia entre sucursales sin rol runtime global ni función de acceso arbitrario.
+- [ ] Implementar fixture C1 aislada y ejecutar C-O…C-W con PostgreSQL real.
+- [ ] Comparar escala, costos, conexiones, revocación y recuperación frente a B2; emitir ADR antes de M06.
+
+Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Diseño documental; no se crearon roles ni policies, no se ejecutó PostgreSQL y no se aprobó C1.

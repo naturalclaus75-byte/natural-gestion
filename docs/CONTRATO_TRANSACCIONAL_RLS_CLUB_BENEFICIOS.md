@@ -75,14 +75,11 @@ Los cobros, reintentos de cobro, sincronizaciones y aplicaciones de crédito no 
 
 ### 5.2 Acreditación manual
 
-Bloquear la membresía antes de calcular deuda y asignación. Validar permiso especial, motivo no vacío, actor, sucursal, socio/programa activos y clave idempotente. Insertar un asiento positivo con desglose deuda/lote; crear lote solo por excedente. No se permite corregir saldo mediante UPDATE.
+Bloquear primero el documento y contexto; si se afecta inventario/costo, adquirir esas clases; luego bloquear la membresía Club antes de calcular deuda y asignación. Validar permiso especial, motivo no vacío, actor, sucursal, socio/programa activos y clave idempotente. Insertar un asiento positivo con desglose deuda/lote; crear lote solo por excedente. No se permite corregir saldo mediante UPDATE.
 
 ### 5.3 Canje
 
-Orden obligatorio:
-
-1. Validar contexto, permiso, tenant, sucursal, estado SaaS, socio, programa, recompensa y estado de entrega.
-2. Tomar lock de la membresía y luego locks de lotes candidatos en orden estable FEFO: vencimiento, creación e ID.
+Orden obligatorio conforme al contrato global: reclamar idempotencia y validar contexto; bloquear documento de canje/recompensa y maestros necesarios; si hay inventario/costo, adquirir esas clases antes del Club; luego bloquear programa/membresía Club y lotes candidatos en orden FEFO: vencimiento, creación e ID. Nunca tomar primero un lote y después volver a inventario/costo.
 3. Recalcular disponibilidad y vencimiento efectivo en servidor, descontando consumos, recuperaciones, expiraciones y restauraciones previas.
 4. Si el saldo es insuficiente, abortar sin dejar débito ni consumo parcial.
 5. Insertar un débito único, consumos por lote y evento de confirmación; actualizar solo proyecciones de estado permitidas.
@@ -92,7 +89,7 @@ Orden obligatorio:
 
 La transacción comercial de devolución conserva su independencia de la disponibilidad de puntos: nunca se rechaza una devolución por deuda Club. Dentro de la misma unidad atómica de dominio:
 
-1. Bloquear la venta/asiento de acumulación y la membresía en orden determinista.
+1. Bloquear primero documentos fuente/destino y detalles según el rango global, luego cliente/productos, inventario/costo si corresponde, obligaciones/crédito comercial y finalmente programa/membresía Club, ledger y lotes en orden estable.
 2. Validar cantidades e importes acumulados devueltos contra snapshots originales.
 3. Calcular la base elegible revertida acumulada y el objetivo acumulado de puntos a revertir.
 4. Insertar solo la diferencia aún no revertida, con unicidad por renglón de devolución.
@@ -104,7 +101,7 @@ La anulación total de venta debe producir el mismo efecto de una devolución to
 
 ### 5.5 Reversión de canje
 
-Bloquear canje, débito original, consumos y lotes originales en orden estable. Verificar autorización, motivo, estado de entrega y límite acumulado. Restaurar solo al mismo lote original si continúa vigente; los puntos vencidos se registran como no restaurables y nunca se reactivan ni sustituyen. La reversión de beneficio físico exige recepción/aceptación cuando corresponda; los beneficios digitales emitidos, activados o consumidos son irreversibles por el flujo ordinario. El evento, ledger y movimientos de inventario aplicables se confirman atómicamente.
+Bloquear primero documentos de canje/reversión y maestros; adquirir inventario/costo si corresponde; luego membresía Club, débito original, consumos y lotes originales en orden estable. Verificar autorización, motivo, estado de entrega y límite acumulado. Restaurar solo al mismo lote original si continúa vigente; los puntos vencidos se registran como no restaurables y nunca se reactivan ni sustituyen. La reversión de beneficio físico exige recepción/aceptación cuando corresponda; los beneficios digitales emitidos, activados o consumidos son irreversibles por el flujo ordinario. El evento, ledger y movimientos de inventario aplicables se confirman atómicamente.
 
 ### 5.6 Expiración
 
@@ -112,9 +109,11 @@ El worker reclama lotes con lease, procesa cada lote con clave idempotente y loc
 
 ## 6. Orden de locks y prevención de interbloqueos
 
-- Establecer un orden global y documentado para recursos compartidos: documento fuente (venta/canje/devolución), membresía, ledger fuente y lotes ordenados por vencimiento/creación/ID.
-- Toda operación que necesite varios recursos debe adquirirlos en ese orden; no invertirlo en workers o procesos de devolución.
-- Bloquear la membresía serializa el cálculo de deuda y saldo neto. Bloquear cada lote protege su disponibilidad frente a canje, expiración y reversión.
+Todas las operaciones Club se ajustan a la precedencia global de [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md): idempotencia/contexto; documentos fuente/destino; maestros; inventario; costo; obligaciones/crédito; caja/fondos; Club (programa, membresía, ledger y lotes); cierre técnico.
+
+- Dentro de la clase Club, bloquear programa/membresía y después lotes FEFO por vencimiento, creación e ID.
+- Si canje, devolución o reversión toca inventario/costo, esos recursos se bloquean antes de la membresía/lotes Club.
+- Los workers de expiración reclaman el trabajo técnico sin conservar locks de dominio; la transacción de cada lote sigue el orden global y no bloquea lotes antes de adquirir una clase anterior.
 - Las lecturas previas sin lock son orientativas; toda cantidad se vuelve a validar después de adquirir locks.
 - Ante deadlock o serialization failure, reintentar la transacción completa con la misma clave idempotente y límites operativos; nunca reintentar solo una parte del ledger.
 - Las constraints únicas son la última barrera contra duplicados, no sustituyen locks ni validaciones agregadas.

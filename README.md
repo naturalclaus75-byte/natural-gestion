@@ -445,3 +445,10 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 - [Auditoría de integridad transversal de ledgers financieros](docs/AUDITORIA_INTEGRIDAD_TRANSVERSAL_LEDGERS_FINANCIEROS_2026-12-21.md): coteja ventas/cobros, cuentas corrientes, créditos, compras/pagos, caja/fondos, transferencias, gastos y compensaciones.
 - Se identificó que la aplicación de crédito de cliente necesita una fuente autoritativa única entre receivable_applications y customer_credit_ledger; también falta formalizar la exclusión concurrente entre movimientos de caja y fondos y cerrar la cobertura de fuentes/etapas tipadas.
 - Se añadieron M06-B23 a M06-B25 a la matriz de bloqueantes. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+### Matriz de fuentes tipadas de caja y fondos — 21/12/2026
+
+- [Matriz de fuentes tipadas de caja y fondos](docs/MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md): enumera las fuentes de ambos ledgers, su dirección, etapa, unicidad y controles de transferencias/liquidaciones.
+- Se precisó que un crédito comercial de proveedor no es dinero recibido y no debe generar movimiento de fondos; un pago no liquidado tampoco genera entrada ni crédito ficticio. Las recepciones parciales de caja-fondo requieren fuente de evento tipada antes de habilitarse.
+- La matriz complementa M06-B25. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

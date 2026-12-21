@@ -118,6 +118,7 @@ Consultar:
 
 
 - [Auditoría cruzada integral de diccionarios físicos y matrices](docs/AUDITORIA_CRUZADA_INTEGRAL_DICCIONARIOS_MATRICES.md)
+- [Auditoría de conciliación de locks en dominios restantes y notificaciones](docs/AUDITORIA_CONCILIACION_LOCKS_DOMINIOS_RESTANTES_NOTIFICACIONES_2026-12-21.md)
 
 
 - [Contrato físico de reversión de devoluciones de ventas](docs/CONTRATO_FISICO_REVERSO_DEVOLUCIONES_VENTAS.md)

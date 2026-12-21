@@ -279,3 +279,20 @@ No se modifica la fixture histórica en esta etapa. No se genera DDL productivo,
 ### 11.8 Advertencia de canal lateral de pgcrypto — 21/12/2026
 
 La documentación oficial de PostgreSQL declara en F.26.8.3 que la implementación de pgcrypto no resiste ataques de canal lateral. La advertencia ofrece como ejemplo una función de descifrado; no permite concluir sin análisis que la implementación HMAC específica tenga una vulnerabilidad explotable, pero impide asumir resistencia temporal del módulo como conjunto. B1 queda sujeto a revisión específica de código/implementación, biblioteca OpenSSL, camino de HMAC, comparación, observabilidad remota y modelo de amenaza. Si la evidencia no es suficiente, B1 se descarta; no se relaja el requisito de resistencia a SQL arbitrario. Fuente: https://www.postgresql.org/docs/current/pgcrypto.html.
+
+
+## 13. Evaluación preliminar B2 vs. C — 21/12/2026
+
+La evaluación documental completa quedó registrada en `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_2026-12-21.md`.
+
+Dictamen:
+- B2 reduce la exposición de secretos en DB porque el verificador solo necesita clave pública; sin embargo, las extensiones públicas examinadas no tienen evidencia suficiente para aprobarlas como dependencia productiva.
+- `pg_ecdsa_verify` es candidato de investigación (verificación ECDSA, Rust/pgrx, compatibilidad declarada 13–17); requiere revisión de código, mantenimiento, seguridad independiente y soporte del proveedor. No se adopta.
+- `pg_ed25519` no se adopta como candidato principal: evidencia pública de mantenimiento/adopción insuficiente y expone firma/creación de claves en DB, innecesarias para el verificador.
+- C solo tiene sentido con login PostgreSQL autenticado independiente por tenant. Un login común con membresía a todos los roles permite cambiar de rol bajo SQL arbitrario y anula la frontera.
+- C tenant-only no satisface el requisito actual de sucursal: una sesión de A podría consultar todas las sucursales de A. Mantener alcance de sucursal como gate separado.
+- No hay decisión final. Se permite diseñar un prototipo C tenant-only aislado y revisar B2 en paralelo; ninguno puede extenderse a producción sin resolver sucursal, pooling, revocación y pruebas.
+
+PostgreSQL documenta que owners, superusuarios y BYPASSRLS pueden eludir RLS; el prototipo debe usar roles no propietarios, sin BYPASSRLS y grants mínimos. También debe recordar que TRUNCATE/REFERENCES no quedan sujetos a policies RLS. Para cualquier SECURITY DEFINER, aplicar search_path seguro, referencias calificadas y ACL EXECUTE explícitas.
+
+La revisión fue documental; no se instaló extensión, no se ejecutó PostgreSQL, no se creó DDL y M06 sigue bloqueado.

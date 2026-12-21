@@ -1,7 +1,7 @@
 # Decisión de arquitectura: contexto autenticado para PostgreSQL RLS
 
 **Fecha:** 20/12/2026  
-**Estado:** análisis y recomendación; decisión de amenaza pendiente. No es DDL, código ejecutable ni aprobación M06.
+**Estado:** decisión adoptada: requisito de resistencia a SQL arbitrario bajo la credencial runtime común. Prototipo B obligatorio; comparación con C. No es DDL, código ejecutable ni aprobación M06.
 
 ## 1. Problema que debe resolverse
 
@@ -71,15 +71,29 @@ Esta recomendación no equivale a aprobar B. Antes de elegir hay que especificar
 - Funciones/triggers internos siguen limitados al tenant de la operación y no obtienen BYPASSRLS.
 - Los resultados se repiten con roles reales y esquema físico representativo, no solo con la fixture sintética actual.
 
-## 6. Decisión pendiente del responsable del producto
+## 6. Decisión adoptada por el responsable del producto
 
-**¿El límite de seguridad de PostgreSQL debe resistir también a un atacante que consiga ejecutar SQL arbitrario/inyección SQL bajo la credencial común de runtime, aunque no haya comprometido el proceso/host de la API?**
+**Decisión: SÍ.** El límite de seguridad de PostgreSQL debe resistir también a un atacante que consiga ejecutar SQL arbitrario/inyección SQL bajo la credencial común de runtime, siempre que no haya comprometido el proceso/host de la API.
 
 - **Sí:** GUC simple queda descartada como única barrera. Prototipar B y compararla con C; M06 sigue bloqueado hasta demostrarlo.
 - **No:** puede mantenerse A como defensa en profundidad, pero la aceptación debe registrar explícitamente que la seguridad cross-tenant depende de la API, del uso parametrizado y de impedir SQL arbitrario; el riesgo residual debe aprobarse conscientemente.
 
 La pregunta no es si los clientes reciben SQL (no lo reciben en ninguna alternativa); es qué sucede si una vulnerabilidad permite ejecutar SQL dentro de una conexión runtime ya autenticada.
 
-## 7. Estado
+## 7. Próxima etapa obligatoria: prototipo comparativo B vs. C
 
-No se eligió proveedor de identidad, proveedor de pagos, almacenamiento ni infraestructura. Este documento no altera esas decisiones. No contiene SQL ejecutable, no crea roles ni políticas y no habilita DDL/M06.
+1. Definir un modelo de amenazas verificable y separar SQL arbitrario sin lectura de secretos de compromiso total del proceso API.
+2. Especificar el sobre firmado: claims mínimos, serialización/canonicalización inequívoca, audiencia, versión, emisión/expiración, nonce/ID de solicitud y alcance de sucursales.
+3. Evaluar algoritmos y bibliotecas mantenidas; no diseñar criptografía propia ni asumir validación JWT nativa en PostgreSQL.
+4. Comparar custodia, rotación y revocación de claves sin decidir aún proveedor ni ubicación de secretos.
+5. Diseñar verificación PostgreSQL con privilegios mínimos, `search_path` fijo, ACL restrictiva y sin exponer material secreto al rol runtime.
+6. Evaluar pool transaccional, conexiones reutilizadas, workers, tareas programadas, operaciones offline y transacciones largas.
+7. Para C, demostrar que el login runtime no puede asumir roles de otros tenants y cuantificar pool, credenciales, revocación, consolidación y operación.
+8. Ejecutar los casos de aceptación de la sección 5 con esquema físico representativo y roles reales; registrar resultados reproducibles.
+9. Comparar B y C por aislamiento probado, complejidad operativa, recuperación, rendimiento, rotación y respuesta ante incidentes.
+
+**Gate:** no seleccionar implementación final, generar DDL ni habilitar M06 hasta que el prototipo pruebe que SQL arbitrario bajo runtime no puede cambiar de tenant/sucursal, leer secretos, firmar contexto nuevo ni invocar funciones privilegiadas fuera de ACL.
+
+## 8. Límites de la decisión
+
+No se eligió proveedor de identidad, proveedor de pagos, almacenamiento, infraestructura, región ni custodia definitiva de claves. La aprobación de B como primera alternativa de prototipo no cierra esas decisiones ni aprueba la implementación final. Este documento no contiene SQL ejecutable, no crea roles ni políticas y no habilita DDL/M06.

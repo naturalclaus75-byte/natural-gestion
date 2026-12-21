@@ -352,8 +352,7 @@ La ausencia de fila relacional no prueba que una entidad deba tener FK saliente;
 
 ### 4.4 Entidades con mención contextual pero sin fila relacional propia (0)
 
-
-Revisar una por una: crear fila propia cuando existan FK/relaciones que deban controlarse; declarar N/A con motivo cuando no haya FK saliente. No inferir N/A solo por tratarse de una tabla global o raíz.
+No quedan entidades pendientes de fila individual en el cotejo nominal vigente. Las entidades raíz sin FK salientes tienen justificación N/A en las secciones correspondientes de la matriz; esto no omite sus relaciones entrantes.
 
 ### 4.5 RLS: perfiles frente a políticas
 
@@ -432,3 +431,8 @@ La actualización es documental; no certifica DDL, pagos, infraestructura, grant
 La sección 20 de la matriz central integra las trece entidades que restaban en el listado contextual. La cobertura nominal queda en **202/202** entidades con fila relacional individual; **0/202** con solo mención contextual y **0/202** sin referencia. El listado 4.4 queda vacío.
 
 Este cierre es documental. No certifica columnas físicas, PK/FK desplegadas, índices de soporte, CHECK/EXCLUDE, triggers, RLS/GRANT ni aislamiento efectivo. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+## Verificación exacta de cobertura nominal — 20/12/2026
+
+Se compararon los primeros campos de las filas de tablas de la matriz relacional con los 202 nombres únicos de `MATRIZ_ENTIDADES_POSTGRESQL.md`. Resultado: **202 cubiertas, 0 faltantes y 0 nombres extra que coincidan como entidad**. La comparación se realizó por nombre exacto; no por conteo bruto de filas, ya que la matriz también contiene catálogos de reglas, tuplas FK y valores de ejemplo.

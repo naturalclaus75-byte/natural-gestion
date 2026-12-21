@@ -236,6 +236,8 @@ La titularidad no es un permiso ni un rol asignable: el Propietario se deriva de
 
 Estos códigos no permiten alterar el estado contractual, confirmar pagos ni conceder acceso operativo durante suspensión. `subscription.payment_review.request_own` solo abre/actualiza una solicitud de atención sobre un pago propio y no concede acceso al equipo de soporte ni capacidad de conciliación.
 
+El permiso de presentación no habilita consultar el expediente, leer mensajes, responder solicitudes de información, adjuntar evidencia adicional, descargar adjuntos, cerrar ni reabrir casos. Estas capacidades requieren definición y autorización explícitas; no se infieren de `subscription.read_own` ni de la pertenencia a un rol comercial. Las capacidades operativas del personal de plataforma para triage, asignación, mensajes y resolución tampoco quedan cubiertas por `platform.support_access.*`, que regula acceso privilegiado JIT a datos. Véase `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`.
+
 ### 6.2 Plataforma (nunca asignable a usuarios de comercio)
 
 - `platform.plans.manage`

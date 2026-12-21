@@ -233,3 +233,7 @@ Bloqueantes específicos: confirmar ticketing externo; mapear permisos tenant pa
 ## 17. Cobertura de aceptación de casos comerciales — 20/12/2026
 
 La matriz `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` define 64 escenarios propuestos para cubrir aislamiento, permisos, workflow, concurrencia, mensajes públicos/privados, notificaciones, adjuntos, JIT, auditoría, separación financiera, integración y recuperación. No existe todavía modelo físico aprobado para ejecutarlos. El harness RLS existente de dos tablas es sintético y no sustituye esta suite. No se crearon entidades ni se aprobaron predicados RLS por esta matriz.
+
+## 18. Contrato físico preliminar de casos comerciales — 20/12/2026
+
+Se documentó una propuesta neutral a proveedor en `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Incluye cuatro entidades candidatas, relaciones tenant-safe, referencias no resueltas al plano G/H, auditoría/notificaciones compartidas, concurrencia, proyección tenant y bloqueantes de RLS/roles/storage/outbox. No se agregaron entidades al inventario aprobado ni se generó DDL; el cotejo físico productivo continúa pendiente.

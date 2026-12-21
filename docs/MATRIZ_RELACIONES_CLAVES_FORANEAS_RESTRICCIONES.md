@@ -1036,3 +1036,38 @@ Esta pasada integra cuatro entidades que estaban mencionadas en las matrices/dic
 5. Índices hijos, tipos, CHECK/XOR, reglas ON DELETE/UPDATE, RLS/GRANT y pruebas reales siguen pendientes.
 
 **Resultado de cobertura:** cuatro entidades con fila individual añadida. La cobertura nominal pasa de 172 a 176 entidades con fila propia; quedan 26 menciones contextuales para revisar.
+
+
+## 19. Relaciones explícitas del plano de control SaaS y continuidad — 20/12/2026
+
+Esta sección integra las trece entidades del ciclo contractual, facturación SaaS, acceso offline y continuidad descritas en `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md`. Las relaciones del plano G/H/G/X no se convierten en tablas tenant-owned ni habilitan acceso RLS directo.
+
+| Entidad | Padre(s) / referencia(s) | Cardinalidad / integridad requerida |
+|---|---|---|
+| `subscription_plans` | N/A saliente; catálogo global de planes/versiones | Raíz G de plataforma; UNIQUE(`plan_code,version`) y, si se usa snapshot compuesto, UNIQUE(`id,version`). Versiones publicadas inmutables; escritura solo plataforma/migración. No lleva tenant ficticio. |
+| `subscriptions` | `businesses`, versión publicada de `subscription_plans` | N:1 contractual con comercio y plan/version exactos; UNIQUE(`business_id,id`). UNIQUE parcial por comercio para estados contractuales no finalizados; una suscripción operativa por comercio. El estado autoritativo es del plano de control, no RLS comercial. |
+| `subscription_periods` | `subscriptions`, versión exacta de plan | 1:N por contrato; UNIQUE(`subscription_id,period_number`) y claves candidatas tenant-safe. FK compuesta demuestra coincidencia contrato/comercio/plan. Intervalos semiabiertos sin solapamiento para el mismo comercio, incluso entre contratos históricos. |
+| `subscription_invoices` | `businesses`, `subscriptions`, `subscription_periods` | N:1 con comercio, contrato y período; tupla compuesta demuestra que el período pertenece a la suscripción y tenant. UNIQUE de numeración por emisor/serie/tipo/número y una factura base por período/tipo; documentos emitidos inmutables y correcciones compensatorias. |
+| `subscription_payments` | `businesses`, contrato/cuenta de proveedor o referencia manual autorizada | N:1 contractual; UNIQUE por proveedor + cuenta + ambiente + referencia externa cuando aplique, y clave idempotente. Validar firma, cuenta, ambiente, importe, moneda y estado; no mezclar con ledgers comerciales del tenant. |
+| `subscription_payment_applications` | `subscription_payments`, `subscription_invoices` | N:M mediante aplicaciones; FK compuestas con `business_id` demuestran mismo comercio. UNIQUE idempotente; importe positivo, misma moneda en v1 y sumas no superiores a pago confirmado/saldo exigible. Locks deterministas y compensaciones append-only para reversiones. |
+| `subscription_events` | `subscriptions`, actor humano/principal de servicio tipado | 1:N append-only; FK prueba que comercio coincide con contrato; secuencia única por suscripción e idempotencia por transición. Proyección de estado y evento se escriben en la misma transacción. |
+| `subscription_notices` | `subscription_events`, contrato/comercio y destinatario lógico | Aviso lógico por evento/tenant/tipo/destinatario/versión; UNIQUE idempotente. Se materializa por servicio confiable en `notifications`; no expone tabla G/X al tenant. Resolver destinatarios contra membresías/permisos vigentes. |
+| `subscription_access_grants` | `businesses`, `subscriptions`, `business_device_registrations` | Grant de plano G/X vinculado a tenant/contrato y dispositivo registrado en el mismo tenant. FK compuesta debe demostrar tenant-dispositivo-membresía; secuencia única por dispositivo y expiración ≤72 h desde confirmación server-side. No permite extensión local ni altera estado contractual. |
+| `subscription_retention_jobs` | `businesses`/contrato y motor común de jobs si existe | Trabajo G/X por tenant + tipo + ventana/objetivo; UNIQUE parcial de ejecución activa. Claim/lease, heartbeat, recuperación y lotes idempotentes. Reutilizar motor común; no asumir que existe una tabla física de jobs. |
+| `subscription_retention_events` | `subscription_retention_jobs`, expediente/contrato de retención | 1:N append-only; secuencia e idempotencia por expediente/tenant. Conserva corte, política/version, actor/worker, autorización, hold legal, alcance y resultado. No borrar por vencimiento sin evaluar hold. |
+| `subscription_adjustments` | `businesses`, contrato/factura afectada y documento correctivo cuando aplique | Ajuste G/H sujeto a aprobación del mecanismo contractual; UNIQUE por referencia/tipo/idempotencia. No reescribe snapshots ni usa importes negativos libres; si no se habilita, no se materializa. |
+| `subscription_backup_jobs` | `businesses`/tenant y job de infraestructura común si se conserva | Entidad opcional G/X; no duplicar motor general de jobs. Si se conserva, FK/correlación a ejecución real de infraestructura, alcance + punto temporal + tipo únicos e idempotencia. No almacena credenciales ni secretos. |
+
+### 19.1 Fronteras y restricciones comunes del plano SaaS
+
+1. `business_id` en entidades G/H es referencia contractual; no otorga propiedad tenant ni SELECT/INSERT/UPDATE/DELETE directo desde runtime comercial.
+2. Planes, contratos, períodos, facturas, pagos, aplicaciones y eventos permanecen bajo servicio/roles de plataforma segregados. `subscription_notices`, grants y jobs son G/X.
+3. Las notificaciones tenant se materializan mediante servicio confiable y correlación verificable; RLS tenant no consulta avisos de plataforma.
+4. No permitir solapamiento de períodos entre contratos del mismo comercio ni dos contratos operativos simultáneos.
+5. Pagos iniciados/pendientes no reactivan; solo pagos confirmados, conciliados y aplicados según política permiten transición autorizada.
+6. Restaurar datos del tenant no restaura el estado contractual ni reactiva membresías, dispositivos o grants revocados.
+7. Las operaciones offline no se aceptan automáticamente por reloj local; evidencia temporal insuficiente ante suspensión queda en revisión.
+8. RPO/RTO, proveedor/región, cifrado/custodia de claves, cuenta de pago y políticas de avisos siguen pendientes; no se eligen aquí.
+9. Índices hijos, columnas exactas, tipos, CHECK/EXCLUDE, reglas ON DELETE/UPDATE, RLS/GRANT y pruebas PostgreSQL reales continúan pendientes.
+
+**Resultado de cobertura:** trece entidades con fila individual añadida. La cobertura nominal pasa de 176 a 189 entidades con fila propia; quedan 13 menciones contextuales para revisar.

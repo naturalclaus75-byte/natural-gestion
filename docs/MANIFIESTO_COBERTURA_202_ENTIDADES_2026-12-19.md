@@ -350,21 +350,8 @@ No deben considerarse cerradas por una mención aislada. Confirmar columnas, PK/
 
 La ausencia de fila relacional no prueba que una entidad deba tener FK saliente; pero debe justificarse explícitamente si corresponde N/A. Para las entidades de alertas de seguridad existen relaciones esperables con alertas, políticas, versiones, etapas, ejecuciones y destinatarios, por lo que la ausencia debe tratarse como pendiente y no como N/A. `currency_definitions` requiere definir sus referencias desde moneda funcional/documentos o justificar el mecanismo alternativo de validación.
 
-### 4.4 Entidades con mención contextual pero sin fila relacional propia (26)
+### 4.4 Entidades con mención contextual pero sin fila relacional propia (13)
 
-- `subscription_plans`
-- `subscriptions`
-- `subscription_periods`
-- `subscription_invoices`
-- `subscription_payments`
-- `subscription_payment_applications`
-- `subscription_events`
-- `subscription_notices`
-- `subscription_access_grants`
-- `subscription_retention_jobs`
-- `subscription_retention_events`
-- `subscription_adjustments`
-- `subscription_backup_jobs`
 - `import_runs`
 - `import_rows`
 - `stored_files`
@@ -444,3 +431,10 @@ La actualización es documental. No crea DDL ni certifica constraints, índices,
 La sección 18 de la matriz central incorpora filas individuales para `unit_definitions`, `sale_fulfillment_events`, `receivable_adjustments` y `loyalty_programs`. Cobertura actual: **176/202** entidades con fila propia; **26/202** con mención contextual sin fila individual; **0/202** sin referencia relacional. La raíz global `unit_definitions` queda documentada con N/A saliente justificado y referencia entrante desde `units_of_measure`.
 
 La actualización es documental; no certifica columnas, índices, constraints, RLS/GRANT ni ejecución PostgreSQL. M06 continúa bloqueado.
+
+
+## Actualización de cobertura relacional — lote SaaS y continuidad — 20/12/2026
+
+La sección 19 de la matriz central incorpora trece filas individuales del plano de control SaaS, facturación, grants offline, retención y backups. Cobertura actual: **189/202** entidades con fila propia; **13/202** con mención contextual sin fila individual; **0/202** sin referencia relacional. Se preserva la separación G/H/G/X y no se presume la existencia de un motor general de jobs.
+
+La actualización es documental; no certifica DDL, pagos, infraestructura, grants, RLS ni constraints ejecutadas. M06 permanece bloqueado.

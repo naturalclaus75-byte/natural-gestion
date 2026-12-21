@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b32">
+<title>NaturalGestion | Gestión comercial</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2925;background:#f3f6f4;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}header{background:#173b32;color:white;padding:20px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:3px}
+.status{font-size:12px;background:#285447;padding:7px 11px;border-radius:20px}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.notice{background:#fff8e8;border:1px solid #f0dfb5;border-radius:10px;padding:12px 14px;font-size:13px;color:#66532a;margin-bottom:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid #d7e0db;background:white;color:#355148;padding:10px 15px;border-radius:9px;font-weight:650;cursor:pointer}.tab.active{background:#235344;color:white;border-color:#235344}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid #e0e8e3;border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #163b3210}
+h1{font-size:22px;margin:0 0 5px}h2{font-size:16px;margin:0 0 15px}.muted{color:#6b7b74;font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:#53645c;font-weight:650}.field input,.field select{width:100%;border:1px solid #d5dfd9;border-radius:8px;padding:10px 11px;font:inherit;background:white;min-width:0}
+.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#235344;color:white}.btn.secondary{background:#e8efeb;color:#294b3e}.btn.danger{background:#fbe9e7;color:#963d32}.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{border:1px solid #d5dfd9;border-radius:8px;padding:10px;min-width:220px;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf1ee;vertical-align:middle}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#738078}td.num,th.num{text-align:right}.empty{text-align:center;color:#819087;padding:28px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.metric{background:white;border:1px solid #e0e8e3;border-radius:12px;padding:15px}.metric span{display:block;font-size:12px;color:#718078}.metric strong{display:block;font-size:23px;margin-top:5px}
+.tag{display:inline-block;background:#e9f2ed;color:#285440;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700}.tag.low{background:#fff0dc;color:#895916}
+.cartline{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf1ee;padding:10px 0;font-size:13px}.total{font-size:21px;font-weight:800;text-align:right;padding:14px 0}
+footer{color:#839087;text-align:center;font-size:11px;padding:18px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr 1fr}table{min-width:650px}.tablewrap{overflow:auto}.card{padding:14px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NaturalGestion<small>Gestión simple para tu comercio</small></div><div class="status">Versión inicial · Datos locales en este dispositivo</div></header>
+<main>
+<div class="notice"><strong>Importante:</strong> esta primera versión guarda la información en este navegador. No borres sus datos ni uses el sistema en modo incógnito. Todavía no hay sincronización entre dispositivos ni copias en servidor.</div>
+<div class="metrics">
+ <div class="metric"><span>Productos activos</span><strong id="mProducts">0</strong></div>
+ <div class="metric"><span>Unidades en stock</span><strong id="mStock">0</strong></div>
+ <div class="metric"><span>Ventas registradas</span><strong id="mSales">0</strong></div>
+</div>
+<nav>
+ <button class="tab active" data-tab="products">Productos y stock</button>
+ <button class="tab" data-tab="sale">Nueva venta</button>
+ <button class="tab" data-tab="history">Historial de ventas</button>
+ <button class="tab" data-tab="backup">Respaldo de datos</button>
+</nav>
+<section id="products" class="panel active">
+ <div class="card">
+  <h1>Productos</h1><p class="muted">Cargá tus artículos, costos, precios y existencias.</p>
+  <form id="productForm">
+   <div class="grid">
+    <div class="field"><label for="pName">Nombre *</label><input id="pName" required maxlength="100" placeholder="Ej. Harina de almendras"></div>
+    <div class="field"><label for="pCode">Código / SKU</label><input id="pCode" maxlength="40" placeholder="Opcional"></div>
+    <div class="field"><label for="pCost">Costo ($)</label><input id="pCost" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><label for="pPrice">Precio de venta ($) *</label><input id="pPrice" type="number" min="0" step="0.01" required value="0"></div>
+    <div class="field"><label for="pStock">Stock inicial</label><input id="pStock" type="number" step="0.001" value="0"></div>
+    <div class="field"><label for="pMin">Stock mínimo</label><input id="pMin" type="number" min="0" step="0.001" value="0"></div>
+    <div class="actions"><button class="btn" id="saveProduct" type="submit">Guardar producto</button><button class="btn secondary" id="cancelEdit" type="button" hidden>Cancelar</button></div>
+   </div>
+  </form>
+ </div>
+ <div class="card">
+  <div class="toolbar"><h2 style="margin:0">Listado de productos</h2><input id="productSearch" placeholder="Buscar por nombre o código…"></div>
+  <div class="tablewrap"><table><thead><tr><th>Producto</th><th>Código</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productRows"></tbody></table></div>
+ </div>
+</section>
+<section id="sale" class="panel">
+ <div class="card"><h1>Nueva venta</h1><p class="muted">Agregá productos al detalle y confirmá la operación para descontar el stock.</p>
+  <div class="grid">
+   <div class="field"><label for="saleCustomer">Cliente (opcional)</label><input id="saleCustomer" placeholder="Consumidor final"></div>
+   <div class="field"><label for="saleProduct">Producto</label><select id="saleProduct"></select></div>
+   <div class="field"><label for="saleQty">Cantidad</label><input id="saleQty" type="number" min="0.001" step="0.001" value="1"></div>
+   <div class="actions"><button class="btn" id="addToCart" type="button">Agregar</button></div>
+  </div>
+ </div>
+ <div class="card"><h2>Detalle de venta</h2><div id="cartLines"><div class="empty">Todavía no agregaste productos.</div></div><div class="total" id="cartTotal">Total: $ 0,00</div><div class="actions"><button class="btn" id="finishSale" type="button" disabled>Confirmar venta</button><button class="btn secondary" id="clearCart" type="button">Vaciar</button></div></div>
+</section>
+<section id="history" class="panel">
+ <div class="card"><div class="toolbar"><div><h1>Historial de ventas</h1><p class="muted" style="margin:4px 0 0">Operaciones confirmadas en este navegador.</p></div><button class="btn secondary" id="exportSales">Exportar CSV</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+<section id="backup" class="panel">
+ <div class="card"><h1>Respaldo y recuperación</h1><p class="muted">Descargá periódicamente una copia de tus productos y ventas. Podés restaurarla en este navegador.</p>
+ <div class="actions"><button class="btn" id="exportBackup">Descargar respaldo JSON</button><label class="btn secondary" for="importFile">Restaurar respaldo JSON</label><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+ <p class="muted" style="margin-top:16px">La restauración reemplaza los datos actuales de esta aplicación. Conservá una copia antes de importar otro archivo.</p></div>
+</section>
+<footer>NaturalGestion · MVP local · No reemplaza todavía un sistema con servidor y sincronización.</footer>
+</main>
+<script>
+(function(){
+ const KEY='naturalgestion.mvp.v1';
+ let state=loadState(), editingId=null, cart=[];
+ const $=id=>document.getElementById(id);
+ const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
+ const qty=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:3}).format(Number(n)||0);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?x:{products:[],sales:[]}}catch{return{products:[],sales:[]}}}
+ function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+ function id(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2))}
+ function render(){
+  $('mProducts').textContent=state.products.length;
+  $('mStock').textContent=qty(state.products.reduce((a,p)=>a+Number(p.stock||0),0));
+  $('mSales').textContent=state.sales.length;
+  renderProducts();renderProductSelect();renderCart();renderSales();
+ }
+ function renderProducts(){
+  const q=$('productSearch').value.trim().toLowerCase();
+  const list=state.products.filter(p=>(p.name+' '+(p.code||'')).toLowerCase().includes(q));
+  $('productRows').innerHTML=list.length?list.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.code||'—')+'</td><td class="num">'+money(p.cost)+'</td><td class="num">'+money(p.price)+'</td><td class="num">'+qty(p.stock)+'</td><td>'+(Number(p.stock)<=Number(p.min)?'<span class="tag low">Stock bajo</span>':'<span class="tag">Disponible</span>')+'</td><td><button class="btn secondary" data-edit="'+p.id+'">Editar</button> <button class="btn secondary" data-adjust="'+p.id+'">Ajustar</button> <button class="btn danger" data-delete="'+p.id+'">Eliminar</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No hay productos cargados.</td></tr>';
+ }
+ function renderProductSelect(){
+  const available=state.products.filter(p=>Number(p.stock)>0);
+  $('saleProduct').innerHTML=available.length?available.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+money(p.price)+' · stock '+qty(p.stock)+'</option>').join(''):'<option value="">No hay productos con stock</option>';
+  $('addToCart').disabled=!available.length;
+ }
+ function renderCart(){
+  $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+esc(x.name)+' × '+qty(x.qty)+'<br><small>'+money(x.price)+' c/u</small></span><strong>'+money(x.price*x.qty)+' <button class="btn danger" data-remove-cart="'+i+'" style="padding:5px 8px;margin-left:6px">Quitar</button></strong></div>').join(''):'<div class="empty">Todavía no agregaste productos.</div>';
+  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);$('cartTotal').textContent='Total: '+money(total);$('finishSale').disabled=!cart.length;
+ }
+ function renderSales(){
+  $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';
+ }
+ function resetForm(){editingId=null;$('productForm').reset();$('pCost').value='0';$('pPrice').value='0';$('pStock').value='0';$('pMin').value='0';$('saveProduct').textContent='Guardar producto';$('cancelEdit').hidden=true}
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+ $('productForm').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('pName').value.trim(),code=$('pCode').value.trim();
+  if(!name)return;
+  if(code&&state.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==editingId)){alert('Ya existe un producto con ese código.');return}
+  const old=state.products.find(p=>p.id===editingId);
+  const p={id:editingId||id(),name,code,cost:Number($('pCost').value)||0,price:Number($('pPrice').value)||0,stock:old?old.stock:Number($('pStock').value)||0,min:Number($('pMin').value)||0};
+  if(old)state.products=state.products.map(x=>x.id===editingId?p:x);else state.products.push(p);
+  resetForm();save();
+ });
+ $('cancelEdit').addEventListener('click',resetForm);
+ $('productSearch').addEventListener('input',renderProducts);
+ $('productRows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const p=state.products.find(x=>x.id===b.dataset.edit||x.id===b.dataset.adjust||x.id===b.dataset.delete);if(!p)return;
+  if(b.dataset.edit){editingId=p.id;$('pName').value=p.name;$('pCode').value=p.code;$('pCost').value=p.cost;$('pPrice').value=p.price;$('pStock').value=p.stock;$('pMin').value=p.min;$('saveProduct').textContent='Guardar cambios';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.adjust){const raw=prompt('Stock actual: '+qty(p.stock)+'\nIngresá el ajuste (positivo para sumar, negativo para restar):','0');if(raw===null)return;const delta=Number(raw);if(!Number.isFinite(delta)||delta===0){alert('Ingresá un número distinto de cero.');return}if(p.stock+delta<0){alert('El ajuste no puede dejar stock negativo.');return}p.stock=Number((p.stock+delta).toFixed(3));save()}
+  if(b.dataset.delete){if(!confirm('¿Eliminar '+p.name+'? Las ventas anteriores se conservarán.'))return;state.products=state.products.filter(x=>x.id!==p.id);save()}
+ });
+ $('addToCart').addEventListener('click',()=>{
+  const p=state.products.find(x=>x.id===$('saleProduct').value),n=Number($('saleQty').value);
+  if(!p||!Number.isFinite(n)||n<=0){alert('Seleccioná un producto y una cantidad válida.');return}
+  const existing=cart.find(x=>x.productId===p.id),inCart=existing?existing.qty:0;
+  if(inCart+n>p.stock){alert('Stock insuficiente. Disponible: '+qty(p.stock));return}
+  if(existing)existing.qty=Number((existing.qty+n).toFixed(3));else cart.push({productId:p.id,name:p.name,price:p.price,qty:n});
+  $('saleQty').value='1';renderCart();
+ });
+ $('cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(b){cart.splice(Number(b.dataset.removeCart),1);renderCart()}});
+ $('clearCart').addEventListener('click',()=>{cart=[];renderCart()});
+ $('finishSale').addEventListener('click',()=>{
+  if(!cart.length)return;
+  for(const x of cart){const p=state.products.find(p=>p.id===x.productId);if(!p||p.stock<x.qty){alert('El stock cambió y ya no alcanza para '+x.name+'. Revisá la venta.');return}}
+  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:$('saleCustomer').value.trim()||'Consumidor final',items:cart.map(x=>({...x})),total:Number(cart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2))};
+  cart.forEach(x=>{const p=state.products.find(p=>p.id===x.productId);p.stock=Number((p.stock-x.qty).toFixed(3))});
+  state.sales.push(sale);cart=[];$('saleCustomer').value='';save();alert('Venta '+sale.number+' registrada correctamente.');document.querySelector('[data-tab="history"]').click();
+ });
+ function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+ $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos y ventas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
+ $('exportSales').addEventListener('click',()=>{
+  const rows=[['Numero','Fecha','Cliente','Producto','Cantidad','Precio unitario','Subtotal']];
+  state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-ventas.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+ });
+ render();
+})();
+</script>
+</body></html>

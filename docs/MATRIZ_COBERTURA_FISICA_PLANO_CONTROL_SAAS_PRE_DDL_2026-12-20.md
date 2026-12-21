@@ -182,3 +182,20 @@ Se incorpora `ESPECIFICACION_NEUTRAL_NUCLEO_CONTRACTUAL_Y_PERIODOS_SAAS_PRE_DDL_
 - El proveedor de pagos continúa diferido y no bloquea el diseño neutral.
 
 La especificación no crea ni acredita estructura ejecutable. No modifica la aprobación de M06, que permanece bloqueado.
+
+
+## 13. Contrato de proyección comercial y frontera de acceso — 20/12/2026
+
+Se añade como documento relacionado `CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCESO_PREIMPLEMENTACION_2026-12-20.md`.
+
+La cobertura lógica ahora incluye la salida de lectura para el comercio, además de las entidades internas del plano de control:
+- resumen contractual y estado de acceso;
+- prestaciones/límites efectivos según snapshot;
+- documentos y cobranza, condicionados a política monetaria/fiscal aprobada;
+- estado de pago normalizado, sin secretos ni datos sensibles del proveedor;
+- avisos dirigidos al destinatario autorizado;
+- comandos separados y autorizados para cancelación, cambio de plan y descarga.
+
+La proyección es solo lectura, tenant-scoped y server-side. No habilita acceso SQL tenant a G/H/GX, no es fuente autoritativa y no sustituye grants offline. Quedan pendientes mapeo al catálogo físico de permisos, contratos API, TTL/invalidez de caché, materialización de RLS/roles y pruebas negativas con roles runtime.
+
+Este agregado es especificación; no acredita vistas, endpoints, funciones ni controles ejecutables. M06 permanece bloqueado.

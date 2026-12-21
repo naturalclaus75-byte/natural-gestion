@@ -743,3 +743,12 @@ La recepción física no expone `product_id` ni unidad base: ambos se resuelven 
 
 La FK simple tenant-safe identifica la recepción; el trigger diferible aporta las invariantes derivadas que no pueden expresarse con sus columnas actuales. Esta definición es documental, no DDL ni implementación.
 
+
+
+## 35. Precedencia global de locks y publicación de notificaciones — 21/12/2026
+
+La confirmación de ventas, cobros, devoluciones y reversos se rige por la precedencia de [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md): idempotencia/contexto; documentos y detalles; cliente/productos; inventario; costo; obligaciones/aplicaciones/crédito; caja/fondos; Club; cierre técnico.
+
+Una venta con stock bloquea inventario antes de costo; una venta sin stock omite ambas clases. La venta mostrador omite obligación nominativa. Los componentes de cobro y aplicaciones se validan antes de generar el movimiento de caja/fondos; no se adquieren luego recursos de clases anteriores.
+
+La fila notifications, si corresponde, se inserta dentro de la transacción de dominio y notification_deliveries registra la entrega por canal. sync_operations es solo el registro idempotente de comandos entrantes; audit_events es auditoría append-only. Ninguno de los dos reemplaza la entrega de notificaciones. No se incorpora outbox genérica en v1.

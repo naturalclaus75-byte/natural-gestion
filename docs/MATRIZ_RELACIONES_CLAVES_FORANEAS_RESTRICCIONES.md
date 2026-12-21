@@ -1125,3 +1125,12 @@ La auditoría [AUDITORIA_CIERRE_RELACIONAL_SAAS_2026-12-21.md](AUDITORIA_CIERRE_
 Dictamen: las relaciones y claves candidatas están descritas como requisitos de diseño, pero no hay evidencia de columnas físicas completas, FK/UNIQUE/índices materializados ni DDL ejecutable. Se requiere demostrar coincidencia tenant-safe en contrato/período/factura/pago/aplicación, evitar solapamientos de períodos y contratos operativos, y proteger los acumulados de aplicaciones bajo concurrencia. Las restricciones agregadas no se resuelven con FK ni CHECK de fila aislado.
 
 La auditoría también delimita G/H frente a G/X, exige proyección/API para acceso tenant, mantiene pendientes GRANT/RLS ejecutables y registra pruebas relacionales/transaccionales sin ejecutar. No inventa columnas ni habilita M06.
+
+
+## 25. Conciliación cruzada de moneda y seguridad — 21/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_CRUZADA_MONEDA_SEGURIDAD_2026-12-21.md](AUDITORIA_CONCILIACION_CRUZADA_MONEDA_SEGURIDAD_2026-12-21.md) coteja moneda funcional tenant, catálogo global de monedas, gastos, ledgers de caja/fondos, moneda contractual SaaS y el puente de avisos de plataforma a notificaciones tenant.
+
+Dictamen: no hay contradicción entre ARS predeterminado para comercios argentinos y la moneda contractual SaaS pendiente; son dominios separados. La FK de `business_settings.functional_currency_code` y las FK de todas las columnas monetarias tenant al catálogo `currency_definitions` deben formalizarse en diccionarios fuente. Los documentos tenant conservan moneda snapshot y en v1 coinciden con moneda funcional vigente al confirmar; el SaaS no hereda ese valor. Gastos/pagos/componentes/asignaciones no admiten conversión implícita y las cabeceras físicas de gasto/pago siguen incompletas.
+
+En seguridad, `subscription_notices` G/X solo se materializa por servicio confiable en `notifications` X/T, con idempotencia y destinatario revalidado. El permiso `subscription.payment_review.request_own` queda limitado a solicitud self y proyección pública; no habilita acceso directo G/H/G/X ni acciones de conciliación o reembolso. Materialización, grants, proyecciones, RLS/GRANT y pruebas siguen pendientes. No se habilita M06.

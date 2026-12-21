@@ -55,10 +55,12 @@ No se incluirán datos personales, permisos completos ni secretos si pueden reso
 - No firmar JSON arbitrario sin una regla inequívoca de canonicalización.
 - Definir serialización determinista, codificación, tratamiento de nulos, orden, Unicode y representación de UUID/fechas.
 - Rechazar claims duplicados, campos desconocidos críticos, formatos alternativos y tamaños excesivos.
-- Evaluar firma asimétrica: la API conserva la clave privada y PostgreSQL verifica con clave pública. Esto evita que el rol runtime necesite un secreto HMAC compartido.
-- La selección del algoritmo y biblioteca queda pendiente de comprobar compatibilidad, mantenimiento, soporte PostgreSQL, rendimiento y revisión criptográfica. No se implementará criptografía casera ni se supondrá soporte nativo sin verificarlo.
-- La clave privada nunca se almacena en tablas accesibles desde PostgreSQL ni se entrega al cliente. Las claves públicas y su estado se gestionan en un registro protegido.
-- La rotación admite solapamiento temporal de claves públicas activas; la retirada de una clave invalida los sobres firmados con ella una vez transcurrida la ventana de transición.
+- Primera candidata B1: HMAC-SHA-256 mediante `pgcrypto.hmac`. La API firma con una clave compartida y la función verificadora obtiene esa clave desde un almacén protegido por privilegios PostgreSQL. El rol runtime ordinario no puede leerla; solo invoca una función de verificación que devuelve contexto tipado o falla.
+- La clave HMAC compartida debe existir tanto en la API como en el entorno verificador DB. La copia DB será legible únicamente por el propietario técnico mínimo de la función verificadora. El compromiso de un administrador/host de base de datos queda fuera de la garantía y debe declararse.
+- PostgreSQL `pgcrypto` ofrece HMAC, pero su módulo PGP declara que no soporta firmas digitales. Por tanto, no se afirmará que `pgcrypto` verifica Ed25519/JWS asimétrico.
+- Candidata B2: firma asimétrica solo si una extensión verificadora mantenida y permitida por el proveedor supera auditoría de código, compatibilidad, instalación, ACL, actualización y soporte operativo. `pgsodium` no se adopta como dependencia por defecto: Supabase desaconseja nuevos usos y anuncia su deprecación.
+- No se implementará criptografía casera ni se supondrá soporte nativo sin verificarlo. La selección final de algoritmo, biblioteca y custodia queda pendiente.
+- En B1, la rotación mantiene dos o más `kid` activos durante una ventana acotada; el emisor deja de firmar con la clave antigua, se verifica la nueva y se retira la anterior después de vencer los sobres permitidos. La revocación de emergencia invalida el `kid` inmediatamente.
 
 ## 4. Verificación dentro de PostgreSQL
 
@@ -176,3 +178,72 @@ No se elegirá B solo por ser la primera en prototiparse. Si no cumple todos los
 - [ ] Aprobación M06 independiente y explícita.
 
 **Prohibición vigente:** no generar DDL de producción ni migraciones de dominio hasta superar los gates y obtener aprobación M06. Este plan no selecciona proveedor, región, custodia definitiva de claves ni algoritmo criptográfico.
+
+
+## 11. Diseño técnico candidato B1: HMAC verificado dentro de PostgreSQL
+
+### 11.1 Hallazgo de compatibilidad
+
+La documentación oficial de PostgreSQL describe `pgcrypto.hmac(data, key, type)` y documenta que el código PGP de `pgcrypto` no soporta firma digital. Por tanto, `pgcrypto` sí permite validar un MAC simétrico, pero no debe presentarse como verificador de firma asimétrica/JWS.
+
+Referencias técnicas consultadas:
+- PostgreSQL `pgcrypto`: https://www.postgresql.org/docs/current/pgcrypto.html
+- Supabase `pgsodium` (estado de deprecación): https://supabase.com/docs/guides/database/extensions/pgsodium
+
+Supabase indica que no recomienda nuevos usos de `pgsodium` y que prevé su deprecación. Como el proveedor PostgreSQL de NaturalGestion todavía no está elegido, no se puede asumir disponibilidad de extensiones de terceros.
+
+### 11.2 Flujo candidato por transacción
+
+1. La API autentica la sesión externa y resuelve tenant, membresía, actor, permisos y sucursal desde fuentes autoritativas.
+2. Abre una transacción PostgreSQL.
+3. Dentro de esa misma transacción obtiene del servidor `pg_backend_pid()` y el identificador de transacción vigente (`pg_current_xact_id()` o equivalente compatible con la versión objetivo). Esos valores no los elige el cliente.
+4. La API construye un payload binario/textual con serialización estricta y determinista; incluye `v`, `iss`, `aud`, `kid`, `business_id`, actor tipado, `membership_id`, versión de membresía/autorización, alcance de sucursal, `purpose`, `iat`, `exp`, `jti`, `request_id`, backend PID y transaction ID.
+5. La API calcula HMAC-SHA-256 sobre los bytes exactos del payload. No se firma una representación reconstruida de forma distinta entre API y DB.
+6. La API coloca payload y MAC en una GUC local a la transacción. El token no se pasa en SQL literal, URL ni logs.
+7. Las policies obtienen el contexto exclusivamente a través de una función verificadora. La función valida MAC, formato, claims obligatorios, emisor/audiencia, ventana temporal, PID y transaction ID actuales, membresía/versión y revocación.
+8. La función devuelve un tipo cerrado con tenant/actor/scope o produce denegación. No existe fallback permisivo por NULL, token ausente, clave desconocida, error de parseo ni excepción.
+9. La transacción termina; el contexto local deja de estar disponible. Una nueva transacción requiere un nuevo sobre firmado.
+
+### 11.3 Vinculación a conexión y transacción
+
+Incluir backend PID y transaction ID firmados impide reutilizar un sobre capturado en otra conexión o transacción: el verificador compara ambos valores con los que PostgreSQL informa para la operación actual. El prototipo debe comprobar compatibilidad con la versión PostgreSQL elegida, transaction pooling, reintentos, savepoints, rollback y drivers.
+
+Esta vinculación reduce el replay entre transacciones; no convierte el contexto en autorización de negocio. Un atacante con SQL arbitrario dentro de la transacción legítima aún puede actuar dentro del tenant/sucursal y de los privilegios DB que ese contexto habilita. La API sigue siendo responsable de permisos funcionales y límites de operación.
+
+### 11.4 Protección de la clave HMAC
+
+- La API conserva una copia en su mecanismo de secretos; no se define todavía proveedor ni custodia.
+- La base de datos conserva una copia de verificación en una tabla/esquema privado. Solo el propietario NOLOGIN de la función verificadora puede leerla.
+- El rol runtime no tiene SELECT, INSERT, UPDATE, DELETE, ownership ni privilegios de administración sobre esa tabla/esquema.
+- La función verificadora es `SECURITY DEFINER` solo si resulta imprescindible para leer la clave; propietario NOLOGIN de privilegio mínimo, `search_path` fijo, objetos schema-qualified, sin SQL dinámico, sin DML y sin devolver la clave.
+- La función solo devuelve claims tipados verificados; no devuelve MAC esperado, clave, material derivado ni una interfaz de firma.
+- Runtime puede invocar la verificación, pero no puede calcular HMAC válido sobre un payload modificado sin conocer la clave.
+- La clave almacenada en DB implica que administradores/host de DB son parte de la base de confianza. Si ese riesgo no es aceptable, B1 no sirve y habrá que evaluar una implementación asimétrica verificada en DB o C.
+- Se probarán intentos de lectura indirecta, errores diferenciales, abuso de parámetros, búsqueda de objetos, objetos temporales y funciones homónimas.
+
+### 11.5 Payload, parseo y replay
+
+- El MAC se calcula sobre bytes exactos y un formato versionado. El parser debe rechazar campos requeridos ausentes, tipos inesperados, longitudes excesivas, claims duplicados y formatos ambiguos.
+- `kid` solo permite seleccionar entre claves preconfiguradas activas; se valida también dentro del payload autenticado.
+- El contexto se limita a una transacción y se vence en una ventana breve, cuyo valor se definirá mediante mediciones y pruebas; no se fija todavía un TTL productivo.
+- `jti` y `request_id` aportan correlación y soporte de revocación; PID + transaction ID constituyen la defensa primaria contra replay entre transacciones.
+- No se registran payload, MAC, clave ni token completo en logs, auditoría, trazas o mensajes de error.
+- La API no debe reutilizar sobres ante retry de transacción; debe abrir una transacción nueva, resolver autorización y firmar otro sobre.
+
+### 11.6 Límites de `pgcrypto` y decisión de dependencia
+
+`pgcrypto` requiere que PostgreSQL se haya construido con OpenSSL. La disponibilidad real se comprobará en el proveedor elegido. No se declarará dependencia obligatoria hasta verificar versión, instalación, privilegios y soporte en entornos de desarrollo, CI, staging, producción y recuperación.
+
+B1 no se aprueba automáticamente por usar una extensión oficial: requiere prototipo, revisión de ACL y pruebas de aislamiento. Si el proveedor no permite `pgcrypto`, o si la clave DB no puede aislarse del rol runtime, B1 se descarta.
+
+### 11.7 Puerta de aprobación específica B1
+
+- [ ] Confirmar versión PostgreSQL y disponibilidad soportada de `pgcrypto`.
+- [ ] Demostrar que runtime no puede leer la clave ni cambiar el registro de claves.
+- [ ] Demostrar que el verificador no permite usarlo como oráculo para ampliar contexto o firmar payloads.
+- [ ] Probar token de A alterado a B, token expirado, `kid` revocado y token de otra transacción/conexión.
+- [ ] Probar que el verificador no omite RLS ni habilita DML privilegiado.
+- [ ] Revisar el modelo de amenaza con el riesgo explícito de administrador/host DB.
+- [ ] Comparar B1 con B2 (si hay extensión asimétrica aceptable) y C.
+- [ ] Aprobar la decisión final en ADR antes de DDL/M06.
+

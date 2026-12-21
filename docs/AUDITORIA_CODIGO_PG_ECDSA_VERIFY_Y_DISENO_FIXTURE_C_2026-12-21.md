@@ -167,3 +167,64 @@ No elegir una opción sin medir cardinalidad de sucursales, usuarios con permiso
 - pgrx: https://github.com/pgcentralfoundation/pgrx
 
 La inspección de repositorios fue estática y limitada a los archivos indicados. No se ejecutó código, no se construyó la extensión, no se instaló PostgreSQL y no se realizó auditoría criptográfica independiente.
+
+
+## 7. Diseño preliminar de C con aislamiento de sucursal
+
+La matriz RLS vigente clasifica filas T como tenant-scoped y filas B como tenant + sucursal; también indica que la API valida el alcance de sucursal. Esa formulación funcional no basta para el threat model reforzado: si el atacante puede ejecutar SQL arbitrario bajo una sesión DB que ve todas las sucursales del tenant, puede omitir filtros de API o falsificar una GUC de sucursal.
+
+### 7.1 Variante C1 a evaluar: principal autenticado por tenant y sucursal
+
+- Cada principal/login PostgreSQL representa un par fijo `(business_id, branch_id)`; no representa una lista mutable de sucursales.
+- La policy obtiene ambos valores desde una relación protegida que mapea el principal autenticado (`session_user`) al tenant y a una sucursal, no desde GUC libre.
+- La conexión no pertenece a roles de otras sucursales y no puede asumirlos con `SET ROLE`.
+- El pool se particiona por tenant, sucursal y versión de credencial. Nunca se recicla una sesión de A/branch-1 para A/branch-2.
+- Las filas T compartidas (por ejemplo, catálogo y fichas comunes) pueden quedar visibles a todas las identidades de sucursal del mismo tenant según grants/policies; las filas B quedan restringidas a la sucursal fijada en la identidad.
+- La API primero verifica la membresía del usuario y su alcance autorizado. Solo entonces selecciona la credencial DB correspondiente a la sucursal solicitada; el identificador de sucursal del cliente no selecciona por sí mismo una credencial.
+- Roles branch no son owners, superusers ni BYPASSRLS y no pueden crear roles, grants, funciones, extensiones ni modificar el mapeo.
+
+Esta variante es la única extensión directa de C que merece un prototipo para probar aislamiento sucursal frente a SQL arbitrario dentro de una sesión branch-scoped. No está aprobada y requiere prueba de compatibilidad con el proveedor/pooler.
+
+### 7.2 Costos y limitaciones de C1
+
+1. Cardinalidad de identidades: el número de logins puede crecer con la cantidad de sucursales activas. Debe medirse catálogo de roles, rotación, límites de conexiones, autenticación y costo de operación.
+2. Pooling: el pooler debe preservar la identidad PostgreSQL real y no multiplexar sesiones entre principals. Un pool transaccional que autentique con un único usuario común no conserva esta propiedad.
+3. Usuarios multi-sucursal: la API debe elegir una sucursal por operación y abrir/obtener el pool exacto. No debe dar al login una membresía a todos los roles de sucursal permitidos, porque SQL arbitrario podría cambiar a cualquiera de ellos.
+4. Informes consolidados: no se debe crear un rol runtime de lectura de todas las sucursales. Una alternativa es consultar cada sucursal mediante su identidad separada y agregar resultados en API. Deben definirse corte temporal, consistencia, paginación, orden, tratamiento de errores parciales y evidencia de las sucursales incluidas.
+5. Transferencias entre sucursales: requieren autorización del origen y destino y una operación coordinada. Un login de una sucursal no debe obtener acceso general a la otra. Se debe diseñar un flujo acotado (por ejemplo, operación de dominio/worker con autorización explícita de ambas sucursales, idempotencia, auditoría y compensación) y demostrar que no se convierte en una función de lectura/escritura arbitraria. No se aprueba todavía un rol global para resolverlo.
+6. Datos compartidos T: su visibilidad a nivel tenant no debe permitir inferir ni consultar filas B de sucursales ajenas; las vistas, funciones y agregados deben conservar el scope branch.
+
+### 7.3 Alternativas y descarte provisional
+
+| Variante | Resiste SQL arbitrario de una sesión de sucursal | Dictamen |
+|---|---|---|
+| C0: un login por tenant con acceso a todas sus sucursales | No | Insuficiente para el requisito actual |
+| C1: login por tenant+sucursal, sin membresías cruzadas | Potencialmente sí, sujeto a policies/grants/pool | Candidato a fixture |
+| C2: login tenant + GUC branch libre | No | Descartado |
+| C3: login tenant + branch filter solo en API | No | No equivalente; requeriría relajar threat model |
+| C4: login tenant miembro de varios roles branch | No frente a SQL arbitrario, porque puede cambiar de rol | Descartado |
+| C5: contexto branch firmado verificado en DB | Potencialmente sí | Reintroduce B2; depende de verificador soportado |
+
+### 7.4 Pruebas adicionales C-O…C-W
+
+- C-O: branch-A1 intenta consultar por UUID una fila B de branch-A2; denegado.
+- C-P: branch-A1 falsifica cualquier GUC/variable de sucursal; no cambia el mapeo de `session_user`.
+- C-Q: branch-A1 intenta `SET ROLE` o membresía heredada a branch-A2; denegado.
+- C-R: una solicitud del usuario con acceso a A1 y A2 alterna sucursales; cada operación usa el principal correcto y no comparte sesión.
+- C-S: pool alterna A1, A2 y B1 bajo carga; no hay contaminación ni entrega cruzada.
+- C-T: informe consolidado fan-out lee únicamente sucursales autorizadas, registra el corte de cada fuente y no expone filas fuera de alcance.
+- C-U: worker de transferencia verifica autoridad de origen y destino; no puede consultar arbitrariamente otras sucursales.
+- C-V: operación de transferencia duplicada/reintentada no duplica movimientos ni rompe la compensación.
+- C-W: revocación de una sucursal elimina acceso a nuevas conexiones y controla sesiones ya abiertas dentro del SLA.
+
+### 7.5 Criterio de salida
+
+C1 solo puede pasar a la siguiente etapa si:
+- el proveedor permite credenciales PostgreSQL distintas y el pooler mantiene `session_user`;
+- no existe rol común con capacidad de asumir los principales branch;
+- la policy/ACL limita filas B a la sucursal mapeada;
+- C-O…C-S y C-W se ejecutan con PostgreSQL real y fallan cerrados;
+- informes consolidados y transferencias tienen diseños acotados y pruebas propias;
+- no se usa el principal de worker/consolidación como credencial del runtime ordinario.
+
+Hasta entonces, C1 es hipótesis de diseño, no mecanismo aprobado.

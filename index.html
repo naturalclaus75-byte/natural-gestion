@@ -180,8 +180,10 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   $('customerRows').innerHTML=list.length?list.map(c=>{const bal=customerBalance(c.id);return '<tr><td><strong>'+esc(c.name)+'</strong></td><td>'+esc(c.phone||'—')+'</td><td class="num">'+money(Math.abs(bal))+' '+(bal>0?'debe':bal<0?'a favor':'al día')+'</td><td><button class="btn secondary" data-customer-edit="'+c.id+'">Editar</button></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Todavía no hay clientes.</td></tr>';
  }
  function renderAccountMovements(){
+  const balances={},snapshots={};
+  state.accountMovements.forEach(m=>{balances[m.customerId]=(balances[m.customerId]||0)+Number(m.amount||0);snapshots[m.id]=balances[m.customerId]});
   const rows=[...state.accountMovements].reverse();
-  $('accountRows').innerHTML=rows.length?rows.map(m=>{const bal=customerBalance(m.customerId),c=state.customers.find(x=>x.id===m.customerId);return '<tr><td>'+new Date(m.date).toLocaleString('es-AR')+'</td><td>'+esc(c?.name||m.customerName||'Cliente eliminado')+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.detail||'')+'</td><td class="num">'+money(m.amount)+'</td><td class="num">'+money(bal)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No hay movimientos de cuenta corriente.</td></tr>';
+  $('accountRows').innerHTML=rows.length?rows.map(m=>{const c=state.customers.find(x=>x.id===m.customerId);return '<tr><td>'+new Date(m.date).toLocaleString('es-AR')+'</td><td>'+esc(c?.name||m.customerName||'Cliente eliminado')+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.detail||'')+'</td><td class="num">'+money(m.amount)+'</td><td class="num">'+money(snapshots[m.id]||0)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No hay movimientos de cuenta corriente.</td></tr>';
  }
  function renderSales(){
   $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';

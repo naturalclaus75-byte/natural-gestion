@@ -211,3 +211,21 @@ No se confirma infraestructura física de tickets/casos ni almacenamiento/antima
 ## 15. Separación del subsistema de incidencias de seguridad y casos comerciales — 20/12/2026
 
 El cotejo confirma que `security_alerts` y `security_alert_configuration_incidents` no sirven como expedientes de reclamos de pago: su semántica es alerta de seguridad y falta crítica de destinatarios. Se reutilizan conceptualmente `audit_events`, `notifications` y `notification_deliveries`, sujetos a validación de DDL/RLS/servicios; no se duplican colas ni entregas. Los casos comerciales necesitan dominio e historial separados. Los nombres de entidades candidatos no son tablas aprobadas ni se altera el conteo físico. Véase `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`. M06 continúa bloqueado.
+
+
+## 16. Cobertura lógica de atención de casos comerciales — 20/12/2026
+
+Se incorpora el contrato `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md` como especificación del dominio de atención, sin aprobar entidades físicas.
+
+Cobertura lógica pendiente de materialización:
+- caso y estado actual con versión de concurrencia;
+- eventos append-only para transición, triage, asignación, reasignación, publicación, resolución y cierre;
+- clasificación y asignación interna separadas del estado;
+- mensajes públicos y notas privadas con visibilidad explícita;
+- adjuntos privados con cuarentena/antimalware;
+- proyección tenant de solo lectura, limitada al caso propio y mensajes publicables;
+- integración de avisos mediante notificaciones/outbox compartidos, si su implementación física se verifica.
+
+No se crea una cola de soporte ni una tabla de entregas paralela. Los grupos de notificación no son asignación ni autorización. Los candidatos semánticos existentes no fijan cardinalidad, columnas, PK/FK, índices ni RLS.
+
+Bloqueantes específicos: confirmar ticketing externo; mapear permisos tenant para lectura/respuesta/adjuntos/descarga/reapertura; cerrar principales y permisos de plataforma; definir regla de cierre/reapertura, SLA/equipos/prioridad, retención y almacenamiento seguro; verificar DDL/RLS/outbox/jobs/notificaciones y ejecutar pruebas PostgreSQL reales. No se aprueba DDL ni M06.

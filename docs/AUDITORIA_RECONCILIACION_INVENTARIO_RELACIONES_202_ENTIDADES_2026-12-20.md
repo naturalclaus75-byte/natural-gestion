@@ -24,7 +24,7 @@ La distribución de la matriz maestra es:
 | Moneda y catálogo global | 1 |
 | **Total** | **202** |
 
-La matriz maestra contiene 201 filas tabulares en los dominios y una entidad global de moneda formalizada en el apartado correspondiente. La cifra canónica es 202.
+La matriz maestra contiene 202 filas de entidad en su inventario, incluida currency_definitions como catálogo global G. La cifra canónica es 202.
 
 ## 2. Fuentes y resultado de comparación
 

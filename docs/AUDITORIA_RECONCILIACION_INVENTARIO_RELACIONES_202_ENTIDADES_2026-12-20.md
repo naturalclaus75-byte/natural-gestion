@@ -183,3 +183,10 @@ La cobertura relacional nominal 202/202 no debe confundirse con cierre RLS: las 
 La matriz RLS ahora contiene 33 entidades con filas individualizadas (antes 13), tras agregar 20 entidades de identidad/tenancy/recuperación. Las 169 entidades restantes siguen cubiertas por reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
 
 La tabla nueva describe intención por operación, no predicados SQL ni grants efectivos. No se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+## Avance de individualización RLS — lote catálogo/precios/costos — 20/12/2026
+
+La matriz RLS ahora contiene 52 entidades con filas individualizadas (antes 33), tras agregar 19 entidades de catálogo, unidades, precios y costeo. Las 150 restantes siguen cubiertas por reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
+
+La tabla define intención por operación, no predicados SQL ni grants efectivos. No se ejecutó PostgreSQL. M06 permanece bloqueado.

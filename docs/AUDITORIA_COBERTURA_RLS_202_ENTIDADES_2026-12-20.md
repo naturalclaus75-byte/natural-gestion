@@ -6,11 +6,11 @@
 
 ## 1. Dictamen
 
-La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **59 entidades cubiertas solo por reglas generales/de familia**.
+La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **35 entidades cubiertas solo por reglas generales/de familia**.
 
-Las 59 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
+Las 35 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
 
-## 2. Las 143 entidades individualizadas en la matriz RLS
+## 2. Las 167 entidades individualizadas en la matriz RLS
 
 - `businesses`
 - `branches`
@@ -176,16 +176,6 @@ Las 120 filas individualizadas no prueban que existan policies SQL ni que cada p
 
 Las 143 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
 
-## 3. Las 59 entidades bajo reglas generales/de familia
-
-### Identidad, tenant y autorización
-
-### Catálogo, precios y costos
-
-### Inventario, reservas y transferencias
-
-### Compras, proveedores, ventas y cuentas corrientes
-- `receivable_adjustments`
 - `business_credit_policies`
 - `client_credit_settings`
 - `credit_policy_events`
@@ -210,6 +200,19 @@ Las 143 filas individualizadas no prueban que existan policies SQL ni que cada p
 - `expense_payments`
 - `expense_allocations`
 - `acquisition_cost_allocations`
+
+Las 167 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
+
+## 3. Las 35 entidades bajo reglas generales/de familia
+
+### Identidad, tenant y autorización
+
+### Catálogo, precios y costos
+
+### Inventario, reservas y transferencias
+
+### Compras, proveedores, ventas y cuentas corrientes
+- `receivable_adjustments`
 
 ### Cajas, fondos y conciliación
 
@@ -259,7 +262,7 @@ Las 143 filas individualizadas no prueban que existan policies SQL ni que cada p
 
 ## 4. Brecha por operación
 
-Para cada una de las 59 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
+Para cada una de las 35 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
 
 | Operación | Especificación necesaria por entidad |
 |---|---|
@@ -313,7 +316,7 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 
 - 202 entidades nominales cotejadas con la matriz maestra.
 - 52 filas individualizadas en la matriz de políticas RLS.
-- 59 entidades con reglas generales/de familia, enumeradas en §3.
+- 35 entidades con reglas generales/de familia, enumeradas en §3.
 - No se crearon políticas SQL, grants, tablas, funciones ni migraciones.
 - No se ejecutó PostgreSQL ni se certificó aislamiento real.
 - M06 permanece bloqueado.
@@ -323,36 +326,41 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 
 ## Actualización de cobertura RLS — lote identidad — 20/12/2026
 
-Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **59 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
+Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **35 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
 
 Las nuevas filas especifican SELECT, INSERT, UPDATE y DELETE a nivel de intención, con límites diferenciados para G/X, T/B y H. No son predicados SQL ni grants desplegados. M06 continúa bloqueado.
 
 
 ## Actualización de cobertura RLS — lote catálogo/precios/costos — 20/12/2026
 
-Se incorporaron diecinueve filas individuales para catálogo, unidades, precios y costeo. La matriz pasa a **59 entidades individualizadas** y **150 bajo reglas generales/de familia**. Se separa explícitamente el catálogo global `unit_definitions`, los datos tenant/sucursal y los ledgers/proyecciones de costo.
+Se incorporaron diecinueve filas individuales para catálogo, unidades, precios y costeo. La matriz pasa a **35 entidades individualizadas** y **150 bajo reglas generales/de familia**. Se separa explícitamente el catálogo global `unit_definitions`, los datos tenant/sucursal y los ledgers/proyecciones de costo.
 
 
 ## Actualización de cobertura RLS — lote inventario/transferencias — 20/12/2026
 
-Se incorporaron dieciocho filas individuales para movimientos, ajustes, conteos, reservas, transferencias, despachos, recepciones y diferencias. La cobertura pasa a **59 entidades individualizadas** y **132 bajo reglas generales/de familia**. Se documenta la exigencia de alcance de ambas sucursales y la separación entre hechos inmutables y eventos de resolución.
+Se incorporaron dieciocho filas individuales para movimientos, ajustes, conteos, reservas, transferencias, despachos, recepciones y diferencias. La cobertura pasa a **35 entidades individualizadas** y **132 bajo reglas generales/de familia**. Se documenta la exigencia de alcance de ambas sucursales y la separación entre hechos inmutables y eventos de resolución.
 
 
 ## Actualización de cobertura RLS — lote cajas/fondos/conciliación — 20/12/2026
 
-Se agregaron veinte filas individuales para cajas, sesiones, arqueos, transferencias internas, cuentas/movimientos de fondos y conciliaciones. La cobertura pasa a **59 entidades individualizadas** y **112 bajo reglas generales/de familia**. Se explicita el requisito de autorización sobre ambos extremos de transferencias y el alcance de cuentas business/branch.
+Se agregaron veinte filas individuales para cajas, sesiones, arqueos, transferencias internas, cuentas/movimientos de fondos y conciliaciones. La cobertura pasa a **35 entidades individualizadas** y **112 bajo reglas generales/de familia**. Se explicita el requisito de autorización sobre ambos extremos de transferencias y el alcance de cuentas business/branch.
 
 
 ## Actualización de cobertura RLS — lote Club de Beneficios — 20/12/2026
 
-Se agregaron once filas individuales para programa, socios, eventos, ledger, lotes, consumos, recompensas, canjes y expiraciones. La cobertura pasa a **59 entidades individualizadas** y **101 bajo reglas generales/de familia**. Se preservan las reglas de puntos no monetarios, saldo negativo compensado y canjes exclusivamente online en v1.
+Se agregaron once filas individuales para programa, socios, eventos, ledger, lotes, consumos, recompensas, canjes y expiraciones. La cobertura pasa a **35 entidades individualizadas** y **101 bajo reglas generales/de familia**. Se preservan las reglas de puntos no monetarios, saldo negativo compensado y canjes exclusivamente online en v1.
 
 
 ## Actualización de cobertura RLS — lote catálogo público/pedidos/producción — 20/12/2026
 
-Se agregaron diecinueve filas individuales para catálogo público, pedidos web, propuestas parciales, entregas, cargos de envío, recetas, combos y producción. La cobertura pasa a **143 entidades individualizadas** y **82 bajo reglas generales/de familia**. Se conserva la separación entre proyección pública y datos tenant, y entre pedido/entrega/venta.
+Se agregaron diecinueve filas individuales para catálogo público, pedidos web, propuestas parciales, entregas, cargos de envío, recetas, combos y producción. La cobertura pasa a **167 entidades individualizadas** y **82 bajo reglas generales/de familia**. Se conserva la separación entre proyección pública y datos tenant, y entre pedido/entrega/venta.
 
 
 ## Actualización de cobertura RLS — lote compras/ventas/devoluciones — 20/12/2026
 
-Se agregaron veintitrés filas individuales para proveedores/clientes, compras, recepciones, ventas, cobros iniciales, cumplimiento, devoluciones y reversiones. La cobertura pasa a **143 entidades individualizadas** y **59 bajo reglas generales/de familia**. Se preserva la separación entre documentos, cobros, stock, costos y eventos de reversión.
+Se agregaron veintitrés filas individuales para proveedores/clientes, compras, recepciones, ventas, cobros iniciales, cumplimiento, devoluciones y reversiones. La cobertura pasa a **167 entidades individualizadas** y **59 bajo reglas generales/de familia**. Se preserva la separación entre documentos, cobros, stock, costos y eventos de reversión.
+
+
+## Actualización de cobertura RLS — lote crédito/cuentas corrientes/pagos/gastos — 20/12/2026
+
+Se agregaron veinticuatro filas individuales para políticas y autorizaciones de crédito, promesas, obligaciones, cobros, pagos a proveedores, aplicaciones, ledgers y gastos. La cobertura pasa a **167 entidades individualizadas** y **35 bajo reglas generales/de familia**. Se mantiene la separación entre permisos de gestión, autorizaciones puntuales y hechos financieros append-only.

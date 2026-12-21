@@ -1297,3 +1297,18 @@ Evidencia: `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md` y sección
 - [ ] Continuar con las 26 entidades contextuales restantes y completar RLS/GRANT y pruebas PostgreSQL reales.
 
 Evidencia: `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`, `DICCIONARIO_FISICO_CLUB_BENEFICIOS.md`, secciones 13.1.2 y reversos de la matriz relacional, y sección 18 de dicha matriz. Avance documental; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Revisión relacional del plano de control SaaS y continuidad — 20/12/2026
+
+- [x] Revisar las trece entidades de planes, contratos, períodos, facturas, pagos, aplicaciones, eventos, avisos, grants offline, retención, ajustes y backups.
+- [x] Incorporar sus relaciones y claves candidatas en la sección 19 de la matriz central.
+- [x] Mantener la separación G/H/G/X frente al runtime tenant y documentar reutilización condicional del motor común de jobs.
+- [x] Actualizar cobertura a 189 entidades con fila propia y 13 contextuales pendientes.
+- [ ] Resolver proveedor/cuenta/ambiente de pagos, conciliación y política de ajustes.
+- [ ] Cerrar identidad externa, evidencia temporal offline y prueba de operaciones previas a suspensión.
+- [ ] Definir RPO/RTO, proveedor/región, cifrado y custodia/recuperación de claves.
+- [ ] Verificar motor de jobs, outbox, notificaciones y correlación entre avisos de plataforma y notificaciones tenant.
+- [ ] Revisar las 13 entidades contextuales restantes; cerrar RLS/GRANT y ejecutar pruebas PostgreSQL reales.
+
+Evidencia: `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md` y sección 19 de la matriz relacional. Avance documental; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.

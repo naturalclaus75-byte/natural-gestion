@@ -218,3 +218,10 @@ No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece
 La matriz RLS contiene ahora 120 entidades con filas individualizadas (antes 101), tras agregar 19 entidades de catálogo público, pedidos, entregas y producción. Las 82 restantes continúan bajo reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
 
 No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+## Avance de individualización RLS — lote compras, ventas y devoluciones — 20/12/2026
+
+La matriz RLS contiene ahora 143 entidades con filas individualizadas (antes 120), tras agregar 23 entidades de compras, ventas, recepciones y devoluciones. Las 59 restantes continúan bajo reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
+
+No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece bloqueado.

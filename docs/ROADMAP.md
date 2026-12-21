@@ -1491,3 +1491,18 @@ Evidencia: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Decisión de req
 - [ ] Seleccionar mecanismo final mediante ADR y revisión de seguridad; mantener M06 bloqueado hasta aprobación expresa.
 
 Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Plan documental; no se implementaron funciones, claves, roles ni DDL y no se ejecutó PostgreSQL.
+
+
+## Viabilidad criptográfica del prototipo RLS — 21/12/2026
+
+- [x] Verificar que `pgcrypto` proporciona HMAC y que su módulo PGP no soporta firma digital asimétrica.
+- [x] Registrar B1 (HMAC-SHA-256) como primera candidata concreta, con clave inaccesible al rol runtime y función verificadora mínima.
+- [x] Registrar vinculación del sobre a backend PID y transaction ID para impedir replay entre transacciones/conexiones.
+- [x] Registrar que `pgsodium` no se adopta por defecto debido a la deprecación anunciada en Supabase.
+- [ ] Confirmar compatibilidad/availability de `pgcrypto` en la versión y proveedor PostgreSQL finalmente elegidos.
+- [ ] Prototipar almacén protegido de clave, ACL y función verificadora fail-closed.
+- [ ] Ejecutar pruebas de alteración, replay, rotación, revocación, RLS y pool con roles reales.
+- [ ] Decidir si el riesgo de clave compartida presente en DB es aceptable; si no, evaluar B2 o C.
+- [ ] Comparar B1/B2/C y aprobar mecanismo final antes de DDL/M06.
+
+Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Investigación documental; no se ejecutó PostgreSQL ni se implementó criptografía, funciones o roles.

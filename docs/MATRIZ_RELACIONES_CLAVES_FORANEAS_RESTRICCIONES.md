@@ -985,3 +985,32 @@ Las columnas y claves indicadas son candidatas cuando así lo señala el diccion
 6. No inferir la moneda histórica de `product_cost_events` ni `negative_stock_cost_layers` desde la configuración actual del comercio.
 
 **Estado:** 10 entidades reciben fila relacional explícita en esta sección. Persisten pendientes de columnas exactas, claves candidatas completas, índices hijos, constraints, RLS/GRANT y pruebas PostgreSQL. No se genera DDL ni se habilita M06.
+
+
+## 17. Relaciones explícitas de identidad, tenancy, recuperación y sesiones — 20/12/2026
+
+Esta sección convierte nueve entidades que tenían únicamente mención contextual en filas individuales, utilizando como fuente principal `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md`. Se distingue entre raíces sin FK salientes y entidades dependientes. Las filas N/A no significan ausencia de relaciones entrantes.
+
+| Entidad | Padre(s) / referencia(s) | Cardinalidad / integridad requerida |
+|---|---|---|
+| `users` | N/A saliente; raíz global de identidad | Entidad G sin padre relacional. Clave `id`; UNIQUE(`email_normalized`). Referenciada por membresías, sesiones, dispositivos y actores humanos. La vinculación durable `provider_issuer + provider_subject` sigue bloqueada hasta elegir estrategia/proveedor; no vincular por coincidencia de email. |
+| `businesses` | N/A saliente; raíz del tenant | Entidad raíz T con PK `id`; referenciada por sucursales, membresías, configuración, hechos comerciales y referencias contractuales del plano SaaS. Su estado administrativo es independiente del estado de suscripción. No crear tenant ficticio para registros globales/plataforma. |
+| `permissions` | N/A saliente; catálogo global | Entidad G con UNIQUE(`code`); referenciada por `role_permissions`. Lectura global mínima y escritura solo plataforma/migración. No lleva `business_id`. |
+| `business_recovery_cases` | `businesses`, `users` (solicitante/revisores tipados) | Expediente G/X de plataforma con referencia contractual al comercio; no RLS comercial. PK `id`; referencias humanas a `users`; acceso solo a revisores asignados/servicio segregado y cada lectura sensible auditada. |
+| `business_recovery_case_evidence` | `business_recovery_cases`, metadatos de objeto privado de plataforma | 1:N por expediente; FK al caso; objeto privado sin URL pública. La referencia de almacenamiento debe usar metadatos de plataforma y no una ruta/URL libre. Acceso mínimo y auditado. |
+| `business_recovery_case_events` | `business_recovery_cases`, actor humano o principal de servicio tipado | 1:N append-only; FK al expediente. Sustituir `actor_type + actor_id` polimórfico por referencias tipadas con XOR o principal de plataforma referenciable; no UUID actor libre. Idempotencia por operación/evento. |
+| `business_recovery_case_notifications` | `business_recovery_cases`, evento de expediente y destinatario lógico | 1:N; FK al expediente; UNIQUE/idempotencia por caso + evento + canal + destinatario. Envío por servicio de plataforma; destinatario minimizado; reintentos no duplican aviso lógico. |
+| `auth_sessions` | `users`, `registered_devices` opcional | N:1 a usuario; si `device_id` no es NULL, FK compuesta (`user_id,device_id`) → `registered_devices(user_id,id)`. Índices por usuario/estado/expiración; tokens no se guardan en claro. Una sesión global no implica autorización tenant. |
+| `registered_devices` | `users` | N:1 a usuario; PK `id`; UNIQUE(`user_id,id`) y UNIQUE(`user_id,device_public_id`). La revocación global invalida sesiones/vínculos; la revocación de vínculo tenant no revoca el dispositivo en otros comercios. |
+
+### 17.1 Restricciones transversales
+
+1. `business_memberships(business_id,user_id)` es la relación autorizante; la existencia de `users` no concede acceso al tenant.
+2. Toda FK a membresía que deba identificar al mismo usuario utiliza la clave candidata compuesta (`business_id,id,user_id`), no dos FK independientes.
+3. Recuperación de comercio pertenece al plano G/X. Una decisión aprobada no reactiva membresías, sesiones ni titularidad: habilita un procedimiento separado y auditado.
+4. `business_recovery_case_events` y notificaciones conservan historia; UPDATE/DELETE ordinarios denegados.
+5. Sesiones y dispositivos globales son visibles al usuario propietario y a seguridad autorizada; los registros de dispositivo por comercio siguen siendo entidades separadas tenant-scoped.
+6. No se cierra aquí la identidad externa issuer/subject, el proveedor de autenticación, la política de refresh tokens ni la eliminación/anonimización legal.
+7. Las restricciones e índices descritos son contratos candidatos. No se han generado DDL ni ejecutado pruebas PostgreSQL.
+
+**Resultado de cobertura:** nueve entidades con fila relacional individual añadida. La cobertura nominal pasa de 163 a 172 entidades con fila propia; quedan 30 menciones contextuales para revisar por dominio.

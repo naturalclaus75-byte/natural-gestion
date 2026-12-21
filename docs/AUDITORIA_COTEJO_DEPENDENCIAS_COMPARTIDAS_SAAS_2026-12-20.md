@@ -143,3 +143,9 @@ La conclusión se limita al árbol y documentos inspeccionados. No permite afirm
 ## 9. Estado de implementación
 
 No se crearon tablas, migraciones, workers, endpoints, webhooks, colas ni políticas SQL. No se ejecutó PostgreSQL. Esta auditoría es documental y no habilita M06.
+
+## 10. Aplicación al contrato físico preliminar de casos comerciales — 20/12/2026
+
+El documento `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` utiliza las dependencias compartidas únicamente como contratos conceptuales. `audit_events`, `notifications` y `notification_deliveries` no se consideran físicamente disponibles hasta cotejar DDL, columnas, FK, índices, RLS, grants y workers. No se propone outbox/inbox/job paralelo.
+
+La referencia de membresía puede apoyarse conceptualmente en `business_memberships`, pero la identidad de principales de plataforma no está resuelta. Las referencias a suscripción/pago permanecen sin FK hasta cotejar claves del plano G/H. No se agregan entidades al inventario maestro ni se ejecuta DDL.

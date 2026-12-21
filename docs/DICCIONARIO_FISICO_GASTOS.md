@@ -104,6 +104,7 @@ No están verificados: columnas de destino, base/método de prorrateo, importe/c
 9. Exclusión transversal de doble efecto entre cash_movements y fund_movements.
 10. Reversos compensatorios, idempotencia y concurrencia de pagos/asignaciones.
 11. RLS por entidad, sucursal, rol y operación; USING/WITH CHECK y grants. La matriz de perfiles no equivale a políticas SQL ejecutadas.
+12. Autorización explícita para cancelar un gasto confirmado, revertir un pago confirmado y, si corresponde, revertir asignaciones. El catálogo actual no contiene esos permisos específicos; no interpretar `expenses.manage` ni `expenses.pay` como autorización implícita de reversión. Véase [brecha de autorización de gastos](BRECHA_AUTORIZACION_CANCELACION_REVERSOS_GASTOS_2026-12-20.md).
 
 ## 7. Pruebas requeridas
 
@@ -125,3 +126,8 @@ Estas pruebas están especificadas, no ejecutadas.
 Este documento no completa artificialmente las columnas ausentes. Para elevarlo a diccionario físico completo se requiere una fuente autoritativa de diseño para expenses, expense_payments y expense_allocations, y un cotejo del tipo SQL/nulabilidad/default de cada campo de expense_payment_components. Luego deben conciliarse las cuatro entidades con matrices maestra, relacional, índices, RLS y manifiesto de columnas.
 
 **Dictamen:** expense_payment_components tiene un contrato de campos parcial y se resuelve documentalmente su ordinal como component_sequence. Las cabeceras de gastos, pagos y asignaciones continúan físicamente incompletas. No hay aprobación de DDL, no se ejecutó SQL/PostgreSQL y M06 permanece bloqueado.
+
+
+## 9. Brecha de autorización de cancelaciones y reversos
+
+El catálogo contempla `expenses.read`, `expenses.manage`, `expenses.pay` y `expenses.allocate`, pero no un permiso específico para cancelar gastos confirmados ni revertir pagos confirmados. La clasificación especial de `expenses.pay` no implica autorización de reversión. Cancelación de documento, reversión de pago y reversión de asignación son operaciones distintas y no deben quedar cubiertas por un permiso genérico sin alcance definido. La decisión de nombres, delegabilidad, ámbito y aprobación segregada queda pendiente; no se altera el catálogo hasta resolverla. Véase [análisis de brecha](BRECHA_AUTORIZACION_CANCELACION_REVERSOS_GASTOS_2026-12-20.md).

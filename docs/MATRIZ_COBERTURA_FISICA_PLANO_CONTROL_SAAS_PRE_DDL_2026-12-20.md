@@ -169,3 +169,16 @@ El responsable del proyecto confirma que definirá el proveedor de cobros SaaS m
 - Sí bloquea SDK/API/webhooks reales, cuentas/ambientes, credenciales, pruebas sandbox, conciliación automática específica y cobros productivos.
 - La moneda contractual de plataforma, precisión, redondeo, fiscalidad, emisor y numeración siguen siendo bloqueantes independientes; diferir proveedor no resuelve esas decisiones.
 - No crear inbox específico del proveedor ni columnas con semántica propietaria hasta elegirlo y cotejar infraestructura común.
+
+
+## 12. Especificación neutral del núcleo contractual y períodos — 20/12/2026
+
+Se incorpora `ESPECIFICACION_NEUTRAL_NUCLEO_CONTRACTUAL_Y_PERIODOS_SAAS_PRE_DDL_2026-12-20.md` como contrato lógico consolidado para planes versionados, suscripciones, períodos, cargos, documentos, pagos y aplicaciones.
+
+- Distingue estado principal de servicio, intención de cancelación, período, documento, cobranza y pago.
+- Define atributos semánticos candidatos e invariantes sin convertirlos en nombres o tipos SQL aprobados.
+- Reitera snapshots inmutables, períodos semiabiertos, renovación por nuevo período, idempotencia y atomicidad de eventos/proyección.
+- Mantiene bloqueados calendario 29–31, zona horaria/corte, período inicial, política monetaria y fiscal, claves/DDL reales, seguridad materializada y pruebas PostgreSQL.
+- El proveedor de pagos continúa diferido y no bloquea el diseño neutral.
+
+La especificación no crea ni acredita estructura ejecutable. No modifica la aprobación de M06, que permanece bloqueado.

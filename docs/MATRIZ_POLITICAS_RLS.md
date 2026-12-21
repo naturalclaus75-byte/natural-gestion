@@ -868,4 +868,4 @@ El responsable del producto adoptó el requisito de que el aislamiento PostgreSQ
 - La decisión no selecciona custodia de claves, proveedor, algoritmo definitivo ni implementación final.
 - M06 continúa bloqueado hasta pruebas negativas reproducibles con roles reales y esquema físico representativo.
 
-Documento rector: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`.
+Documento rector: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Contrato técnico pre-DDL: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`.

@@ -596,3 +596,10 @@ La idempotencia queda acotada por tenant + registro de dispositivo + clave; la m
 La recuperación de cursor inválido requiere snapshot completo sin borrar la outbox. Los workers reclaman trabajo mediante lease y mantienen idempotencia de dominio. Los comandos dudosos por revocación o suspensión quedan en revisión, sin efectos parciales. La primera versión offline no se amplía: compras, transferencias, ajustes, canjes, reservas, entregas y producción continúan fuera de alcance.
 
 El documento es especificación física; no implica API, cola, worker, SQLite cifrada, DDL ni sincronización implementados.
+
+
+## Aislamiento RLS por membresía y sucursal — evaluación pendiente
+
+El análisis de las 202 entidades determinó que un login PostgreSQL compartido por comercio+sucursal no distingue a dos usuarios con permisos diferentes. La alternativa C1b a evaluar representa un principal fijo por `(business_id, membership_id, branch_id)`, identificado por `session_user` y asociado a un mapeo protegido. Las filas T siguen siendo compartidas a nivel comercio, pero requieren autorización por membresía; las filas B y los históricos branch-origin quedan restringidos a la sucursal del principal. Las operaciones cruzadas usan coordinación acotada de ambos extremos, no un login runtime global.
+
+C1b no está aprobada ni implementada. Su viabilidad depende de que el proveedor/pooler preserve la identidad PostgreSQL por principal, soporte cardinalidad de logins y permita revocación efectiva de sesiones. Debe compararse con B2 y probarse en fixture aislada. La conciliación entre diccionario y matriz RLS detectó 26 diferencias de clasificación que deben resolverse antes del DDL. No se crean roles, policies ni extensiones en esta etapa; M06 continúa bloqueado.

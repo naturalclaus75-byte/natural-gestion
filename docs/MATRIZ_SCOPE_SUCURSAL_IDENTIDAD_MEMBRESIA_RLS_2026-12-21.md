@@ -480,3 +480,39 @@ Este apéndice reproduce el agrupamiento del diccionario `MATRIZ_ENTIDADES_POSTG
 
 ### H/T + G/H plataforma (1)
 - `audit_events`
+
+## 12. Crosswalk obligatorio con la matriz RLS
+
+La comparación automatizada de las primeras columnas del diccionario de entidades y de la matriz RLS encontró 202 entidades en cada archivo, pero **26 diferencias de clasificación de ámbito**. Algunas son etiquetas equivalentes o extensiones de plataforma; otras cambian el significado de sucursal y deben resolverse antes del DDL.
+
+| Entidad | Diccionario | Matriz RLS | Tratamiento requerido |
+|---|---|---|---|
+| `membership_roles` | T/H | T | Confirmar si la revocación/historia se modela como evento separado o fila histórica |
+| `units_of_measure` | T | G/T | Decidir si catálogo es tenant o global con override tenant; alinear diccionario y RLS |
+| `stock_count_items` | B | B/H | Confirmar si es detalle mutable B y si al conciliar genera historial separado |
+| `stock_transfers` | B, doble sucursal | B | RLS debe expresar explícitamente los dos extremos y evitar acceso general a ambas sucursales |
+| `stock_transfer_dispatches` | H/B origen | H/B | La RLS debe precisar branch de origen |
+| `stock_transfer_dispatch_items` | H/B origen | H/B | La RLS debe precisar branch de origen |
+| `stock_transfer_receipts` | H/B destino | H/B | La RLS debe precisar branch de destino |
+| `stock_transfer_receipt_items` | H/B destino | H/B | La RLS debe precisar branch de destino |
+| `fund_movements` | B/H o T/H | T/H o B/H | Etiqueta invertida; confirmar discriminador y herencia desde fund_account |
+| `subscription_plans` | G plataforma | G | Marcar explícitamente ownership plataforma en ambos documentos |
+| `subscriptions` | G/H plataforma (asociada a tenant) | G/H | Documentar separación plano control/proyección tenant |
+| `subscription_periods` | G/H plataforma | G/H | Etiqueta plataforma explícita en diccionario o RLS |
+| `subscription_invoices` | G/H plataforma | G/H | Etiqueta plataforma explícita en diccionario o RLS |
+| `subscription_payments` | G/H plataforma | G/H | Etiqueta plataforma explícita en diccionario o RLS |
+| `subscription_payment_applications` | G/H plataforma | G/H | Etiqueta plataforma explícita en diccionario o RLS |
+| `subscription_events` | G/H plataforma | G/H | Etiqueta plataforma explícita en diccionario o RLS |
+| `subscription_notices` | G/X plataforma | G/X | Etiqueta plataforma explícita en ambos documentos |
+| `subscription_access_grants` | G/X plataforma | G/X | Etiqueta plataforma explícita en ambos documentos |
+| `subscription_retention_jobs` | G/X plataforma | G/X | Etiqueta plataforma explícita en ambos documentos |
+| `subscription_retention_events` | G/H plataforma | G/H | Etiqueta plataforma explícita en ambos documentos |
+| `subscription_adjustments` | G/H plataforma (opcional) | G/H | Alinear opcionalidad y ownership |
+| `subscription_backup_jobs` | G/X (opcional) | G/X | Alinear opcionalidad y ownership plataforma |
+| `stored_files` | T | X/T | Definir si el metadato/objeto es T o X/T; el archivo hereda scope del recurso vinculado |
+| `business_device_registrations` | X/T | T/X | Normalizar orden de clasificación sin cambiar semántica |
+| `security_alert_recipient_assignments` | H/T | T | Determinar si es asignación vigente T con historial separado o entidad histórica |
+| `security_alert_escalation_runs` | H/T | X/T | Determinar si es ejecución operativa X/T con historial inmutable o H/T |
+
+**No corregir estas diferencias por sustitución mecánica.** Las 26 deben resolverse con el diccionario físico y los casos de uso. Los cuatro casos de transferencia (origen/destino) y `stock_transfers` son gates de aislamiento de sucursal; los casos mixtos de archivos, alertas y fondos necesitan herencia explícita del scope del recurso/cuenta.
+

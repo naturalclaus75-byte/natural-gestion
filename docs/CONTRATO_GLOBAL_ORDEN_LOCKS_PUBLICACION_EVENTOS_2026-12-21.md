@@ -93,10 +93,10 @@ Los componentes de pago se resuelven antes de caja/fondos; el ledger efectivo y 
 
 1. La operación de dominio confirma hechos, ledger, auditoría y la fila notifications cuando corresponda dentro de la misma transacción de base de datos.
 2. El registro de notificación contiene referencia al evento de origen y destinatario lógico, con payload minimizado; no duplica importes ni saldos.
-3. notification_deliveries se crea/deduplica por notificación, destinatario y canal. Su worker reclama una entrega con lease/claim, registra intentos y backoff, y conserva el resultado del proveedor.
-4. La llamada externa ocurre fuera de la transacción que modificó el dominio. Si el worker cae después de entregar y antes de marcar éxito, reintenta con clave idempotente estable cuando el proveedor lo admita; si no lo admite, se documenta el límite de entrega y la reconciliación.
-5. Una notificación fallida no revierte la venta, cobro, compra, gasto o movimiento confirmado. La entrega es un efecto derivado recuperable, no la fuente de verdad financiera.
-6. Los avisos SaaS se materializan en el tenant destinatario mediante el servicio confiable, revalidando destinatario y membresía; no se permite acceso runtime del tenant a tablas G/X.
+3. notification_deliveries se crea/deduplica por notificación, destinatario y canal. Su worker reclama una entrega con lease/claim, registra intentos y backoff, y conserva el resultado del proveedor. Para WhatsApp, el worker solo puede despachar después de validar aprobación individual previa sobre el contenido exacto/versionado y el destinatario normalizado exacto; activar canal, plantilla o alerta no equivale a aprobación.
+4. Para WhatsApp, la aprobación debe estar vigente, no consumida y vinculada por hash al contenido y destinatario; su consumo se registra atómicamente con la autorización del despacho. Un reintento conserva clave/hash y no vuelve a enviar contenido distinto. Si cambia contenido o destinatario, se invalida el intento anterior y se requiere una nueva entrega y aprobación. La separación solicitante/aprobador se aplica cuando la política lo exige.\n5. La llamada externa ocurre fuera de la transacción que modificó el dominio. Si el worker cae después de entregar y antes de marcar éxito, reintenta con clave idempotente estable cuando el proveedor lo admita; si no lo admite, se documenta el límite de entrega y la reconciliación.
+6. Una notificación fallida no revierte la venta, cobro, compra, gasto o movimiento confirmado. La entrega es un efecto derivado recuperable, no la fuente de verdad financiera.
+7. Los avisos SaaS se materializan en el tenant destinatario mediante el servicio confiable, revalidando destinatario y membresía; no se permite acceso runtime del tenant a tablas G/X.
 
 ### 4.3 Eventos externos distintos de notificaciones
 
@@ -117,7 +117,7 @@ No se presupone un webhook genérico ni un proveedor de pagos ya elegido. Las in
 | GL-09 | Fuente de pago intenta crear caja y fondos simultáneamente | Una sola ruta admitida |
 | GL-10 | Caída del worker antes/después de llamada externa | Lease recuperable, reintento idempotente y estado trazable |
 | GL-11 | Notificación se genera con dominio confirmado y worker no disponible | Dominio confirmado; entrega pendiente durable |
-| GL-12 | Aviso SaaS hacia tenant | Materialización aislada y destinatario revalidado |
+| GL-12 | Aviso SaaS hacia tenant | Materialización aislada y destinatario revalidado |\n| GL-13 | Worker intenta despachar WhatsApp sin aprobación vigente o con hash/destinatario distinto | Envío denegado; queda evidencia; cambio requiere nueva aprobación |\n| GL-14 | Reintento de WhatsApp ya aprobado | Conserva contenido, destinatario, hash y clave; no duplica aprobación ni permite alteración |
 | GL-13 | Evento de tenant A intenta entregarse a tenant B | Rechazo por FK/servicio y sin filtración |
 | GL-14 | Purga de payload de entrega | Se conserva clave/hash/tombstone requerido para anti-replay y auditoría |
 

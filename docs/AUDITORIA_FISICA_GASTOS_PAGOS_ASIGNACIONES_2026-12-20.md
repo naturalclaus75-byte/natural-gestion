@@ -6,7 +6,7 @@
 
 ## 1. Dictamen
 
-El modelo reconoce las entidades `expenses`, `expense_payments`, `expense_payment_components` y `expense_allocations`, pero la documentación recuperada no contiene un contrato físico columna-por-columna completo para las cuatro. En particular, no existe en el árbol consultado `docs/DICCIONARIO_FISICO_GASTOS.md`.
+El modelo reconoce las entidades `expenses`, `expense_payments`, `expense_payment_components` y `expense_allocations`. En la revisión inicial no se encontró un contrato físico columna-por-columna completo; posteriormente se creó `docs/DICCIONARIO_FISICO_GASTOS.md` como ficha preliminar controlada. Esa ficha documenta campos parciales y brechas, pero no completa las columnas ausentes ni constituye un esquema físico verificado.
 
 Por tanto, no se puede certificar la moneda de cabecera del gasto, el conjunto completo de importes/impuestos, la estructura física de pagos parciales, ni las claves exactas que enlazan gasto, sucursal, proveedor, medio de pago y asignaciones. La presencia de una entidad en la matriz maestra no equivale a un diccionario físico cerrado.
 
@@ -134,3 +134,8 @@ No se creó un diccionario físico definitivo inventando campos. No se generó D
 Se creó [Diccionario físico de gastos](DICCIONARIO_FISICO_GASTOS.md). La ficha consolida los campos confirmados de `expense_payment_components`, resuelve `component_sequence` como ordinal canónico y separa los contratos funcionales conocidos de las columnas aún no verificadas en `expenses`, `expense_payments` y `expense_allocations`.
 
 El diccionario no inventa cabeceras, impuestos, fechas, estados, moneda de documento, importes ni claves. Mantiene como pendientes los tipos SQL/nulabilidad/defaults, las FK exactas, RLS, restricciones agregadas y pruebas PostgreSQL. Por tanto el dominio de gastos sigue físicamente incompleto; el avance no habilita DDL.
+
+
+## 9. Brecha de autorización detectada en revisión posterior
+
+El catálogo actual contiene `expenses.read`, `expenses.manage`, `expenses.pay` y `expenses.allocate`, pero no permisos específicos para cancelar gastos confirmados ni revertir pagos confirmados. La matriz técnica clasifica `expenses.pay` como especial/no delegable; eso no habilita la reversión. Se creó un análisis separado de operaciones, candidatos y decisiones pendientes en [BRECHA_AUTORIZACION_CANCELACION_REVERSOS_GASTOS_2026-12-20.md](BRECHA_AUTORIZACION_CANCELACION_REVERSOS_GASTOS_2026-12-20.md). No se agregó ningún permiso al catálogo ni se modificaron las plantillas.

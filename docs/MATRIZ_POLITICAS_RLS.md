@@ -856,3 +856,17 @@ La GUC establecida con SET LOCAL evita persistencia entre transacciones, pero no
 Se documentaron tres alternativas —GUC simple, contexto firmado validado en PostgreSQL y principal/credencial por tenant—, junto con recomendación preliminar y pruebas de aceptación en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md.
 
 **No se considera cerrada la arquitectura de contexto ni se habilita M06.** Falta decidir si el límite RLS debe resistir SQL arbitrario/inyección bajo la credencial runtime común, sin compromiso completo del proceso API. Si la respuesta es sí, la GUC simple no puede ser la única barrera; se debe prototipar contexto firmado y compararlo con aislamiento por principal tenant. Si la respuesta es no, debe aprobarse explícitamente el riesgo residual y la dependencia de la API.
+
+
+## 22. Decisión vinculante sobre la confianza del contexto RLS
+
+El responsable del producto adoptó el requisito de que el aislamiento PostgreSQL resista SQL arbitrario/inyección bajo la credencial común de runtime, mientras el proceso/host de API permanezca no comprometido. Por tanto:
+
+- La GUC simple (`SET LOCAL` con claims modificables por runtime) queda descartada como única barrera cross-tenant.
+- La primera alternativa a prototipar será contexto firmado validado dentro de PostgreSQL (B), comparada obligatoriamente con principales/credenciales separados por tenant (C).
+- No se autoriza inferir que un JWT estándar queda validado automáticamente en PostgreSQL ni implementar criptografía propia.
+- La verificación debe fallar cerrada, proteger claves frente a SQL runtime ordinario y usar funciones/ACL de privilegio mínimo.
+- La decisión no selecciona custodia de claves, proveedor, algoritmo definitivo ni implementación final.
+- M06 continúa bloqueado hasta pruebas negativas reproducibles con roles reales y esquema físico representativo.
+
+Documento rector: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`.

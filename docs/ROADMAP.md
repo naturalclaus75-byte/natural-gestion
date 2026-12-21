@@ -1055,3 +1055,16 @@ Evidencia: `docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md`. Avance documen
 - [ ] Ejecutar pruebas de transición, concurrencia, idempotencia, seguridad, sincronización offline y restauración en PostgreSQL aislado.
 
 Evidencia: `docs/MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md`. El avance es documental; no hay DDL, PostgreSQL ni servicios implementados. M06 permanece bloqueado.
+
+
+## Conciliación integral de suscripciones y facturación SaaS — 20/12/2026
+
+- [x] Auditar consistencia cruzada entre estados contractuales, cancelación, períodos, facturas, pagos, aplicaciones, eventos, outbox, avisos, notificaciones, grants offline, retención y restauración.
+- [x] Documentar etapas diferenciadas de pago, necesidad de inbox idempotente de eventos externos, saldo derivado de factura, separación cancelación/estado de acceso y cardinalidad aviso-notificación-entrega.
+- [ ] Resolver moneda, precisión, redondeo, fiscalidad, proveedor/cuenta/ambiente, conciliación, reembolsos/contracargos y numeración.
+- [ ] Aprobar regla contractual de período mensual, anclaje 29–31, vencimiento y zona horaria.
+- [ ] Definir físicamente el inbox de eventos externos tras verificar si existe infraestructura genérica reutilizable.
+- [ ] Cerrar correlación física entre grants, dispositivos y operaciones offline, incluida evidencia temporal y revisión de conflictos.
+- [ ] Completar modelo físico, locks, constraints, grants/RLS y pruebas PostgreSQL del plano de control.
+
+Evidencia: `docs/AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md`. Avance documental; no hay DDL, PostgreSQL ni servicios implementados. M06 permanece bloqueado.

@@ -355,6 +355,7 @@ La separación del plano de control de plataforma respecto de las finanzas tenan
 Se consolidó el cotejo de monedas, importes y snapshots entre catálogo/precios, ventas/cobros, costos, compras/proveedores, caja/fondos, gastos y facturación SaaS. La cobertura sigue siendo documental y parcial: compras y caja/fondos tienen campos monetarios identificados, mientras que gastos y facturación SaaS requieren completar sus diccionarios físicos; costos conserva bloqueos de moneda histórica y fórmulas. Ningún dominio queda autorizado para DDL productivo.
 
 - [Matriz de cobertura monetaria global](docs/MATRIZ_COBERTURA_MONETARIA_GLOBAL_2026-12-20.md)
+- [Auditoría cruzada monetaria: entidades, relaciones, RLS y permisos](docs/AUDITORIA_CRUCE_MONETARIO_ENTIDADES_RELACIONES_PERMISOS_2026-12-20.md)
 - [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md)
 
 No se generó DDL, no se ejecutó SQL/PostgreSQL y M06 permanece bloqueado.

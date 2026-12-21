@@ -1068,3 +1068,15 @@ Evidencia: `docs/MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md
 - [ ] Completar modelo físico, locks, constraints, grants/RLS y pruebas PostgreSQL del plano de control.
 
 Evidencia: `docs/AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md`. Avance documental; no hay DDL, PostgreSQL ni servicios implementados. M06 permanece bloqueado.
+
+
+## Cobertura física del plano de control SaaS — 20/12/2026
+
+- [x] Crear matriz de cobertura por entidad para planes/versiones, suscripciones, períodos, eventos, facturas, pagos, aplicaciones, ajustes opcionales, avisos, grants y retención.
+- [x] Conciliar dependencias compartidas de notificaciones, entregas, preferencias, outbox, inbox externo, dispositivos y motor de jobs, evitando proponer duplicados sin evidencia.
+- [x] Separar campos lógicos respaldados, candidatos, dependencias reutilizables y bloqueantes comerciales/legales/técnicos.
+- [ ] Completar inventario físico real de las dependencias compartidas y confirmar qué tablas/servicios existen efectivamente.
+- [ ] Resolver bloqueantes B1–B5 y aprobar columnas, tipos, nulabilidad, defaults, claves, índices y políticas de acceso.
+- [ ] Preparar DDL solo después del cierre; ejecutar migraciones y pruebas reales en PostgreSQL aislado.
+
+Evidencia: `docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md`. La matriz es documental; no crea ni acredita tablas, servicios o políticas ejecutables. M06 permanece bloqueado.

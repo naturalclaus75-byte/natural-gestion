@@ -221,6 +221,7 @@
 | `subscription.cancel.withdraw` | Sí | No | self | auditoría obligatoria; segregación según riesgo y regla del flujo | limitado al propio usuario o sus propios datos contractuales |
 | `subscription.payment_method.manage_own` | Sí | No | self | auditoría obligatoria; segregación según riesgo y regla del flujo | limitado al propio usuario o sus propios datos contractuales |
 | `subscription.data.export_own` | Sí | No | self | auditoría obligatoria; segregación según riesgo y regla del flujo | limitado al propio usuario o sus propios datos contractuales |
+| `subscription.payment_review.request_own` | No | Sí, con autoridad de delegación | self | auditoría obligatoria de presentación y adjuntos; sin segunda aprobación por defecto | limitado a solicitar revisión de un pago propio; no altera pagos ni concede acceso de soporte |
 | `platform.plans.manage` | Sí | No | platform | segregación de plano de control; actor distinto para aprobación/ejecución | solo personal/servicios del plano de control; nunca membresía tenant |
 | `platform.subscriptions.manage` | Sí | No | platform | segregación de plano de control; actor distinto para aprobación/ejecución | solo personal/servicios del plano de control; nunca membresía tenant |
 | `platform.billing.reconcile` | Sí | No | platform | segregación de plano de control; actor distinto para aprobación/ejecución | solo personal/servicios del plano de control; nunca membresía tenant |

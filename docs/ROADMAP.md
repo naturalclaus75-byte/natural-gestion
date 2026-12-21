@@ -1352,3 +1352,15 @@ Evidencia: `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md` y sección 6 de
 - [ ] Ejecutar pruebas positivas/negativas de recuperación, membresías, autoelevación, sesiones, dispositivos y contexto tenant con PostgreSQL real.
 
 Evidencia: sección 7 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Individualización RLS de catálogo, precios y costos — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para diecinueve entidades de catálogo, unidades, precios e inventario de costos.
+- [x] Diferenciar catálogo global, entidades tenant/sucursal, versiones publicadas y ledgers append-only.
+- [x] Actualizar cobertura de 33 a 52 entidades individualizadas; 150 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL `USING`/`WITH CHECK`, roles y grants concretos.
+- [ ] Cerrar permisos sensibles de costos/márgenes y alcance de sucursal.
+- [ ] Ejecutar pruebas negativas de publicación, modificación de snapshots, costeo y aislamiento con PostgreSQL real.
+
+Evidencia: sección 8 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

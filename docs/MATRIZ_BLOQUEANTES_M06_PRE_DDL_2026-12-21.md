@@ -93,7 +93,12 @@ M06-B18 incluye pruebas de crash/recovery y reentrega de eventos además de RLS,
 
 | ID | Dominio | Bloqueante | Clase | Criterio de salida |
 |---|---|---|---|---|
-| M06-B26 | Concurrencia transversal | Órdenes de locks de compras, reversos de ventas/devoluciones y Club no están conciliados en una precedencia global única | Arquitectura/concurrencia | Matriz global de clases de lock, orden estable de claves, excepciones justificadas y pruebas PostgreSQL de operaciones cruzadas, deadlocks y reintentos. |
-| M06-B27 | Publicación de eventos | Outbox durable Android no demuestra outbox transaccional server-side; los contratos mencionan publicación recuperable sin entidad/contrato/worker físico cerrado | Arquitectura/ejecución | Definir reutilización de registro existente o mecanismo outbox/inbox, persistencia atómica, idempotencia, lease, worker, backoff, dead-letter, retención y confirmación del consumidor; reconciliar inventarios y probar crash/recovery. |
+| M06-B26 | Concurrencia transversal | La precedencia global ya está documentada y propagada a los contratos principales; falta formalizar excepciones restantes y demostrar su implementación | Arquitectura/concurrencia | Cotejar todos los dominios/servicios, cerrar rangos de documentos y claves, y ejecutar pruebas PostgreSQL cruzadas de deadlocks, filas ausentes, rollback y reintentos. |
+| M06-B27 | Publicación de eventos | Se definió que v1 no tendrá outbox genérica; falta cerrar físicamente y probar la entrega recuperable de notifications/notification_deliveries y la materialización de subscription_notices | Arquitectura/ejecución | Completar columnas/FK/RLS/índices/lease/idempotencia/backoff/retención de las entidades existentes; probar crash/recovery y reentrega. Cualquier integración externa distinta exige revisión formal del inventario. |
 
-M06-B26 y B27 precisan M06-B15 a B18. No habilitan DDL por sí solos.
+M06-B26 y B27 precisan M06-B15 a B18. La precedencia y la decisión de no agregar outbox genérica están documentadas, pero los cierres físicos, RLS, workers y pruebas PostgreSQL siguen pendientes. No habilitan DDL por sí solos.
+
+
+## 2.6 Estado actualizado de M06-B26/B27 — 21/12/2026
+
+El contrato global de precedencia de locks ya está documentado y propagado a los contratos principales. M06-B26 pasa de brecha de diseño global a pendiente de conciliación exhaustiva de excepciones, materialización y pruebas de concurrencia. La arquitectura v1 decide no crear una outbox genérica: M06-B27 se limita al cierre físico/operativo de notifications, notification_deliveries y subscription_notices, y a mantener diferidas las integraciones externas no definidas. No se considera resuelto ninguno de los dos bloqueantes hasta tener evidencia PostgreSQL.

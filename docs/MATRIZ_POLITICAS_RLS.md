@@ -865,6 +865,7 @@ El responsable del producto adoptó el requisito de que el aislamiento PostgreSQ
 - La primera candidata concreta será B1 (HMAC-SHA-256 con `pgcrypto`), vinculada a backend PID y transaction ID; se prototipará y comparará con B2 asimétrica solo si hay extensión aceptable y con principales/credenciales separados por tenant (C).
 - No se autoriza inferir que un JWT estándar queda validado automáticamente en PostgreSQL ni implementar criptografía propia.
 - La verificación debe fallar cerrada, proteger claves frente a SQL runtime ordinario y usar funciones/ACL de privilegio mínimo.
+- B1 solo puede avanzar si se dispone de una comparación MAC constant-time, de longitud fija, mantenida y soportada; no se asume que igualdad bytea/SQL cumpla esa propiedad.
 - La decisión no selecciona custodia de claves, proveedor, algoritmo definitivo ni implementación final.
 - M06 continúa bloqueado hasta pruebas negativas reproducibles con roles reales y esquema físico representativo.
 

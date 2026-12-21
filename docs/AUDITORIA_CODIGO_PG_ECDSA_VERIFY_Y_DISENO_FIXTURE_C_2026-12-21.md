@@ -239,3 +239,10 @@ La alternativa documental siguiente es C1b: principal fijo por `(business_id, me
 El análisis cruzado detectó 26 diferencias entre las 202 clasificaciones del diccionario y las 202 de la matriz RLS. Deben conciliarse antes del DDL. El inventario y reglas están en `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`.
 
 **Estado actualizado:** C1 queda insuficiente; C1b es candidato no aprobado. No se ejecutó PostgreSQL ni se implementó DDL. M06 sigue bloqueado.
+
+
+## 9. Crosswalk de entidades y RLS conciliado — 21/12/2026
+
+La comparación automatizada posterior entre `MATRIZ_ENTIDADES_POSTGRESQL.md` y `MATRIZ_POLITICAS_RLS.md` verificó 202 entidades en cada archivo y cero diferencias en la etiqueta de ámbito. Las 26 diferencias iniciales fueron resueltas semánticamente y documentadas en `MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`.
+
+Esto confirma consistencia entre etiquetas documentales, no que las claves físicas, columnas, grants o policies existan ni que sean correctas. La fixture C1b y pruebas reales siguen pendientes.

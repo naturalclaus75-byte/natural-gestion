@@ -1131,3 +1131,17 @@ Evidencia: `docs/ESPECIFICACION_NEUTRAL_NUCLEO_CONTRACTUAL_Y_PERIODOS_SAAS_PRE_D
 - [ ] Resolver política comercial de cambios de plan y prorrateo, así como retención documental/legal.
 
 Evidencia: `docs/CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCESO_PREIMPLEMENTACION_2026-12-20.md` y actualización de `docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md`. Avance documental; no hay endpoints ni controles ejecutables y M06 permanece bloqueado.
+
+
+## Comandos contractuales SaaS y autorización — 20/12/2026
+
+- [x] Cotejar permisos SaaS tenant existentes con el catálogo atómico y matriz de segregación.
+- [x] Separar consultas/descargas/solicitudes tenant de ejecución contractual privilegiada.
+- [x] Especificar solicitud y retiro de cancelación sin borrar historia ni regularizar deuda.
+- [x] Limitar cambio de plan a solicitud hasta aprobar fecha efectiva y prorrateo.
+- [x] Reservar renovación, conciliación, suspensión/reactivación y retención a servicios de plataforma segregados.
+- [x] Registrar la brecha de catálogo para solicitar revisión formal de discrepancias de pago; no se inventó un permiso.
+- [ ] Resolver permiso y flujo de revisión de pagos, prorrateo/cambios de plan y disparadores de segregación.
+- [ ] Definir contratos API y materializar autorización/RLS/roles con pruebas.
+
+Evidencia: `docs/MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md` y referencia añadida a `docs/CATALOGO_ATOMICO_PERMISOS.md`. Cierre documental; no se implementaron comandos ni controles ejecutables. M06 permanece bloqueado.

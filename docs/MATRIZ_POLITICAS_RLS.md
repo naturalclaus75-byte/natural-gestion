@@ -892,6 +892,6 @@ La matriz de diseño y el apéndice nominal de 202 entidades están en `MATRIZ_S
 
 ### 7.1 Diferencias entre diccionario y matriz RLS
 
-El crosswalk automatizado encuentra 202 entidades en cada documento, pero 26 diferencias en la clasificación de ámbito. No se deben corregir mecánicamente. Las diferencias se enumeran en la sección 12 de la matriz de scope; deben conciliarse antes de escribir DDL, con prioridad en transferencias stock origen/destino, `stock_transfers`, `stock_count_items`, `fund_movements`, `stored_files` y entidades de alertas.
+El crosswalk automatizado comparó las 202 filas del diccionario y las 202 filas de esta matriz. Se revisaron y conciliaron las 26 diferencias iniciales: **202/202 etiquetas coincidentes, cero diferencias restantes**. Las decisiones se documentan en la sección 13 de `MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. La coincidencia documental no sustituye validación de columnas, claves, grants ni pruebas PostgreSQL.
 
 **Estado:** C1b es candidato documental, no aprobado. No se crearon principals, roles, grants ni policies; no se ejecutó PostgreSQL. M06 sigue bloqueado.

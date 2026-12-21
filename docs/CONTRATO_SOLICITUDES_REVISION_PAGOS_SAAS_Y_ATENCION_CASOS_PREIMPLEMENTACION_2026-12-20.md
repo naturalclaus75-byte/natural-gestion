@@ -93,3 +93,10 @@ Estas categorías clasifican la petición, no son diagnóstico ni prueba del hec
 ## 9. Estado de implementación
 
 Documento especificativo. No crea tablas, endpoints, permisos desplegados, vistas, storage, workers ni interfaz. No se conectó PostgreSQL ni se ejecutaron pruebas. M06 continúa bloqueado.
+
+
+## 10. Cotejo del modelo de incidencias existente — 20/12/2026
+
+La revisión de `DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md` y `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md` concluye que `security_alerts` y `security_alert_configuration_incidents` no son reutilizables como expediente de revisión de pagos: atienden alertas de seguridad y ausencia crítica de destinatarios, con permisos y ciclo de vida diferentes. Se reutilizarán conceptualmente `audit_events`, `notifications` y `notification_deliveries` como componentes transversales, sujetos a verificación física; grupos de notificación no son colas ni permisos.
+
+El dominio de casos comerciales permanece separado, con candidatos semánticos para caso, eventos, mensajes y adjuntos privados, sin aprobar nombres/tablas ni cardinalidad definitiva. Consulta/respuesta del comercio, permisos de lectura, asignación interna, SLA, almacenamiento y retención continúan pendientes. Detalle: `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`.

@@ -159,3 +159,13 @@ La auditoría complementaria [AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_202
 - Jobs: no se ha demostrado un motor general con claim/lease, idempotencia y recuperación; no crear jobs SaaS especializados hasta verificarlo.
 
 La inspección del árbol de `main` encontró README, documentación y pruebas; no demuestra migraciones productivas ni una base PostgreSQL conectada. El cotejo se limita al repositorio/documentos inspeccionados y no excluye infraestructura externa en otro entorno.
+
+
+## 11. Decisión registrada: proveedor de pagos diferido — 20/12/2026
+
+El responsable del proyecto confirma que definirá el proveedor de cobros SaaS más adelante. La decisión queda **diferida**, no sustituida por una elección supuesta. El contrato provider-neutral está en `CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.md`.
+
+- No bloquea completar el dominio contractual, períodos, facturas como documentos internos, aplicaciones abstractas, estados de cobranza, reglas de conciliación ni interfaz lógica del adaptador.
+- Sí bloquea SDK/API/webhooks reales, cuentas/ambientes, credenciales, pruebas sandbox, conciliación automática específica y cobros productivos.
+- La moneda contractual de plataforma, precisión, redondeo, fiscalidad, emisor y numeración siguen siendo bloqueantes independientes; diferir proveedor no resuelve esas decisiones.
+- No crear inbox específico del proveedor ni columnas con semántica propietaria hasta elegirlo y cotejar infraestructura común.

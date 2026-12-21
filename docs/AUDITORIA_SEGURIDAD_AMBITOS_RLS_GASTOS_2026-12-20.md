@@ -132,3 +132,28 @@ La lectura consolidada debe filtrar los destinos por sucursales autorizadas. Si 
 ## 9. Estado de implementación
 
 Esta auditoría es documental. No se modificaron permisos, roles, plantillas, tablas, políticas RLS ni datos. No se ejecutó SQL, PostgreSQL, DDL, migración ni harness. M06 continúa bloqueado hasta completar las fuentes físicas, decisiones pendientes, seguridad ejecutable y pruebas correspondientes.
+
+
+## 10. Conciliación con las cinco plantillas iniciales
+
+Se cotejaron el catálogo atómico, la matriz técnica de clasificación y las cinco plantillas iniciales:
+
+| Plantilla | Permisos de gastos | Dictamen |
+|---|---|---|
+| Administrador | `expenses.read`, `expenses.manage`, `expenses.pay`, `expenses.allocate` | Coherente con administración operativa; `expenses.pay` sigue siendo especial/no delegable y el alcance real depende de las sucursales asignadas a la membresía. |
+| Encargado | `expenses.read`, `expenses.manage` | Puede consultar y gestionar gastos no pagados dentro de sus sucursales; no registra pagos ni distribuye gastos. |
+| Vendedor/cajero | Sin permisos de gastos | Correcto: no recibe acceso financiero de gastos por su función de atención/cobro de ventas. |
+| Operador de stock | Sin permisos de gastos | Correcto: compras, recepciones e inventario no implican autorización para registrar o distribuir gastos. |
+| Consulta | Sin permisos de gastos explícitos | Correcto: no se concede lectura financiera sensible por el solo rol de consulta general. |
+
+### 10.1 Observaciones de consistencia
+
+1. La matriz de plantillas declara expresamente que rol y alcance de sucursales son controles independientes y que combinar roles no amplía el alcance. Esto respalda el control por destino definido en esta auditoría.
+2. Administrador puede tener todas las sucursales o una selección explícita. En el segundo caso, `expenses.allocate` no debe permitir destinos fuera de esa selección.
+3. Encargado no recibe `expenses.allocate`; no hay una brecha que obligue a añadirlo.
+4. No se detecta concesión implícita de pagos de gastos a Vendedor/cajero ni a Operador de stock.
+5. El Administrador recibe `expenses.pay` en la plantilla, pero el permiso permanece marcado como especial y no delegable. Su inclusión inicial debe interpretarse como asignación explícita de la plantilla base, no como capacidad para que cualquier administrador lo delegue a otros roles.
+6. Ninguna plantilla concede cancelación de gasto confirmado, reversión de pagos o reversión de asignaciones. Esta omisión es intencional mientras la brecha de autorización no tenga decisión aprobada.
+
+**Dictamen de plantillas:** no se modifican las cinco plantillas. El único control pendiente de implementación que esta conciliación enfatiza es que incluso la plantilla Administrador respete el alcance de sucursales elegido para la membresía en cada asignación multi-sucursal. La autoridad de Propietario y los procesos de gobierno siguen siendo rutas separadas, no permisos implícitos.
+

@@ -296,3 +296,22 @@ Dictamen:
 PostgreSQL documenta que owners, superusuarios y BYPASSRLS pueden eludir RLS; el prototipo debe usar roles no propietarios, sin BYPASSRLS y grants mínimos. También debe recordar que TRUNCATE/REFERENCES no quedan sujetos a policies RLS. Para cualquier SECURITY DEFINER, aplicar search_path seguro, referencias calificadas y ACL EXECUTE explícitas.
 
 La revisión fue documental; no se instaló extensión, no se ejecutó PostgreSQL, no se creó DDL y M06 sigue bloqueado.
+
+
+## 14. Auditoría estática B2 y diseño de fixture C — 21/12/2026
+
+- [x] Inspeccionar `pg_ecdsa_verify` 1.2.4: Cargo.toml, fuente Rust, README, archivo control y workflow CI.
+- [x] Inspeccionar crate `ecdsa_verify` 1.1.x: aritmética ECDSA/BigInt, validaciones, pruebas y workflow.
+- [x] Corregir la evaluación de compatibilidad: el código declara PG13–18, pero el workflow inspeccionado sigue probando PG17.
+- [x] Identificar falta de validación explícita de longitudes, rutas panic para parámetros no admitidos y necesidad de revisión criptográfica independiente.
+- [x] Diseñar alcance, roles conceptuales, secuencia y matriz de aceptación de fixture C tenant-only.
+- [x] Mantener el aislamiento de sucursal como gate independiente; C tenant-only no lo resuelve.
+- [ ] Obtener revisión criptográfica independiente y confirmar mantenimiento/soporte del proveedor para B2.
+- [ ] Reproducir compilación y pruebas PG18; añadir pruebas de longitudes, errores, fuzzing y vectores oficiales.
+- [ ] Confirmar proveedor/versión PostgreSQL y permiso de instalar extensiones nativas.
+- [ ] Implementar fixture C en PostgreSQL descartable con dos o más tenants, roles reales y pool segregado.
+- [ ] Ejecutar C-A…C-N y guardar logs/evidencia reproducible; no marcar PASS por diseño documental.
+- [ ] Diseñar y aprobar una solución de scope sucursal compatible con el threat model.
+- [ ] Comparar B2/C y emitir ADR con revisión de seguridad antes de DDL productivo/M06.
+
+Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md` y addendum de `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_2026-12-21.md`. Revisión estática y diseño documental; no se compiló ni ejecutó la extensión, no se ejecutó PostgreSQL y M06 continúa bloqueado.

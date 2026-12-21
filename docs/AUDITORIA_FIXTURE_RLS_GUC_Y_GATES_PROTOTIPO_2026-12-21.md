@@ -120,3 +120,11 @@ Estas son observaciones sobre el contenido de los scripts; no son resultados de 
 - B2 asimétrico: **alternativa pendiente de soporte y revisión**.
 - C roles/credenciales por tenant: **alternativa pendiente de prototipo**.
 - DDL productivo y M06: **bloqueados**.
+
+
+### F-09 — Advertencia de canal lateral documentada por pgcrypto
+**Severidad:** gate bloqueante adicional para B1.
+
+La documentación oficial de PostgreSQL indica que la implementación de pgcrypto no resiste ataques de canal lateral (sección F.26.8.3). La página documenta HMAC como función disponible, pero no certifica que su recorrido concreto tenga propiedades temporales aceptables. El ejemplo de descifrado no demuestra por sí solo una vulnerabilidad en HMAC; sí impide asumir resistencia temporal del módulo sin revisión específica.
+
+**Acción:** no considerar suficiente un comparador constant-time externo. Revisar el camino HMAC concreto, biblioteca criptográfica, comparación, exposición temporal observable por el atacante y compatibilidad con el modelo de amenaza. Si no hay evidencia técnica suficiente, descartar B1 y evaluar B2/C. Fuente: https://www.postgresql.org/docs/current/pgcrypto.html (F.26.8.3).

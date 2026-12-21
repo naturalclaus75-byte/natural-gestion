@@ -1613,3 +1613,18 @@ Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE
 - [ ] Comparar C1b con B2 y aprobar ADR/revisión de seguridad antes de M06.
 
 Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. Diseño documental; sin DDL, sin principals y sin pruebas ejecutadas.
+
+
+## Autorización DB por permiso en C1b — 21/12/2026
+
+- [x] Especificar principal fijo por tenant+membresía+sucursal y validación de permisos efectivos.
+- [x] Definir separación de filas T/B/H/X, acciones SQL y columnas sensibles.
+- [x] Documentar riesgo SECURITY DEFINER, grants PUBLIC, revocación de sesiones y pool.
+- [x] Agregar casos P-A…P-L para autorización por membresía y permisos.
+- [ ] Seleccionar proveedor/pooler y mecanismo de identidad individual.
+- [ ] Elegir registro protegido de principals o alternativa segura.
+- [ ] Definir mapa tabla/acción→permiso y estrategia de datos sensibles por columna.
+- [ ] Ejecutar C-X1…C-X18 y P-A…P-L con PostgreSQL real.
+- [ ] Comparar C1b con B2; revisión de seguridad y ADR antes de M06.
+
+Evidencia: `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. Sin DDL ni pruebas ejecutadas.

@@ -1152,3 +1152,12 @@ La [matriz de fuentes tipadas de caja y fondos](MATRIZ_FUENTES_TIPADAS_CAJA_FOND
 Se confirma que cash_movements referencia eventos de transferencias físicas para distinguir despacho y recepciones parciales; fund_transfers requiere dos lados únicos por dirección; cash_fund_transfers utiliza cabecera más tipo/dirección/etapa y no puede habilitar recepciones parciales repetibles sin fuente de evento tipada. settlement_items conserva la inclusión única de componentes y settlement/adjustment son fuentes de movimientos de fondos diferenciadas.
 
 Hallazgo añadido: supplier_credit_entry_id en fund_movements debe quedar limitado a un asiento que represente dinero efectivamente recibido. Un crédito comercial a favor para futuras compras no es entrada de caja/fondos; un pago no liquidado tampoco crea entrada ni crédito ficticio. La exclusión debe validarse por tipo y bajo concurrencia. La matriz complementa M06-B25; no habilita DDL ni M06.
+
+
+## 28. Conciliación de fuentes de crédito de clientes y proveedores — 21/12/2026
+
+La sección 10 de [MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md](MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md) coteja los eventos de customer_credit_ledger y supplier_credit_ledger con las aplicaciones de obligaciones y los ledgers de caja/fondos.
+
+Se precisa que receivable_applications registra aplicaciones de cobros (cobro posterior o componente inicial), mientras customer_credit_ledger registra el consumo del crédito comercial mediante credit_applied. No se demuestra duplicación entre ambos: el saldo del crédito deriva de su ledger; el saldo de la obligación considera ambas clases de aplicación. Para proveedores, payable_applications es la única fuente de aplicación del crédito y supplier_credit_ledger no contiene un evento credit_applied duplicado.
+
+Se requiere cerrar CHECK/XOR y FK por evento, signos, fuentes obligatorias/prohibidas, titular, moneda, elegibilidad y acumulados. supplier_credit_entry_id en fund_movements solo puede apuntar a un reintegro monetario efectivamente recibido; nunca a crédito comercial para compras futuras. No se habilita DDL ni M06.

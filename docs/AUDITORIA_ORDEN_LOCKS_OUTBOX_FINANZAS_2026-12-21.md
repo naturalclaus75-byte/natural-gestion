@@ -109,3 +109,15 @@ Una operación financiera que afecta documento, componentes, aplicaciones/crédi
 ## 6. Estado
 
 No se modificó el orden de locks en los contratos existentes ni se creó una tabla outbox. No se generó DDL, código ni worker; no se ejecutó PostgreSQL. La outbox local Android no se considera evidencia de outbox server-side. Los hallazgos refinan M06-B15, M06-B16, M06-B17 y M06-B18. M06 permanece bloqueado.
+
+
+## 7. Resolución de arquitectura posterior al dictamen inicial — 21/12/2026
+
+El contrato [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md) resuelve documentalmente la brecha de diseño identificada en esta auditoría:
+
+- Se establece precedencia global única: idempotencia/ingreso; contexto tenant/políticas; documentos por rango fijo; maestros; inventario; costo; obligaciones/aplicaciones/crédito; caja/fondos; Club; cierre técnico.
+- Los contratos de compras, reversión de devoluciones, Club, sincronización offline, ventas/cobros y caja/fondos fueron alineados. La precedencia aún requiere cotejo final de todos los servicios/excepciones y pruebas PostgreSQL; por eso M06-B26 continúa abierto.
+- Para v1 se decide no crear una outbox genérica. sync_operations es solo ingreso idempotente; audit_events es auditoría; notifications y notification_deliveries constituyen el mecanismo de notificación recuperable; subscription_notices planifica avisos SaaS que el servicio confiable materializa en el tenant.
+- Las integraciones externas distintas de notificaciones quedan diferidas hasta que se defina un caso/proveedor/consumidor. No se reutilizará una entidad con semántica distinta ni se agregará tabla sin revisión del inventario.
+
+La auditoría inicial queda actualizada por esta resolución. M06-B27 permanece abierto para cerrar columnas, FK, RLS, índices, leases, workers, idempotencia, backoff, retención y pruebas de crash/recovery de las entidades de notificación existentes. No se generó DDL ni se ejecutó PostgreSQL.

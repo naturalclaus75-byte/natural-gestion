@@ -522,3 +522,12 @@ Cada FK es compuesta tenant-safe, con sucursal obligatoria cuando el componente 
 - `supplier_payment_reversal_component_id` exige `movement_type='supplier_payment_refund'` y `direction='in'`.
 
 En `fund_movements` se usan los mismos códigos de efecto económico con dirección equivalente; el ledger de fondos no registra efectivo físico. Cada fuente es exclusiva y el importe/moneda/sucursal se comparan con el componente. CHECK por tipo y UNIQUE parcial por fuente evitan que un componente produzca otro movimiento de caja/fondos.
+
+
+## 34. Precedencia global de locks y entrega de notificaciones — 21/12/2026
+
+Los movimientos de caja/fondos se rigen por la clase 7 del [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). Primero se reclaman idempotencia/contexto, documentos y componentes fuente, maestros, inventario/costo si corresponden, y obligaciones/aplicaciones/crédito; después se bloquean las proyecciones de caja/fondos con claves ordenadas. Una fuente de pago no puede crear simultáneamente cash_movements y fund_movements.
+
+Las transferencias entre efectivo y fondos bloquean primero su documento y luego las proyecciones de origen/destino en orden estable, registrando ambos lados en una sola unidad atómica. No se mantienen locks durante llamadas externas.
+
+Cuando un movimiento de dominio requiere notificación, notifications se inserta en la transacción de origen y notification_deliveries administra la entrega por canal. audit_events no se utiliza como cola. No se crea outbox genérica en v1; otras integraciones externas quedan diferidas y requieren revisión de arquitectura e inventario.

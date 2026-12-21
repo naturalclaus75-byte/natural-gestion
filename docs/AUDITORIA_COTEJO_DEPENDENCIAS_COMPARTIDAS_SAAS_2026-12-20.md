@@ -149,3 +149,19 @@ No se crearon tablas, migraciones, workers, endpoints, webhooks, colas ni polít
 El documento `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` utiliza las dependencias compartidas únicamente como contratos conceptuales. `audit_events`, `notifications` y `notification_deliveries` no se consideran físicamente disponibles hasta cotejar DDL, columnas, FK, índices, RLS, grants y workers. No se propone outbox/inbox/job paralelo.
 
 La referencia de membresía puede apoyarse conceptualmente en `business_memberships`, pero la identidad de principales de plataforma no está resuelta. Las referencias a suscripción/pago permanecen sin FK hasta cotejar claves del plano G/H. No se agregan entidades al inventario maestro ni se ejecuta DDL.
+
+
+## 11. Consolidación transversal de bloqueantes — 20/12/2026
+
+La matriz `MATRIZ_CONSOLIDADA_BLOQUEANTES_FISICOS_Y_DECISIONES_SAAS_PRE_DDL_2026-12-20.md` incorpora este cotejo como evidencia para los dominios de notificaciones, dispositivos, outbox, inbox de webhooks y jobs, y lo cruza con identidad, RLS, transacciones, pagos, storage, backups y despliegue.
+
+Se ratifican estas reglas:
+
+- Notificaciones y dispositivos están especificados a nivel de modelo; su disponibilidad física/ejecutable debe demostrarse con DDL, claves, índices, RLS/grants y servicios.
+- Outbox común, inbox durable y motor general de jobs no se declaran existentes por estar documentados como contratos.
+- No crear outbox, inbox, cola de asignación o motor de jobs específico por módulo sin cotejar primero la infraestructura compartida.
+- La recepción de webhook y la conciliación de pagos no modifican por sí solas el estado contractual.
+- Las dependencias P0 de identidad, principals, tenancy y RLS anteceden a la habilitación de trabajadores y procesos tenant-scoped.
+- M06 continúa bloqueado por falta de artefactos ejecutables y pruebas con PostgreSQL real.
+
+Esta referencia no altera las decisiones cerradas ni selecciona proveedor, inbox, motor de jobs o infraestructura.

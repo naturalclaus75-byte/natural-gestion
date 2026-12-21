@@ -350,21 +350,8 @@ No deben considerarse cerradas por una mención aislada. Confirmar columnas, PK/
 
 La ausencia de fila relacional no prueba que una entidad deba tener FK saliente; pero debe justificarse explícitamente si corresponde N/A. Para las entidades de alertas de seguridad existen relaciones esperables con alertas, políticas, versiones, etapas, ejecuciones y destinatarios, por lo que la ausencia debe tratarse como pendiente y no como N/A. `currency_definitions` requiere definir sus referencias desde moneda funcional/documentos o justificar el mecanismo alternativo de validación.
 
-### 4.4 Entidades con mención contextual pero sin fila relacional propia (13)
+### 4.4 Entidades con mención contextual pero sin fila relacional propia (0)
 
-- `import_runs`
-- `import_rows`
-- `stored_files`
-- `report_runs`
-- `report_exports`
-- `notifications`
-- `notification_preferences`
-- `notification_groups`
-- `notification_group_memberships`
-- `notification_deliveries`
-- `audit_events`
-- `security_alerts`
-- `security_alert_recipient_assignments`
 
 Revisar una por una: crear fila propia cuando existan FK/relaciones que deban controlarse; declarar N/A con motivo cuando no haya FK saliente. No inferir N/A solo por tratarse de una tabla global o raíz.
 
@@ -438,3 +425,10 @@ La actualización es documental; no certifica columnas, índices, constraints, R
 La sección 19 de la matriz central incorpora trece filas individuales del plano de control SaaS, facturación, grants offline, retención y backups. Cobertura actual: **189/202** entidades con fila propia; **13/202** con mención contextual sin fila individual; **0/202** sin referencia relacional. Se preserva la separación G/H/G/X y no se presume la existencia de un motor general de jobs.
 
 La actualización es documental; no certifica DDL, pagos, infraestructura, grants, RLS ni constraints ejecutadas. M06 permanece bloqueado.
+
+
+## Cierre de cobertura nominal relacional — 20/12/2026
+
+La sección 20 de la matriz central integra las trece entidades que restaban en el listado contextual. La cobertura nominal queda en **202/202** entidades con fila relacional individual; **0/202** con solo mención contextual y **0/202** sin referencia. El listado 4.4 queda vacío.
+
+Este cierre es documental. No certifica columnas físicas, PK/FK desplegadas, índices de soporte, CHECK/EXCLUDE, triggers, RLS/GRANT ni aislamiento efectivo. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

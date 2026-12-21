@@ -37,10 +37,10 @@ Una entidad marcada T/B debe resolver explícitamente en el diccionario físico 
 5. El contexto autenticado contiene como mínimo identidad/principal y comercio autorizado. Cuando la operación dependa de sucursal, contiene el conjunto de sucursales autorizado o la sucursal validada.
 6. La función verificadora rechaza token ausente, mal formado, expirado, revocado, con audiencia/versión incorrecta o no vinculado a la conexión/transacción actual. NULL, error o campo ausente nunca se convierten en acceso irrestricto.
 7. El pool debe iniciar cada transacción con contexto limpio. Al confirmar o revertir, no puede quedar contexto de tenant, usuario o sucursal disponible para la siguiente solicitud.
-7. La cuenta de runtime no será superusuario, propietaria de tablas protegidas ni tendrá `BYPASSRLS`. Las migraciones utilizarán una identidad separada, fuera del runtime.
-8. El contexto de tenant no es una prueba de autorización por sí solo: la API debe verificar membresía activa y permisos antes de establecerlo. No se expondrá al cliente una conexión SQL que le permita fijar libremente esas variables.
-9. Las políticas se habilitarán y forzarán en todas las tablas tenant-scoped, incluidas tablas auxiliares, historiales, tablas de integración y auditoría.
-10. Las funciones `SECURITY DEFINER` se evitarán. Si una necesidad demostrada obliga a utilizarlas, deberán tener propietario controlado, `search_path` fijo, privilegios mínimos, validación explícita de tenant y pruebas de escape de contexto.
+8. La cuenta de runtime no será superusuario, propietaria de tablas protegidas ni tendrá `BYPASSRLS`. Las migraciones utilizarán una identidad separada, fuera del runtime.
+9. El contexto autenticado no sustituye la autorización de negocio: la API debe verificar membresía activa y permisos antes de emitirlo. No se expondrá al cliente una conexión SQL.
+10. Las políticas se habilitarán y forzarán en todas las tablas tenant-scoped, incluidas tablas auxiliares, historiales, tablas de integración y auditoría.
+11. Las funciones `SECURITY DEFINER` se evitarán. Si una necesidad demostrada obliga a utilizarlas, deberán tener propietario controlado, `search_path` fijo, privilegios mínimos, validación explícita de tenant y pruebas de escape de contexto.
 
 ## 4. Matriz de entidades y políticas
 

@@ -113,3 +113,8 @@ Fuentes consultadas:
 - Supabase `pgsodium`: https://supabase.com/docs/guides/database/extensions/pgsodium
 
 Esta conclusión no aprueba B1, no selecciona proveedor ni custodia de claves, no genera DDL y no habilita M06. El detalle está en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`.
+
+
+## 10. Gate criptográfico adicional para B1
+
+Aunque pgcrypto calcule HMAC, B1 no puede aprobarse usando una comparación cuyo tiempo dependa de los bytes coincidentes. Se exige una primitiva constant-time de longitud fija, mantenida y soportada por el proveedor. No se acepta una comparación casera en PL/pgSQL ni asumir que la igualdad bytea/SQL es constant-time. Si no se identifica y revisa esa primitiva, B1 se descarta y se continúa con B2 o C. M06 permanece bloqueado.

@@ -142,3 +142,14 @@ La revisión registra `unit_definitions` como raíz global con relación entrant
 **Cobertura actualizada:** 176 entidades con fila relacional individual, 26 con mención contextual sin fila propia y 0 sin referencia; total 202. Permanecen pendientes las columnas/índices exactos, constraints agregadas, RLS/GRANT y pruebas PostgreSQL.
 
 No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.
+
+
+## Actualización de cobertura relacional — lote SaaS y continuidad — 20/12/2026
+
+Se revisó `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md` y se incorporaron trece filas individuales en la sección 19 de la matriz central: `subscription_plans`, `subscriptions`, `subscription_periods`, `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_events`, `subscription_notices`, `subscription_access_grants`, `subscription_retention_jobs`, `subscription_retention_events`, `subscription_adjustments` y `subscription_backup_jobs`.
+
+Se conserva la frontera del plano de control: G/H/G/X no equivale a tenant-owned; no se inventa un motor físico de jobs ni se duplica uno común; los backups dedicados siguen opcionales; pagos y contratos SaaS no se mezclan con ledgers comerciales.
+
+**Cobertura actualizada:** 189 entidades con fila relacional individual, 13 con mención contextual sin fila propia y 0 sin referencia; total 202. Los bloqueos de proveedor de pago, identidad de proveedor, RPO/RTO, región, cifrado/custodia de claves y evidencia temporal offline permanecen abiertos.
+
+No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.

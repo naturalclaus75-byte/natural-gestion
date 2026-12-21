@@ -23,7 +23,7 @@ Los comandos son operaciones de dominio, no endpoints ni escrituras SQL directas
 | Retirar cancelación programada | Usuario autorizado del comercio | `subscription.cancel.withdraw` | Servicio de suscripciones/plataforma | Registrar retirada antes de la fecha efectiva; no borrar solicitud original ni saldar deuda |
 | Administrar instrucciones/medio de pago propio | Usuario autorizado del comercio | `subscription.payment_method.manage_own` | Adaptador neutral/plataforma | Crear o actualizar una referencia/instrucción permitida; nunca exponer secretos del proveedor |
 | Exportar datos propios de NaturalGestion | Usuario autorizado del comercio | `subscription.data.export_own` | Servicio de exportación | Solicitar/descargar exportación propia, sujeto al estado contractual y alcance autorizado |
-| Revisar manualmente una discrepancia de pago | Usuario del comercio | **Sin permiso específico de solicitud definido** | Servicio de soporte/conciliación de plataforma | Solo consulta propia disponible con `subscription.read_own`; la solicitud formal queda pendiente de cerrar catálogo |
+| Solicitar revisión de una discrepancia de pago propio | Usuario autorizado del comercio | `subscription.payment_review.request_own` | Servicio de casos de soporte; resolución por personal/servicio de plataforma segregado | Registrar caso y evidencia propia; no altera estado de pago, conciliación ni suscripción |
 | Activar suscripción inicial | Servicio de contratación/plataforma | No aplica; nunca permiso tenant | Servicio de suscripciones | Transición SUB-02 tras precondiciones contractuales y de pago |
 | Abrir período y renovar | Worker/servicio contractual | No aplica; nunca permiso tenant | Servicio de suscripciones | Crear período nuevo y cargo según política aprobada |
 | Confirmar, conciliar y aplicar pago SaaS | Servicio de pagos/conciliación | No aplica; nunca permiso tenant | Servicio de pagos/conciliación | Registrar hechos y aplicaciones con evidencia; tenant no puede forzar el resultado |
@@ -45,7 +45,7 @@ Se reutilizan sin alias ni comodines:
 - `subscription.data.export_own`: exportación de datos propios.
 - `platform.plans.manage`, `platform.subscriptions.manage`, `platform.billing.reconcile`, `platform.suspensions.manage` y `platform.retention.manage`: capacidades exclusivas del plano de control.
 
-No se crea `subscription.payment.review`, `subscription.change.approve`, `subscription.cancel.approve` ni ningún otro código nuevo en esta etapa. La falta de permiso para solicitar revisión de discrepancia se registra como brecha de catálogo, no se cubre indebidamente con un permiso de lectura ni con un permiso de plataforma.
+Se incorpora únicamente `subscription.payment_review.request_own` al catálogo para presentar una solicitud sobre un pago propio. No se crean permisos para resolver, conciliar o aprobar pagos tenant; tampoco `subscription.payment.review`, `subscription.change.approve` ni `subscription.cancel.approve`. La falta de permiso para solicitar revisión de discrepancia se registra como brecha de catálogo, no se cubre indebidamente con un permiso de lectura ni con un permiso de plataforma.
 
 ## 4. Segregación y límites de los permisos
 
@@ -146,7 +146,7 @@ En una transacción atómica se consumen aprobaciones aplicables, se registra el
 
 ## 9. Brechas y decisiones pendientes
 
-1. **Permiso para solicitar revisión de pago:** no existe código canónico; debe decidirse si se agrega una capacidad tenant específica y su flujo de soporte.
+1. **Flujo de revisión de pago:** permiso tenant incorporado como `subscription.payment_review.request_own`; faltan infraestructura de casos/adjuntos, proyección de seguimiento, plazos de atención y reglas de decisión/resolución internas.
 2. **Cambio de plan:** prorrateo, fecha efectiva, comunicación/aceptación de aumento y autoridad de aprobación/ejecución no están cerrados.
 3. **Cancelación y retirada:** conservar la segregación condicional ya registrada y concretar disparadores exactos en la política versionada; no imponer segundo actor en todos los casos sin decisión.
 4. **Descargas/exportaciones:** TTL, almacenamiento, revocación, límites de volumen y retención legal.
@@ -164,8 +164,8 @@ No se bloquea el resto del diseño neutral por el proveedor de pagos. Los puntos
 - [x] Cambio de plan se limita a solicitud hasta aprobar temporalidad/prorrateo.
 - [x] Pago/conciliación/reactivación quedan reservados a servicios de plataforma.
 - [x] Se conserva la clasificación `second_actor_conditional` sin convertirla en aprobación universal.
-- [x] Se documenta la brecha de permiso para revisión formal de pago, sin inventar un código.
-- [ ] Resolver brechas de catálogo y políticas versionadas.
+- [x] Se agrega el permiso específico `subscription.payment_review.request_own` para solicitar revisión de un pago propio, sin conceder conciliación ni soporte privilegiado.
+- [ ] Materializar el nuevo permiso en catálogo/roles y completar la política versionada de segregación y atención de casos.
 - [ ] Cerrar contratos API y esquemas de comandos.
 - [ ] Materializar controles SQL/servicios y pruebas integrales.
 

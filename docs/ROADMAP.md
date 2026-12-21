@@ -1312,3 +1312,17 @@ Evidencia: `REVISION_FISICA_RELACIONAL_CLUB_BENEFICIOS.md`, `DICCIONARIO_FISICO_
 - [ ] Revisar las 13 entidades contextuales restantes; cerrar RLS/GRANT y ejecutar pruebas PostgreSQL reales.
 
 Evidencia: `REVISION_FISICA_RELACIONAL_SUSCRIPCIONES_FACTURACION_CONTINUIDAD.md` y sección 19 de la matriz relacional. Avance documental; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Cierre nominal de las 202 entidades de la matriz relacional — 20/12/2026
+
+- [x] Revisar las trece entidades contextuales restantes de importaciones, archivos, informes, notificaciones, auditoría y alertas.
+- [x] Incorporar filas individuales en la sección 20 de la matriz central.
+- [x] Verificar que las 202 entidades del inventario tengan fila relacional individual y que el listado contextual quede vacío.
+- [ ] Cerrar columnas, tipos, PK/UNIQUE/FK y todos los índices de soporte contra diccionarios físicos.
+- [ ] Cerrar CHECK/XOR, EXCLUDE, triggers diferibles, concurrencia, idempotencia y reglas ON DELETE/UPDATE.
+- [ ] Completar matriz RLS entidad × operación × principal, grants efectivos y pruebas negativas con roles reales.
+- [ ] Verificar storage privado, mensajería, antimalware, URLs firmadas, retención legal y consistencia DB/objetos.
+- [ ] Ejecutar introspección y pruebas PostgreSQL reales en entorno aislado antes de solicitar aprobación M06.
+
+Evidencia: `DICCIONARIO_FISICO_IMPORTACIONES.md`, `DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md`, `REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md`, `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md` y sección 20 de la matriz central. Cobertura nominal documental completa; no hay DDL ejecutable ni pruebas PostgreSQL. M06 continúa bloqueado.

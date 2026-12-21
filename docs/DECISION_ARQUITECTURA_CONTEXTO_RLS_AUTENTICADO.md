@@ -76,7 +76,6 @@ Esta recomendación no equivale a aprobar B. Antes de elegir hay que especificar
 **Decisión: SÍ.** El límite de seguridad de PostgreSQL debe resistir también a un atacante que consiga ejecutar SQL arbitrario/inyección SQL bajo la credencial común de runtime, siempre que no haya comprometido el proceso/host de la API.
 
 - **Sí:** GUC simple queda descartada como única barrera. Prototipar B y compararla con C; M06 sigue bloqueado hasta demostrarlo.
-- **No:** puede mantenerse A como defensa en profundidad, pero la aceptación debe registrar explícitamente que la seguridad cross-tenant depende de la API, del uso parametrizado y de impedir SQL arbitrario; el riesgo residual debe aprobarse conscientemente.
 
 La pregunta no es si los clientes reciben SQL (no lo reciben en ninguna alternativa); es qué sucede si una vulnerabilidad permite ejecutar SQL dentro de una conexión runtime ya autenticada.
 

@@ -1533,3 +1533,17 @@ Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. Especificación 
 - [ ] Descartar B1 si no puede garantizarse comparación constant-time; evaluar B2 o C sin volver a GUC simple.
 
 Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md` y `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Requisito documental; no se implementó comparador ni se ejecutó PostgreSQL.
+
+
+## Auditoría estática de la fixture RLS/GUC — 21/12/2026
+
+- [x] Revisar los siete archivos de la fixture PostgreSQL existente.
+- [x] Confirmar que la fixture es baseline sintético de GUC simple y que la prueba de spoofing demuestra el cambio de tenant visible bajo SQL arbitrario.
+- [x] Separar explícitamente el trigger diferido de integridad del futuro verificador autenticado de contexto.
+- [x] Documentar las brechas de cobertura, ACL, superficie criptográfica, runner y ausencia de ejecución.
+- [ ] Resolver el gate de comparación MAC constant-time mantenida y soportada por el proveedor antes de implementar B1.
+- [ ] Definir wire format/parser estricto y diseñar una fixture nueva, separada de la baseline GUC.
+- [ ] Probar verificador, claves, ACL, revocación, replay, pool y RLS con dos o más tenants y PostgreSQL real.
+- [ ] Comparar B1/B2/C y mantener M06 bloqueado hasta evidencia y aprobación explícita.
+
+Evidencia: `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md` y sección 12 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Revisión estática solamente; no se ejecutó PostgreSQL ni se generó DDL productivo.

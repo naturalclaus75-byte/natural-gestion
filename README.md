@@ -452,3 +452,8 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 - [Matriz de fuentes tipadas de caja y fondos](docs/MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md): enumera las fuentes de ambos ledgers, su dirección, etapa, unicidad y controles de transferencias/liquidaciones.
 - Se precisó que un crédito comercial de proveedor no es dinero recibido y no debe generar movimiento de fondos; un pago no liquidado tampoco genera entrada ni crédito ficticio. Las recepciones parciales de caja-fondo requieren fuente de evento tipada antes de habilitarse.
 - La matriz complementa M06-B25. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+### Conciliación de ledgers de crédito — 21/12/2026
+
+La matriz de fuentes tipadas distingue el crédito comercial de clientes y proveedores de las aplicaciones de cobros/pagos y de los movimientos de caja/fondos. Para clientes, receivable_applications registra aplicaciones de cobros y customer_credit_ledger registra consumo de crédito; para proveedores, payable_applications es la fuente única de aplicación. El saldo comercial no se confunde con dinero recibido. Permanecen pendientes CHECK/FK, índices, acumulados y pruebas PostgreSQL; M06 sigue bloqueado.

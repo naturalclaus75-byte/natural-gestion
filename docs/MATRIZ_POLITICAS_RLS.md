@@ -666,3 +666,41 @@ Se individualizan las once entidades del Club. El programa es común al comercio
 7. Las expiraciones son idempotentes y reanudables; no confiar en reloj local.
 
 **Estado:** once filas RLS individualizadas para Club de Beneficios. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 12. Matriz RLS individual — catálogo público, pedidos, entregas y producción — 20/12/2026
+
+Se individualizan diecinueve entidades de catálogo público, pedidos, entregas, recetas, combos y producción. La consulta pública se realiza mediante proyección deliberada; no concede acceso directo a tablas tenant. Las entregas y los efectos de producción confirmados son históricos.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `catalog_settings` | T | Tenant exacto; permiso de configuración del catálogo público. | Permiso de administración del catálogo; business_id desde contexto confiable. | Cambios auditados; WITH CHECK impide cambiar tenant. | DELETE físico denegado; desactivar configuración. |
+| `catalog_products` | T | Tenant exacto; para público solo proyección deliberada de productos publicados, nunca tabla tenant directa. | Servicio/API de publicación; producto del mismo tenant y estado publicable. | Permiso de catálogo; publicar/despublicar por transición auditada; no modificar snapshot de pedido. | Despublicar; DELETE físico denegado si pedidos o medios referencian. |
+| `catalog_product_media` | T | Tenant y relación con publicación/producto; binario solo por servicio de archivos autorizado. | Servicio de catálogo; FK a stored_files del mismo tenant y ACL privada. | Cambios por flujo de publicación; validar propietario/archivo y estado. | Retirar vínculo; borrar objeto solo tras comprobar todas las referencias y retención. |
+| `web_orders` | T/B | Solo comercio y sucursal autorizada; consulta pública no expone filas ni datos de otros pedidos. | Endpoint público/API confiable crea pedido con tenant resuelto desde catálogo/token; rate limit y validación server-side. | Transiciones explícitas; asignación de sucursal y aceptación por usuario autorizado; no reescribir pedido aceptado. | Cancelar antes de aceptación/según flujo; no DELETE físico de pedido aceptado. |
+| `web_order_items` | T/B | Hereda tenant y alcance del pedido; snapshots de producto/precio mínimos. | Solo al crear/modificar borrador del pedido; FK compuesta al pedido y snapshots validados. | Editable solo mientras pedido editable; tras aceptar, inmutable. | No borrar detalle de pedido aceptado; cancelación mediante transición. |
+| `web_order_events` | H/T | Tenant y sucursal/ámbito del pedido; permiso de consulta de historial. | Servicio de transición de pedido; append-only e idempotente. | Denegado. | Denegado. |
+| `order_partial_proposals` | H/T | Tenant y pedido/renglón autorizado; destinatario del pedido por endpoint autenticado. | Servicio de propuesta parcial; referencia a pedido/renglón y versión; idempotencia. | Transición de respuesta por servicio; no reescribir propuesta ya aceptada/rechazada. | Conservar historial; cancelar por evento, no DELETE. |
+| `order_deliveries` | B/H | Sucursal de cumplimiento autorizada; permiso de preparación/entrega. | Servicio de entrega con sucursal, responsable y pedido asignado validados. | Borrador/planificación editable; entrega confirmada append-only; corrección por reversión. | Cancelar antes de confirmar; no borrar entrega confirmada. |
+| `order_delivery_items` | B/H | Hereda tenant/sucursal de entrega y alcance del actor. | Servicio de entrega; renglón de pedido del mismo tenant; cantidad acumulada ≤ aceptada. | Editable solo en borrador; confirmada inmutable. | No borrar detalle confirmado. |
+| `delivery_sales` | H/B | Tenant y sucursal autorizada; vínculo a venta generada por entrega. | Servicio de conversión; idempotente; una conversión por pedido/entrega conforme regla. | Denegado tras confirmar; corrección por reversión de venta. | Denegado. |
+| `order_shipping_charges` | T/B | Tenant; branch scope si cargo asignado a sucursal; permiso de gastos/envíos. | Servicio de pedido/envío; business_id obligatorio y branch_id coherente si aplica. | Editable solo antes de confirmar; importe y moneda validados. | Baja lógica antes de confirmar; no borrar cargo aplicado. |
+| `order_shipping_allocations` | H/B | Tenant y alcance de sucursal del pedido/cargo; permiso financiero. | Servicio de prorrateo; append-only tras confirmar; suma concilia con cargo. | Denegado tras confirmar; compensar por nuevo asiento. | Denegado tras confirmar. |
+| `recipes` | T | Tenant; permiso de catálogo/producción. | Permiso de catálogo/producción; producto/insumos del mismo tenant. | Cambios versionados; snapshots de producción/venta no se reescriben. | Desactivar; no borrar si hay órdenes/consumos. |
+| `recipe_items` | T | Tenant; acceso a receta y componentes autorizados. | Solo receta en borrador; producto/unidad del mismo tenant. | Editable mientras receta no esté aplicada/publicada; luego versionar. | No borrar componente usado por producción histórica. |
+| `production_orders` | B/H | Tenant y sucursal autorizada; permiso de producción. | Servicio de producción; sucursal y receta/versión válidas. | Borrador editable; iniciar/finalizar/cancelar por transición autorizada; confirmada inmutable. | Cancelar antes de consumo/output; no borrar producción confirmada. |
+| `production_consumptions` | B/H | Tenant/sucursal autorizada y permiso de producción/costos. | Servicio de producción atómico; fuente tipada, producto/unidad/cantidad y stock validados. | Denegado tras confirmar; corrección compensatoria. | Denegado. |
+| `production_outputs` | B/H | Tenant/sucursal autorizada y permiso de producción/inventario. | Servicio de producción atómico; producto/unidad/cantidad validados y movimiento/costo vinculados. | Denegado tras confirmar; corrección compensatoria. | Denegado. |
+| `combos` | T | Tenant; permiso de catálogo. | Permiso de catálogo; composición de productos del mismo tenant. | Cambios versionados/snapshot al vender; validar componentes/vigencia. | Desactivar; no borrar si hay historial. |
+| `combo_items` | T | Tenant y permiso de catálogo; solo componentes del combo. | Solo combo en borrador; FK tenant-safe a combo/producto y cantidades válidas. | Editable mientras combo no esté aplicado/publicado; luego versionar. | No borrar componente referenciado por snapshots/ventas. |
+
+### 12.1 Invariantes del dominio
+
+1. La publicación de catálogo no hace públicos archivos ni metadatos privados; el binario se sirve mediante servicio de archivos con autorización.
+2. El endpoint público crea pedidos solo a partir de catálogo publicado y tenant resuelto por servidor; no ofrece SELECT general sobre web_orders.
+3. Pedido, propuesta parcial, entrega y venta son estados/entidades diferentes; eventos append-only y conversiones idempotentes.
+4. La sucursal de cumplimiento se valida por tenant y alcance; los renglones entregados no superan cantidades aceptadas.
+5. Recetas, combos y sus componentes se versionan; producción histórica conserva snapshots.
+6. Consumos/salidas de producción se generan atómicamente con inventario/costos; no se editan ni borran tras confirmar.
+
+**Estado:** diecinueve filas RLS individualizadas para catálogo público, pedidos, entregas y producción. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

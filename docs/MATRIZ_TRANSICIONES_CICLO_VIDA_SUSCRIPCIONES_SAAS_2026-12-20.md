@@ -172,3 +172,19 @@ No se inventan ni se cierran por inferencia:
 La matriz completa la especificación funcional de estados y operaciones del ciclo SaaS y define el contrato lógico de ejecución, idempotencia, concurrencia, auditoría, outbox y pruebas. No certifica el modelo físico, no decide las cuestiones monetarias/fiscales/proveedor pendientes y no habilita implementación.
 
 **Resultado:** cierre documental de la matriz de transiciones; cierre físico y ejecutable pendiente. No se creó DDL, no se modificó PostgreSQL, no se implementaron workers/API/webhooks/grants y no se ejecutaron pruebas. M06 permanece bloqueado.
+
+
+## 13. Conciliación integral y precisión de dimensiones — 20/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md](AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md) precisa las siguientes reglas:
+
+- El estado principal de servicio y la intención de cancelación son dimensiones independientes. Una suscripción puede permanecer en `suspended_nonpayment` y tener cancelación programada. SUB-09/SUB-10 representan el registro/cambio de esa intención; no deben forzar una transición de estado principal ni habilitar escrituras.
+- `cancel_at_period_end` puede ser una proyección de presentación, pero no la única fuente de verdad. El acceso efectivo se deriva de estado principal, período abonado, deuda/gracia, cancelación efectiva y retención.
+- El pipeline de pago distingue evento recibido, autenticado, pago identificado, confirmado por proveedor, conciliado, aplicado y regularización contractual. Solo pago confirmado, conciliado y aplicado de forma suficiente puede reactivar.
+- Un inbox durable idempotente para eventos externos es requisito. Su entidad física se definirá después de verificar si existe infraestructura genérica reutilizable.
+- Factura emitida, saldo exigible derivado y estado contractual son dimensiones separadas. Aplicaciones y compensaciones no reescriben la factura.
+- Aviso lógico, notificación por destinatario y entrega por canal son capas distintas; fallo de entrega no altera contrato.
+- Grant offline acredita autorización temporal e integridad, no tiempo absoluto de creación de una operación. Se preserva la cola y la decisión se toma por operación al sincronizar.
+- La regla de anclaje mensual 29–31 documentada en continuidad es propuesta no aprobada; permanece bloqueada para DDL.
+
+La auditoría es documental. No define columnas SQL ni crea tablas, inbox, workers o servicios; M06 permanece bloqueado.

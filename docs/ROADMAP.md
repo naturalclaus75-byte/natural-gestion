@@ -1340,3 +1340,15 @@ Evidencia: `DICCIONARIO_FISICO_IMPORTACIONES.md`, `DICCIONARIO_FISICO_PREFERENCI
 - [ ] Ejecutar pruebas negativas de aislamiento, cambio de contexto, sucursal, privilegios y concurrencia antes de M06.
 
 Evidencia: `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md` y sección 6 de `MATRIZ_POLITICAS_RLS.md`. Estado documental; no se crearon policies SQL ni grants y no se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+## Individualización RLS del dominio de identidad — 20/12/2026
+
+- [x] Desglosar SELECT/INSERT/UPDATE/DELETE para veinte entidades adicionales de identidad, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos.
+- [x] Diferenciar tablas tenant T/B/H de expedientes/sesiones/dispositivos G/X.
+- [x] Actualizar la cobertura de 13 a 33 entidades individualizadas; 169 permanecen agrupadas.
+- [ ] Traducir la intención a predicados SQL `USING` y `WITH CHECK` y roles/grants concretos.
+- [ ] Resolver principales de plataforma/servicio y estrategia durable issuer/subject.
+- [ ] Ejecutar pruebas positivas/negativas de recuperación, membresías, autoelevación, sesiones, dispositivos y contexto tenant con PostgreSQL real.
+
+Evidencia: sección 7 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

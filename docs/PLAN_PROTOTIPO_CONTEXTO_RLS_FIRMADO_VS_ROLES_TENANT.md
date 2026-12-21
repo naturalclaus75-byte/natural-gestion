@@ -344,7 +344,7 @@ Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE
 - [x] Establecer que B/H/B hereda sucursal y que los eventos históricos no se vuelven tenant-wide por ser ledger.
 - [x] Definir tratamiento de operaciones entre sucursales sin principal runtime global.
 - [x] Enumerar pruebas C-X1…C-X18 y gates de pooling, revocación, SECURITY DEFINER, offline y suscripción.
-- [ ] Resolver las 26 diferencias entre diccionario y RLS, priorizando los casos que cambian branch scope.
+- [x] Conciliar semánticamente las 26 diferencias entre diccionario y RLS; comparación posterior: 202/202 coincidencias, cero diferencias restantes.
 - [ ] Confirmar proveedor, pooler, identidad de sesión y soporte para principals individuales por membresía+sucursal.
 - [ ] Definir granularidad de permisos DB y su conciliación con el catálogo de permisos.
 - [ ] Resolver físicamente las entidades H/T y X/T con atributo o fuente de sucursal.

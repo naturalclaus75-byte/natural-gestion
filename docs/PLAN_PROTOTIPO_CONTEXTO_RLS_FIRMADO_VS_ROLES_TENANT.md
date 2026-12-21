@@ -368,3 +368,8 @@ Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. R
 - [ ] Comparar C1b con B2 y emitir ADR/revisión de seguridad antes de M06.
 
 Evidencia: `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. Diseño lógico; no hay SQL ejecutable, tabla de principals, roles ni policies creadas.
+
+
+## Evaluación operativa C1b: pooling y revocación — 21/12/2026
+
+Se incorporó [EVALUACION_OPERATIVA_C1B_POOLING_REVOCACION_CONTAMINACION_2026-12-21.md](EVALUACION_OPERATIVA_C1B_POOLING_REVOCACION_CONTAMINACION_2026-12-21.md). C1b requiere que session_user identifique un login exclusivo por membresía+sucursal en cada backend. Session pooling es compatible en principio si conserva ese login. Transaction pooling solo queda como hipótesis si autentica y separa backends por usuario individual; cualquier usuario backend forzado/compartido invalida C1b. Se agregaron gates C-POOL-01…C-POOL-10 para alternancia sin contaminación, revocación de conexiones abiertas, límites de capacidad, rotación y failover. No se seleccionó proveedor/pooler, no se fijó SLA numérico y no se ejecutó PostgreSQL/PgBouncer. C1b sigue sin aprobación y M06 permanece bloqueado.

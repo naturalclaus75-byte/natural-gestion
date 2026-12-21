@@ -391,3 +391,18 @@ Esta sección complementa la especificación física. No constituye DDL ni imple
 La [matriz de transiciones del ciclo de vida de suscripciones](MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md) formaliza actores autorizados, precondiciones, efectos contractuales y de acceso, pagos conciliados, cancelación, retención, grants offline, idempotencia, concurrencia, eventos append-only y pruebas de aceptación.
 
 La matriz mantiene separados el estado contractual, el período, la factura, el pago, el acceso y la retención. No define nombres físicos de columnas, proveedor de pago, fiscalidad ni decisiones monetarias pendientes. Es especificación pre-DDL; no hay implementación ni pruebas PostgreSQL y M06 permanece bloqueado.
+
+
+## 13. Conciliación integral del ciclo SaaS — 20/12/2026
+
+La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md](AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md) y su alineación con la matriz de transiciones precisan:
+
+- Estado principal de servicio y cancelación programada son dimensiones separadas; una suscripción suspendida puede conservar una solicitud de cancelación futura.
+- Pago recibido, autenticado, identificado, confirmado, conciliado, aplicado y regularización contractual son etapas distintas.
+- Se requiere inbox durable/idempotente para eventos externos; no se fija tabla física hasta verificar reutilización de infraestructura existente.
+- Estado documental de factura, saldo de cobranza derivado y estado de suscripción no se fusionan.
+- Aviso lógico, notificación por destinatario y entrega por canal mantienen responsabilidades separadas.
+- El grant offline no prueba el instante absoluto de creación de una operación. La hora local no basta; la cola se preserva y cada operación se evalúa al sincronizar.
+- La regla mensual 29–31 que aparece como propuesta en este documento no está aprobada contractualmente y no debe materializarse en DDL.
+
+Este cierre es documental: no agrega columnas confirmadas, tablas, constraints, workers ni endpoints. Las decisiones monetarias, fiscales, proveedor, evidencia temporal y RLS/grants siguen pendientes; M06 permanece bloqueado.

@@ -1170,3 +1170,6 @@ La [auditoría de orden de locks y outbox financiero](AUDITORIA_ORDEN_LOCKS_OUTB
 Dictamen: los contratos establecen locks deterministas e idempotencia, pero aún no hay una precedencia global única conciliada para venta/devolución, inventario/costo, obligaciones/créditos, pagos, caja/fondos y Club. La secuencia de reversión de devoluciones coloca crédito/aplicaciones antes de inventario/costo, mientras el orden de compras ubica inventario/costo antes de obligaciones/pagos; se requiere una matriz global y pruebas de deadlocks antes de implementar.
 
 La outbox durable de Android es local. No demuestra una outbox transaccional del servidor: el inventario no acredita tabla/contrato/worker server-side, aunque varios documentos mencionan publicación recuperable. Se debe decidir si se reutiliza un registro existente o se incorpora un mecanismo físico, conciliado con matriz maestra, sincronización, auditoría y notificaciones. No se crea entidad ni se cambia el orden de locks en esta etapa. Se refinan M06-B15 a B18; M06 sigue bloqueado.
+
+
+La auditoría específica registra además M06-B26 (precedencia global de locks) y M06-B27 (outbox transaccional server-side). Estos controles refinan los requisitos transaccionales generales; no constituyen evidencia de ejecución ni de una tabla outbox existente.

@@ -535,3 +535,9 @@ Decisiones aplicadas:
 - `security_alert_escalation_runs` queda X/T como ejecución operativa del worker.
 
 La coincidencia de etiquetas elimina la inconsistencia documental, pero **no certifica** que cada entidad tenga ya claves/columnas físicas correctas ni que sus policies estén implementadas. Los casos mixtos de sección 5 siguen requiriendo gates de diseño físico y pruebas C1b.
+
+
+## 14. Autorización de permisos por membresía
+
+El detalle de evaluación de roles, permisos, acciones SQL, columnas sensibles, funciones auxiliares, revocación y pruebas P-A…P-L se encuentra en `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. El principal C1b debe representar una membresía concreta; un principal compartido por sucursal no puede imponer permisos diferentes de usuarios distintos.
+

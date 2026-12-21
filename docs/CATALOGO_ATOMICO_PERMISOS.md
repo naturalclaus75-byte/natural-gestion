@@ -232,8 +232,9 @@ La titularidad no es un permiso ni un rol asignable: el Propietario se deriva de
 - `subscription.cancel.withdraw`: retirar solicitud antes de su fecha efectiva.
 - `subscription.payment_method.manage_own`: administrar instrucciones/medios propios sin acceder a secretos del proveedor.
 - `subscription.data.export_own`: exportar datos propios conforme a estado contractual y permisos de exportación.
+- `subscription.payment_review.request_own`: presentar una solicitud de revisión de una discrepancia de pago propio, adjuntando referencias y evidencia permitida; no confirma, concilia, aplica ni revierte pagos.
 
-Estos códigos no permiten alterar el estado contractual, confirmar pagos ni conceder acceso operativo durante suspensión.
+Estos códigos no permiten alterar el estado contractual, confirmar pagos ni conceder acceso operativo durante suspensión. `subscription.payment_review.request_own` solo abre/actualiza una solicitud de atención sobre un pago propio y no concede acceso al equipo de soporte ni capacidad de conciliación.
 
 ### 6.2 Plataforma (nunca asignable a usuarios de comercio)
 

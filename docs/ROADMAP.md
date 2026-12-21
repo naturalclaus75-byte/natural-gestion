@@ -1169,3 +1169,19 @@ Evidencia: `docs/CONTRATO_SOLICITUDES_REVISION_PAGOS_SAAS_Y_ATENCION_CASOS_PREIM
 - [ ] Verificar DDL, RLS, outbox, jobs, almacenamiento privado y antimalware antes de diseñar tablas o endpoints.
 
 Evidencia: `docs/DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`. Decisión documental; no se crearon entidades ni se implementó un sistema de casos. M06 permanece bloqueado.
+
+
+## Atención de casos comerciales SaaS — 20/12/2026
+
+- [x] Cotejar que las alertas/incidencias de seguridad no deben reutilizarse como expedientes de reclamos comerciales.
+- [x] Definir reutilización conceptual de auditoría y notificaciones compartidas, sujeta a verificación física.
+- [x] Especificar workflow lógico de casos, estados, transiciones, triage y asignación separada.
+- [x] Separar mensajes públicos, notas internas, adjuntos privados y proyección tenant.
+- [x] Documentar idempotencia, concurrencia, notificación post-commit y matriz de fallos.
+- [ ] Confirmar si existe un sistema externo de tickets y decidir integración o módulo propio.
+- [ ] Aprobar permisos tenant para consulta, respuesta, adjuntos, descarga y reapertura.
+- [ ] Definir principales/permisos de plataforma, equipos, prioridad, SLA, horario, escalamiento y reglas de cierre/reapertura.
+- [ ] Aprobar retención, legal hold, almacenamiento privado, antimalware, cifrado y proveedor/región.
+- [ ] Verificar DDL/RLS/outbox/jobs/notificaciones y ejecutar pruebas PostgreSQL reales antes de cualquier DDL productivo.
+
+Evidencia: `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`, `CONTRATO_SOLICITUDES_REVISION_PAGOS_SAAS_Y_ATENCION_CASOS_PREIMPLEMENTACION_2026-12-20.md` y `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md`. Avance documental exclusivamente; no hay sistema de tickets, API, DDL, storage ni servicios implementados. M06 continúa bloqueado.

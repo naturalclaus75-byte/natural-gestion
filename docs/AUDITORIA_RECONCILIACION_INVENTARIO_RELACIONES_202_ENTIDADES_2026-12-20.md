@@ -169,3 +169,10 @@ Este resultado cierra el inventario nominal de la matriz relacional, pero no las
 La comprobación final comparó los primeros campos de todas las filas de tablas de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` contra los 202 nombres únicos de `MATRIZ_ENTIDADES_POSTGRESQL.md`. Resultado: **202/202 cubiertas, 0 faltantes y 0 entidades extra**. La matriz contiene además filas de reglas y tuplas FK no pertenecientes al inventario, excluidas de la comparación.
 
 Esto certifica únicamente la cobertura nominal documental. No certifica que las columnas, claves, índices, constraints, políticas RLS o grants existan físicamente ni que las relaciones candidatas hayan superado pruebas PostgreSQL. M06 permanece bloqueado.
+
+
+## Brecha RLS individualizada — 20/12/2026
+
+El cotejo exacto de `MATRIZ_POLITICAS_RLS.md` contra las 202 entidades confirma 13 filas con entidad nombrada y 189 bajo reglas generales/de familia. La lista exhaustiva de esas 189, con los requisitos faltantes por SELECT/INSERT/UPDATE/DELETE, se documentó en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
+
+La cobertura relacional nominal 202/202 no debe confundirse con cierre RLS: las policies/grants siguen sin ejecución PostgreSQL. M06 continúa bloqueado.

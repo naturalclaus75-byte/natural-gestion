@@ -1436,3 +1436,16 @@ Evidencia: sección 13 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfile
 - [ ] Ejecutar pruebas negativas de sucursal, cliente/proveedor cruzado y sobreaplicación concurrente.
 
 Evidencia: sección 14 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfiles RLS. Especificación documental; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Cierre nominal de filas RLS para las 202 entidades — 20/12/2026
+
+- [x] Individualizar las 35 entidades restantes de SaaS, importaciones, archivos, informes, notificaciones, sincronización, alertas y moneda global.
+- [x] Completar una fila por entidad con intención SELECT/INSERT/UPDATE/DELETE.
+- [x] Verificar 202/202 entidades con fila individual y 0 agrupadas únicamente por familia.
+- [ ] Traducir cada intención a policies SQL con `USING`/`WITH CHECK`, roles/grants y funciones privilegiadas.
+- [ ] Verificar la existencia de tablas/columnas/índices contra DDL e introspección PostgreSQL.
+- [ ] Ejecutar pruebas positivas/negativas con roles reales, concurrencia, contexto de tenant, workers, storage, sync y estado SaaS.
+- [ ] Obtener revisión de seguridad y aprobación explícita de M06 antes de DDL productivo.
+
+Evidencia: sección 15 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Cobertura nominal documental completa; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.

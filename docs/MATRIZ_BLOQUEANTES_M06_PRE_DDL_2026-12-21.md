@@ -66,7 +66,7 @@ Estos dos puntos afinan bloqueantes ya existentes (M06-B04, B05 y B11); no los s
 
 | ID | Dominio | Bloqueante | Clase | Criterio de salida |
 |---|---|---|---|---|
-| M06-B23 | Crédito de clientes | CHECK/FK y límites agregados del ledger customer_credit_ledger para aplicaciones y reversiones de crédito | Integridad/contable | Definir CHECK exhaustivos por event_type, fuentes tipadas y destino, elegibilidad del crédito fuente, moneda, reversión limitada e idempotencia; separar el saldo de crédito de las aplicaciones de cobros. |
+| M06-B23 | Crédito de clientes | CHECK/FK y límites agregados del ledger customer_credit_ledger para aplicaciones y reversiones de crédito | Integridad/contable | Definir CHECK/XOR exhaustivos por event_type, fuentes tipadas obligatorias/prohibidas, signo, elegibilidad, titular/moneda, reversión limitada e idempotencia. Mantener customer_credit_ledger como fuente del saldo de crédito; receivable_applications registra cobros, no consumo de crédito. |
 | M06-B24 | Caja/fondos | Exclusión ejecutable entre cash_movements y fund_movements para el mismo componente | Integridad/concurrencia | Constraint/procedimiento transaccional serializado que impida doble efecto incluso con reintentos y carreras; pruebas PostgreSQL concurrentes. |
 | M06-B25 | Fuentes financieras | Cobertura de FK/UNIQUE/índices para componentes de cobros iniciales/posteriores, pagos, gastos y reversos; etapas de transferencias | Físico/transaccional | Matriz exhaustiva de fuentes tipadas, dirección, etapa, moneda y unicidad; transferencias parciales sin duplicación; pruebas de conciliación. |
 

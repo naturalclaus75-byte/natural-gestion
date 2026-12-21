@@ -96,7 +96,7 @@ Precios y costos son conceptos distintos. Precio efectivo: excepción vigente po
 | `inventory_adjustments` | B/H | `id`; UNIQUE tenant/idempotency y sucursal/número | Borrador y confirmación autorizada; evidencia de aprobación versionada; la confirmación genera movimientos |
 | `inventory_adjustment_items` | B/H | `id`; UNIQUE tenant/ajuste/producto | Diferencia calculada por servidor; FK al movimiento generado y producto/sucursal del padre |
 | `stock_counts` | B | `id`; UNIQUE tenant/sucursal/número e idempotencia | Sesiones de conteo completo/parcial/cíclico; corte y conciliación |
-| `stock_count_items` | B | `id`; UNIQUE tenant/conteo/producto | Conteo/recuento; no contado no equivale a cero; movimiento solo al conciliar |
+| `stock_count_items` | B/H | `id`; UNIQUE tenant/conteo/producto | Conteo/recuento; no contado no equivale a cero; movimiento solo al conciliar |
 | `stock_reservations` | B | `id` | Pedido, sucursal, estado, expiración; reserva no mayor al disponible bajo bloqueo transaccional |
 | `stock_reservation_items` | B | `id`; UNIQUE tenant/reserva/renglón de pedido | Cantidad reservada/consumida/liberada; no exceder saldo; detalle físico en diccionario de pedidos |
 | `stock_reservation_events` | H/B | `id`; idempotencia única | Alta, renovación, consumo, liberación, expiración |
@@ -270,7 +270,7 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 
 | `import_runs` | X/T | `id` | Tipo, archivo, mapeo, estado y resumen |
 | `import_rows` | X/T | `id` | Resultado por fila, acción y errores |
-| `stored_files` | T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |
+| `stored_files` | X/T | `id`; hash/versión | Objeto privado; tenant propietario y metadatos |
 | `report_runs` | X/T | `id`; idempotencia/correlación por tenant | Código/versión del informe, actor/membresía, filtros validados, alcance y sucursales fijadas, corte server-side, estado y resultado mínimo; sin SQL arbitrario |
 | `report_exports` | X/T | `id` | FK tenant-safe a report_runs; artefacto privado, formato, hash/tamaño, estado, expiración/revocación y descarga reautorizada |
 | `notifications` | X/T | `id` | Evento y destinatario lógico |
@@ -288,8 +288,8 @@ Consumo y producción deben confirmarse atómicamente en una sola sucursal. Rece
 | `security_alert_policies` | T | `id`; clave por comercio/severidad | Política lógica de alertas y escalamiento por comercio |
 | `security_alert_policy_versions` | H/T | `id`; versión única por política | Configuración inmutable, vigencia, canales, intervalos y reglas aplicadas |
 | `security_alert_escalation_stages` | H/T | `id`; orden único por versión | Etapas y plazos de escalamiento, incluida reiteración final |
-| `security_alert_recipient_assignments` | H/T | `id` | Asignaciones principales/respaldo por etapa, tipo de destinatario, referencia y alcance |
-| `security_alert_escalation_runs` | H/T | `id`; idempotencia/ordinal por alerta-etapa | Ejecuciones de etapa/reiteración, transición y resultado de resolución |
+| `security_alert_recipient_assignments` | T | `id` | Asignaciones principales/respaldo por etapa, tipo de destinatario, referencia y alcance |
+| `security_alert_escalation_runs` | X/T | `id`; idempotencia/ordinal por alerta-etapa | Ejecuciones de etapa/reiteración, transición y resultado de resolución |
 | `security_alert_escalation_recipients` | H/T | `id`; deduplicación por ejecución/usuario/canal | Snapshot de destinatarios efectivos, procedencia, suplencia y canales |
 | `security_alert_configuration_incidents` | X/T | `id`; incidente activo único por alerta/etapa | Ausencia de destinatarios efectivos en etapa final; resolución separada de alerta original |
 | `security_alert_preventions` | X/T | `id`; episodio correlacionado | Riesgo preventivo de pérdida de destinatarios y resolución/recurrencia |

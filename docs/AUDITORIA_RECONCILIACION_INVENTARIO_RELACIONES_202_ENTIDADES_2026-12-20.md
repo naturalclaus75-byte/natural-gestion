@@ -162,3 +162,10 @@ Se revisaron `DICCIONARIO_FISICO_IMPORTACIONES.md`, `DICCIONARIO_FISICO_PREFEREN
 **Cobertura nominal:** 202/202 entidades con fila relacional individual; 0 contextuales pendientes; 0 sin referencia. Se distingue explícitamente N/A de raíces cuando corresponde, y se prohíben las referencias polimórficas libres como única integridad para actores, recursos, destinos o resultados de importación.
 
 Este resultado cierra el inventario nominal de la matriz relacional, pero no las columnas/constraints/índices exactos ni la implementación. RLS/GRANT siguen documentales; storage, mensajería, antimalware, URL firmadas, identidad de principales de servicio y retención legal requieren cierre. No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.
+
+
+## Verificación exacta final de cobertura nominal — 20/12/2026
+
+La comprobación final comparó los primeros campos de todas las filas de tablas de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` contra los 202 nombres únicos de `MATRIZ_ENTIDADES_POSTGRESQL.md`. Resultado: **202/202 cubiertas, 0 faltantes y 0 entidades extra**. La matriz contiene además filas de reglas y tuplas FK no pertenecientes al inventario, excluidas de la comparación.
+
+Esto certifica únicamente la cobertura nominal documental. No certifica que las columnas, claves, índices, constraints, políticas RLS o grants existan físicamente ni que las relaciones candidatas hayan superado pruebas PostgreSQL. M06 permanece bloqueado.

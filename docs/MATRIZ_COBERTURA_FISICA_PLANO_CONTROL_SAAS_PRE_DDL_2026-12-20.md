@@ -146,3 +146,16 @@ No se asignan tipos PostgreSQL, precisiones, defaults ni nulabilidades por infer
 ## 9. Estado de implementación
 
 Esta entrega es una matriz de cobertura documental. No se crearon tablas, columnas, índices, constraints, funciones, roles, grants, políticas RLS, endpoints, workers ni webhooks. No se ejecutó PostgreSQL ni se modificó una base de datos. M06 continúa bloqueado.
+
+
+## 10. Resultado del cotejo de dependencias compartidas — 20/12/2026
+
+La auditoría complementaria [AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md](AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md) precisa el nivel de evidencia de las dependencias:
+
+- Notificaciones: `notifications`, `notification_deliveries`, `notification_preferences`, `notification_groups` y `notification_group_memberships` se reutilizan a nivel de modelo; falta cotejar DDL, columnas, índices, claim/lease y RLS ejecutables.
+- Dispositivos: `registered_devices` y `business_device_registrations` ya tienen diccionarios físicos detallados; falta cerrar la FK exacta del grant y la evidencia temporal de operaciones offline.
+- Outbox: `outbox_events` es un contrato lógico común, no una tabla física demostrada.
+- Inbox de webhooks: requisito de conciliación documentado, pero no hay entidad genérica física confirmada.
+- Jobs: no se ha demostrado un motor general con claim/lease, idempotencia y recuperación; no crear jobs SaaS especializados hasta verificarlo.
+
+La inspección del árbol de `main` encontró README, documentación y pruebas; no demuestra migraciones productivas ni una base PostgreSQL conectada. El cotejo se limita al repositorio/documentos inspeccionados y no excluye infraestructura externa en otro entorno.

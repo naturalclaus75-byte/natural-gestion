@@ -1,0 +1,122 @@
+# Auditoría de reconciliación del inventario y relaciones — 202 entidades
+
+**Fecha de corte:** 20/12/2026  
+**Rama:** main  
+**Estado:** reconciliación documental. No es DDL ni certificación de integridad PostgreSQL.
+
+## 1. Dictamen
+
+Se cotejaron los nombres de entidad de la matriz maestra y el inventario físico/RLS mediante comparación exacta, no por similitud. Ambos contienen **202 nombres únicos idénticos**, sin duplicados ni faltantes. El manifiesto de cobertura de 202 entidades conserva exactamente el mismo conjunto.
+
+La distribución de la matriz maestra es:
+
+| Dominio | Entidades |
+|---|---:|
+| Identidad, tenant y autorización | 25 |
+| Catálogo, precios y costos | 20 |
+| Inventario, reservas y transferencias | 19 |
+| Compras, proveedores, ventas y cuentas corrientes | 48 |
+| Cajas, fondos y conciliación | 20 |
+| Club de beneficios | 11 |
+| Pedidos, catálogo y entregas | 12 |
+| Producción y combos | 7 |
+| SaaS, importaciones, archivos, informes y sincronización | 39 |
+| Moneda y catálogo global | 1 |
+| **Total** | **202** |
+
+La matriz maestra contiene 201 filas tabulares en los dominios y una entidad global de moneda formalizada en el apartado correspondiente. La cifra canónica es 202.
+
+## 2. Fuentes y resultado de comparación
+
+| Fuente | Conteo único | Resultado |
+|---|---:|---|
+| `MATRIZ_ENTIDADES_POSTGRESQL.md` | 202 | Base canónica |
+| `INVENTARIO_FISICO_Y_PERFILES_RLS.md` | 202 | Igualdad exacta con la matriz maestra |
+| `MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md` | 202 | Igualdad exacta con la matriz maestra |
+| `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` | 163 | Fila relacional individual para 163 entidades |
+| `MATRIZ_POLITICAS_RLS.md` | 13 | Filas individualizadas; las demás siguen en reglas de familia/transversales |
+
+La matriz relacional contiene además filas de catálogos/valores que no son entidades del inventario; esas filas no se cuentan como entidades. Se compararon únicamente los nombres que coinciden con la matriz maestra.
+
+## 3. Reconciliación de relaciones
+
+Antes de esta actualización, el manifiesto del 19/12 registraba 153 entidades con fila propia, 39 con mención contextual y 10 sin fila relacional. La revisión relacional de alertas y monedas ya aportaba los contratos para esas diez entidades, pero aún no estaban integrados como filas explícitas en la matriz central.
+
+Se agregó la sección 16 a `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` con diez filas explícitas:
+
+- `security_alert_events`
+- `security_alert_policies`
+- `security_alert_policy_versions`
+- `security_alert_escalation_stages`
+- `security_alert_escalation_runs`
+- `security_alert_escalation_recipients`
+- `security_alert_configuration_incidents`
+- `security_alert_preventions`
+- `security_alert_prevention_events`
+- `currency_definitions`
+
+Resultado actual tras la actualización: **163 entidades con fila relacional propia, 39 con mención contextual sin fila propia y 0 entidades sin referencia relacional**. Las 39 contextuales no se declaran cerradas por esa sola mención; deben recibir fila propia cuando corresponda o una justificación explícita N/A cuando no tengan relaciones salientes.
+
+Las nuevas filas se apoyan en `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`, `DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md`, `DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md` y `DICCIONARIO_FISICO_MONEDAS.md`. Para eventos de prevención, la FK compuesta al episodio y la secuencia/idempotencia siguen siendo candidatas sujetas al cierre de columnas del padre.
+
+## 4. Brechas contextuales que permanecen
+
+Estas entidades todavía no tienen fila relacional individual, aunque la matriz contiene menciones contextuales o reglas agrupadas:
+
+`users`, `businesses`, `permissions`, `business_recovery_cases`, `business_recovery_case_evidence`, `business_recovery_case_events`, `business_recovery_case_notifications`, `auth_sessions`, `registered_devices`, `unit_definitions`, `sale_fulfillment_events`, `receivable_adjustments`, `loyalty_programs`, `subscription_plans`, `subscriptions`, `subscription_periods`, `subscription_invoices`, `subscription_payments`, `subscription_payment_applications`, `subscription_events`, `subscription_notices`, `subscription_access_grants`, `subscription_retention_jobs`, `subscription_retention_events`, `subscription_adjustments`, `subscription_backup_jobs`, `import_runs`, `import_rows`, `stored_files`, `report_runs`, `report_exports`, `notifications`, `notification_preferences`, `notification_groups`, `notification_group_memberships`, `notification_deliveries`, `audit_events`, `security_alerts`, `security_alert_recipient_assignments`.
+
+No todas estas entidades necesariamente necesitan FK salientes. La revisión debe distinguir entidad raíz/global, proyección, ledger, tabla de relación, agregado y referencia externa. Si no corresponde FK saliente, se registra N/A con motivo y se revisan igualmente las FK entrantes, claves candidatas y restricciones aplicables.
+
+## 5. Diccionarios físicos: actualización del corte anterior
+
+El manifiesto del 19/12 registraba cinco entidades sin referencia en los diccionarios físicos consultados en aquel corte. Se verificó que ahora cuentan con documentos específicos:
+
+| Entidad(es) | Documento actual | Estado documental |
+|---|---|---|
+| `branch_settings` | `DICCIONARIO_FISICO_CONFIGURACION_SUCURSAL.md` | Ficha específica; columnas y cierre condicionados a configuración del comercio |
+| `import_runs`, `import_rows` | `DICCIONARIO_FISICO_IMPORTACIONES.md` | Ficha específica de cabecera y filas; no DDL |
+| `notification_preferences` | `DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md` | Ficha específica; relaciones y campos aún pendientes |
+| `security_alert_prevention_events` | `DICCIONARIO_FISICO_EVENTOS_PREVENCION_ALERTAS.md` | Ficha específica; FK/columnas candidatas pendientes |
+| `currency_definitions` | `DICCIONARIO_FISICO_MONEDAS.md` | Ficha específica; PK natural vs. UUID pendiente |
+
+La ficha `DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md` también desarrolla `business_settings`, previamente clasificada como cobertura agrupada. No se recalcula aquí el total global de encabezados específicos/agrupados: el manifiesto histórico contiene un corte anterior y requiere una pasada automatizada completa por los 202 nombres para actualizar esos subtotales sin errores de clasificación.
+
+## 6. RLS: diferencia entre perfil, política y ejecución
+
+El inventario físico/RLS conserva una entrada para cada una de las 202 entidades. La matriz de políticas RLS contiene 13 filas con entidad nombrada y 189 entidades siguen bajo reglas generales/de familia.
+
+Esto no constituye un defecto de igualdad de inventarios, pero sí una brecha de especificación ejecutable. Antes de DDL debe generarse una matriz entidad × operación × principal que indique para cada tabla SELECT/INSERT/UPDATE/DELETE, `USING`, `WITH CHECK`, grants, funciones privilegiadas, alcance tenant/sucursal y pruebas positivas/negativas.
+
+La existencia de perfiles documentales no prueba policies SQL, `FORCE ROW LEVEL SECURITY`, grants efectivos ni aislamiento con roles equivalentes a producción.
+
+## 7. Conteos históricos y discrepancias
+
+- La cifra 193 corresponde al inventario inicial auditado.
+- El inventario pasó a 201 tras incorporaciones tipadas posteriores.
+- Una entidad adicional del lote de transferencias elevó el total a 202.
+- La cifra 200 que permanece en un párrafo de la matriz maestra describe un corte histórico de una revisión de archivos/informes; no es el total vigente.
+- La cifra canónica actual es 202, confirmada por igualdad exacta entre matriz maestra e inventario RLS.
+
+No se deben sobrescribir cifras históricas si describen correctamente el corte en que se emitió la revisión; se deben etiquetar como históricas y remitir al total vigente.
+
+## 8. Pendientes para cierre relacional definitivo
+
+1. Convertir las 39 menciones contextuales en filas individuales donde haya relaciones que requieran integridad referencial; documentar N/A justificado para las restantes.
+2. Cotejar todas las columnas de cada FK con los diccionarios y claves candidatas de sus tablas padre; no completar columnas por inferencia.
+3. Generar manifiesto de índices de soporte para cada FK, incluidas las FK compuestas y parciales.
+4. Cerrar CHECK, XOR, EXCLUDE, unicidad parcial, triggers diferibles y reglas ON DELETE/UPDATE por entidad.
+5. Formalizar las claves de moneda en `business_settings` y los demás dominios; mantener pendiente PK natural vs. surrogate de `currency_definitions`.
+6. Completar matriz RLS entidad × operación × principal y grants.
+7. Validar todas las constraints y policies contra DDL e introspección PostgreSQL cuando exista un entorno aislado.
+8. Ejecutar pruebas de aislamiento, integridad, concurrencia, rollback, idempotencia y restauración antes de solicitar aprobación M06.
+
+## 9. Límites
+
+- La auditoría compara documentación del repositorio `naturalclaus75-byte/natural-gestion`, rama `main`.
+- No se inspeccionó una base PostgreSQL conectada ni se ejecutaron consultas SQL.
+- No se generaron migraciones ni se crearon tablas.
+- Las FK candidatas de alertas y moneda siguen sujetas al cierre de columnas, claves e índices.
+- No se declara que las 202 entidades tengan columnas/constraints completamente cerradas.
+- M06 permanece bloqueado.
+
+**Conclusión:** el inventario nominal de 202 entidades está reconciliado. La matriz central de relaciones ya cubre individualmente 163 entidades y mantiene 39 pendientes de fila individual o justificación N/A. El siguiente trabajo debe completar esas relaciones contextuales y cerrar las claves/índices/constraints, no agregar entidades por inferencia.

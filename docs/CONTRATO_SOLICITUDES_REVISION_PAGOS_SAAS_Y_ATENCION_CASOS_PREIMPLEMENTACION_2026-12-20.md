@@ -100,3 +100,18 @@ Documento especificativo. No crea tablas, endpoints, permisos desplegados, vista
 La revisión de `DICCIONARIO_FISICO_AUDITORIA_ALERTAS_SEGURIDAD.md` y `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md` concluye que `security_alerts` y `security_alert_configuration_incidents` no son reutilizables como expediente de revisión de pagos: atienden alertas de seguridad y ausencia crítica de destinatarios, con permisos y ciclo de vida diferentes. Se reutilizarán conceptualmente `audit_events`, `notifications` y `notification_deliveries` como componentes transversales, sujetos a verificación física; grupos de notificación no son colas ni permisos.
 
 El dominio de casos comerciales permanece separado, con candidatos semánticos para caso, eventos, mensajes y adjuntos privados, sin aprobar nombres/tablas ni cardinalidad definitiva. Consulta/respuesta del comercio, permisos de lectura, asignación interna, SLA, almacenamiento y retención continúan pendientes. Detalle: `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`.
+
+
+## 11. Contrato complementario de workflow y asignación — 20/12/2026
+
+Se incorpora `CONTRATO_WORKFLOW_ASIGNACION_MENSAJES_Y_ESCALAMIENTO_CASOS_SAAS_PREIMPLEMENTACION_2026-12-20.md` como especificación lógica complementaria.
+
+- Se separan estado, clasificación/triage, asignación, prioridad interna, conversación, evidencia y resolución.
+- Se formaliza el flujo base `received → triaged → under_review ↔ awaiting_customer → resolved → closed`; asignar equipo/agente no es un estado ni concede acceso.
+- Se separan mensajes públicos y notas privadas; la visibilidad queda fijada al publicar y las correcciones se agregan sin reescritura silenciosa.
+- Lectura de caso, respuesta del comercio, adjuntos, descarga y reapertura requieren mapeo explícito pendiente; no se infieren de `subscription.read_own` ni de `subscription.payment_review.request_own`.
+- No se fijan SLA, horario, prioridades, equipos, regla de cierre/reapertura ni retención.
+- Las capacidades de plataforma quedan segregadas; gestionar el caso no autoriza conciliación, reembolso, ajuste ni reactivación.
+- Se mantiene pendiente confirmar si existe un sistema externo de tickets antes de decidir integración o módulo propio.
+
+El documento no aprueba entidades/tablas ni códigos nuevos, no implementa API/DDL/almacenamiento y no habilita M06.

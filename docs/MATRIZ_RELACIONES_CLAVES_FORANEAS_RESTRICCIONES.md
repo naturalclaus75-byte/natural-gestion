@@ -1116,3 +1116,12 @@ La auditoría [AUDITORIA_CIERRE_RELACIONAL_GASTOS_2026-12-21.md](AUDITORIA_CIERR
 Dictamen: la dirección de las relaciones está documentada, pero no hay tuplas FK completas ni claves candidatas verificadas para las cabeceras de `expenses`, `expense_payments` y `expense_allocations`. `expense_payment_components` tiene campos parciales y su ordinal canónico es `component_sequence`; caja/fondos debe seguir referenciando al componente como fuente, sin FK inversa. `acquisition_cost_allocations` conserva su contrato separado y no debe confundirse con `expense_allocations`.
 
 La auditoría enumera las relaciones pendientes, las invariantes tenant-safe, las exclusiones entre ledgers, las restricciones agregadas y las pruebas transaccionales requeridas. No inventa columnas ni declara constraints existentes. El dominio sigue físicamente incompleto y M06 permanece bloqueado.
+
+
+## 24. Auditoría de cierre relacional SaaS — 21/12/2026
+
+La auditoría [AUDITORIA_CIERRE_RELACIONAL_SAAS_2026-12-21.md](AUDITORIA_CIERRE_RELACIONAL_SAAS_2026-12-21.md) coteja las relaciones de planes/versiones, suscripciones, períodos, facturas, pagos, aplicaciones y eventos contractuales.
+
+Dictamen: las relaciones y claves candidatas están descritas como requisitos de diseño, pero no hay evidencia de columnas físicas completas, FK/UNIQUE/índices materializados ni DDL ejecutable. Se requiere demostrar coincidencia tenant-safe en contrato/período/factura/pago/aplicación, evitar solapamientos de períodos y contratos operativos, y proteger los acumulados de aplicaciones bajo concurrencia. Las restricciones agregadas no se resuelven con FK ni CHECK de fila aislado.
+
+La auditoría también delimita G/H frente a G/X, exige proyección/API para acceso tenant, mantiene pendientes GRANT/RLS ejecutables y registra pruebas relacionales/transaccionales sin ejecutar. No inventa columnas ni habilita M06.

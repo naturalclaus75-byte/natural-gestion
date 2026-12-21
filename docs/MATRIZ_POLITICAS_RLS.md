@@ -704,3 +704,45 @@ Se individualizan diecinueve entidades de catálogo público, pedidos, entregas,
 6. Consumos/salidas de producción se generan atómicamente con inventario/costos; no se editan ni borran tras confirmar.
 
 **Estado:** diecinueve filas RLS individualizadas para catálogo público, pedidos, entregas y producción. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 13. Matriz RLS individual — compras, ventas, recepciones y devoluciones — 20/12/2026
+
+Se individualizan veintitrés entidades de proveedores/clientes, compras, recepciones, ventas, cobros iniciales, cumplimiento, devoluciones y reversiones. Los documentos confirmados y sus snapshots se conservan; las correcciones se realizan por reversión/compensación.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `suppliers` | T | Tenant exacto; permiso de consulta de proveedores y datos sensibles. | Permiso de agenda de proveedores; business_id del contexto. | Permiso de edición; datos fiscales/contacto auditados; no cambiar tenant. | Baja lógica; DELETE físico denegado si hay compras/pagos/historia. |
+| `purchases` | B | Solo sucursal autorizada y permiso de compras. | Crear compra con sucursal/proveedor del mismo tenant y actor autorizado. | Editable en borrador; confirmada solo transiciones previstas; no cambiar sucursal por UPDATE. | Cancelar antes de confirmar; documento confirmado se revierte, no se borra. |
+| `purchase_items` | B | Hereda tenant/sucursal/compra; permiso de compras. | Solo en compra editable; producto/presentación/unidad del mismo tenant. | Solo borrador; al confirmar/recibir conserva snapshot. | No borrar renglones con recepción o historia; cancelar documento. |
+| `purchase_receipts` | B/H | Sucursal receptora autorizada; permiso de recepción. | Servicio de recepción parcial; compra/proveedor/sucursal coherentes; cantidades validadas. | Borrador editable; recepción confirmada append-only; corrección por reversión/evento. | No borrar recepción confirmada. |
+| `purchase_receipt_items` | B/H | Sucursal receptora y recepción/compra de origen; permiso de recepción. | Servicio de recepción; detalle presentado/aceptado/rechazado; solo aceptado genera stock/costo. | Editable antes de confirmar; confirmado inmutable. | No borrar detalle confirmado. |
+| `purchase_receipt_discrepancies` | H/B | Tenant y sucursal de recepción; permiso de discrepancias. | Servicio de detección al confirmar; hecho inmutable, no altera stock/deuda por sí mismo. | Denegado. | Denegado. |
+| `purchase_receipt_discrepancy_events` | H/B | Tenant/sucursal y permiso de resolver discrepancias. | Servicio de resolución; actor/motivo/fuente tipados; append-only. | Denegado. | Denegado. |
+| `purchase_item_closures` | H/B | Tenant/sucursal de compra; permiso específico de cierre de pendientes. | Servicio autorizado con motivo; cierre de saldo no recibido no altera stock/deuda. | Denegado; append-only. | Denegado. |
+| `purchase_returns` | B/H | Sucursal autorizada; permiso de devolución a proveedor. | Servicio/permiso de devolución; referencia a compra/recepción original. | Borrador editable; confirmada append-only; corrección compensatoria. | No borrar devolución confirmada. |
+| `purchase_return_items` | B/H | Hereda devolución y sucursal; permiso de devolución. | Servicio; salida limitada a cantidad aceptada/disponible de recepción original. | Editable solo borrador; confirmado inmutable. | No borrar detalle confirmado. |
+| `clients` | T | Tenant exacto; permiso de agenda y permiso específico para datos personales/contacto. | Permiso de alta de clientes; business_id desde contexto. | Permiso de edición; cambios de contacto/identidad auditados. | Baja lógica; DELETE físico denegado si hay ventas/cuenta corriente/Club. |
+| `sales` | B/H | Sucursal autorizada; permiso de consulta de ventas; consolidado requiere permiso y alcance total. | Flujo de venta; sucursal, actor, cliente opcional y medios validados; idempotencia. | Solo estados permitidos antes de confirmar; venta confirmada inmutable, cancelar por reversión. | DELETE denegado para venta confirmada. |
+| `sale_items` | B/H | Hereda venta/sucursal; snapshots según permiso de precios/costos. | Solo dentro de venta editable; producto/presentación/unidad y cantidades validadas. | Editable antes de confirmar; snapshots congelados al confirmar. | No borrar renglón confirmado; reversión compensatoria. |
+| `sale_payment_components` | B/H | Sucursal autorizada; permiso de cobro y consulta financiera. | Solo transacción de cobro inicial; medio habilitado y caja/fondo del mismo alcance; puede existir sin cliente. | Denegado tras confirmar; reintegro referencia componente original. | Denegado. |
+| `sale_fulfillment_events` | H/B | Sucursal y venta/renglón autorizados; permiso de entrega/evidencia. | Servicio de cumplimiento; actor/testigo membership y archivo privado verificados; idempotencia. | Denegado; eventos append-only. | Denegado. |
+| `sale_returns` | B/H | Sucursal autorizada; permiso de devolución de venta. | Flujo de devolución vinculado a venta original y sucursal autorizada. | Borrador editable; confirmada inmutable; compensación por eventos. | No borrar devolución confirmada. |
+| `sale_reversals` | B/H | Sucursal autorizada; permiso de anulación/reversión y, si aplica, aprobación especial. | Servicio de reversión; solo antes de entrega/retirada acreditada; motivo y autorización obligatorios. | Expediente borrador; ejecución confirmada append-only y atómica. | No borrar expediente confirmado; cancelar solo antes de ejecutar. |
+| `sale_reversal_items` | B/H | Hereda expediente y venta original; permiso de reversión. | Servicio de reversión; todos los renglones originales y fuentes tipadas; sin omisiones. | Denegado al confirmar; detalle inmutable. | Denegado tras confirmar. |
+| `sale_reversal_refund_components` | B/H | Sucursal y permiso financiero; solo actores autorizados al reintegro. | Servicio de reversión; exactamente una fuente tipada (cobro inicial o aplicación posterior), sin doble reintegro. | Denegado tras confirmar; importe no supera porción cobrada. | Denegado. |
+| `sale_return_items` | B/H | Sucursal autorizada; vínculo a devolución/renglón original. | Servicio de devolución; cantidad física aceptada y referencia al renglón original. | Editable antes de confirmar; confirmado inmutable. | No borrar detalle confirmado. |
+| `sale_item_tax_snapshots` | B/H | Tenant/sucursal y permiso de consulta de documento; no implica comprobante fiscal. | Servicio al confirmar venta; snapshot administrativo inmutable. | Denegado. | Denegado. |
+| `sale_discount_allocations` | B/H | Tenant/sucursal; permiso de consulta de descuentos/venta. | Servicio al confirmar venta; asignación por renglón concilia con descuento general. | Denegado tras confirmar. | Denegado. |
+| `sale_return_receipts` | B/H | Sucursal receptora autorizada; permiso de recepción de devoluciones. | Servicio de recepción física; solo cantidad aceptada/usada puede generar stock. | Denegado tras confirmar; corrección por evento/ajuste separado. | Denegado. |
+
+### 13.1 Invariantes del dominio
+
+1. Compras, recepciones, devoluciones, ventas, cobros iniciales y reversiones son hechos distintos; no se habilitan cascadas que borren historia.
+2. Stock/costo solo se altera por recepción aceptada, salida/entrega o devolución/reversión confirmada mediante servicio transaccional.
+3. La venta puede tener cliente nulo; el cobro inicial sigue siendo fuente tipada de caja/fondos.
+4. Cumplimiento de venta se registra con evidencia privada verificable; entrega confirmada bloquea la reversión ordinaria definida por el contrato.
+5. Reversiones deben abarcar todos los renglones originales y cada reintegro tiene una sola fuente (cobro inicial o aplicación posterior).
+6. Los snapshots fiscales son administrativos y no constituyen comprobantes fiscales en v1.
+
+**Estado:** veintitrés filas RLS individualizadas para compras, ventas, recepciones y devoluciones. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

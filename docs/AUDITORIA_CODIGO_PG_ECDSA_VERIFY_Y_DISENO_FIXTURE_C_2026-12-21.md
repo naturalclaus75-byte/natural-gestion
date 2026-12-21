@@ -228,3 +228,14 @@ C1 solo puede pasar a la siguiente etapa si:
 - no se usa el principal de worker/consolidación como credencial del runtime ordinario.
 
 Hasta entonces, C1 es hipótesis de diseño, no mecanismo aprobado.
+
+
+## 8. Revisión posterior: C1 tenant+sucursal queda superada por C1b
+
+La revisión de las 202 entidades y de la matriz RLS mostró que C1 (un login compartido por tenant+sucursal) no distingue usuarios de la misma sucursal con permisos diferentes. Por lo tanto, C1 no puede aprobarse como solución completa frente a SQL arbitrario bajo el threat model reforzado.
+
+La alternativa documental siguiente es C1b: principal fijo por `(business_id, membership_id, branch_id)`, mapeado desde `session_user` a una relación protegida. Cada policy deberá verificar membresía activa, permiso de acción y scope de sucursal; las filas T son compartidas dentro del tenant, pero no quedan automáticamente abiertas a todas las membresías. El costo de cardinalidad/pooling/revocación y la viabilidad con el proveedor siguen sin comprobarse.
+
+El análisis cruzado detectó 26 diferencias entre las 202 clasificaciones del diccionario y las 202 de la matriz RLS. Deben conciliarse antes del DDL. El inventario y reglas están en `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`.
+
+**Estado actualizado:** C1 queda insuficiente; C1b es candidato no aprobado. No se ejecutó PostgreSQL ni se implementó DDL. M06 sigue bloqueado.

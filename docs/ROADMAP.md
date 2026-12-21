@@ -1116,3 +1116,18 @@ Evidencia: `docs/CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.
 - [ ] Materializar seguridad, servicios y pruebas PostgreSQL; M06 continúa bloqueado hasta aprobar todas las condiciones.
 
 Evidencia: `docs/ESPECIFICACION_NEUTRAL_NUCLEO_CONTRACTUAL_Y_PERIODOS_SAAS_PRE_DDL_2026-12-20.md` y `docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md`. Se trata de cierre documental, no de implementación ni ejecución de pruebas.
+
+
+## Proyección comercial de suscripción y frontera de acceso — 20/12/2026
+
+- [x] Definir lectura comercial mediante proyección de solo lectura, sin acceso SQL directo al plano de control G/H/GX.
+- [x] Establecer resolución de tenant desde identidad y membresía server-side.
+- [x] Separar permisos de lectura contractual, descarga documental, cancelación, cambio de plan y gestión de dispositivos/usuarios.
+- [x] Excluir secretos, tokens, datos completos de instrumentos y payloads del proveedor.
+- [x] Establecer que caché/proyección no autorizan escrituras ni sustituyen grants offline.
+- [ ] Mapear capacidades a códigos del catálogo físico y contratos API definitivos.
+- [ ] Definir TTL, invalidación, rate limits, observabilidad y disponibilidad.
+- [ ] Materializar roles, GRANT/REVOKE, RLS/FORCE RLS, vistas/funciones y pruebas negativas PostgreSQL.
+- [ ] Resolver política comercial de cambios de plan y prorrateo, así como retención documental/legal.
+
+Evidencia: `docs/CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCESO_PREIMPLEMENTACION_2026-12-20.md` y actualización de `docs/CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md`. Avance documental; no hay endpoints ni controles ejecutables y M06 permanece bloqueado.

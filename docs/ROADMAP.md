@@ -1476,3 +1476,18 @@ Documento: DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. No se generó SQL,
 - [ ] Aprobar mecanismo final y revisión de seguridad antes de DDL/M06.
 
 Evidencia: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Decisión de requisito y orden de prototipado; no es implementación final, no selecciona proveedor/custodia de claves, no genera DDL ni habilita M06.
+
+
+## Plan de prototipo comparativo de contexto RLS — 20/12/2026
+
+- [x] Documentar modelo de amenazas para SQL arbitrario bajo runtime y límites ante compromiso completo de API.
+- [x] Definir claims candidatos, canonicalización, firma asimétrica como hipótesis a evaluar, verificación fail-closed, ACL y protección de claves.
+- [x] Incorporar revocación/versionado, pool, transacciones, workers y operaciones offline al alcance de evaluación.
+- [x] Definir pruebas negativas B01–B12, C01–C04 y escenario de compromiso API X01.
+- [ ] Implementar prototipo aislado B y comprobar soporte criptográfico PostgreSQL seguro.
+- [ ] Implementar prototipo aislado C y demostrar que runtime no puede asumir roles de otros tenants.
+- [ ] Ejecutar pruebas reproducibles con RLS forzado, roles reales y datos multi-tenant.
+- [ ] Medir rendimiento y comparar operación, revocación, rotación, recuperación y escalabilidad.
+- [ ] Seleccionar mecanismo final mediante ADR y revisión de seguridad; mantener M06 bloqueado hasta aprobación expresa.
+
+Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Plan documental; no se implementaron funciones, claves, roles ni DDL y no se ejecutó PostgreSQL.

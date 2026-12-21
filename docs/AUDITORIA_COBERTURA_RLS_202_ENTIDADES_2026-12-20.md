@@ -6,11 +6,11 @@
 
 ## 1. Dictamen
 
-La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **169 entidades cubiertas solo por reglas generales/de familia**.
+La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **150 entidades cubiertas solo por reglas generales/de familia**.
 
-Las 169 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
+Las 150 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
 
-## 2. Las 33 entidades individualizadas en la matriz RLS
+## 2. Las 52 entidades individualizadas en la matriz RLS
 
 - `businesses`
 - `branches`
@@ -46,16 +46,11 @@ Las 169 entidades restantes se enumeran abajo para que la brecha sea rastreable 
 - `business_settings`
 - `branch_settings`
 
-Las 33 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
+Las 52 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
 
-## 3. Las 169 entidades bajo reglas generales/de familia
-
-### Identidad, tenant y autorización
-
-### Catálogo, precios y costos
-- `categories`
 - `unit_definitions`
 - `unit_conversions`
+- `categories`
 - `products`
 - `product_branch_settings`
 - `product_presentations`
@@ -72,6 +67,14 @@ Las 33 filas individualizadas no prueban que existan policies SQL ni que cada pr
 - `negative_stock_cost_layers`
 - `negative_stock_cost_regularizations`
 - `negative_stock_cost_regularization_items`
+
+Las 52 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
+
+## 3. Las 150 entidades bajo reglas generales/de familia
+
+### Identidad, tenant y autorización
+
+### Catálogo, precios y costos
 
 ### Inventario, reservas y transferencias
 - `inventory_movements`
@@ -241,7 +244,7 @@ Las 33 filas individualizadas no prueban que existan policies SQL ni que cada pr
 
 ## 4. Brecha por operación
 
-Para cada una de las 169 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
+Para cada una de las 150 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
 
 | Operación | Especificación necesaria por entidad |
 |---|---|
@@ -294,8 +297,8 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 ## 8. Límites y conclusión
 
 - 202 entidades nominales cotejadas con la matriz maestra.
-- 33 filas individualizadas en la matriz de políticas RLS.
-- 169 entidades con reglas generales/de familia, enumeradas en §3.
+- 52 filas individualizadas en la matriz de políticas RLS.
+- 150 entidades con reglas generales/de familia, enumeradas en §3.
 - No se crearon políticas SQL, grants, tablas, funciones ni migraciones.
 - No se ejecutó PostgreSQL ni se certificó aislamiento real.
 - M06 permanece bloqueado.
@@ -305,6 +308,11 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 
 ## Actualización de cobertura RLS — lote identidad — 20/12/2026
 
-Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **33 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
+Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **52 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
 
 Las nuevas filas especifican SELECT, INSERT, UPDATE y DELETE a nivel de intención, con límites diferenciados para G/X, T/B y H. No son predicados SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Actualización de cobertura RLS — lote catálogo/precios/costos — 20/12/2026
+
+Se incorporaron diecinueve filas individuales para catálogo, unidades, precios y costeo. La matriz pasa a **52 entidades individualizadas** y **150 bajo reglas generales/de familia**. Se separa explícitamente el catálogo global `unit_definitions`, los datos tenant/sucursal y los ledgers/proyecciones de costo.

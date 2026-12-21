@@ -195,4 +195,4 @@ Cuando exista modelo físico aprobado, se creará un harness específico de caso
 
 ## 9. Estado
 
-Matriz de aceptación documental creada. Los 70 casos descritos son escenarios de prueba propuestos, no resultados. No se ejecutó PostgreSQL, no se crearon tablas ni endpoints, no se modificó el harness, no se conectó ticketing ni se habilitó almacenamiento. M06 permanece bloqueado.
+Matriz de aceptación documental creada. Los 64 casos descritos son escenarios de prueba propuestos, no resultados. No se ejecutó PostgreSQL, no se crearon tablas ni endpoints, no se modificó el harness, no se conectó ticketing ni se habilitó almacenamiento. M06 permanece bloqueado.

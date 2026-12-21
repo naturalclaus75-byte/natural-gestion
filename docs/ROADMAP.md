@@ -12,7 +12,10 @@ El proyecto cambia su orden de ejecución: se pausa el cierre documental de la a
 - [x] Implementar respaldo y restauración manual JSON.
 - [ ] Probar los flujos completos en navegador de escritorio y teléfono.
 - [ ] Corregir errores detectados durante las pruebas.
-- [ ] Definir y construir compras/proveedores y clientes/cuenta corriente como siguientes módulos.
+- [x] Incorporar registro de compras por proveedor, actualización de stock y costo promedio ponderado.
+- [x] Incorporar historial de compras y exportación CSV.
+- [ ] Probar compras y costo promedio con casos reales de ejemplo.
+- [ ] Construir clientes y cuenta corriente como siguiente módulo.
 
 ## Límites conocidos de esta primera base
 

@@ -273,3 +273,12 @@ La retención exacta de payloads, resultados, cursores, snapshots y conflictos q
 - Contratos de migración de esquema local y recuperación de versiones antiguas.
 
 **No implementado:** no se generó DDL, código Android, API, workers, outbox real ni pruebas ejecutadas.
+
+
+## 14. Alcance de idempotencia de ingreso y publicación de salida — 21/12/2026
+
+sync_operations registra comandos entrantes desde dispositivos: identidad del comando, clave idempotente, hash, validación y respuesta terminal. No es una outbox de eventos salientes y no debe utilizarse como cola genérica de publicación.
+
+Los efectos comerciales confirmados y el resultado del comando se guardan en la misma transacción de dominio. Cuando la operación debe generar una notificación, la fila notifications se inserta dentro de esa misma transacción; notification_deliveries conserva los intentos/estados por destinatario y canal y se procesa mediante worker recuperable con lease y reintentos idempotentes. Una falla de entrega no revierte el hecho comercial.
+
+audit_events conserva auditoría append-only, no estado de entrega. subscription_notices conserva planificación de avisos SaaS y se materializa en el tenant por servicio confiable. No se incorpora outbox genérica en v1; las integraciones externas distintas de notificaciones quedan diferidas hasta definir proveedor/consumidor, garantías y retención, con revisión formal del inventario. El contrato global está en CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md.

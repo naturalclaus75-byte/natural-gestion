@@ -235,7 +235,7 @@ Esta vinculación reduce el replay entre transacciones; no convierte el contexto
 
 ### 11.6 Límites de `pgcrypto` y decisión de dependencia
 
-`pgcrypto` requiere que PostgreSQL se haya construido con OpenSSL. La disponibilidad real se comprobará en el proveedor elegido. No se declarará dependencia obligatoria hasta verificar versión, instalación, privilegios y soporte en entornos de desarrollo, CI, staging, producción y recuperación.
+`pgcrypto` requiere que PostgreSQL se haya construido con OpenSSL. La disponibilidad real se comprobará en el proveedor elegido. No se declarará dependencia obligatoria hasta verificar versión, instalación, privilegios y soporte en entornos de desarrollo, CI, staging, producción y recuperación. La documentación oficial también advierte que la implementación de pgcrypto no resiste ataques de canal lateral (sección F.26.8.3). Por tanto, la comparación constant-time no cierra por sí sola el riesgo: debe revisarse la ruta HMAC concreta y su exposición temporal; si no se demuestra que satisface el modelo de amenaza, B1 se descarta. Referencia: https://www.postgresql.org/docs/current/pgcrypto.html.
 
 B1 no se aprueba automáticamente por usar una extensión oficial: requiere prototipo, revisión de ACL y pruebas de aislamiento. Si el proveedor no permite `pgcrypto`, o si la clave DB no puede aislarse del rol runtime, B1 se descarta.
 
@@ -245,6 +245,7 @@ B1 no se aprueba automáticamente por usar una extensión oficial: requiere prot
 - [ ] Demostrar que runtime no puede leer la clave ni cambiar el registro de claves.
 - [ ] Demostrar que el verificador no permite usarlo como oráculo para ampliar contexto o firmar payloads.
 - [ ] Verificar que la comparación del MAC sea constant-time, de longitud fija y provista por una implementación mantenida/revisada.
+- [ ] Revisar la advertencia de canal lateral de pgcrypto y demostrar que la ruta HMAC concreta es aceptable para el modelo de amenaza; el comparador constant-time aislado no basta.
 - [ ] Probar token de A alterado a B, token expirado, `kid` revocado y token de otra transacción/conexión.
 - [ ] Probar que el verificador no omite RLS ni habilita DML privilegiado.
 - [ ] Revisar el modelo de amenaza con el riesgo explícito de administrador/host DB.
@@ -273,3 +274,8 @@ Siguiente secuencia obligatoria:
 5. Comparar B1/B2/C con evidencia antes de extender a las 202 entidades.
 
 No se modifica la fixture histórica en esta etapa. No se genera DDL productivo, no se ejecuta PostgreSQL y M06 permanece bloqueado.
+
+
+### 11.8 Advertencia de canal lateral de pgcrypto — 21/12/2026
+
+La documentación oficial de PostgreSQL declara en F.26.8.3 que la implementación de pgcrypto no resiste ataques de canal lateral. La advertencia ofrece como ejemplo una función de descifrado; no permite concluir sin análisis que la implementación HMAC específica tenga una vulnerabilidad explotable, pero impide asumir resistencia temporal del módulo como conjunto. B1 queda sujeto a revisión específica de código/implementación, biblioteca OpenSSL, camino de HMAC, comparación, observabilidad remota y modelo de amenaza. Si la evidencia no es suficiente, B1 se descarta; no se relaja el requisito de resistencia a SQL arbitrario. Fuente: https://www.postgresql.org/docs/current/pgcrypto.html.

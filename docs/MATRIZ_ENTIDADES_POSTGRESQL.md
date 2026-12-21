@@ -861,3 +861,12 @@ Se agregan ocho entidades tipadas para cobros iniciales, evidencia de cumplimien
 Las cuatro entidades existentes `business_device_registrations`, `device_sync_cursors`, `sync_operations` y `sync_conflicts` se desarrollan columna por columna en [DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md](DICCIONARIO_FISICO_SINCRONIZACION_OFFLINE_COLAS.md). No se incorporan entidades nuevas en este dominio; el inventario global vigente es de 202.
 
 La idempotencia se limita por comercio, registro de dispositivo y clave. `sync_operations` conserva además unicidad de `client_operation_id` y de secuencia local por dispositivo. El cursor de pull es opaco y separado del ACK de aplicación local. `sync_conflicts` se vincula por FK compuesta a la operación. Dispositivo, membresía, tenant, sucursal, permisos y suscripción se validan en servidor; el payload no los establece como autoridad.
+
+
+## 19. Reconciliación canónica del inventario — 20/12/2026
+
+La auditoría `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12-20.md` coteja nombres exactos y confirma 202 entidades únicas, idénticas en esta matriz, `INVENTARIO_FISICO_Y_PERFILES_RLS.md` y `MANIFIESTO_COBERTURA_202_ENTIDADES_2026-12-19.md`.
+
+**Aclaración de corte histórico:** el párrafo de la revisión de archivos/informes que dice que el total se mantiene en 200 corresponde al corte de esa revisión. No es el total vigente. La secuencia histórica es 193 → 201 → 202; el total canónico actual es 202.
+
+La matriz de relaciones incorpora diez filas explícitas para alertas de seguridad y catálogo de monedas. Quedan 39 entidades con mención contextual sin fila relacional individual; deben convertirse en filas cuando haya relaciones que requieran integridad o recibir N/A justificado. La igualdad de inventarios no implica cierre de columnas, constraints, índices ni DDL.

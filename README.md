@@ -16,17 +16,21 @@ Construir primero una aplicación de gestión comercial reducida y funcional par
 
 ## Alcance funcional
 
-### Primera entrega en construcción
+### Funciones incorporadas al MVP local
 - Alta y edición de productos con código, costo, precio y stock mínimo.
 - Consulta de existencias y ajuste manual de stock.
 - Registro de compras por proveedor, con ingreso de stock y actualización del costo promedio ponderado.
 - Historial de compras y exportación CSV.
 - Registro de ventas con varios productos y descuento automático de existencias.
+- Clientes con nombre, teléfono y búsqueda.
+- Ventas asociadas a clientes, con importe recibido y saldo pendiente en cuenta corriente.
+- Registro de cobros parciales y saldos a favor por pagos superiores a la deuda.
+- Historial de movimientos de cuenta corriente y exportación CSV.
 - Historial de ventas y exportación CSV.
-- Respaldo y restauración de datos mediante archivo JSON.
+- Respaldo y restauración de datos mediante archivo JSON, incluyendo clientes y movimientos.
 
-### Etapas posteriores
-Compras y proveedores, clientes y cuentas corrientes, caja, informes ampliados y, más adelante, backend y sincronización. Club de beneficios, SaaS y multiempresa quedan fuera del MVP inicial.
+### Próximas etapas
+Caja, informes ampliados y pruebas de uso. Más adelante se evaluará backend y sincronización. Club de beneficios, SaaS y multiempresa quedan fuera del MVP inicial.
 
 ## Arquitectura de la primera entrega
 
@@ -34,7 +38,7 @@ La primera versión es una aplicación web estática (HTML, CSS y JavaScript) qu
 
 ## Estado
 
-**MVP iniciado.** Ya existe una primera aplicación web en `index.html`, con productos, ajustes de stock, compras con costo promedio ponderado, ventas, historiales y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
+**MVP local en evolución.** Ya existe una aplicación web en `index.html` con productos, stock, compras con costo promedio ponderado, ventas, clientes, cuenta corriente, cobros, historiales y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)

@@ -1225,3 +1225,18 @@ Evidencia: `MARCO_EVALUACION_TICKETING_EXTERNO_VS_MODULO_PROPIO_SAAS_PREIMPLEMEN
 - [ ] Resolver hallazgos críticos/altos y obtener revisión de seguridad antes del piloto.
 
 Evidencia: `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Los 64 escenarios son propuestas no ejecutadas; no representan PASS ni habilitan M06.
+
+## Contrato físico preliminar de casos comerciales SaaS — 20/12/2026
+
+- [x] Definir un contrato físico candidato neutral a la decisión ticketing externo vs módulo propio.
+- [x] Separar caso, historial append-only, mensajes públicos/internos y metadatos de adjuntos como responsabilidades candidatas.
+- [x] Documentar claves tenant-safe, referencias al plano de control sin FK supuestas, idempotencia, concurrencia y proyección tenant.
+- [x] Definir reutilización conceptual de auditoría/notificaciones sin duplicar cola, outbox ni jobs.
+- [ ] Resolver proveedor externo vs módulo propio antes de materializar el modelo.
+- [ ] Aprobar permisos tenant y catálogo de principales/equipos/permisos de plataforma.
+- [ ] Cotejar DDL real de identidad, pagos/suscripciones, auditoría, notificaciones, outbox y jobs.
+- [ ] Aprobar almacenamiento, antimalware, cifrado, región, retención y legal hold antes de habilitar adjuntos.
+- [ ] Revisar inventario maestro y aprobar cardinalidad/entidades definitivas.
+- [ ] Diseñar DDL/RLS/API, crear harness específico y ejecutar pruebas PostgreSQL aisladas antes de M06.
+
+Evidencia: `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Propuesta documental únicamente; no agrega entidades aprobadas, no crea DDL ni habilita M06.

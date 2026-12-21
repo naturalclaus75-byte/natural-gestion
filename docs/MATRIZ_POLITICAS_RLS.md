@@ -596,3 +596,42 @@ Se desglosan dieciocho entidades adicionales de inventario y transferencias. Las
 6. La API debe revalidar locks, cantidades acumuladas, producto, unidad, sucursal y estado; RLS por sí sola no protege invariantes agregados.
 
 **Estado:** dieciocho filas RLS individualizadas para inventario, reservas y transferencias. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 10. Matriz RLS individual — cajas, fondos y conciliación — 20/12/2026
+
+Se individualizan veinte entidades de caja, arqueos, transferencias internas, fondos y conciliación. Las operaciones con dos extremos requieren autorización sobre ambos; los ledgers y componentes confirmados son append-only.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `cash_registers` | B | Solo sucursal autorizada y permiso de caja. | Administración de cajas; sucursal derivada/validada en servidor. | Permiso de administración; no mover caja entre sucursales por UPDATE. | Desactivar; DELETE físico denegado si tiene sesiones/movimientos. |
+| `cash_sessions` | B/H | Sucursal autorizada; permiso de apertura/cierre/consulta de caja. | Apertura online por caja; una sesión abierta exclusiva; servicio valida actor/caja. | Transiciones de estado por servicio; cierre pendiente bloquea otra apertura; no editar sesión cerrada. | DELETE denegado; cierre/cancelación por estado. |
+| `cash_session_events` | H/T | Tenant y sucursal del evento; permiso de auditoría/caja. | Servicio de dominio en la misma transacción de transición; append-only. | Denegado. | Denegado. |
+| `cash_session_closures` | B/H | Sucursal autorizada y permiso de cierre/consulta. | Servicio de cierre idempotente; snapshot de caja/sesión conciliado. | Denegado tras confirmar; resultado corregido por evento/ajuste separado. | Denegado. |
+| `cash_movements` | B/H | Sucursal autorizada y permiso financiero/caja. | Solo operación financiera/caja validada; fuente tipada e idempotencia. | Denegado tras confirmar; compensación mediante movimiento inverso. | Denegado. |
+| `cash_counts` | B/H | Sucursal autorizada; permiso de arqueo/revisión. | Crear arqueo para sesión/caja de la misma sucursal. | Borrador editable; enviado/cerrado inmutable; ajustes por entidad separada. | Cancelar borrador por flujo autorizado; no borrar enviado/cerrado. |
+| `cash_count_items` | B/H | Misma sucursal/sesión del arqueo; permiso de arqueo. | Añadir detalle a arqueo abierto; caja/sesión/sucursal coherentes. | Editable solo en borrador; cierre congela snapshot. | No borrar detalle de arqueo enviado/cerrado; corrección por flujo. |
+| `cash_count_adjustments` | B/H | Sucursal autorizada; permiso específico de revisión/aprobación de diferencias. | Solicitud con motivo y evidencia; publicación de movimiento solo por servicio. | Aprobación/estado por transición auditada; movimiento generado una sola vez. | DELETE denegado tras solicitar; cancelar por flujo antes de publicar. |
+| `internal_cash_transfers` | B/H | Permiso y alcance sobre sucursales/cajas origen y destino. | Despacho/recepción separados; ambas sucursales del mismo tenant; permiso sobre ambos extremos. | Transiciones por servicio; no editar transferencia despachada/recibida. | Cancelar antes de despacho; luego compensación, no DELETE. |
+| `internal_cash_transfer_events` | H/T | Tenant y alcance de origen/destino; permiso de auditoría financiera. | Servicio transaccional de transferencia; append-only. | Denegado. | Denegado. |
+| `payment_methods` | T | Tenant exacto; permiso de configuración financiera. | Permiso de administración de medios de pago. | Permiso específico; cambios auditados y no alteran snapshots históricos. | Desactivar si tiene referencias; DELETE físico denegado. |
+| `branch_payment_methods` | B | Solo sucursal autorizada; configuración de medios del tenant. | Permiso de configuración; método y sucursal del mismo comercio. | Permiso específico; habilitación por sucursal sin cambiar tenant/branch. | Desactivar; no borrar si hay componentes de pago. |
+| `fund_accounts` | T/B | Según account_scope: business requiere permiso consolidado; branch requiere sucursal autorizada. | Crear con alcance explícito; branch_id obligatorio solo para alcance branch y coherente con tenant. | Cambios de estado/configuración autorizados; no cambiar alcance con movimientos existentes. | Desactivar/cerrar; DELETE denegado si tiene ledger. |
+| `fund_movements` | T/H o B/H | Hereda alcance de fund_account_id; cuenta business exige permiso consolidado, cuenta branch exige sucursal autorizada. | Solo operación de dominio autorizada; cuenta y moneda validadas; append-only. | Denegado; reversión compensatoria. | Denegado. |
+| `fund_transfers` | T/B | Permiso y alcance sobre ambas cuentas origen/destino; mismo tenant y moneda. | Servicio de transferencia; comprobar scope de ambas cuentas y autorización de cada extremo. | Transiciones por servicio; una vez despachada/confirmada, inmutable. | Cancelar antes de ejecutar; luego compensación. |
+| `cash_fund_transfers` | B/H | Permiso sobre caja y cuenta de fondos origen/destino; alcance de sucursal y cuenta. | Despacho y confirmación separados; FK tenant-safe a caja/cuenta. | Transiciones por servicio; no editar hechos confirmados. | Cancelar antes de despacho; después, reversión compensatoria. |
+| `settlements` | T/B | Cuenta de operador y alcance business/branch explícito; permiso de conciliación. | Proceso de conciliación autorizado; origen/cuenta y ámbito validados. | Borrador editable; conciliación cerrada no se reescribe; ajustes separados. | Cancelar borrador; DELETE denegado tras conciliar. |
+| `settlement_items` | T/B | Hereda cuenta/conciliación y alcance; permiso financiero. | Proceso de conciliación; componentes incluidos no duplicados. | Solo borrador; cerrado inmutable. | No borrar detalle conciliado. |
+| `settlement_adjustments` | H/T | Tenant y sucursal/alcance financiero del ajuste. | Operación de dominio validada; append-only e idempotente. | Denegado; corregir con ajuste compensatorio. | Denegado. |
+| `expense_payment_components` | B/H | Sucursal pagadora autorizada y permiso de pago de gastos. | Servicio de pago; medios habilitados por sucursal y suma igual al pago. | Denegado tras confirmar; componentes inmutables. | Denegado tras confirmar. |
+
+### 10.1 Invariantes del dominio
+
+1. No se abre una nueva sesión de caja mientras exista un cierre pendiente para esa caja.
+2. Los movimientos confirmados de caja/fondos no se editan ni borran; correcciones por compensación tipada.
+3. Los arqueos y conciliaciones tienen borrador y estado terminal diferenciados; el detalle se congela al enviar/conciliar.
+4. Transferencias entre sucursales/cuentas requieren autorización sobre origen y destino, no solo sobre la fila cabecera.
+5. El alcance business de una cuenta de fondos exige permiso consolidado; el alcance branch exige sucursal autorizada.
+6. La suma de componentes, moneda, estado y origen se validan en la transacción; RLS no protege invariantes agregados.
+
+**Estado:** veinte filas RLS individualizadas para cajas, fondos y conciliación. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

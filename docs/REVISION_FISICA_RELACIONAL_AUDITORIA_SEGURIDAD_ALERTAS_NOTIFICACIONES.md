@@ -204,3 +204,8 @@ La revisión queda completada documentalmente, con hallazgos bloqueantes previos
 Los disparadores de acceso sensible, exportación, impresión, descarga, cambios de seguridad y notificaciones se rigen por [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). La lectura rutinaria autorizada requiere evento de acceso, no doble aprobación indiscriminada; el segundo actor se activa solo por el disparador de riesgo/volumen definido. El permiso de auditoría nunca concede acceso al recurso subyacente.
 
 Todo aviso o mensaje por WhatsApp requiere aprobación individual previa sobre el contenido y destinatario exactos, con vista previa/hash, autorizador, fecha, resultado e idempotencia; no hay envíos automáticos aunque el canal esté activado. Cambiar texto o destinatario invalida la aprobación. Activar un canal, plantilla o grupo no autoriza envíos futuros. Los reintentos del mismo mensaje aprobado conservan la misma clave y contenido.
+
+
+## 12. Reutilización acotada para casos comerciales SaaS — 20/12/2026
+
+El subsistema `security_alerts` / `security_alert_configuration_incidents` permanece exclusivo de seguridad y configuración crítica; no representa casos de soporte ni reclamos de pagos. Se reutilizan solo componentes transversales: `audit_events`, `notifications` y `notification_deliveries`, sin duplicar notificaciones/entregas. Los casos comerciales requieren agregado, historial y confidencialidad separados; no se agregan entidades al modelo de seguridad. Véase `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`.

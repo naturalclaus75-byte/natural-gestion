@@ -1240,3 +1240,19 @@ Evidencia: `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2
 - [ ] Diseñar DDL/RLS/API, crear harness específico y ejecutar pruebas PostgreSQL aisladas antes de M06.
 
 Evidencia: `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Propuesta documental únicamente; no agrega entidades aprobadas, no crea DDL ni habilita M06.
+
+
+## Matriz consolidada de bloqueantes físicos y decisiones SaaS — 20/12/2026
+
+- [x] Consolidar bloqueantes P0/P1/P2 y estados de evidencia por dominio.
+- [x] Separar decisiones funcionales cerradas de decisiones técnicas/proveedor aún abiertas.
+- [x] Registrar dependencias compartidas, contradicciones de conteos y gates previos a M06.
+- [ ] Reconciliar el conteo canónico de entidades contra el inventario maestro y sus cortes históricos.
+- [ ] Cerrar identidad/issuer, principals PostgreSQL, contexto tenant, GRANT y RLS ejecutable.
+- [ ] Cerrar integridad relacional, contratos transaccionales, idempotencia y orden real de locks.
+- [ ] Verificar o materializar outbox, inbox y motor común de jobs; no duplicar componentes.
+- [ ] Cerrar evidencia temporal offline, conciliación de pagos, storage, cifrado, backup/restore y observabilidad.
+- [ ] Preparar entornos, migraciones versionadas, CI y harness integral con PostgreSQL real.
+- [ ] Obtener revisión y aprobación explícita de M06 antes de generar DDL fuera de un entorno aislado.
+
+Evidencia: `MATRIZ_CONSOLIDADA_BLOQUEANTES_FISICOS_Y_DECISIONES_SAAS_PRE_DDL_2026-12-20.md`. Estado documental; no se ejecutó SQL, no se crearon migraciones y M06 permanece bloqueado.

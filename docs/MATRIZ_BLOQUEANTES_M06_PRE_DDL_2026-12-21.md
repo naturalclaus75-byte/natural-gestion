@@ -78,3 +78,12 @@ La distinción documental es: receivable_applications registra aplicaciones de c
 M06-B25 incluye además el cierre semántico de supplier_credit_entry_id en fund_movements: solo puede representar reintegro monetario efectivamente recibido. Un crédito comercial para compras futuras no genera entrada de caja/fondos; un pago no liquidado no genera entrada ni crédito ficticio. Debe existir exclusión por tipo, fuente y porción bajo concurrencia.
 
 La matriz de fuentes tipadas también establece que transferencias entre cuentas tienen dos lados por dirección, transferencias físicas entre cajas se identifican por evento/etapa y cash_fund_transfers no puede habilitar recepciones parciales repetibles sin referencia tipada por evento. Liquidaciones y ajustes se concilian separadamente de los componentes originales.
+
+
+## 2.4 Precisión de transacciones, locks y publicación de eventos — 21/12/2026
+
+M06-B15 y M06-B16 incluyen la conciliación de una precedencia global de locks entre ventas/devoluciones, inventario/costo, obligaciones/créditos, pagos, caja/fondos y Club. Los órdenes específicos de compras y reversión de devoluciones todavía no están armonizados; la salida exige matriz global de clases, orden estable de claves y pruebas concurrentes/deadlock/reintento.
+
+M06-B17 incluye cerrar si la publicación de eventos externos utilizará una outbox transaccional server-side, un registro existente o mecanismo equivalente. La outbox local de Android no satisface ese requisito. Deben quedar definidos persistencia, idempotencia, lease/worker, reintentos, dead-letter, retención y confirmación del consumidor, sin crear entidades duplicadas.
+
+M06-B18 incluye pruebas de crash/recovery y reentrega de eventos además de RLS, concurrencia, idempotencia y conciliación financiera.

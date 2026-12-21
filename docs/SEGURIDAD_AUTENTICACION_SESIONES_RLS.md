@@ -53,7 +53,7 @@ La estrategia propuesta es esquema compartido con business_id en toda tabla come
 - No construir políticas mediante concatenación SQL con valores del cliente. Usar parámetros y funciones seguras.
 - Informes, exportaciones, procesos batch y archivos deben conservar el contexto de tenant.
 
-Una GUC personalizada no es una credencial criptográfica y puede ser modificada por SQL arbitrario bajo el rol runtime. La seguridad cross-tenant requiere validar dentro de PostgreSQL el sobre autenticado; el rol runtime no puede leer la clave ni fabricar un MAC válido. La alternativa HMAC B1 y sus límites están documentados en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`; no se declara implementada.
+Una GUC personalizada no es una credencial criptográfica y puede ser modificada por SQL arbitrario bajo el rol runtime. La seguridad cross-tenant requiere validar dentro de PostgreSQL el sobre autenticado; el rol runtime no puede leer la clave ni fabricar un MAC válido. La alternativa HMAC B1 y sus límites están documentados en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`; no se declara implementada.
 
 La matriz detallada por entidad y por operación (SELECT/INSERT/UPDATE/DELETE), incluidos archivos, informes, workers, notificaciones, auditoría y backups, se mantiene en [MATRIZ_POLITICAS_RLS.md](MATRIZ_POLITICAS_RLS.md). Ese documento complementa estas reglas generales y no implica políticas implementadas.
 

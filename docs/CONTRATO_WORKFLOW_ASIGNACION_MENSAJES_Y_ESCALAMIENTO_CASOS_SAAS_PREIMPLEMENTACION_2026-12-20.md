@@ -251,3 +251,7 @@ Se crea `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026
 La matriz distingue P0/P1, define precondiciones, resultado esperado, evidencia mínima y criterios de salida. Los casos de cierre/reapertura, SLA, almacenamiento o permisos aún no aprobados quedan bloqueados por sus decisiones; no se convierten en comportamiento supuesto.
 
 El harness existente `tests/postgresql/rls_integrity_harness/` sigue siendo una fixture sintética de dos tablas. No reproduce casos comerciales y su resultado no valida esta matriz. No se modificó ni ejecutó. La matriz de 64 casos es diseño de aceptación, no suite automatizada ni evidencia PASS. M06 continúa bloqueado.
+
+## 20. Contrato físico preliminar relacionado — 20/12/2026
+
+La propuesta de entidades y relaciones se documenta en `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Sus nombres/columnas son candidatos no aprobados; no alteran este vocabulario lógico ni crean permisos, equipos o principales. Se mantienen las guardas de transición, visibilidad inmutable, concurrencia optimista, JIT y separación financiera. La decisión ticketing externo vs módulo propio sigue pendiente.

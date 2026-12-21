@@ -199,3 +199,10 @@ La cobertura lógica ahora incluye la salida de lectura para el comercio, ademá
 La proyección es solo lectura, tenant-scoped y server-side. No habilita acceso SQL tenant a G/H/GX, no es fuente autoritativa y no sustituye grants offline. Quedan pendientes mapeo al catálogo físico de permisos, contratos API, TTL/invalidez de caché, materialización de RLS/roles y pruebas negativas con roles runtime.
 
 Este agregado es especificación; no acredita vistas, endpoints, funciones ni controles ejecutables. M06 permanece bloqueado.
+
+
+## 14. Solicitud de revisión de pagos desde el comercio — 20/12/2026
+
+Se incorpora al alcance lógico la capacidad tenant `subscription.payment_review.request_own`, ámbito `self`, para presentar un caso sobre un pago propio. La resolución, conciliación, acceso JIT y decisiones contractuales permanecen en el plano de plataforma. El caso tiene historial, idempotencia, adjuntos restringidos y proyección pública separada de notas internas.
+
+No se confirma infraestructura física de tickets/casos ni almacenamiento/antimalware de adjuntos. Se requiere cotejar si el subsistema de incidencias de seguridad puede reutilizarse sin mezclar dominios, confidencialidad o permisos; no crear tabla paralela hasta ese cotejo. M06 sigue bloqueado.

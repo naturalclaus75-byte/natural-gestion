@@ -1,0 +1,85 @@
+# Decisión de arquitectura: contexto autenticado para PostgreSQL RLS
+
+**Fecha:** 20/12/2026  
+**Estado:** análisis y recomendación; decisión de amenaza pendiente. No es DDL, código ejecutable ni aprobación M06.
+
+## 1. Problema que debe resolverse
+
+La matriz RLS y la especificación de autenticación proponen establecer el tenant/actor/sucursal mediante variables locales de transacción (SET LOCAL). Esto evita que el contexto persista al devolver la conexión al pool, pero una GUC personalizada no autentica su contenido: un principal que pueda ejecutar SQL arbitrario con el rol runtime puede sustituir el valor y consultar filas de otro tenant.
+
+La limitación está demostrada en tests/postgresql/rls_integrity_harness/03_guc_spoof_boundary.sql. El resultado esperado de esa fixture no es un test aprobado: documenta una frontera de confianza.
+
+Hay que separar tres amenazas:
+- **Cliente web/Android malicioso:** no debe tener credenciales PostgreSQL ni conexión directa.
+- **SQL arbitrario/inyección bajo la credencial runtime:** el atacante puede ejecutar sentencias en la sesión de la API, pero no controla el proceso ni sus secretos.
+- **API/host runtime completamente comprometido:** el atacante controla el proceso y potencialmente sus credenciales/secretos. No se debe afirmar que RLS por sí sola resiste esta amenaza.
+
+## 2. Alternativas
+
+### A. GUC simple establecida por API
+
+- API valida identidad, membresía, permisos y sucursales; luego ejecuta SET LOCAL.
+- Policies comparan business_id/branch_id con el contexto.
+- Ventaja: sencilla, de bajo costo y compatible con pool transaccional.
+- Límite: no protege frente a SQL arbitrario ejecutado como runtime, porque ese rol puede cambiar la GUC.
+- Condición de uso: aceptar explícitamente que la seguridad tenant depende de consultas parametrizadas, ausencia de SQL arbitrario y control exclusivo de la conexión por API.
+
+### B. Contexto firmado y validado por PostgreSQL
+
+- API emite un sobre de contexto firmado que incluye como mínimo tenant, actor/principal, sucursal o conjunto de sucursales, versión de membresía/permisos, instante de emisión/expiración, identificador de solicitud y nonce.
+- La policy no confía en campos GUC separados. Verifica la firma del sobre y obtiene de él los claims; firma inválida, expiración, claim ausente o formato incorrecto falla cerrado.
+- El mecanismo criptográfico, canonicalización, custodia/rotación de claves, revocación y verificación deben especificarse y probarse antes de SQL.
+- Si se utiliza HMAC, el secreto compartido debe estar protegido contra lectura por runtime SQL ordinario; la función verificadora tendría privilegios mínimos, search_path cerrado y ACL restrictiva. La clave en proceso API implica que un runtime completamente comprometido puede firmar contexto nuevo.
+- Ventaja: una inyección SQL que solo puede ejecutar sentencias con el rol runtime no puede ampliar tenant/sucursal modificando claims sin la clave.
+- Límites: no protege frente a compromiso completo del proceso que posee la clave; requiere diseño criptográfico, funciones de verificación, rotación y pruebas. No debe inventarse un formato casero ni asumirse que una firma JWT estándar queda validada automáticamente por PostgreSQL.
+
+### C. Identidad/rol PostgreSQL separado por tenant
+
+- Cada conexión de negocio opera con un principal cuya autorización de base de datos queda limitada a un tenant; la API no puede elegir arbitrariamente otro rol mediante un parámetro del cliente.
+- Ventaja: el límite tenant puede sobrevivir a SQL arbitrario bajo una credencial de un solo tenant.
+- Costos/riesgos: gestión de roles/credenciales a escala, aprovisionamiento/revocación, pool y cachés por tenant, rotación, migraciones, workers y acceso consolidado. Un login común con membresía a todos los roles tenant no ofrece el aislamiento pretendido.
+- La forma de obtener credenciales y de impedir que runtime asuma otro rol debe probarse; no basta con crear roles nominales.
+
+## 3. Recomendación preliminar
+
+Para un SaaS multiempresa con información comercial y financiera, recomiendo **no declarar suficiente la GUC simple si el objetivo incluye resistir SQL arbitrario/inyección bajo la credencial runtime**. Mantener la API como única puerta de entrada, pero estudiar primero el contexto firmado (B) como alternativa de menor complejidad operativa que credenciales por tenant; comparar con C mediante un prototipo de amenaza acotado.
+
+Esta recomendación no equivale a aprobar B. Antes de elegir hay que especificar si el atacante puede ejecutar SQL arbitrario, si puede leer secretos del proceso, si puede ejecutar funciones concedidas, y qué impacto de compromiso de API se acepta.
+
+## 4. Controles comunes obligatorios, cualquiera sea la alternativa
+
+1. Web/Android nunca reciben credenciales PostgreSQL.
+2. Runtime no es superusuario, dueño de tablas protegidas ni tiene BYPASSRLS; migraciones usan identidad separada.
+3. RLS habilitado y forzado en tablas tenant-scoped; policies separadas por operación, con USING y WITH CHECK apropiados.
+4. Tenant, actor, membresía, permiso y sucursal se resuelven desde información autoritativa; el cliente no elige claims.
+5. Transacción y contexto limpios por solicitud; no se conserva estado al devolver conexiones al pool.
+6. FK compuestas tenant-safe y validación de sucursal; RLS no sustituye integridad ni autorización de negocio.
+7. Workers reciben contexto explícito, mínimo, acotado e idempotente; no heredan contexto de otra solicitud.
+8. Funciones privilegiadas son excepciones documentadas, con propietario NOLOGIN mínimo, search_path fijo, ACL explícita y pruebas de no escape.
+9. Tests positivos y negativos incluyen manipulación de contexto, tenant, sucursal, expiración, revocación, conexión reutilizada, workers y acceso a funciones.
+10. La telemetría nunca registra tokens, claves, secretos ni sobres de contexto completos.
+
+## 5. Pruebas de aceptación del prototipo
+
+- Con contexto legítimo A, runtime ve únicamente A y las sucursales autorizadas.
+- Cambiar GUCs de tenant/actor/sucursal sin firma válida no amplía el acceso.
+- Alterar un claim firmado, cambiar el orden/canonicalización, omitir campos o usar firma incorrecta falla cerrado.
+- Un contexto vencido o revocado no habilita operaciones.
+- Un token de A no permite consultar B aunque el atacante conozca UUIDs.
+- Reutilizar conexión tras COMMIT/ROLLBACK no conserva claims.
+- SQL arbitrario con rol runtime no puede obtener la clave, crear un contexto firmado, asumir rol de otro tenant ni invocar funciones privilegiadas fuera de ACL.
+- Funciones/triggers internos siguen limitados al tenant de la operación y no obtienen BYPASSRLS.
+- Los resultados se repiten con roles reales y esquema físico representativo, no solo con la fixture sintética actual.
+
+## 6. Decisión pendiente del responsable del producto
+
+**¿El límite de seguridad de PostgreSQL debe resistir también a un atacante que consiga ejecutar SQL arbitrario/inyección SQL bajo la credencial común de runtime, aunque no haya comprometido el proceso/host de la API?**
+
+- **Sí:** GUC simple queda descartada como única barrera. Prototipar B y compararla con C; M06 sigue bloqueado hasta demostrarlo.
+- **No:** puede mantenerse A como defensa en profundidad, pero la aceptación debe registrar explícitamente que la seguridad cross-tenant depende de la API, del uso parametrizado y de impedir SQL arbitrario; el riesgo residual debe aprobarse conscientemente.
+
+La pregunta no es si los clientes reciben SQL (no lo reciben en ninguna alternativa); es qué sucede si una vulnerabilidad permite ejecutar SQL dentro de una conexión runtime ya autenticada.
+
+## 7. Estado
+
+No se eligió proveedor de identidad, proveedor de pagos, almacenamiento ni infraestructura. Este documento no altera esas decisiones. No contiene SQL ejecutable, no crea roles ni políticas y no habilita DDL/M06.

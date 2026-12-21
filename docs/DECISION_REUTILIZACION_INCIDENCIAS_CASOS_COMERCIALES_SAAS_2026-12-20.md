@@ -134,3 +134,11 @@ Este avance no cambia el dictamen de no reutilizar alertas de seguridad ni acred
 ## 11. Evaluación de ticketing externo frente a módulo propio — 20/12/2026
 
 Se incorpora `MARCO_EVALUACION_TICKETING_EXTERNO_VS_MODULO_PROPIO_SAAS_PREIMPLEMENTACION_2026-12-20.md` como método de decisión. Define condiciones eliminatorias de aislamiento tenant, permisos, confidencialidad, auditoría, idempotencia, control financiero, adjuntos, retención, portabilidad y operación. No asigna puntajes ni recomienda proveedor sin conocer producto/plan, contrato y evidencia técnica. Si se integra un proveedor, NaturalGestion conserva autoridad sobre identidad, permisos, suscripción, pagos y proyección pública; el ticketing es solo sistema de trabajo operativo. No se inspeccionaron cuentas externas ni se eligió herramienta. La decisión de proveedor externo vs módulo propio sigue pendiente.
+
+## 8. Contrato físico preliminar — 20/12/2026
+
+Se incorpora `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` como propuesta de trabajo, neutral a la decisión entre proveedor externo y módulo propio. Propone cuatro entidades candidatas (caso, eventos, mensajes y metadatos de adjuntos), sin agregarlas al inventario ni aprobar DDL.
+
+El documento establece límites de confianza, tenant y plano de control, claves/FK candidatas, append-only, idempotencia, concurrencia, proyección tenant, auditoría y notificaciones compartidas. Mantiene bloqueados actores/principales de plataforma, permisos tenant de lectura/respuesta/descarga, FK a pagos/suscripciones, almacenamiento, retención, outbox/inbox/jobs y RLS físico.
+
+La propuesta no implica construir módulo propio ni sustituye la diligencia de ticketing externo. No se crean tablas ni se habilita M06.

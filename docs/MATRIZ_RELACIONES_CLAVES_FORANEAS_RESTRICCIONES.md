@@ -1107,3 +1107,12 @@ Esta sección completa las trece entidades contextuales restantes, usando los di
 10. Índices hijos, columnas exactas, tipos, CHECK/XOR, reglas ON DELETE/UPDATE, RLS/GRANT y pruebas PostgreSQL reales continúan pendientes.
 
 **Resultado de cobertura:** trece entidades con fila individual añadida. La cobertura nominal alcanza 202 entidades con fila propia sobre el inventario de 202; no quedan entidades solo contextuales. Esto cierra la cobertura nominal documental, no la certificación física ni la ejecución.
+
+
+## 23. Auditoría de cierre relacional de gastos — 21/12/2026
+
+La auditoría [AUDITORIA_CIERRE_RELACIONAL_GASTOS_2026-12-21.md](AUDITORIA_CIERRE_RELACIONAL_GASTOS_2026-12-21.md) coteja las relaciones conceptuales del dominio con los diccionarios físicos de gastos, caja/fondos y compras.
+
+Dictamen: la dirección de las relaciones está documentada, pero no hay tuplas FK completas ni claves candidatas verificadas para las cabeceras de `expenses`, `expense_payments` y `expense_allocations`. `expense_payment_components` tiene campos parciales y su ordinal canónico es `component_sequence`; caja/fondos debe seguir referenciando al componente como fuente, sin FK inversa. `acquisition_cost_allocations` conserva su contrato separado y no debe confundirse con `expense_allocations`.
+
+La auditoría enumera las relaciones pendientes, las invariantes tenant-safe, las exclusiones entre ledgers, las restricciones agregadas y las pruebas transaccionales requeridas. No inventa columnas ni declara constraints existentes. El dominio sigue físicamente incompleto y M06 permanece bloqueado.

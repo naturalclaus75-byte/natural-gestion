@@ -33,7 +33,7 @@ El diccionario contiene 202 entidades. La clasificación de alcance actual se di
 | Ámbito dinámico comercio/sucursal (T/B) | 8 |
 | Ámbito financiero mixto (B/H o T/H) | 1 |
 | Integración comercio (X/T) | 14 |
-| Plataforma/global y variantes SaaS | 14 |
+| Plataforma/global y variantes SaaS | 13 |
 | Auditoría mixta tenant/plataforma | 1 |
 | **Total** | **202** |
 

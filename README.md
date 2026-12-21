@@ -26,11 +26,15 @@ Construir primero una aplicación de gestión comercial reducida y funcional par
 - Ventas asociadas a clientes, con importe recibido y saldo pendiente en cuenta corriente.
 - Registro de cobros parciales y saldos a favor por pagos superiores a la deuda.
 - Historial de movimientos de cuenta corriente y exportación CSV.
+- Apertura y cierre de caja, con saldo inicial, efectivo teórico, importe contado y diferencia.
+- Ingresos y egresos manuales de caja, con concepto y exportación CSV.
+- Registro automático en caja de cobros en efectivo de ventas y de cuenta corriente; se exige caja abierta para esos cobros.
+- Historial de sesiones y cierres de caja.
 - Historial de ventas y exportación CSV.
-- Respaldo y restauración de datos mediante archivo JSON, incluyendo clientes y movimientos.
+- Respaldo y restauración de datos mediante archivo JSON, incluyendo clientes, cuentas corrientes y movimientos de caja.
 
 ### Próximas etapas
-Caja, informes ampliados y pruebas de uso. Más adelante se evaluará backend y sincronización. Club de beneficios, SaaS y multiempresa quedan fuera del MVP inicial.
+Pruebas de uso con datos ficticios e informes ampliados. Más adelante se evaluará backend y sincronización. Club de beneficios, SaaS y multiempresa quedan fuera del MVP inicial.
 
 ## Arquitectura de la primera entrega
 
@@ -38,7 +42,7 @@ La primera versión es una aplicación web estática (HTML, CSS y JavaScript) qu
 
 ## Estado
 
-**MVP local en evolución.** Ya existe una aplicación web en `index.html` con productos, stock, compras con costo promedio ponderado, ventas, clientes, cuenta corriente, cobros, historiales y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
+**MVP local en evolución.** Ya existe una aplicación web en `index.html` con productos, stock, compras con costo promedio ponderado, ventas, clientes, cuenta corriente, cobros, caja con aperturas/movimientos/cierres, historiales y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)

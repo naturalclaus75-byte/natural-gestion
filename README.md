@@ -431,3 +431,10 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 
 - [Matriz consolidada de bloqueantes para M06](docs/MATRIZ_BLOQUEANTES_M06_PRE_DDL_2026-12-21.md): reúne brechas de columnas, relaciones, moneda, precisión, fiscalidad, pagos, roles, RLS, transacciones, DDL, pruebas y operación.
 - Se mantienen expresamente diferidas las decisiones de proveedor de pagos, moneda contractual/fiscalidad SaaS, ajustes, reversos/cancelaciones de gastos, capitalización y evidencia temporal offline. M06 permanece bloqueado hasta cerrar y verificar sus criterios de salida.
+
+
+### Conciliación cruzada de moneda y seguridad — 21/12/2026
+
+- [Auditoría de conciliación cruzada de moneda y seguridad](docs/AUDITORIA_CONCILIACION_CRUZADA_MONEDA_SEGURIDAD_2026-12-21.md): coteja moneda funcional tenant, catálogo global, documentos financieros, gastos, caja/fondos, moneda contractual SaaS y materialización de avisos G/X a notificaciones X/T.
+- Se confirmó documentalmente que el ARS predeterminado de un comercio argentino no determina la moneda contractual de NaturalGestion. Se añadieron a la matriz M06 dos controles específicos: FK/cobertura completa del catálogo monetario y seguridad del puente SaaS-notificaciones/revisión self de pagos.
+- Las FK, servicios, proyecciones, RLS/GRANT y pruebas siguen pendientes. No se generó DDL ni se ejecutó PostgreSQL; M06 continúa bloqueado.

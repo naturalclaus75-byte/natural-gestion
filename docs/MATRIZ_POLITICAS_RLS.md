@@ -32,10 +32,11 @@ Una entidad marcada T/B debe resolver explícitamente en el diccionario físico 
 
 1. La API autentica la identidad y resuelve la membresía, comercio, permisos y alcance desde información autoritativa del servidor.
 2. El cliente no puede elegir libremente el tenant, la membresía, el usuario efectivo, el rol ni el alcance.
-3. Cada operación de base de datos se ejecuta dentro de una transacción. La API establece el contexto autorizado mediante variables locales a esa transacción (`SET LOCAL` o mecanismo equivalente), nunca mediante estado persistente de sesión.
-4. El contexto debe contener como mínimo la identidad autenticada y el comercio autorizado. Cuando una consulta u operación dependa de una sucursal, debe contener también el conjunto de sucursales autorizado o la sucursal validada.
-5. La función que expone el contexto a las políticas debe rechazar valores ausentes, mal formados o inconsistentes. Un valor nulo no debe convertirse en acceso irrestricto.
-6. El pool debe iniciar cada transacción con contexto limpio. Al confirmar o revertir, no puede quedar contexto de tenant, usuario o sucursal disponible para la siguiente solicitud.
+3. Cada operación de base de datos se ejecuta dentro de una transacción. La API establece un sobre autenticado en una variable local (`SET LOCAL` o mecanismo equivalente); la GUC transporta datos, pero no autentica su contenido.
+4. Antes de que las policies confíen en el contexto, una función verificadora dentro de PostgreSQL valida el MAC/firma y deriva tenant, actor y sucursal exclusivamente del sobre autenticado. No se admiten claims independientes no firmados.
+5. El contexto autenticado contiene como mínimo identidad/principal y comercio autorizado. Cuando la operación dependa de sucursal, contiene el conjunto de sucursales autorizado o la sucursal validada.
+6. La función verificadora rechaza token ausente, mal formado, expirado, revocado, con audiencia/versión incorrecta o no vinculado a la conexión/transacción actual. NULL, error o campo ausente nunca se convierten en acceso irrestricto.
+7. El pool debe iniciar cada transacción con contexto limpio. Al confirmar o revertir, no puede quedar contexto de tenant, usuario o sucursal disponible para la siguiente solicitud.
 7. La cuenta de runtime no será superusuario, propietaria de tablas protegidas ni tendrá `BYPASSRLS`. Las migraciones utilizarán una identidad separada, fuera del runtime.
 8. El contexto de tenant no es una prueba de autorización por sí solo: la API debe verificar membresía activa y permisos antes de establecerlo. No se expondrá al cliente una conexión SQL que le permita fijar libremente esas variables.
 9. Las políticas se habilitarán y forzarán en todas las tablas tenant-scoped, incluidas tablas auxiliares, historiales, tablas de integración y auditoría.
@@ -849,13 +850,11 @@ Se individualizan las treinta y cinco entidades restantes: plano de control SaaS
 **Estado:** treinta y cinco filas RLS individualizadas para SaaS y operación técnica. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
 
 
-## 21. Decisión pendiente: autenticidad del contexto RLS
+## 21. Antecedente: límite de autenticidad de GUC (decisión posteriormente cerrada)
 
 La GUC establecida con SET LOCAL evita persistencia entre transacciones, pero no autentica el valor frente a SQL arbitrario ejecutado como runtime. La fixture sintética 03_guc_spoof_boundary.sql demuestra este límite.
 
-Se documentaron tres alternativas —GUC simple, contexto firmado validado en PostgreSQL y principal/credencial por tenant—, junto con recomendación preliminar y pruebas de aceptación en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md.
-
-**No se considera cerrada la arquitectura de contexto ni se habilita M06.** Falta decidir si el límite RLS debe resistir SQL arbitrario/inyección bajo la credencial runtime común, sin compromiso completo del proceso API. Si la respuesta es sí, la GUC simple no puede ser la única barrera; se debe prototipar contexto firmado y compararlo con aislamiento por principal tenant. Si la respuesta es no, debe aprobarse explícitamente el riesgo residual y la dependencia de la API.
+La pregunta de amenaza que aparecía en esta sección fue resuelta en la sección 22: el responsable adoptó como requisito resistir SQL arbitrario bajo runtime mientras la API permanezca no comprometida. Por ello, la GUC simple queda descartada como única barrera. La sección 21 se conserva como antecedente histórico; la decisión vigente y el plan de prototipo prevalecen.
 
 
 ## 22. Decisión vinculante sobre la confianza del contexto RLS
@@ -863,7 +862,7 @@ Se documentaron tres alternativas —GUC simple, contexto firmado validado en Po
 El responsable del producto adoptó el requisito de que el aislamiento PostgreSQL resista SQL arbitrario/inyección bajo la credencial común de runtime, mientras el proceso/host de API permanezca no comprometido. Por tanto:
 
 - La GUC simple (`SET LOCAL` con claims modificables por runtime) queda descartada como única barrera cross-tenant.
-- La primera alternativa a prototipar será contexto firmado validado dentro de PostgreSQL (B), comparada obligatoriamente con principales/credenciales separados por tenant (C).
+- La primera candidata concreta será B1 (HMAC-SHA-256 con `pgcrypto`), vinculada a backend PID y transaction ID; se prototipará y comparará con B2 asimétrica solo si hay extensión aceptable y con principales/credenciales separados por tenant (C).
 - No se autoriza inferir que un JWT estándar queda validado automáticamente en PostgreSQL ni implementar criptografía propia.
 - La verificación debe fallar cerrada, proteger claves frente a SQL runtime ordinario y usar funciones/ACL de privilegio mínimo.
 - La decisión no selecciona custodia de claves, proveedor, algoritmo definitivo ni implementación final.

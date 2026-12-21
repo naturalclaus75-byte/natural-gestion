@@ -87,3 +87,13 @@ M06-B15 y M06-B16 incluyen la conciliación de una precedencia global de locks e
 M06-B17 incluye cerrar si la publicación de eventos externos utilizará una outbox transaccional server-side, un registro existente o mecanismo equivalente. La outbox local de Android no satisface ese requisito. Deben quedar definidos persistencia, idempotencia, lease/worker, reintentos, dead-letter, retención y confirmación del consumidor, sin crear entidades duplicadas.
 
 M06-B18 incluye pruebas de crash/recovery y reentrega de eventos además de RLS, concurrencia, idempotencia y conciliación financiera.
+
+
+## 2.5 Bloqueantes específicos de orden global y outbox server-side — 21/12/2026
+
+| ID | Dominio | Bloqueante | Clase | Criterio de salida |
+|---|---|---|---|---|
+| M06-B26 | Concurrencia transversal | Órdenes de locks de compras, reversos de ventas/devoluciones y Club no están conciliados en una precedencia global única | Arquitectura/concurrencia | Matriz global de clases de lock, orden estable de claves, excepciones justificadas y pruebas PostgreSQL de operaciones cruzadas, deadlocks y reintentos. |
+| M06-B27 | Publicación de eventos | Outbox durable Android no demuestra outbox transaccional server-side; los contratos mencionan publicación recuperable sin entidad/contrato/worker físico cerrado | Arquitectura/ejecución | Definir reutilización de registro existente o mecanismo outbox/inbox, persistencia atómica, idempotencia, lease, worker, backoff, dead-letter, retención y confirmación del consumidor; reconciliar inventarios y probar crash/recovery. |
+
+M06-B26 y B27 precisan M06-B15 a B18. No habilitan DDL por sí solos.

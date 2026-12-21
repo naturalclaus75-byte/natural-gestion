@@ -385,3 +385,9 @@ Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGUR
 
 - [Auditoría de conciliación integral de suscripciones, facturación, pagos, avisos y grants](docs/AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md): separa estado principal e intención de cancelación; ordena las etapas del pago desde el evento recibido hasta su aplicación y regularización; define requisitos del inbox idempotente, saldo derivado de factura, cardinalidad aviso/notificación/entrega y límites probatorios offline.
 - La matriz de transiciones y el diccionario de continuidad incorporan esta conciliación. Se mantienen pendientes decisiones monetarias/fiscales, proveedor de pagos, anclaje mensual 29–31, evidencia temporal, modelo físico y seguridad ejecutable. No hay DDL ni pruebas PostgreSQL; M06 continúa bloqueado.
+
+
+### Cobertura física del plano de control SaaS — 20/12/2026
+
+- [Matriz de cobertura física del plano de control SaaS](docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md): coteja entidades contractuales y dependencias compartidas, diferencia campos lógicos respaldados de candidatos y registra bloqueantes antes del DDL.
+- La matriz no acredita columnas SQL, tablas ejecutables ni implementación. No se creó DDL ni se ejecutaron pruebas PostgreSQL; M06 permanece bloqueado.

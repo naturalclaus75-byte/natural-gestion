@@ -1256,3 +1256,17 @@ Evidencia: `CONTRATO_FISICO_PRELIMINAR_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20
 - [ ] Obtener revisión y aprobación explícita de M06 antes de generar DDL fuera de un entorno aislado.
 
 Evidencia: `MATRIZ_CONSOLIDADA_BLOQUEANTES_FISICOS_Y_DECISIONES_SAAS_PRE_DDL_2026-12-20.md`. Estado documental; no se ejecutó SQL, no se crearon migraciones y M06 permanece bloqueado.
+
+
+## Reconciliación del inventario maestro y relaciones — 20/12/2026
+
+- [x] Comparar por nombre exacto la matriz maestra, inventario físico/RLS y manifiesto de 202 entidades.
+- [x] Confirmar 202 entidades únicas idénticas, sin faltantes ni duplicados entre esos tres listados.
+- [x] Integrar diez filas relacionales explícitas de alertas de seguridad y monedas.
+- [x] Confirmar 163 entidades con fila relacional individual, 39 con mención contextual y ninguna sin referencia relacional.
+- [x] Verificar fichas específicas posteriores para las cinco entidades antes listadas sin diccionario.
+- [ ] Convertir las 39 menciones contextuales en filas propias cuando corresponda o justificar N/A.
+- [ ] Cerrar columnas y claves candidatas de todas las FK, con índices de soporte, CHECK/XOR, EXCLUDE y reglas ON DELETE/UPDATE.
+- [ ] Completar la matriz RLS entidad × operación × principal y sus pruebas.
+
+Evidencia: `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12-20.md`. El total 200 citado en una revisión histórica de archivos/informes no es vigente: la secuencia documentada es 193 → 201 → 202. No se generó DDL, no se ejecutó PostgreSQL y M06 permanece bloqueado.

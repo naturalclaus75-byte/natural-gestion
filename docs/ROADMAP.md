@@ -1449,3 +1449,15 @@ Evidencia: sección 14 de `MATRIZ_POLITICAS_RLS.md` e inventario físico/perfile
 - [ ] Obtener revisión de seguridad y aprobación explícita de M06 antes de DDL productivo.
 
 Evidencia: sección 15 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`. Cobertura nominal documental completa; no hay policies SQL ni grants desplegados. M06 continúa bloqueado.
+
+
+## Decisión de arquitectura del contexto RLS — 20/12/2026
+
+- [x] Revisar el límite de confianza de GUC/SET LOCAL y la demostración sintética de su modificación desde SQL arbitrario.
+- [x] Documentar alternativas: GUC simple, contexto firmado validado por PostgreSQL y principal/credencial por tenant.
+- [x] Definir controles comunes y pruebas de aceptación para un prototipo representativo.
+- [ ] Resolver si la frontera RLS debe resistir SQL arbitrario/inyección bajo la credencial runtime común, sin compromiso completo del proceso API.
+- [ ] Según decisión, prototipar y comparar el mecanismo elegido; validar ACL, funciones, pool, revocación, rotación y workers.
+- [ ] Ejecutar pruebas con roles y esquema físico reales antes de M06.
+
+Documento: DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. No se generó SQL, no se crearon roles ni policies; M06 continúa bloqueado.

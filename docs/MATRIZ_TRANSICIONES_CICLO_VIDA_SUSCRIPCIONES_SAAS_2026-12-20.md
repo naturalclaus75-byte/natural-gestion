@@ -188,3 +188,17 @@ La auditoría [AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_A
 - La regla de anclaje mensual 29–31 documentada en continuidad es propuesta no aprobada; permanece bloqueada para DDL.
 
 La auditoría es documental. No define columnas SQL ni crea tablas, inbox, workers o servicios; M06 permanece bloqueado.
+
+
+## 14. Comandos tenant y autoridad de plataforma — 20/12/2026
+
+La matriz [MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md](MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md) enlaza cada solicitud comercial con el permiso canónico existente y el servicio de plataforma responsable.
+
+- Cancelación solicitada y retirada se ejecutan como comandos autenticados del tenant, bajo `subscription.cancel.request` y `subscription.cancel.withdraw`, conservando la intención como dimensión separada del estado principal.
+- Cambio de plan solo se solicita con `subscription.plan.change_request`; no se aplica hasta aprobar fecha efectiva, comunicación y prorrateo.
+- Consulta, descarga, administración de instrucción de pago y exportación usan permisos propios separados; la lectura no implica descarga ni exportación.
+- Renovación, confirmación/conciliación de pago, suspensión/reactivación, cancelación efectiva y retención permanecen bajo servicios de plataforma, no bajo permisos tenant.
+- El catálogo no contiene aún permiso específico para presentar una solicitud formal de revisión de discrepancia de pago; no se reutiliza un permiso de plataforma ni uno de lectura para simular esa capacidad.
+- Se conserva `second_actor_conditional` de la matriz de segregación existente y se exige evaluar la versión de política aplicable, sin imponer aprobación doble universal por inferencia.
+
+Esta precisión no cambia las transiciones SUB-01 a SUB-17 ni cierra las decisiones comerciales/calendario pendientes. No hay endpoints ni ejecución PostgreSQL; M06 permanece bloqueado.

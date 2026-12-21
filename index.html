@@ -39,6 +39,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  <button class="tab active" data-tab="products">Productos y stock</button>
  <button class="tab" data-tab="sale">Nueva venta</button>
  <button class="tab" data-tab="purchases">Compras</button>
+ <button class="tab" data-tab="customers">Clientes y cuenta corriente</button>
  <button class="tab" data-tab="history">Historial de ventas</button>
  <button class="tab" data-tab="purchaseHistory">Historial de compras</button>
  <button class="tab" data-tab="backup">Respaldo de datos</button>
@@ -66,7 +67,9 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 <section id="sale" class="panel">
  <div class="card"><h1>Nueva venta</h1><p class="muted">Agregá productos al detalle y confirmá la operación para descontar el stock.</p>
   <div class="grid">
-   <div class="field"><label for="saleCustomer">Cliente (opcional)</label><input id="saleCustomer" placeholder="Consumidor final"></div>
+   <div class="field"><label for="saleCustomer">Cliente</label><select id="saleCustomer"></select></div>
+   <div class="field"><label for="salePaid">Importe recibido ($)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label for="saleMethod">Medio de pago</label><select id="saleMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Otro</option></select></div>
    <div class="field"><label for="saleProduct">Producto</label><select id="saleProduct"></select></div>
    <div class="field"><label for="saleQty">Cantidad</label><input id="saleQty" type="number" min="0.001" step="0.001" value="1"></div>
    <div class="actions"><button class="btn" id="addToCart" type="button">Agregar</button></div>
@@ -90,6 +93,30 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  <div class="card"><div class="toolbar"><div><h1>Historial de compras</h1><p class="muted" style="margin:4px 0 0">Recepciones registradas en este navegador.</p></div><button class="btn secondary" id="exportPurchases">Exportar CSV</button></div>
  <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Proveedor</th><th>Producto</th><th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Total</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
 </section>
+<section id="customers" class="panel">
+ <div class="card"><h1>Clientes</h1><p class="muted">Registrá clientes para asociar ventas y consultar sus saldos.</p>
+  <form id="customerForm"><div class="grid">
+   <div class="field"><label for="cName">Nombre *</label><input id="cName" required maxlength="100" placeholder="Nombre y apellido"></div>
+   <div class="field"><label for="cPhone">Teléfono</label><input id="cPhone" maxlength="40" placeholder="Opcional"></div>
+   <div class="actions"><button class="btn" type="submit" id="saveCustomer">Guardar cliente</button><button class="btn secondary" type="button" id="cancelCustomer" hidden>Cancelar</button></div>
+  </div></form>
+ </div>
+ <div class="card"><div class="toolbar"><h2 style="margin:0">Listado de clientes</h2><input id="customerSearch" placeholder="Buscar cliente…"></div>
+  <div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Saldo</th><th>Acciones</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+ </div>
+ <div class="card"><h2>Registrar cobro / movimiento</h2><p class="muted">Los pagos parciales reducen la deuda. Si el pago supera el saldo, la diferencia queda como crédito a favor del cliente.</p>
+  <div class="grid">
+   <div class="field"><label for="accountCustomer">Cliente</label><select id="accountCustomer"></select></div>
+   <div class="field"><label for="accountAmount">Importe recibido ($)</label><input id="accountAmount" type="number" min="0.01" step="0.01" value="0"></div>
+   <div class="field"><label for="accountMethod">Medio de pago</label><select id="accountMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Otro</option></select></div>
+   <div class="field"><label for="accountNote">Detalle</label><input id="accountNote" maxlength="160" placeholder="Opcional"></div>
+   <div class="actions"><button class="btn" id="registerPayment" type="button">Registrar cobro</button></div>
+  </div>
+ </div>
+ <div class="card"><div class="toolbar"><div><h2 style="margin:0">Movimientos de cuenta corriente</h2><p class="muted" style="margin:4px 0 0">Cargos por ventas, cobros y créditos a favor.</p></div><button class="btn secondary" id="exportAccounts">Exportar CSV</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Tipo</th><th>Detalle</th><th class="num">Importe</th><th class="num">Saldo</th></tr></thead><tbody id="accountRows"></tbody></table></div>
+ </div>
+</section>
 <section id="history" class="panel">
  <div class="card"><div class="toolbar"><div><h1>Historial de ventas</h1><p class="muted" style="margin:4px 0 0">Operaciones confirmadas en este navegador.</p></div><button class="btn secondary" id="exportSales">Exportar CSV</button></div>
  <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
@@ -109,14 +136,14 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
  const qty=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:3}).format(Number(n)||0);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[]}:{products:[],sales:[],purchases:[]}}catch{return{products:[],sales:[],purchases:[]}}}
+ function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[]}:{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}catch{return{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}}
  function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
  function id(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2))}
  function render(){
   $('mProducts').textContent=state.products.length;
   $('mStock').textContent=qty(state.products.reduce((a,p)=>a+Number(p.stock||0),0));
   $('mSales').textContent=state.sales.length;
-  renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();
+  renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();renderCustomerSelects();renderCustomers();renderAccountMovements();
  }
  function renderProducts(){
   const q=$('productSearch').value.trim().toLowerCase();
@@ -142,9 +169,30 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  function renderPurchases(){
   $('purchaseRows').innerHTML=state.purchases.length?[...state.purchases].reverse().map(p=>'<tr><td>'+new Date(p.date).toLocaleString('es-AR')+'</td><td>'+esc(p.number)+'</td><td>'+esc(p.supplier||'Sin proveedor')+'</td><td>'+esc(p.productName)+'</td><td class="num">'+qty(p.qty)+'</td><td class="num">'+money(p.unitCost)+'</td><td class="num">'+money(p.total)+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Todavía no hay compras registradas.</td></tr>';
  }
+ function customerBalance(customerId){return state.accountMovements.filter(m=>m.customerId===customerId).reduce((sum,m)=>sum+Number(m.amount||0),0)}
+ function renderCustomerSelects(){
+  const opts='<option value="">Consumidor final / sin cuenta</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+  const current=$('saleCustomer').value;$('saleCustomer').innerHTML=opts;if(state.customers.some(c=>c.id===current))$('saleCustomer').value=current;
+  const accountCurrent=$('accountCustomer').value;$('accountCustomer').innerHTML='<option value="">Seleccioná un cliente</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+money(customerBalance(c.id))+'</option>').join('');if(state.customers.some(c=>c.id===accountCurrent))$('accountCustomer').value=accountCurrent;
+ }
+ function renderCustomers(){
+  const q=$('customerSearch').value.trim().toLowerCase(),list=state.customers.filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q));
+  $('customerRows').innerHTML=list.length?list.map(c=>{const bal=customerBalance(c.id);return '<tr><td><strong>'+esc(c.name)+'</strong></td><td>'+esc(c.phone||'—')+'</td><td class="num">'+money(Math.abs(bal))+' '+(bal>0?'debe':bal<0?'a favor':'al día')+'</td><td><button class="btn secondary" data-customer-edit="'+c.id+'">Editar</button></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Todavía no hay clientes.</td></tr>';
+ }
+ function renderAccountMovements(){
+  const rows=[...state.accountMovements].reverse();
+  $('accountRows').innerHTML=rows.length?rows.map(m=>{const bal=customerBalance(m.customerId),c=state.customers.find(x=>x.id===m.customerId);return '<tr><td>'+new Date(m.date).toLocaleString('es-AR')+'</td><td>'+esc(c?.name||m.customerName||'Cliente eliminado')+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.detail||'')+'</td><td class="num">'+money(m.amount)+'</td><td class="num">'+money(bal)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No hay movimientos de cuenta corriente.</td></tr>';
+ }
  function renderSales(){
   $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';
  }
+ let editingCustomerId=null;
+ $('customerForm').addEventListener('submit',e=>{e.preventDefault();const name=$('cName').value.trim();if(!name)return;const c={id:editingCustomerId||id(),name,phone:$('cPhone').value.trim()};if(editingCustomerId)state.customers=state.customers.map(x=>x.id===editingCustomerId?c:x);else state.customers.push(c);editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true;save()});
+ $('cancelCustomer').addEventListener('click',()=>{editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true});
+ $('customerSearch').addEventListener('input',renderCustomers);
+ $('customerRows').addEventListener('click',e=>{const b=e.target.closest('[data-customer-edit]');if(!b)return;const c=state.customers.find(x=>x.id===b.dataset.customerEdit);if(!c)return;editingCustomerId=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('saveCustomer').textContent='Guardar cambios';$('cancelCustomer').hidden=false;window.scrollTo({top:0,behavior:'smooth'})});
+ $('registerPayment').addEventListener('click',()=>{const customerId=$('accountCustomer').value,amount=Number($('accountAmount').value);if(!customerId){alert('Seleccioná un cliente.');return}if(!Number.isFinite(amount)||amount<=0){alert('Ingresá un importe válido.');return}const c=state.customers.find(x=>x.id===customerId);state.accountMovements.push({id:id(),date:new Date().toISOString(),customerId,customerName:c.name,type:'Cobro',detail:($('accountMethod').value+' · '+$('accountNote').value.trim()).trim(),amount:-Number(amount.toFixed(2))});$('accountAmount').value='0';$('accountNote').value='';save();alert('Cobro registrado. Saldo actualizado.')});
+ $('exportAccounts').addEventListener('click',()=>{const rows=[['Fecha','Cliente','Tipo','Detalle','Importe','Saldo']];state.accountMovements.forEach(m=>{const c=state.customers.find(x=>x.id===m.customerId);rows.push([m.date,c?.name||m.customerName,m.type,m.detail,m.amount,customerBalance(m.customerId)])});const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-cuenta-corriente.csv','\\ufeff'+csv,'text/csv;charset=utf-8')});
  $('purchaseProduct').addEventListener('change',renderPurchasePreview);
  $('registerPurchase').addEventListener('click',()=>{
   const p=state.products.find(x=>x.id===$('purchaseProduct').value),n=Number($('purchaseQty').value),cost=Number($('purchaseCost').value),supplier=$('purchaseSupplier').value.trim();
@@ -194,13 +242,18 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  $('finishSale').addEventListener('click',()=>{
   if(!cart.length)return;
   for(const x of cart){const p=state.products.find(p=>p.id===x.productId);if(!p||p.stock<x.qty){alert('El stock cambió y ya no alcanza para '+x.name+'. Revisá la venta.');return}}
-  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:$('saleCustomer').value.trim()||'Consumidor final',items:cart.map(x=>({...x})),total:Number(cart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2))};
+  const total=Number(cart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2)),customerId=$('saleCustomer').value,customer=state.customers.find(c=>c.id===customerId),paid=Number($('salePaid').value)||0;
+  if(paid<0||paid>total){alert('El importe recibido debe estar entre cero y el total de la venta.');return}
+  if(paid>0&&!customerId){alert('Para registrar un cobro, seleccioná un cliente. Para consumidor final dejá el importe recibido en cero.');return}
+  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:customer?.name||'Consumidor final',customerId:customerId||null,items:cart.map(x=>({...x})),total,paid,paymentMethod:$('saleMethod').value};
   cart.forEach(x=>{const p=state.products.find(p=>p.id===x.productId);p.stock=Number((p.stock-x.qty).toFixed(3))});
-  state.sales.push(sale);cart=[];$('saleCustomer').value='';save();alert('Venta '+sale.number+' registrada correctamente.');document.querySelector('[data-tab="history"]').click();
+  state.sales.push(sale);
+  if(customerId){if(total-paid>0)state.accountMovements.push({id:id(),date:sale.date,customerId,customerName:customer.name,type:'Venta a cuenta',detail:'Venta '+sale.number,amount:Number((total-paid).toFixed(2))});if(paid>0)state.accountMovements.push({id:id(),date:sale.date,customerId,customerName:customer.name,type:'Cobro de venta',detail:'Venta '+sale.number+' · '+sale.paymentMethod,amount:-Number(paid.toFixed(2))})}
+  cart=[];$('saleCustomer').value='';$('salePaid').value='0';save();alert('Venta '+sale.number+' registrada correctamente.');document.querySelector('[data-tab="history"]').click();
  });
  function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
  $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
- $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos y ventas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[]};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos, ventas, compras y cuentas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[]};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
  $('exportSales').addEventListener('click',()=>{
   const rows=[['Numero','Fecha','Cliente','Producto','Cantidad','Precio unitario','Subtotal']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));

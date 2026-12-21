@@ -166,14 +166,14 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  </div>
  <div class="metrics">
   <div class="metric"><span>Ventas del período</span><strong id="rSales">$ 0,00</strong></div>
-  <div class="metric"><span>Importe cobrado</span><strong id="rPaid">$ 0,00</strong></div>
-  <div class="metric"><span>Pendiente de cobro</span><strong id="rPending">$ 0,00</strong></div>
+  <div class="metric"><span>Cobrado al momento de la venta</span><strong id="rPaid">$ 0,00</strong></div>
+  <div class="metric"><span>Saldo dejado a cuenta al vender</span><strong id="rPending">$ 0,00</strong></div>
   <div class="metric"><span>Operaciones</span><strong id="rCount">0</strong></div>
   <div class="metric"><span>Ticket promedio</span><strong id="rAverage">$ 0,00</strong></div>
   <div class="metric"><span>Unidades vendidas</span><strong id="rUnits">0</strong></div>
  </div>
  <div class="card"><h2>Productos más vendidos</h2><div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Total vendido</th></tr></thead><tbody id="reportProducts"></tbody></table></div></div>
- <div class="card"><h2>Ventas por día</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="num">Operaciones</th><th class="num">Total vendido</th><th class="num">Cobrado</th></tr></thead><tbody id="reportDays"></tbody></table></div></div>
+ <div class="card"><h2>Ventas por día</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="num">Operaciones</th><th class="num">Total vendido</th><th class="num">Cobrado en venta</th></tr></thead><tbody id="reportDays"></tbody></table></div></div>
  <div class="card"><h2>Estado actual de cuentas corrientes</h2><p class="muted">Los saldos reflejan todos los movimientos registrados, no solo el período seleccionado.</p><div class="tablewrap"><table><thead><tr><th>Cliente</th><th class="num">Saldo</th><th>Estado</th></tr></thead><tbody id="reportDebts"></tbody></table></div></div>
 </section>
 <section id="backup" class="panel">
@@ -268,7 +268,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   Object.values(products).sort((a,b)=>b.qty-a.qty).forEach(p=>rows.push([p.name,p.qty,p.total]));
   rows.push([],['CUENTAS CORRIENTES ACTUALES','Saldo','Estado']);
   state.customers.forEach(c=>{const b=customerBalance(c.id);if(Math.abs(b)>0.009)rows.push([c.name,Math.abs(b),b>0?'Debe':'A favor'])});
-  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-informe-'+$('reportFrom').value+'-'+$('reportTo').value+'.csv','\\ufeff'+csv,'text/csv;charset=utf-8');
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-informe-'+$('reportFrom').value+'-'+$('reportTo').value+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
  });
  function activeCash(){return state.cashSessions.find(x=>!x.closedAt)||null}
  function cashSessionMovements(sid){return state.cashMovements.filter(m=>m.sessionId===sid)}

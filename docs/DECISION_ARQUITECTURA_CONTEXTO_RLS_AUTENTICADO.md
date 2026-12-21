@@ -112,4 +112,4 @@ Fuentes consultadas:
 - PostgreSQL `pgcrypto`: https://www.postgresql.org/docs/current/pgcrypto.html
 - Supabase `pgsodium`: https://supabase.com/docs/guides/database/extensions/pgsodium
 
-Esta conclusión no aprueba B1, no selecciona proveedor ni custodia de claves, no genera DDL y no habilita M06. El detalle está en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`.
+Esta conclusión no aprueba B1, no selecciona proveedor ni custodia de claves, no genera DDL y no habilita M06. El detalle está en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`.

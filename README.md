@@ -457,3 +457,9 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 ### Conciliación de ledgers de crédito — 21/12/2026
 
 La matriz de fuentes tipadas distingue el crédito comercial de clientes y proveedores de las aplicaciones de cobros/pagos y de los movimientos de caja/fondos. Para clientes, receivable_applications registra aplicaciones de cobros y customer_credit_ledger registra consumo de crédito; para proveedores, payable_applications es la fuente única de aplicación. El saldo comercial no se confunde con dinero recibido. Permanecen pendientes CHECK/FK, índices, acumulados y pruebas PostgreSQL; M06 sigue bloqueado.
+
+
+### Orden de locks y atomicidad financiera — 21/12/2026
+
+- [Auditoría de orden de locks y outbox financiero](docs/AUDITORIA_ORDEN_LOCKS_OUTBOX_FINANZAS_2026-12-21.md): compara el orden de bloqueos de compras y reversos de devoluciones, y separa la outbox local Android de una eventual outbox transaccional server-side.
+- Se requiere una precedencia global de locks y definir el mecanismo de publicación recuperable de eventos, sin crear entidades duplicadas. Se precisaron M06-B15 a B18; no se generó DDL ni se ejecutó PostgreSQL.

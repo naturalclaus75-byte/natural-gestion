@@ -332,3 +332,23 @@ Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.
 - [ ] Comparar escala, costos, conexiones, revocación y recuperación frente a B2; emitir ADR antes de M06.
 
 Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Diseño documental; no se crearon roles ni policies, no se ejecutó PostgreSQL y no se aprobó C1.
+
+
+## 16. Revisión exhaustiva de scope por membresía+sucursal — 21/12/2026
+
+- [x] Comparar las 202 filas del diccionario de entidades con las 202 filas de la matriz RLS.
+- [x] Detectar 26 diferencias de clasificación entre ambos documentos; documentarlas sin sustitución mecánica.
+- [x] Confirmar que C1 (principal tenant+sucursal compartido por usuarios) no distingue permisos de membresías diferentes.
+- [x] Definir C1b como candidato de principal fijo por `(business_id, membership_id, branch_id)`.
+- [x] Establecer que las entidades T requieren autorización por membresía aunque sean compartidas entre sucursales.
+- [x] Establecer que B/H/B hereda sucursal y que los eventos históricos no se vuelven tenant-wide por ser ledger.
+- [x] Definir tratamiento de operaciones entre sucursales sin principal runtime global.
+- [x] Enumerar pruebas C-X1…C-X18 y gates de pooling, revocación, SECURITY DEFINER, offline y suscripción.
+- [ ] Resolver las 26 diferencias entre diccionario y RLS, priorizando los casos que cambian branch scope.
+- [ ] Confirmar proveedor, pooler, identidad de sesión y soporte para principals individuales por membresía+sucursal.
+- [ ] Definir granularidad de permisos DB y su conciliación con el catálogo de permisos.
+- [ ] Resolver físicamente las entidades H/T y X/T con atributo o fuente de sucursal.
+- [ ] Diseñar prototipo C1b y ejecutar C-X1…C-X18 en PostgreSQL descartable.
+- [ ] Comparar C1b con B2, emitir ADR y revisión de seguridad antes de M06.
+
+Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. Revisión documental estática; no hay DDL ni pruebas PostgreSQL ejecutadas. C1b no está aprobado.

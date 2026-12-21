@@ -191,7 +191,7 @@ Las deudas y créditos se derivan de documentos, pagos y aplicaciones; no se alm
 | `settlements` | T/B | `id`; referencia externa única por cuenta cuando exista | Liquidación de operador, bruto, comisiones, retenciones y neto |
 | `settlement_items` | T/B | `id`; UNIQUE componente/liquidación compatible | Componentes incluidos en liquidación sin duplicación |
 | `settlement_adjustments` | H/T | `id` | Comisión, retención, contracargo, diferencia y ajuste independiente |
-| `expense_payment_components` | B/H | `id`; UNIQUE pago/número de componente | Desglose multimedio del pago de gasto; FK a caja o fondos |
+| `expense_payment_components` | B/H | `id`; UNIQUE candidato `(business_id, expense_payment_id, component_sequence)` | Desglose multimedio del pago de gasto; caja/fondos referencia al componente como fuente tipada |
 
 La apertura requiere validación online y exclusividad server-side. Una sesión confirmada puede operar offline; cierre offline queda pendiente y bloquea nueva apertura hasta procesarse. Las diferencias no reescriben movimientos originales. El efectivo físico se mantiene en cash_movements; fondos bancarios/electrónicos en fund_movements; no se duplica el mismo efecto. Los depósitos y retiros entre ambos universos usan cash_fund_transfers. El detalle físico está en [DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md](DICCIONARIO_FISICO_CAJAS_FONDOS_ARQUEOS.md).
 

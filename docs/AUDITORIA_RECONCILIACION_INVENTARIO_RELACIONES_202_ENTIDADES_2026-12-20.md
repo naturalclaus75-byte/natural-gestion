@@ -131,3 +131,14 @@ La revisión distingue tres raíces con N/A saliente justificado (`users`, `busi
 **Cobertura actualizada:** 172 entidades con fila relacional individual, 30 con mención contextual sin fila propia y 0 sin referencia. Total inventario: 202. El conjunto nominal del inventario no cambia.
 
 No se generó DDL, no se ejecutó PostgreSQL, no se crearon migraciones ni se certificaron RLS/GRANT. M06 continúa bloqueado.
+
+
+## Actualización de cobertura relacional — lote catálogo/ventas/cuentas/Club — 20/12/2026
+
+Se revisaron los contratos de unidades, cumplimiento de venta, reversos de ventas/cuentas corrientes y Club de Beneficios. Se incorporaron cuatro filas individuales en la sección 18 de la matriz central: `unit_definitions`, `sale_fulfillment_events`, `receivable_adjustments` y `loyalty_programs`.
+
+La revisión registra `unit_definitions` como raíz global con relación entrante desde `units_of_measure`; no inventa su clave física. `sale_fulfillment_events` enlaza venta/renglón, actores membership y evidencia privada; `receivable_adjustments` enlaza cliente, obligación y reversión del mismo tenant; `loyalty_programs` pertenece al comercio y es compartido por sucursales.
+
+**Cobertura actualizada:** 176 entidades con fila relacional individual, 26 con mención contextual sin fila propia y 0 sin referencia; total 202. Permanecen pendientes las columnas/índices exactos, constraints agregadas, RLS/GRANT y pruebas PostgreSQL.
+
+No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.

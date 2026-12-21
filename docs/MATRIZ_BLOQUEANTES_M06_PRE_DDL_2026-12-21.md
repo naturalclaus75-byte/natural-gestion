@@ -51,3 +51,12 @@ No forzar decisiones que fueron dejadas para más adelante. Mantener pendientes:
 - **Pendiente de ejecución:** faltan DDL, pruebas o evidencia operativa.
 
 Ningún bloqueante se cierra por estar listado. M06 solo pasa a evaluación de habilitación al cerrar criterios y verificar pruebas. Esta matriz no aprueba implementación: no se generó DDL, no se ejecutó PostgreSQL, no se modificaron roles/RLS ejecutables ni se corrieron pruebas. **M06 permanece bloqueado.**
+
+## 2.1 Bloqueantes transversales añadidos — conciliación 21/12/2026
+
+| ID | Dominio | Bloqueante | Clase | Criterio de salida |
+|---|---|---|---|---|
+| M06-B21 | Moneda compartida | FK de `business_settings.functional_currency_code` y columnas monetarias tenant al catálogo global `currency_definitions`, más inventario completo de columnas `currency_code` | Físico/monetario | Diccionarios fuente enumeran cada columna y FK; validación transaccional con moneda funcional al publicar/confirmar; SaaS conserva moneda contractual independiente. |
+| M06-B22 | Puente SaaS/tenant | Materialización segura de `subscription_notices` G/X a `notifications` X/T y permiso self de revisión de pago propio | Seguridad/ejecución | Servicio idempotente y destinatario revalidado server-side; runtime sin acceso G/H/G/X; proyección self limitada sin confirmación, conciliación, aplicación, reembolso ni reactivación; pruebas negativas. |
+
+Estos dos puntos afinan bloqueantes ya existentes (M06-B04, B05 y B11); no los sustituyen ni reducen su alcance.

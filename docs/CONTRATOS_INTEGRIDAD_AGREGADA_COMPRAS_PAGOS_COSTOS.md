@@ -159,19 +159,11 @@ La política de gastos elegibles, momento de capitalización, método de prorrat
 
 ## 9. Orden de locks y concurrencia
 
-Orden lógico recomendado para los servicios de dominio; cuando una operación no necesite una clase, la omite:
-1. comercio y política/versiones necesarias;
-2. proveedor;
-3. compra y renglones, ordenados por ID;
-4. recepción/diferencia/cierre/devolución y renglones, ordenados por ID;
-5. saldo inventario por sucursal/producto, ordenado por claves;
-6. estado/proyección de costo por sucursal/producto, ordenado por claves;
-7. obligación(es), ordenadas por ID;
-8. pago/componente o asiento(s) de crédito, ordenados por ID;
-9. detalle de reversión y fuentes originales, ordenados por ID;
-10. caja/fondos y proyecciones afectadas, ordenados por ID.
+Se aplica la precedencia global definida en [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). Para compras/recepciones, la secuencia es: idempotencia y contexto tenant/política; documentos de compra/recepción/devolución y detalles ordenados por rango global e ID; proveedor y productos (maestros); inventory_balances; product_branch_cost_state; obligaciones, aplicaciones/pagos y ledger de crédito proveedor; caja/fondos; auditoría/notificaciones y resultado terminal.
 
-Este orden es un contrato inicial para reducir deadlocks; las transacciones que afecten más de un agregado deben ordenar las claves de cada clase de forma estable y documentar cualquier excepción. Reintentos solo con idempotencia persistida. El reloj y la secuencia local no deciden orden financiero.
+El proveedor se bloquea como maestro antes de inventario/costo. Las cabeceras de pagos se incluyen en el rango documental correspondiente, pero obligaciones, aplicaciones y componentes financieros se bloquean en la clase 6 y los ledgers de caja/fondos en la clase 7. No se debe adquirir una clase anterior después de entrar a una posterior.
+
+Dentro de cada clase, ordenar las claves de forma estable por comercio, sucursal y clave/ID; no seguir el orden accidental del payload. Reintentos solo con idempotencia persistida y sobre la transacción completa. Se conservan las claves precisas de inventario y costo de §15.
 
 ## 10. Matriz mínima de pruebas obligatorias
 
@@ -230,7 +222,7 @@ Este contrato sigue siendo especificación documental. No hay constraints, índi
 
 ## 15. Claves de bloqueo precisas para inventario y costo — 18/12/2026
 
-Para la cadena recepción/devolución, la clase de lock de inventario corresponde a la PK de inventory_balances (business_id,branch_id,product_id); la clase de lock de costo corresponde a la PK de product_branch_cost_state (business_id,branch_id,product_id). El orden es inventario y luego costo, con claves ordenadas por comercio/sucursal/producto. Antes se bloquea la fila products por (business_id,product_id) para congelar base_unit_id y tracks_stock. Se conserva el orden general de §9: compra/renglones, recepción/devolución/detalles, producto, inventario, costo y luego restantes agregados.
+Para la cadena recepción/devolución, la clase de lock de inventario corresponde a la PK de inventory_balances (business_id,branch_id,product_id); la clase de lock de costo corresponde a la PK de product_branch_cost_state (business_id,branch_id,product_id). El orden es inventario y luego costo, con claves ordenadas por comercio/sucursal/producto. Antes se bloquea la fila products por (business_id,product_id) para congelar base_unit_id y tracks_stock. Se conserva la precedencia global: documentos fuente, maestros (producto), inventario y costo, y luego obligaciones/pagos/caja-fondos. No se adquiere costo antes de inventario.
 
 Si una fila de proyección no existe, se inicializa idempotentemente y se relee/bloquea en una sentencia posterior; no se considera bloqueada una fila inexistente. En READ COMMITTED, después de esperar un lock se relee en una nueva sentencia. Solo se bloquean las proyecciones para productos tracks_stock=true.
 

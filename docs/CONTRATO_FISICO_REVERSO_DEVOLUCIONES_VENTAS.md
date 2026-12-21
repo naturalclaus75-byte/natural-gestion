@@ -119,7 +119,7 @@ El crédito monetario y los puntos se procesan por separado.
 Se aplica la precedencia global de [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). Para la reversión de una devolución, la secuencia es:
 
 1. Reclamar clave idempotente y validar contexto tenant, membresía de usuario, permisos, sucursal y estado SaaS.
-2. Bloquear documentos fuente/destino y detalles conforme al rango global: devolución original, venta/renglones y documento de reversión/detalles, sin invertir el rango por la relación «original/compensatorio».
+2. Bloquear documentos fuente/destino y detalles conforme al rango global: venta/renglones originales, devolución original/renglones y documento de reversión/detalles, en ese orden de tipo de entidad; ordenar IDs dentro de cada rango y no invertirlo por la relación «original/compensatorio».
 3. Bloquear cliente y productos maestros necesarios.
 4. Bloquear inventory_balances y, cuando corresponda, product_branch_cost_state, por claves ordenadas.
 5. Bloquear obligaciones, aplicaciones de cobros/crédito y asientos de customer_credit_ledger pertinentes; revalidar el saldo y el remanente no revertido.

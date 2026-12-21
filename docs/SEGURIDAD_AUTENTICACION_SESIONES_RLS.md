@@ -44,15 +44,16 @@ La estrategia propuesta es esquema compartido con business_id en toda tabla come
 - Habilitar y forzar RLS en todas las tablas con datos de tenant, incluidas auxiliares y auditoría; evaluar vistas y vistas materializadas.
 - Crear políticas explícitas de lectura, inserción, actualización y borrado. El borrado físico estará prohibido para libros y registros históricos inmutables.
 - Usar USING para limitar filas visibles/modificables y WITH CHECK para validar filas nuevas o resultantes de actualizaciones.
-- Derivar el tenant autorizado de un contexto de transacción establecido por backend confiable. No tomar un valor de sesión persistente que el cliente pueda fijar directamente.
-- Establecer el contexto con alcance local a la transacción (SET LOCAL o equivalente), después de autenticar y autorizar.
-- Cada solicitud corre en una transacción con contexto limpio. Al finalizar, la conexión vuelve al pool sin conservar variables de tenant, rol o usuario.
+- Derivar el tenant autorizado exclusivamente de un sobre de contexto autenticado y verificado dentro de PostgreSQL. Las GUC pueden transportar el sobre, pero sus claims no son confiables hasta validar MAC/firma.
+- La primera candidata B1 es HMAC-SHA-256 con `pgcrypto`; el secreto de verificación queda inaccesible al rol runtime y solo lo lee el propietario NOLOGIN de una función verificadora mínima. B1 sigue sujeta a prototipo y revisión.
+- Vincular el sobre a la conexión y transacción vigentes mediante valores obtenidos del propio servidor, para impedir replay entre conexiones/transacciones.
+- Establecer el sobre con alcance local a la transacción después de autenticar y autorizar. Cada solicitud corre en una transacción limpia; al finalizar, la conexión vuelve al pool sin contexto residual.
 - La cuenta de conexión de la API no será superusuario, no tendrá BYPASSRLS y no será propietaria de las tablas protegidas. Las migraciones usarán identidad separada, no disponible en runtime.
 - Las funciones SECURITY DEFINER, si fueran imprescindibles, tendrán propietario controlado, search_path fijo, validación de tenant y pruebas específicas. Preferir funciones invoker.
 - No construir políticas mediante concatenación SQL con valores del cliente. Usar parámetros y funciones seguras.
 - Informes, exportaciones, procesos batch y archivos deben conservar el contexto de tenant.
 
-El valor de contexto de PostgreSQL no es una credencial criptográfica. Su seguridad depende de que el cliente no tenga conexión directa y de que solo la API confiable pueda establecerlo después de validar identidad y membresía.
+Una GUC personalizada no es una credencial criptográfica y puede ser modificada por SQL arbitrario bajo el rol runtime. La seguridad cross-tenant requiere validar dentro de PostgreSQL el sobre autenticado; el rol runtime no puede leer la clave ni fabricar un MAC válido. La alternativa HMAC B1 y sus límites están documentados en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`; no se declara implementada.
 
 La matriz detallada por entidad y por operación (SELECT/INSERT/UPDATE/DELETE), incluidos archivos, informes, workers, notificaciones, auditoría y backups, se mantiene en [MATRIZ_POLITICAS_RLS.md](MATRIZ_POLITICAS_RLS.md). Ese documento complementa estas reglas generales y no implica políticas implementadas.
 
@@ -164,9 +165,20 @@ Los scripts no fueron ejecutados y la fixture no representa el esquema físico c
 
 La especificación anterior describe GUC transaccionales, pero no debe interpretarse como autenticación criptográfica. SET LOCAL limpia el contexto al cerrar la transacción; no impide que SQL arbitrario bajo el mismo rol runtime cambie una GUC personalizada. Se mantiene la prohibición de conexión SQL desde clientes web/Android, y se agrega como decisión pendiente el alcance de protección frente a SQL arbitrario bajo runtime.
 
-Las alternativas y la recomendación preliminar están en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. Hasta resolver esa amenaza, no se aprueba el diseño físico de policies ni M06.
+La decisión de exigir resistencia a SQL arbitrario está adoptada. El diseño HMAC B1 es una candidata de prototipo, no una implementación aprobada. Ver `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md` y `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. M06 continúa bloqueado.
 
 
 ## 11. Decisión adoptada: contexto RLS resistente a SQL arbitrario
 
 Se adopta como requisito que el aislamiento PostgreSQL resista SQL arbitrario/inyección bajo la credencial común de runtime, siempre que el proceso/host API no esté comprometido. La GUC simple no puede ser la única barrera. Se prototipará primero contexto firmado validado por PostgreSQL y se comparará con roles/credenciales por tenant. La clave no puede quedar legible ni utilizable por SQL runtime ordinario; la verificación debe ser fail-closed y con ACL/privilegios mínimos. La decisión no define todavía algoritmo, biblioteca, custodia/rotación de claves ni proveedor, y no equivale a implementación aprobada. M06 permanece bloqueado hasta superar pruebas reales.
+
+
+## 12. Candidata técnica B1 y límites criptográficos
+
+La primera candidata concreta es HMAC-SHA-256 mediante `pgcrypto.hmac`, sujeto a disponibilidad en el proveedor y a revisión. La clave compartida se mantiene en la API y en un almacén privado de DB; el rol runtime no puede leerla. Solo una función verificadora de privilegio mínimo puede acceder a ella y devuelve claims tipados, nunca el secreto ni una firma.
+
+La API vincula el payload a `pg_backend_pid()` y al identificador de transacción obtenido dentro de la misma transacción. El verificador compara esos claims con los valores actuales de PostgreSQL para rechazar replay en otra conexión o transacción. El TTL, formato exacto, rotación, parser y compatibilidad de versión se definirán y probarán antes de implementar.
+
+`pgcrypto` ofrece HMAC, pero su implementación PGP no soporta firma digital asimétrica. No se afirmará que valida JWT/JWS asimétrico. Una extensión externa solo se considerará tras revisar mantenimiento, código, compatibilidad, disponibilidad del proveedor y privilegios. No se adopta `pgsodium` como dependencia por defecto, dado que Supabase desaconseja nuevos usos y prevé deprecarla.
+
+La alternativa B1 confía en la administración/host de PostgreSQL respecto de la copia de la clave. Si ese supuesto no es aceptable, deberá descartarse B1 y evaluar B2 asimétrica o C. No se selecciona todavía proveedor ni custodia definitiva. Ver el plan de prototipo para flujo, amenazas y pruebas. 

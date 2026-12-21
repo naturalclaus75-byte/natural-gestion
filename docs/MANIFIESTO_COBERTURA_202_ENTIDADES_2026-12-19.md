@@ -427,3 +427,20 @@ El inventario de 202 entidades es consistente en la matriz maestra y el inventar
 Este manifiesto es el control de trabajo para cerrar esas brechas. No autoriza crear tablas por inferencia ni completar relaciones con claves supuestas.
 
 **No se generó DDL, no se modificó PostgreSQL, no se migraron datos y no se ejecutaron pruebas. M06 permanece bloqueado.**
+
+
+## Actualización de reconciliación — 20/12/2026
+
+El corte de este manifiesto es 19/12/2026. La reconciliación posterior en `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12-20.md` confirma que el conjunto de 202 nombres continúa idéntico entre matriz maestra, inventario físico/RLS y este manifiesto.
+
+Cambios posteriores verificados:
+- Las cinco entidades que la sección 4.1 marcaba sin referencia documental cuentan ahora con fichas específicas: `branch_settings`, `import_runs`, `import_rows`, `notification_preferences` y `security_alert_prevention_events`.
+- `currency_definitions`, antes agrupada/contextual, cuenta ahora con `DICCIONARIO_FISICO_MONEDAS.md`.
+- `business_settings` cuenta con ficha propia en `DICCIONARIO_FISICO_CONFIGURACION_COMERCIO.md`.
+- Las diez entidades que la sección 4.3 marcaba sin fila relacional explícita ya tienen diez filas incorporadas en la sección 16 de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`.
+
+**Cobertura relacional actual:** 163 entidades con fila propia, 39 con mención contextual sin fila propia y 0 sin referencia relacional. Las 39 contextuales continúan abiertas para fila propia o justificación N/A.
+
+**RLS:** la matriz de políticas conserva 13 filas individualizadas y 189 entidades bajo reglas generales/de familia. Esto no equivale a políticas SQL ejecutables ni a pruebas de aislamiento.
+
+Los subtotales de diccionarios (164/33/5) de la sección 2 son históricos y no deben presentarse como conteo vigente. No se recalcula el nuevo total global de encabezados específicos/agrupados en esta actualización. Este addendum no convierte documentos en DDL ni habilita M06.

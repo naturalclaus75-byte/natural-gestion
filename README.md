@@ -438,3 +438,10 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 - [Auditoría de conciliación cruzada de moneda y seguridad](docs/AUDITORIA_CONCILIACION_CRUZADA_MONEDA_SEGURIDAD_2026-12-21.md): coteja moneda funcional tenant, catálogo global, documentos financieros, gastos, caja/fondos, moneda contractual SaaS y materialización de avisos G/X a notificaciones X/T.
 - Se confirmó documentalmente que el ARS predeterminado de un comercio argentino no determina la moneda contractual de NaturalGestion. Se añadieron a la matriz M06 dos controles específicos: FK/cobertura completa del catálogo monetario y seguridad del puente SaaS-notificaciones/revisión self de pagos.
 - Las FK, servicios, proyecciones, RLS/GRANT y pruebas siguen pendientes. No se generó DDL ni se ejecutó PostgreSQL; M06 continúa bloqueado.
+
+
+### Integridad transversal de ledgers financieros — 21/12/2026
+
+- [Auditoría de integridad transversal de ledgers financieros](docs/AUDITORIA_INTEGRIDAD_TRANSVERSAL_LEDGERS_FINANCIEROS_2026-12-21.md): coteja ventas/cobros, cuentas corrientes, créditos, compras/pagos, caja/fondos, transferencias, gastos y compensaciones.
+- Se identificó que la aplicación de crédito de cliente necesita una fuente autoritativa única entre receivable_applications y customer_credit_ledger; también falta formalizar la exclusión concurrente entre movimientos de caja y fondos y cerrar la cobertura de fuentes/etapas tipadas.
+- Se añadieron M06-B23 a M06-B25 a la matriz de bloqueantes. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.

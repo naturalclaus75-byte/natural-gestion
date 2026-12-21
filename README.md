@@ -469,3 +469,11 @@ La matriz de fuentes tipadas distingue el crédito comercial de clientes y prove
 
 
 Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional server-side) a la matriz de bloqueantes. Ambos siguen pendientes de diseño reconciliado y pruebas PostgreSQL.
+
+
+### Contrato global de locks y publicación recuperable — 21/12/2026
+
+- [Contrato global de orden de locks y publicación de eventos](docs/CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md): define precedencia única para documentos, maestros, inventario, costo, obligaciones/crédito, caja/fondos y Club.
+- Se alinearon los contratos de compras, reversión de devoluciones, Club, sincronización offline, ventas/cobros y caja/fondos.
+- Para v1, sync_operations se reserva a comandos entrantes; audit_events a auditoría; notifications y notification_deliveries a notificaciones recuperables. No se agrega una outbox genérica. Otras integraciones externas quedan diferidas.
+- M06-B26 y B27 siguen pendientes de pruebas PostgreSQL y cierre físico/operativo; no se generó DDL.

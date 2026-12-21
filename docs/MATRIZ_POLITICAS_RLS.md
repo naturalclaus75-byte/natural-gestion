@@ -521,3 +521,41 @@ Se desglosan veinte entidades adicionales a nivel de operación. Los predicados 
 7. Las acciones de revocación de sesiones/dispositivos invalidan acceso en servidor; la evidencia offline pendiente no se elimina.
 
 **Estado:** veinte filas RLS individualizadas para el dominio de identidad. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 8. Matriz RLS individual — catálogo, precios y costos — 20/12/2026
+
+Se desglosan diecinueve entidades adicionales. La política respeta el catálogo global, el alcance por sucursal, la inmutabilidad de precios publicados y ledgers de costos. Los predicados SQL y grants concretos siguen pendientes.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `unit_definitions` | G | Catálogo global mínimo de solo lectura para runtime; sin contexto tenant. | Solo plataforma/migración, tras validar catálogo y procedencia. | Solo plataforma/migración con versionado y auditoría; no alterar significado histórico. | Denegado a runtime; desactivar/versionar, no borrar si está referenciado. |
+| `unit_conversions` | T | Tenant exacto; permiso de catálogo y lectura de unidades compatibles. | Permiso de catálogo; unidades origen/destino del mismo comercio y dimensión compatible. | Permiso de catálogo; factor positivo y cambios auditados; no alterar snapshots históricos. | DELETE físico denegado si hay referencias; desactivar o versionar. |
+| `categories` | T | Tenant exacto; permiso de catálogo. | Permiso de catálogo; parent opcional debe ser del mismo tenant. | Permiso de catálogo; validar parent del mismo tenant y ausencia de ciclos. | Baja lógica; no borrar si productos/historia referencian. |
+| `products` | T | Tenant exacto; permiso de catálogo y columnas sensibles según permiso. | Permiso de catálogo; business_id asignado por servidor; categoría/unidad base del mismo tenant. | Permiso de catálogo; no alterar claves tenant ni snapshots/precios/costos históricos. | Baja lógica; DELETE físico denegado si hay operaciones o referencias. |
+| `product_branch_settings` | B | Solo sucursales autorizadas; tenant y branch coinciden. | Permiso de configuración de producto por sucursal; branch pertenece al tenant. | Permiso específico; WITH CHECK conserva tenant/branch y valida producto del mismo comercio. | Desactivar o baja lógica; DELETE físico denegado si hay historia. |
+| `product_presentations` | T | Tenant exacto; permiso de catálogo. | Permiso de catálogo; producto y unidades/conversiones del mismo tenant. | Permiso de catálogo; cambios no reescriben renglones/snapshots ya confirmados. | Baja lógica; no borrar si ventas/compras/precios la referencian. |
+| `price_lists` | T | Tenant exacto; permiso de consulta de precios. | Permiso de administración de precios; lista pertenece al comercio. | Permiso específico; vigencias y estados validados; cambios auditados. | Desactivar/cerrar vigencia; DELETE físico denegado si hay versiones. |
+| `price_list_versions` | H/T | Tenant y permiso de historial/precios; versiones publicadas legibles según alcance. | Servicio de publicación con permiso especial; versión completa y anterior se cierran atómicamente. | UPDATE denegado después de publicar; borrador solo mediante flujo controlado antes de publicación. | DELETE denegado para versiones publicadas o referenciadas. |
+| `product_prices` | T | Tenant exacto; versión/producto/presentación del mismo comercio. | Servicio de publicación o edición de borrador; validar moneda funcional y pertenencia. | Solo borrador no publicado; precio publicado inmutable. | No borrar precio publicado; limpiar borrador solo por proceso autorizado. |
+| `branch_product_prices` | B | Solo sucursal autorizada; excepción visible dentro del tenant. | Permiso específico de precios por sucursal; producto/lista/sucursal del mismo tenant. | Solo excepción vigente/draft por servicio autorizado; no reescribir historia de precio. | Cerrar vigencia/desactivar; no borrar excepción aplicada o histórica. |
+| `price_history` | H/T | Tenant; permiso de historial de precios. | Solo transacción de cambio/publicación de precio, append-only. | Denegado. | Denegado. |
+| `branch_price_history` | H/B | Tenant y sucursal autorizada; permiso de historial de precios. | Solo transacción de cambio de excepción por sucursal; append-only. | Denegado. | Denegado. |
+| `costing_policies` | T | Tenant exacto; permiso de configuración de costos. | Permiso especial de política de costos; una política vigente por comercio. | Cambio versionado/auditado; método común a todas las sucursales; no retroactivo. | DELETE físico denegado; cerrar vigencia/versionar. |
+| `costing_policy_history` | H/T | Tenant; consulta de costos/historial según permiso y alcance. | Solo servicio transaccional al cambiar política; append-only. | Denegado. | Denegado. |
+| `product_branch_cost_state` | B | Solo sucursales autorizadas y permiso de consulta de costos. | Solo servicio de costeo/proyección, no escritura directa del usuario. | Solo servicio de costeo bajo lock de producto+sucursal; no edición manual. | Denegado; reconstrucción/proyección controlada. |
+| `product_cost_events` | H/B | Tenant/sucursal autorizada y permiso específico de costos. | Solo operación de dominio de compra/venta/recepción/reversión/costeo validada; append-only e idempotente. | Denegado; corrección compensatoria. | Denegado. |
+| `negative_stock_cost_layers` | H/B | Tenant/sucursal autorizada y permiso de costos; datos históricos de capa. | Solo servicio de costeo al generar capa provisional; append-only. | Denegado; remanente se deriva de regularizaciones. | Denegado. |
+| `negative_stock_cost_regularizations` | H/B | Tenant/sucursal autorizada y permiso de costos/historial. | Solo servicio de costeo al confirmar recepción/regularización; idempotente. | Denegado tras confirmar; corregir por compensación. | Denegado. |
+| `negative_stock_cost_regularization_items` | H/B | Tenant/sucursal autorizada y permiso de costos. | Solo servicio de costeo; valida misma capa/producto/sucursal y límite acumulado. | Denegado; detalle append-only. | Denegado. |
+
+### 8.1 Invariantes del dominio
+
+1. `unit_definitions` es G: no lleva tenant ni política RLS comercial; escritura solo plataforma/migración.
+2. Las entidades T/B verifican tenant y, para B, sucursal autorizada y perteneciente al mismo comercio.
+3. Publicar una versión de precios es operación transaccional; los precios/versiones publicados y sus historiales son inmutables.
+4. La política de costos es común al comercio y a todas sus sucursales; no habilitar un método distinto por sucursal.
+5. Los eventos/capas/regularizaciones de costos son históricos append-only; la proyección de costo se modifica solo por servicio de dominio.
+6. RLS no concede permiso de consultar costos/márgenes ni reemplaza la autorización por sucursal.
+
+**Estado:** diecinueve filas RLS individualizadas para catálogo, precios y costos. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

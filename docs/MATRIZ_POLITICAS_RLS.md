@@ -635,3 +635,34 @@ Se individualizan veinte entidades de caja, arqueos, transferencias internas, fo
 6. La suma de componentes, moneda, estado y origen se validan en la transacción; RLS no protege invariantes agregados.
 
 **Estado:** veinte filas RLS individualizadas para cajas, fondos y conciliación. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 11. Matriz RLS individual — Club de Beneficios — 20/12/2026
+
+Se individualizan las once entidades del Club. El programa es común al comercio; puntos, lotes y consumos son históricos append-only; los canjes son online en v1 y las expiraciones las ejecuta un worker autorizado.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `loyalty_programs` | T | Tenant exacto; permiso de configuración Club; reglas comunes a todas las sucursales. | Permiso de configuración Club; un programa por comercio. | Cambios versionados y auditados; vigencias sin solapamiento; no alterar snapshots de lotes. | DELETE físico denegado; desactivar sin borrar socios, lotes ni ledger. |
+| `loyalty_program_events` | H/T | Tenant y permiso de auditoría/Club. | Servicio de configuración en la misma transacción; append-only. | Denegado. | Denegado. |
+| `loyalty_memberships` | T | Tenant y permiso Club; ficha del socio ligada a cliente del mismo comercio. | Permiso de alta/activación; un socio por cliente/comercio; identificación normalizada única entre activos. | Activar/suspender/baja lógica con permiso y auditoría; no reescribir puntos ni cliente. | DELETE físico denegado; baja lógica. |
+| `loyalty_membership_events` | H/T | Tenant y permiso Club/auditoría; alcance según socio. | Servicio transaccional de transición de membresía; append-only. | Denegado. | Denegado. |
+| `loyalty_point_lots` | H/T | Tenant y permiso de Club/saldo; socio autorizado; lotes no consultables fuera del comercio. | Solo acreditación validada; FK a membresía/cliente y asiento de crédito del mismo socio. | Denegado; vencimiento y cantidad original son snapshots inmutables. | Denegado. |
+| `loyalty_point_ledger` | H/T | Tenant, socio y sucursal de origen cuando exista; permiso Club/saldo/movimientos. | Solo operación transaccional de venta, devolución, canje, expiración o ajuste autorizado; idempotente. | Denegado; corregir con asiento compensatorio tipado. | Denegado. |
+| `loyalty_lot_consumptions` | H/T | Tenant, socio y lote; permiso de movimientos Club. | Servicio de canje/reversión/expiración; FEFO y límites validados bajo lock. | Denegado; consumos/recuperaciones/restauraciones append-only. | Denegado. |
+| `loyalty_rewards` | T | Tenant; permiso de consulta de recompensas/Club. | Permiso de administración de recompensas; código único por comercio. | Permiso específico; vigencia y estado auditados; no alterar canjes históricos. | Desactivar; DELETE físico denegado si hay canjes/referencias. |
+| `loyalty_redemptions` | B/H | Sucursal autorizada; permiso de canje y acceso al socio; no canjes offline en v1. | Solo online y permiso de canje; membresía activa, recompensa válida, puntos disponibles e idempotencia. | Borrador/solicitud editable solo antes de confirmar; confirmada inmutable; reversión por flujo compensatorio. | Cancelar solo antes de confirmar; no borrar canje confirmado. |
+| `loyalty_redemption_events` | H/B | Tenant y sucursal autorizada; permiso Club/auditoría. | Servicio de transición/reversión de canje; append-only e idempotente. | Denegado. | Denegado. |
+| `loyalty_point_expiration_runs` | X/T | Worker autorizado; lectura de estado a operadores técnicos/auditoría con permiso acotado. | Worker de plataforma/tenant con claim/lease, ventana e idempotencia; no cliente. | Solo avance de cursor/estado por worker autorizado; no reabrir ejecución terminal ni cambiar ventana arbitrariamente. | DELETE denegado; conservar checkpoint/resultado según retención. |
+
+### 11.1 Invariantes del Club
+
+1. Programa y reglas son del comercio y compartidos por sucursales; no hay configuración divergente por sucursal.
+2. La membresía requiere cliente del mismo tenant y estado activo para acreditar/canjear; el teléfono normalizado identifica, pero no sustituye el ID interno del cliente.
+3. El ledger es la fuente autoritativa; lotes y consumos explican disponibilidad FEFO y no son saldos editables.
+4. Los puntos no son dinero ni crédito comercial. La reversión de venta/canje se registra por asiento compensatorio; no borrar el original.
+5. Las acreditaciones que compensan saldo negativo no crean lotes por la porción aplicada a deuda.
+6. Canjes offline no se permiten en v1; los puntos de ventas offline se acreditan solo tras aceptación del servidor.
+7. Las expiraciones son idempotentes y reanudables; no confiar en reloj local.
+
+**Estado:** once filas RLS individualizadas para Club de Beneficios. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

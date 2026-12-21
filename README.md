@@ -463,3 +463,6 @@ La matriz de fuentes tipadas distingue el crédito comercial de clientes y prove
 
 - [Auditoría de orden de locks y outbox financiero](docs/AUDITORIA_ORDEN_LOCKS_OUTBOX_FINANZAS_2026-12-21.md): compara el orden de bloqueos de compras y reversos de devoluciones, y separa la outbox local Android de una eventual outbox transaccional server-side.
 - Se requiere una precedencia global de locks y definir el mecanismo de publicación recuperable de eventos, sin crear entidades duplicadas. Se precisaron M06-B15 a B18; no se generó DDL ni se ejecutó PostgreSQL.
+
+
+**Aclaración de reversión de créditos:** no se demuestra doble contabilización entre aplicaciones de cobros y consumo de crédito. Queda pendiente aclarar si la reversión de un crédito aplicado se representa solo en customer_credit_ledger o también requiere un asiento relacionado en receivable_applications, cuyo discriminador actual solo tipa fuentes de cobro.

@@ -153,3 +153,12 @@ Se conserva la frontera del plano de control: G/H/G/X no equivale a tenant-owned
 **Cobertura actualizada:** 189 entidades con fila relacional individual, 13 con mención contextual sin fila propia y 0 sin referencia; total 202. Los bloqueos de proveedor de pago, identidad de proveedor, RPO/RTO, región, cifrado/custodia de claves y evidencia temporal offline permanecen abiertos.
 
 No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.
+
+
+## Cierre de cobertura nominal relacional — lote archivos, informes, importaciones, notificaciones y auditoría — 20/12/2026
+
+Se revisaron `DICCIONARIO_FISICO_IMPORTACIONES.md`, `DICCIONARIO_FISICO_PREFERENCIAS_NOTIFICACION.md`, `REVISION_FISICA_RELACIONAL_ARCHIVOS_INFORMES_EXPORTACIONES.md` y `REVISION_FISICA_RELACIONAL_AUDITORIA_SEGURIDAD_ALERTAS_NOTIFICACIONES.md`. La sección 20 de la matriz central incorpora filas individuales para las trece entidades restantes: `import_runs`, `import_rows`, `stored_files`, `report_runs`, `report_exports`, `notifications`, `notification_preferences`, `notification_groups`, `notification_group_memberships`, `notification_deliveries`, `audit_events`, `security_alerts` y `security_alert_recipient_assignments`.
+
+**Cobertura nominal:** 202/202 entidades con fila relacional individual; 0 contextuales pendientes; 0 sin referencia. Se distingue explícitamente N/A de raíces cuando corresponde, y se prohíben las referencias polimórficas libres como única integridad para actores, recursos, destinos o resultados de importación.
+
+Este resultado cierra el inventario nominal de la matriz relacional, pero no las columnas/constraints/índices exactos ni la implementación. RLS/GRANT siguen documentales; storage, mensajería, antimalware, URL firmadas, identidad de principales de servicio y retención legal requieren cierre. No se generó DDL, no se ejecutó PostgreSQL ni se crearon migraciones. M06 continúa bloqueado.

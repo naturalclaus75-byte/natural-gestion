@@ -1542,8 +1542,9 @@ Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md` y `PLAN_PROTOTIPO
 - [x] Separar explícitamente el trigger diferido de integridad del futuro verificador autenticado de contexto.
 - [x] Documentar las brechas de cobertura, ACL, superficie criptográfica, runner y ausencia de ejecución.
 - [ ] Resolver el gate de comparación MAC constant-time mantenida y soportada por el proveedor antes de implementar B1.
+- [ ] Revisar la advertencia oficial de canal lateral de pgcrypto y demostrar que la ruta HMAC concreta satisface el modelo de amenaza; el comparador constant-time aislado no basta.
 - [ ] Definir wire format/parser estricto y diseñar una fixture nueva, separada de la baseline GUC.
 - [ ] Probar verificador, claves, ACL, revocación, replay, pool y RLS con dos o más tenants y PostgreSQL real.
 - [ ] Comparar B1/B2/C y mantener M06 bloqueado hasta evidencia y aprobación explícita.
 
-Evidencia: `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md` y sección 12 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Revisión estática solamente; no se ejecutó PostgreSQL ni se generó DDL productivo.
+Evidencia: `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md`, sección 12 y 11.8 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`, y `docs/CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. Revisión estática e investigación documental; no se ejecutó PostgreSQL ni se generó DDL productivo.

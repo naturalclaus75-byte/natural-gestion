@@ -96,6 +96,7 @@ Los nombres son etiquetas de diseño, no roles PostgreSQL creados.
 - La función debe devolver error uniforme y seguro; no filtrar si un key id existe, qué clave falló ni el MAC esperado.
 - La comparación entre MAC calculado y recibido debe ser de tiempo constante y de longitud fija. No se asumirá que la igualdad ordinaria de bytea, operadores SQL o una comparación PL/pgSQL son constant-time.
 - pgcrypto expone el cálculo HMAC, no una primitiva documentada de verificación con comparación constant-time. El prototipo debe identificar y revisar una primitiva de comparación segura soportada por el proveedor; si requiere una extensión externa, se audita y se prueba. No escribir un comparador criptográfico casero en PL/pgSQL.
+- La documentación oficial de PostgreSQL también advierte que la implementación de pgcrypto no resiste ataques de canal lateral. Por ello, agregar un comparador constant-time no basta para aprobar B1: debe revisarse específicamente el recorrido HMAC, sus bibliotecas y sus canales de observación bajo el modelo de amenaza. No asumir que la advertencia se limita a la comparación ni que HMAC queda automáticamente comprometido; tratar la idoneidad de la ruta concreta como un gate independiente. Referencia: https://www.postgresql.org/docs/current/pgcrypto.html, sección F.26.8.3.
 - Si no existe una comparación constant-time mantenida y permitida por el proveedor, B1 no supera el gate y debe evaluarse B2 o C.
 
 ## 6. Registro de claves y revocación
@@ -168,6 +169,7 @@ B1 se descarta si ocurre cualquiera de estos casos:
 - el modelo de amenaza no acepta que administradores/host DB puedan acceder a la clave compartida;
 - pruebas negativas muestran lectura indirecta de clave, falsificación, replay cross-tenant o escape de función;
 - no se puede disponer de comparación MAC constant-time mantenida, revisable y permitida por el proveedor;
+- no se puede demostrar, mediante revisión técnica específica, que la ruta HMAC elegida ofrece propiedades temporales aceptables para el modelo de amenaza, considerando la advertencia de canal lateral de pgcrypto;
 - el costo de verificación por sentencia resulta inaceptable y no puede optimizarse sin debilitar el control.
 
 Si B1 se descarta, no se degrada automáticamente a GUC simple: se evalúa B2 con extensión asimétrica aceptable o C, y se mantiene bloqueado M06.

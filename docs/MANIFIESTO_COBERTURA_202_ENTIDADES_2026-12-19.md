@@ -352,9 +352,6 @@ La ausencia de fila relacional no prueba que una entidad deba tener FK saliente;
 
 ### 4.4 Entidades con mención contextual pero sin fila relacional propia (30)
 
-- `business_recovery_case_evidence`
-- `business_recovery_case_events`
-- `business_recovery_case_notifications`
 - `unit_definitions`
 - `sale_fulfillment_events`
 - `receivable_adjustments`

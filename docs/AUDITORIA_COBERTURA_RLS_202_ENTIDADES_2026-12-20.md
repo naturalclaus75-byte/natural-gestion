@@ -6,11 +6,11 @@
 
 ## 1. Dictamen
 
-La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **13 entidades con fila nombrada** y **189 entidades cubiertas solo por reglas generales/de familia**.
+La matriz maestra contiene 202 entidades únicas. Al cotejar exactamente los nombres de entidad con las filas individualizadas de `MATRIZ_POLITICAS_RLS.md`, se identificaron **33 entidades con fila nombrada** y **169 entidades cubiertas solo por reglas generales/de familia**.
 
-Las 189 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
+Las 169 entidades restantes se enumeran abajo para que la brecha sea rastreable y no quede oculta dentro de rótulos como “ventas”, “notificaciones”, “inventario” o “plataforma”. La clasificación general de ámbito y CRUD es útil como marco, pero no reemplaza el predicado y la autorización de cada tabla.
 
-## 2. Las 13 entidades individualizadas en la matriz RLS
+## 2. Las 33 entidades individualizadas en la matriz RLS
 
 - `businesses`
 - `branches`
@@ -25,12 +25,6 @@ Las 189 entidades restantes se enumeran abajo para que la brecha sea rastreable 
 - `security_alert_events`
 - `security_alert_policies`
 - `security_alert_configuration_incidents`
-
-La presencia de una fila individual tampoco demuestra que estén definidos todos los predicados SQL, roles/grants, FORCE ROW LEVEL SECURITY o pruebas. Debe verificarse entidad × operación.
-
-## 3. Las 189 entidades bajo reglas generales/de familia
-
-### Identidad, tenant y autorización
 - `roles`
 - `role_permissions`
 - `membership_roles`
@@ -51,6 +45,12 @@ La presencia de una fila individual tampoco demuestra que estén definidos todos
 - `membership_scope_events`
 - `business_settings`
 - `branch_settings`
+
+Las 33 filas individualizadas no prueban que existan policies SQL ni que cada predicado/grant haya sido ejecutado.
+
+## 3. Las 169 entidades bajo reglas generales/de familia
+
+### Identidad, tenant y autorización
 
 ### Catálogo, precios y costos
 - `categories`
@@ -241,7 +241,7 @@ La presencia de una fila individual tampoco demuestra que estén definidos todos
 
 ## 4. Brecha por operación
 
-Para cada una de las 189 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
+Para cada una de las 169 entidades listadas en §3, la matriz actual no presenta una fila individual con el conjunto completo de los siguientes elementos. Se consideran pendientes hasta documentarlos y validarlos:
 
 | Operación | Especificación necesaria por entidad |
 |---|---|
@@ -294,10 +294,17 @@ Los resultados deben ejecutarse con roles equivalentes a producción, sin propie
 ## 8. Límites y conclusión
 
 - 202 entidades nominales cotejadas con la matriz maestra.
-- 13 filas individualizadas en la matriz de políticas RLS.
-- 189 entidades con reglas generales/de familia, enumeradas en §3.
+- 33 filas individualizadas en la matriz de políticas RLS.
+- 169 entidades con reglas generales/de familia, enumeradas en §3.
 - No se crearon políticas SQL, grants, tablas, funciones ni migraciones.
 - No se ejecutó PostgreSQL ni se certificó aislamiento real.
 - M06 permanece bloqueado.
 
 **Conclusión:** la brecha RLS está ahora enumerada entidad por entidad, pero no cerrada. El siguiente trabajo debe completar predicados y grants por operación sin convertir las reglas de familia en una falsa certificación.
+
+
+## Actualización de cobertura RLS — lote identidad — 20/12/2026
+
+Se incorporaron veinte filas de autorización por operación para identidad, membresías, roles, alcances, invitaciones, titularidad, recuperación, sesiones y dispositivos. La cobertura pasa a **33 entidades individualizadas** y **169 bajo reglas generales/de familia**. La lista exhaustiva pendiente fue reducida en consecuencia.
+
+Las nuevas filas especifican SELECT, INSERT, UPDATE y DELETE a nivel de intención, con límites diferenciados para G/X, T/B y H. No son predicados SQL ni grants desplegados. M06 continúa bloqueado.

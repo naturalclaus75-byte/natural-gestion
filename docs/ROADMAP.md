@@ -1461,3 +1461,18 @@ Evidencia: sección 15 de `MATRIZ_POLITICAS_RLS.md` y `AUDITORIA_COBERTURA_RLS_2
 - [ ] Ejecutar pruebas con roles y esquema físico reales antes de M06.
 
 Documento: DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. No se generó SQL, no se crearon roles ni policies; M06 continúa bloqueado.
+
+
+## Decisión adoptada sobre resistencia del contexto RLS — 20/12/2026
+
+- [x] Adoptar como requisito que RLS resista SQL arbitrario/inyección bajo la credencial runtime común, si el proceso/host API no está comprometido.
+- [x] Descartar GUC simple como única barrera cross-tenant.
+- [x] Elegir contexto firmado validado por PostgreSQL (B) como primera alternativa a prototipar.
+- [x] Exigir comparación técnica con roles/credenciales separados por tenant (C).
+- [ ] Especificar claims, canonicalización, expiración, nonce, revocación y rotación.
+- [ ] Diseñar custodia de claves y verificador PostgreSQL con privilegios mínimos, sin exponer secretos al runtime SQL ordinario.
+- [ ] Probar pool, workers, operaciones offline, funciones privilegiadas y revocación con roles reales.
+- [ ] Comparar B vs. C con evidencia de aislamiento, operación, rendimiento y recuperación.
+- [ ] Aprobar mecanismo final y revisión de seguridad antes de DDL/M06.
+
+Evidencia: `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md`. Decisión de requisito y orden de prototipado; no es implementación final, no selecciona proveedor/custodia de claves, no genera DDL ni habilita M06.

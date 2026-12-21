@@ -397,3 +397,8 @@ Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGUR
 
 - [Auditoría de dependencias compartidas SaaS](docs/AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md): confirma la reutilización documental del motor de notificaciones y del vínculo de dispositivos; identifica outbox, inbox de webhooks y motor de jobs como dependencias sin evidencia física suficiente.
 - No se crearon tablas ni servicios ni se ejecutó PostgreSQL. La auditoría no habilita M06.
+
+
+### Proveedor de pagos SaaS diferido — 20/12/2026
+
+El proveedor de cobros de suscripciones será definido más adelante. Mientras tanto, se documentó un [contrato neutral de adaptador de pagos](docs/CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.md), que permite avanzar con el dominio interno sin incorporar SDK, API, webhooks ni credenciales de un proveedor no elegido. La integración real y los bloqueantes monetarios/fiscales continúan pendientes; M06 sigue bloqueado.

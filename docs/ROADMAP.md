@@ -1212,3 +1212,16 @@ Evidencia: `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`, `
 - [ ] Si no existe alternativa que cumpla las condiciones, aprobar expresamente alcance, costo y operación de un módulo propio.
 
 Evidencia: `MARCO_EVALUACION_TICKETING_EXTERNO_VS_MODULO_PROPIO_SAAS_PREIMPLEMENTACION_2026-12-20.md`. No se inspeccionaron cuentas externas ni se seleccionó proveedor. No se implementó módulo ni integración. M06 continúa bloqueado.
+
+## Pruebas de aceptación y seguridad de casos comerciales — 20/12/2026
+
+- [x] Diseñar matriz de 64 escenarios P0/P1 para aislamiento tenant, permisos, workflow, idempotencia, concurrencia, mensajes, notificaciones, adjuntos, JIT, auditoría, separación financiera, integración y recuperación.
+- [x] Documentar precondiciones, resultados esperados, evidencia mínima y criterios de salida.
+- [x] Distinguir el harness sintético de dos tablas de la futura suite específica de casos comerciales.
+- [ ] Aprobar permisos tenant y principales/roles de plataforma para habilitar los casos bloqueados.
+- [ ] Aprobar reglas de cierre/reapertura, SLA/escalamiento y política de adjuntos/retención.
+- [ ] Aprobar modelo físico y RLS/API; crear fixture de casos comerciales basada en tablas reales.
+- [ ] Ejecutar todos los P0 aplicables con rol runtime real y evidencia reproducible en PostgreSQL aislado.
+- [ ] Resolver hallazgos críticos/altos y obtener revisión de seguridad antes del piloto.
+
+Evidencia: `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. Los 64 escenarios son propuestas no ejecutadas; no representan PASS ni habilitan M06.

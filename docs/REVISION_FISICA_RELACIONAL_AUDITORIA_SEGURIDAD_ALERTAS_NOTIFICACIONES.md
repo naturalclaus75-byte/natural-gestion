@@ -128,7 +128,7 @@ RLS debe definir SELECT/INSERT/UPDATE/DELETE y probarse con rol runtime real sin
 | AUD-09 | Snapshot de destinatarios sin unicidad completa | Alto | UNIQUE ejecución/usuario/canal y procedencias |
 | AUD-10 | Grupos confundibles con roles/permisos | Crítico | Listas de distribución sin efecto de autorización |
 | AUD-11 | Notificación y entrega pueden duplicarse | Alto | Idempotencia por origen/destinatario/versión y canal |
-| AUD-12 | Workers/reintentos pueden despachar doble | Alto | Claim/lease, outbox y claves únicas |
+| AUD-12 | Workers/reintentos pueden despachar doble | Alto | Claim/lease en `notification_deliveries`, claves únicas e idempotencia; no requiere outbox genérica en v1 |
 | AUD-13 | Webhooks tardíos pueden alterar estados | Alto | Firma, unicidad externa y transiciones monotónicas |
 | AUD-14 | Consulta, atención y administración pueden mezclarse | Crítico | Permisos atómicos y pruebas negativas |
 | AUD-15 | RLS tenant no basta para sucursal/destinatario | Crítico | RLS + autorización API + tests |
@@ -185,7 +185,7 @@ RLS debe definir SELECT/INSERT/UPDATE/DELETE y probarse con rol runtime real sin
 - Proveedores, verificación/consentimiento, custodia de credenciales.
 - Retención técnica y política legal de auditoría.
 - Predicados RLS y pruebas con roles reales.
-- Outbox/claim/lease y reconciliación de workers.
+- Claim/lease, idempotencia y reconciliación de workers sobre `notification_deliveries`; la outbox genérica queda descartada para v1 conforme al contrato global.
 - Pruebas de carga, concurrencia, recuperación y privacidad.
 
 ## 11. Impacto y conclusión
@@ -209,3 +209,17 @@ Todo aviso o mensaje por WhatsApp requiere aprobación individual previa sobre e
 ## 12. Reutilización acotada para casos comerciales SaaS — 20/12/2026
 
 El subsistema `security_alerts` / `security_alert_configuration_incidents` permanece exclusivo de seguridad y configuración crítica; no representa casos de soporte ni reclamos de pagos. Se reutilizan solo componentes transversales: `audit_events`, `notifications` y `notification_deliveries`, sin duplicar notificaciones/entregas. Los casos comerciales requieren agregado, historial y confidencialidad separados; no se agregan entidades al modelo de seguridad. Véase `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`.
+
+
+## 13. Alineación con el contrato global de publicación recuperable — 21/12/2026
+
+Esta sección actualiza las expresiones históricas de AUD-12 y de §10 que mencionaban una outbox como parte del cierre. Prevalece el [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md):
+
+- **No se incorpora outbox genérica en v1.** Tampoco se crea cola paralela para alertas, notificaciones o avisos SaaS.
+- La fila `notifications` se inserta en la transacción de dominio que genera la intención de notificar, con idempotencia por origen lógico, destinatario y tipo/versión/episodio.
+- `notification_deliveries` administra por separado cada canal, con unicidad lógica, claim/lease, reintentos y resultado monotónico. La llamada al proveedor ocurre fuera de la transacción de dominio.
+- `audit_events` no es cola; `sync_operations` es ingreso de comandos; `subscription_notices` planifica avisos de plataforma y se materializa por servicio confiable en el tenant.
+- Si un proveedor no admite clave idempotente, el límite de entrega exactamente-una-vez debe declararse y cubrirse con reconciliación; no se promete una garantía que el proveedor no ofrece.
+- Los pendientes de columnas/FK/índices/RLS/lease/backoff/retención y pruebas continúan abiertos en M06-B27.
+
+Esta precisión no cambia el inventario de entidades ni cierra AUD-11/AUD-12: exige su implementación y pruebas sobre las entidades existentes. No se creó DDL ni se ejecutó PostgreSQL.

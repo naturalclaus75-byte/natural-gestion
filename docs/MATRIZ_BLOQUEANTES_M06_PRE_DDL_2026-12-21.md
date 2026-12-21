@@ -71,3 +71,10 @@ Estos dos puntos afinan bloqueantes ya existentes (M06-B04, B05 y B11); no los s
 | M06-B25 | Fuentes financieras | Cobertura de FK/UNIQUE/índices para componentes de cobros iniciales/posteriores, pagos, gastos y reversos; etapas de transferencias | Físico/transaccional | Matriz exhaustiva de fuentes tipadas, dirección, etapa, moneda y unicidad; transferencias parciales sin duplicación; pruebas de conciliación. |
 
 Estos bloqueantes afinan M06-B04, B15, B16 y B18; no los sustituyen ni habilitan M06.
+
+
+## 2.3 Precisión adicional de fuentes y reversiones — 21/12/2026
+
+M06-B25 incluye además el cierre semántico de supplier_credit_entry_id en fund_movements: solo puede representar reintegro monetario efectivamente recibido. Un crédito comercial para compras futuras no genera entrada de caja/fondos; un pago no liquidado no genera entrada ni crédito ficticio. Debe existir exclusión por tipo, fuente y porción bajo concurrencia.
+
+La matriz de fuentes tipadas también establece que transferencias entre cuentas tienen dos lados por dirección, transferencias físicas entre cajas se identifican por evento/etapa y cash_fund_transfers no puede habilitar recepciones parciales repetibles sin referencia tipada por evento. Liquidaciones y ajustes se concilian separadamente de los componentes originales.

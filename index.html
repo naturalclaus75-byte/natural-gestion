@@ -40,6 +40,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  <button class="tab" data-tab="sale">Nueva venta</button>
  <button class="tab" data-tab="purchases">Compras</button>
  <button class="tab" data-tab="customers">Clientes y cuenta corriente</button>
+ <button class="tab" data-tab="cash">Caja</button>
  <button class="tab" data-tab="history">Historial de ventas</button>
  <button class="tab" data-tab="purchaseHistory">Historial de compras</button>
  <button class="tab" data-tab="backup">Respaldo de datos</button>
@@ -117,6 +118,16 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Tipo</th><th>Detalle</th><th class="num">Importe</th><th class="num">Saldo</th></tr></thead><tbody id="accountRows"></tbody></table></div>
  </div>
 </section>
+<section id="cash" class="panel">
+ <div class="card"><h1>Caja</h1><p class="muted">Los cobros por transferencia, débito o crédito no se suman al efectivo de caja.</p>
+ <div class="metrics"><div class="metric"><span>Estado</span><strong id="cashStatus">Cerrada</strong></div><div class="metric"><span>Saldo teórico</span><strong id="cashExpected">$ 0,00</strong></div><div class="metric"><span>Movimientos</span><strong id="cashCount">0</strong></div></div>
+ <div id="cashOpenBox"><h2>Apertura de caja</h2><div class="grid"><div class="field"><label for="cashOpening">Efectivo inicial ($)</label><input id="cashOpening" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="cashOpeningNote">Observación</label><input id="cashOpeningNote" maxlength="160"></div><div class="actions"><button class="btn" id="openCash" type="button">Abrir caja</button></div></div></div>
+ <div id="cashActiveBox" hidden><h2>Movimiento manual</h2><div class="grid"><div class="field"><label for="cashMoveType">Tipo</label><select id="cashMoveType"><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select></div><div class="field"><label for="cashMoveAmount">Importe ($)</label><input id="cashMoveAmount" type="number" min="0.01" step="0.01" value="0"></div><div class="field"><label for="cashMoveConcept">Concepto</label><input id="cashMoveConcept" maxlength="160"></div><div class="actions"><button class="btn" id="registerCashMove" type="button">Registrar movimiento</button></div></div>
+ <h2 style="margin-top:20px">Cierre de caja</h2><div class="grid"><div class="field"><label for="cashCounted">Efectivo contado ($)</label><input id="cashCounted" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="cashClosingNote">Observación</label><input id="cashClosingNote" maxlength="160"></div><div class="actions"><button class="btn danger" id="closeCash" type="button">Cerrar caja</button></div></div></div></div>
+ <div class="card"><h2>Movimientos de la sesión</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Origen</th><th class="num">Importe</th></tr></thead><tbody id="cashRows"></tbody></table></div></div>
+ <div class="card"><h2>Historial de cierres</h2><div class="tablewrap"><table><thead><tr><th>Apertura</th><th>Cierre</th><th class="num">Inicial</th><th class="num">Teórico</th><th class="num">Contado</th><th class="num">Diferencia</th><th>Observación</th></tr></thead><tbody id="cashHistoryRows"></tbody></table></div></div>
+ <div class="card"><button class="btn secondary" id="exportCash" type="button">Exportar movimientos CSV</button></div>
+</section>
 <section id="history" class="panel">
  <div class="card"><div class="toolbar"><div><h1>Historial de ventas</h1><p class="muted" style="margin:4px 0 0">Operaciones confirmadas en este navegador.</p></div><button class="btn secondary" id="exportSales">Exportar CSV</button></div>
  <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
@@ -136,14 +147,14 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
  const qty=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:3}).format(Number(n)||0);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[]}:{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}catch{return{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}}
+ function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[]}:{products:[],sales:[],purchases:[],customers:[],accountMovements:[],cashMovements:[],cashSessions:[]}}catch{return{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}}
  function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
  function id(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2))}
  function render(){
   $('mProducts').textContent=state.products.length;
   $('mStock').textContent=qty(state.products.reduce((a,p)=>a+Number(p.stock||0),0));
   $('mSales').textContent=state.sales.length;
-  renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();renderCustomerSelects();renderCustomers();renderAccountMovements();
+  renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();renderCustomerSelects();renderCustomers();renderAccountMovements();renderCash();
  }
  function renderProducts(){
   const q=$('productSearch').value.trim().toLowerCase();
@@ -188,6 +199,24 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  function renderSales(){
   $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';
  }
+ 
+ function activeCash(){return state.cashSessions.find(x=>!x.closedAt)||null}
+ function cashSessionMovements(sid){return state.cashMovements.filter(m=>m.sessionId===sid)}
+ function cashExpected(session){return Number((Number(session.opening)||0)+cashSessionMovements(session.id).reduce((a,m)=>a+Number(m.amount||0),0)).toFixed(2)}
+ function addCashMovement(type,amount,concept,origin,session){state.cashMovements.push({id:id(),sessionId:session.id,date:new Date().toISOString(),type,amount:Number(amount.toFixed(2)),concept,origin})}
+ function renderCash(){
+  const session=activeCash(),items=session?cashSessionMovements(session.id):[],expected=session?cashExpected(session):0;
+  $('cashStatus').textContent=session?'Abierta':'Cerrada';$('cashExpected').textContent=money(expected);$('cashCount').textContent=items.length;
+  $('cashOpenBox').hidden=!!session;$('cashActiveBox').hidden=!session;
+  $('cashRows').innerHTML=items.length?[...items].reverse().map(m=>'<tr><td>'+new Date(m.date).toLocaleString('es-AR')+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.concept)+'</td><td>'+esc(m.origin)+'</td><td class="num">'+money(Math.abs(m.amount))+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No hay movimientos.</td></tr>';
+  const closed=state.cashSessions.filter(x=>x.closedAt).slice().reverse();
+  $('cashHistoryRows').innerHTML=closed.length?closed.map(x=>'<tr><td>'+new Date(x.openedAt).toLocaleString('es-AR')+'</td><td>'+new Date(x.closedAt).toLocaleString('es-AR')+'</td><td class="num">'+money(x.opening)+'</td><td class="num">'+money(x.expected)+'</td><td class="num">'+money(x.counted)+'</td><td class="num">'+money(x.difference)+'</td><td>'+esc(x.closingNote||'')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Todavía no hay cierres.</td></tr>';
+ }
+ $('openCash').addEventListener('click',function(){if(activeCash()){alert('Ya hay una caja abierta.');return}const n=Number($('cashOpening').value);if(!Number.isFinite(n)||n<0){alert('Saldo inicial inválido.');return}state.cashSessions.push({id:id(),openedAt:new Date().toISOString(),opening:Number(n.toFixed(2)),closedAt:null,openingNote:$('cashOpeningNote').value.trim()});save();alert('Caja abierta.')});
+ $('registerCashMove').addEventListener('click',function(){const session=activeCash(),n=Number($('cashMoveAmount').value),concept=$('cashMoveConcept').value.trim(),type=$('cashMoveType').value;if(!session||!concept||!Number.isFinite(n)||n<=0){alert('Ingresá un concepto y un importe válido.');return}const amount=type==='egreso'?-n:n;if(cashExpected(session)+amount<0){alert('El egreso supera el efectivo disponible.');return}addCashMovement(type,amount,concept,'Manual',session);$('cashMoveAmount').value='0';$('cashMoveConcept').value='';save()});
+ $('closeCash').addEventListener('click',function(){const session=activeCash();if(!session)return;const counted=Number($('cashCounted').value);if(!Number.isFinite(counted)||counted<0){alert('Importe contado inválido.');return}const expected=cashExpected(session),difference=Number((counted-expected).toFixed(2));if(!confirm('Saldo teórico: '+money(expected)+' / Contado: '+money(counted)+' / Diferencia: '+money(difference)+'. Confirmar cierre?'))return;session.closedAt=new Date().toISOString();session.expected=expected;session.counted=Number(counted.toFixed(2));session.difference=difference;session.closingNote=$('cashClosingNote').value.trim();save();alert('Caja cerrada. Diferencia: '+money(difference))});
+ $('exportCash').addEventListener('click',function(){const rows=[['Fecha','Sesion','Tipo','Concepto','Origen','Importe']];state.cashMovements.forEach(m=>rows.push([m.date,m.sessionId,m.type,m.concept,m.origin,m.amount]));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-caja.csv','\ufeff'+csv,'text/csv;charset=utf-8')});
+
  let editingCustomerId=null;
  $('customerForm').addEventListener('submit',e=>{e.preventDefault();const name=$('cName').value.trim();if(!name)return;const c={id:editingCustomerId||id(),name,phone:$('cPhone').value.trim()};if(editingCustomerId)state.customers=state.customers.map(x=>x.id===editingCustomerId?c:x);else state.customers.push(c);editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true;save()});
  $('cancelCustomer').addEventListener('click',()=>{editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true});

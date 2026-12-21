@@ -10,7 +10,7 @@ El modelo separa documento comercial, obligación, pago/cobro, componente, aplic
 
 La integridad transversal está parcialmente cerrada en el plano documental, pero no es un modelo físico ejecutable. Se identifican tres bloqueantes nuevos:
 
-1. La aplicación de crédito de clientes aparece en receivable_applications y también en los eventos credit_applied / credit_application_reversed de customer_credit_ledger. Falta definir la fuente autoritativa del saldo y el vínculo inequívoco entre ambos registros.
+1. La lectura conjunta de los diccionarios confirma que receivable_applications registra aplicaciones de cobros posteriores o componentes de cobro inicial, mientras customer_credit_ledger registra por separado la aplicación del crédito comercial. No se demuestra una duplicación del mismo asiento; sí falta cerrar la matriz de fuentes, CHECK por tipo, FK y conciliación del consumo de crédito.
 2. La exclusión entre cash_movements y fund_movements para un mismo componente se describe como validación transaccional, pero no existe evidencia de constraint/procedimiento serializado ni pruebas concurrentes.
 3. Debe completarse la matriz de componentes fuente tipados, índices únicos y etapas/direcciones para cobros iniciales y posteriores, pagos, gastos y reversiones. Las transferencias parciales no pueden usar una unicidad simplista por cabecera.
 
@@ -57,7 +57,7 @@ La suma de componentes debe igualar el importe cobrado. No debe existir movimien
 
 Un cobro puede aplicarse a varias obligaciones del mismo cliente/comercio; una obligación puede recibir cobros parciales desde distintas sucursales. receivable_applications registra aplicación y reversión; los importes netos no pueden superar el cobro disponible ni el saldo de la obligación. El remanente no se convierte automáticamente en crédito.
 
-**Hallazgo C-LEDGER-01:** customer_credit_ledger incluye credit_applied y credit_application_reversed, mientras receivable_applications también conserva las aplicaciones y reversiones de crédito. La documentación no termina de fijar si el asiento del ledger es el registro financiero canónico del consumo, una contrapartida vinculada o una proyección. Antes del DDL debe definirse una única fuente de verdad del saldo disponible y el vínculo uno-a-uno si ambos registros se conservan. No se deben sumar ambos como dos consumos. Un excedente tampoco puede permanecer simultáneamente como importe disponible del pago y como crédito.
+**Hallazgo C-LEDGER-01 (precisado):** no se acredita duplicación entre receivable_applications y customer_credit_ledger. El primer registro documenta aplicaciones de cobros; el segundo documenta la aplicación de crédito a favor mediante eventos propios. La brecha real es cerrar exhaustivamente los CHECK de event_type, las combinaciones de source_credit_entry_id / target_receivable_id / reversal_of_entry_id, la moneda, la elegibilidad del crédito y los acumulados concurrentes. El saldo disponible debe derivarse del ledger de crédito y sus compensaciones; las aplicaciones de cobros no deben incluirse en ese saldo. Un excedente de cobro tampoco puede permanecer simultáneamente como importe disponible del pago y como crédito.
 
 ### 3.3 Compras, pagos y créditos de proveedor
 
@@ -125,7 +125,7 @@ La auditoría de gastos previa confirma que el componente de pago es la fuente d
 
 ## 6. Bloqueantes nuevos
 
-- **M06-B23 — Aplicación de crédito de cliente:** cerrar relación entre receivable_applications y credit_applied/credit_application_reversed en customer_credit_ledger; fuente autoritativa de saldo, vínculo uno-a-uno y reconciliación.
+- **M06-B23 — Ledger de crédito de cliente:** cerrar CHECK por tipo de evento, combinaciones de fuentes/destino, elegibilidad de source_credit_entry_id, reversión, moneda y acumulados concurrentes; separar el saldo de crédito de las aplicaciones de cobros registradas en receivable_applications.
 - **M06-B24 — Exclusión entre ledgers:** formalizar y probar el mecanismo que impide publicar simultáneamente cash_movements y fund_movements para un componente, incluyendo concurrencia y reintentos.
 - **M06-B25 — Fuentes y etapas:** conciliar FK/UNIQUE/índices de componentes de cobros iniciales/posteriores, pagos, gastos y reversos; transferencias deben distinguir fuente, etapa y dirección.
 

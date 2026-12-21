@@ -120,3 +120,14 @@ No se deben sobrescribir cifras históricas si describen correctamente el corte 
 - M06 permanece bloqueado.
 
 **Conclusión:** el inventario nominal de 202 entidades está reconciliado. La matriz central de relaciones ya cubre individualmente 163 entidades y mantiene 39 pendientes de fila individual o justificación N/A. El siguiente trabajo debe completar esas relaciones contextuales y cerrar las claves/índices/constraints, no agregar entidades por inferencia.
+
+
+## Actualización de cobertura relacional — 20/12/2026 (lote identidad)
+
+Se revisó `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md` y se incorporaron nueve filas individuales en la sección 17 de la matriz central: `users`, `businesses`, `permissions`, `business_recovery_cases`, `business_recovery_case_evidence`, `business_recovery_case_events`, `business_recovery_case_notifications`, `auth_sessions` y `registered_devices`.
+
+La revisión distingue tres raíces con N/A saliente justificado (`users`, `businesses`, `permissions)) de seis entidades con relaciones salientes. N/A no significa que no existan referencias entrantes. Se preservan como bloqueantes la vinculación durable issuer/subject, el actor tipado de eventos de recuperación, los metadatos privados de almacenamiento y el cierre de índices/constraints.
+
+**Cobertura actualizada:** 172 entidades con fila relacional individual, 30 con mención contextual sin fila propia y 0 sin referencia. Total inventario: 202. El conjunto nominal del inventario no cambia.
+
+No se generó DDL, no se ejecutó PostgreSQL, no se crearon migraciones ni se certificaron RLS/GRANT. M06 continúa bloqueado.

@@ -379,3 +379,9 @@ Se documentó [CIERRE_SEGURIDAD_PLANO_CONTROL_SAAS_PRE_DDL.md](docs/CIERRE_SEGUR
 
 - [Matriz de transiciones del ciclo de vida de suscripciones](docs/MATRIZ_TRANSICIONES_CICLO_VIDA_SUSCRIPCIONES_SAAS_2026-12-20.md): documenta alta, activación, renovación, gracia, suspensión, reactivación, cancelación, retención y cierre; define autoridad, validaciones, efectos de acceso, pagos conciliados, idempotencia, concurrencia, eventos y pruebas requeridas.
 - La matriz es especificación pre-DDL. No implementa suscripciones, pagos, workers, API, webhooks ni grants offline; las decisiones monetarias/fiscales y de proveedor pendientes siguen abiertas. M06 permanece bloqueado.
+
+
+### Auditoría integral de conciliación del ciclo SaaS — 20/12/2026
+
+- [Auditoría de conciliación integral de suscripciones, facturación, pagos, avisos y grants](docs/AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS_AVISOS_GRANTS_2026-12-20.md): separa estado principal e intención de cancelación; ordena las etapas del pago desde el evento recibido hasta su aplicación y regularización; define requisitos del inbox idempotente, saldo derivado de factura, cardinalidad aviso/notificación/entrega y límites probatorios offline.
+- La matriz de transiciones y el diccionario de continuidad incorporan esta conciliación. Se mantienen pendientes decisiones monetarias/fiscales, proveedor de pagos, anclaje mensual 29–31, evidencia temporal, modelo físico y seguridad ejecutable. No hay DDL ni pruebas PostgreSQL; M06 continúa bloqueado.

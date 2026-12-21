@@ -163,9 +163,9 @@ Los scripts no fueron ejecutados y la fixture no representa el esquema físico c
 
 ## 10. Límite de confianza del contexto PostgreSQL
 
-La especificación anterior describe GUC transaccionales, pero no debe interpretarse como autenticación criptográfica. SET LOCAL limpia el contexto al cerrar la transacción; no impide que SQL arbitrario bajo el mismo rol runtime cambie una GUC personalizada. Se mantiene la prohibición de conexión SQL desde clientes web/Android, y se agrega como decisión pendiente el alcance de protección frente a SQL arbitrario bajo runtime.
+La especificación anterior describe GUC transaccionales, pero no debe interpretarse como autenticación criptográfica. SET LOCAL limpia el contexto al cerrar la transacción; no impide que SQL arbitrario bajo el mismo rol runtime cambie una GUC personalizada. La decisión de resistencia a SQL arbitrario está adoptada y la GUC simple queda descartada como única barrera.
 
-La decisión de exigir resistencia a SQL arbitrario está adoptada. El diseño HMAC B1 es una candidata de prototipo, no una implementación aprobada. Ver `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md` y `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. M06 continúa bloqueado.
+La candidata inicial de prototipo es B1 (HMAC-SHA-256 con `pgcrypto`), vinculada a la conexión y transacción vigentes, con clave inaccesible al rol runtime y función verificadora mínima. B1 no está aprobada como implementación. Se comparará con B2 si hay una extensión asimétrica aceptable y con C. Ver `DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md` y `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. M06 continúa bloqueado.
 
 
 ## 11. Decisión adoptada: contexto RLS resistente a SQL arbitrario

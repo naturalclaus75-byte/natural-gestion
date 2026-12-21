@@ -895,3 +895,12 @@ La matriz de diseño y el apéndice nominal de 202 entidades están en `MATRIZ_S
 El crosswalk automatizado comparó las 202 filas del diccionario y las 202 filas de esta matriz. Se revisaron y conciliaron las 26 diferencias iniciales: **202/202 etiquetas coincidentes, cero diferencias restantes**. Las decisiones se documentan en la sección 13 de `MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. La coincidencia documental no sustituye validación de columnas, claves, grants ni pruebas PostgreSQL.
 
 **Estado:** C1b es candidato documental, no aprobado. No se crearon principals, roles, grants ni policies; no se ejecutó PostgreSQL. M06 sigue bloqueado.
+
+
+### 7.2 Autorización de acciones y columnas por membresía
+
+La matriz de filas no es suficiente para representar todos los permisos comerciales. La alternativa C1b requiere que el principal identifique una membresía concreta y que las policies/grants apliquen el permiso canónico de la acción. RLS controla filas, no columnas; costos, márgenes, datos personales/contacto, fondos y auditoría necesitan grants por columna, vistas seguras o separación física. La API continúa autorizando cada operación, pero la DB debe impedir que SQL arbitrario bajo una membresía sin permiso lea o escriba directamente los objetos protegidos.
+
+El mapa tabla/acción→permiso debe ser cerrado, versionado y conciliado con el catálogo de permisos. No hay comodines, elevación por prefijos ni herencia implícita de escritura desde lectura. Los permisos platform.* quedan fuera de roles tenant. Funciones auxiliares SECURITY DEFINER, si fueran necesarias, tienen gates de owner, search_path, ACL, EXECUTE de PUBLIC y pruebas de escape.
+
+Pruebas adicionales P-A…P-L y especificación lógica: `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. No se implementó este mecanismo ni se ejecutó PostgreSQL.

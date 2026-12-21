@@ -870,3 +870,16 @@ La auditoría `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026
 **Aclaración de corte histórico:** el párrafo de la revisión de archivos/informes que dice que el total se mantiene en 200 corresponde al corte de esa revisión. No es el total vigente. La secuencia histórica es 193 → 201 → 202; el total canónico actual es 202.
 
 La matriz de relaciones incorpora diez filas explícitas para alertas de seguridad y catálogo de monedas. Quedan 39 entidades con mención contextual sin fila relacional individual; deben convertirse en filas cuando haya relaciones que requieran integridad o recibir N/A justificado. La igualdad de inventarios no implica cierre de columnas, constraints, índices ni DDL.
+
+
+## 20. Precedencia global de locks y publicación de eventos — 21/12/2026
+
+La precedencia transversal y el contrato de publicación recuperable se documentan en [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). No incorpora entidades nuevas ni modifica el inventario canónico de 202.
+
+Responsabilidades de entidades existentes:
+- sync_operations: comandos entrantes y resultado idempotente de sincronización.
+- audit_events: auditoría append-only, no cola de despacho.
+- notifications y notification_deliveries: notificación lógica y entrega recuperable por canal.
+- subscription_notices: planificación de avisos SaaS, materializados por servicio confiable en el tenant destinatario.
+
+No se agrega una outbox genérica en v1. Las integraciones externas distintas de notificaciones quedan diferidas y deberán justificar cualquier entidad adicional mediante revisión formal del inventario, RLS, retención y pruebas. M06-B26/B27 permanecen pendientes de materialización y pruebas PostgreSQL.

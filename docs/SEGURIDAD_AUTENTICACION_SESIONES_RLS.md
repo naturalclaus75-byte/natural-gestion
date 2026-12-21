@@ -158,3 +158,10 @@ La regla de contexto local por transacción evita que tenant/actor/sucursal sobr
 El harness `tests/postgresql/rls_integrity_harness/` incluye una prueba positiva de alcance, una prueba de rechazo diferido entre sucursales y una demostración deliberada de suplantación de GUC. Esta última debe interpretarse como advertencia del límite de confianza, no como éxito de aislamiento. Si se requiere resistencia a runtime comprometido o SQL arbitrario, el diseño GUC no es suficiente: resolver contexto firmado/validado criptográficamente o roles/credenciales por tenant antes del DDL.
 
 Los scripts no fueron ejecutados y la fixture no representa el esquema físico completo. No se declara seguridad implementada.
+
+
+## 10. Límite de confianza del contexto PostgreSQL
+
+La especificación anterior describe GUC transaccionales, pero no debe interpretarse como autenticación criptográfica. SET LOCAL limpia el contexto al cerrar la transacción; no impide que SQL arbitrario bajo el mismo rol runtime cambie una GUC personalizada. Se mantiene la prohibición de conexión SQL desde clientes web/Android, y se agrega como decisión pendiente el alcance de protección frente a SQL arbitrario bajo runtime.
+
+Las alternativas y la recomendación preliminar están en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md. Hasta resolver esa amenaza, no se aprueba el diseño físico de policies ni M06.

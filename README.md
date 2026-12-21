@@ -17,6 +17,7 @@ Construir primero una aplicación de gestión comercial reducida y funcional par
 ## Alcance funcional
 
 ### Funciones incorporadas al MVP local
+- Interfaz adaptable a PC y teléfono, con modo claro y modo oscuro (preferencia guardada en el navegador).
 - Alta y edición de productos con código, costo, precio y stock mínimo.
 - Consulta de existencias y ajuste manual de stock.
 - Registro de compras por proveedor, con ingreso de stock y actualización del costo promedio ponderado.

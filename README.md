@@ -419,3 +419,15 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 - [Matriz de cierre monetario SaaS pre-DDL](docs/MATRIZ_CIERRE_MONETARIO_SAAS_PRE_DDL_2026-12-21.md): consolida responsabilidades de plan, período, factura, pago y aplicación; separa moneda contractual de plataforma de la moneda funcional tenant; fija invariantes y 15 pruebas de aceptación pendientes.
 - Se mantiene `subscription_plans` como nombre canónico, `subscription_adjustments` sin habilitar y el adaptador de pagos neutral al proveedor. Moneda de plataforma, precisión/redondeo, fiscalidad/emisor/numeración y columnas físicas siguen pendientes.
 - No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
+
+
+### Cierre relacional del plano SaaS — 21/12/2026
+
+- [Auditoría de cierre relacional SaaS](docs/AUDITORIA_CIERRE_RELACIONAL_SAAS_2026-12-21.md): coteja planes/versiones, suscripciones, períodos, facturas, pagos, aplicaciones y eventos; distingue relaciones candidatas de columnas/FK/índices físicamente demostrados.
+- Se incorporó el dictamen a la [matriz de relaciones, claves foráneas y restricciones](docs/MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md). Las restricciones tenant-safe, temporales y agregadas siguen pendientes de materialización y prueba.
+- No se generó DDL ni se ejecutó PostgreSQL; M06 continúa bloqueado.
+
+### Matriz consolidada de bloqueantes M06 — 21/12/2026
+
+- [Matriz consolidada de bloqueantes para M06](docs/MATRIZ_BLOQUEANTES_M06_PRE_DDL_2026-12-21.md): reúne brechas de columnas, relaciones, moneda, precisión, fiscalidad, pagos, roles, RLS, transacciones, DDL, pruebas y operación.
+- Se mantienen expresamente diferidas las decisiones de proveedor de pagos, moneda contractual/fiscalidad SaaS, ajustes, reversos/cancelaciones de gastos, capitalización y evidencia temporal offline. M06 permanece bloqueado hasta cerrar y verificar sus criterios de salida.

@@ -1173,3 +1173,12 @@ La outbox durable de Android es local. No demuestra una outbox transaccional del
 
 
 La auditoría específica registra además M06-B26 (precedencia global de locks) y M06-B27 (outbox transaccional server-side). Estos controles refinan los requisitos transaccionales generales; no constituyen evidencia de ejecución ni de una tabla outbox existente.
+
+
+## 30. Contrato global de orden de locks y publicación recuperable — 21/12/2026
+
+Se establece como referencia transversal [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md](CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACION_EVENTOS_2026-12-21.md). La precedencia es: (0) idempotencia/ingreso; (1) contexto tenant y políticas; (2) documentos fuente/destino y detalles por rango fijo; (3) maestros comerciales; (4) inventario; (5) costo; (6) obligaciones/aplicaciones/crédito; (7) caja/fondos; (8) Club; (9) auditoría, notificaciones y resultado terminal. Se bloquean solo clases necesarias, siempre en ese orden y con claves estables.
+
+Los contratos de compras, reversión de devoluciones, Club, sincronización offline, ventas/cobros y caja/fondos se alinean con esa precedencia. No se considera cerrada la implementación hasta ejecutar pruebas cruzadas de concurrencia, deadlocks, reintentos, filas inexistentes y workers.
+
+Para v1, sync_operations es ingreso idempotente; audit_events es auditoría; notifications y notification_deliveries son el mecanismo recuperable para notificaciones. No se agrega outbox genérica. Las integraciones externas no definidas quedan diferidas; no deben reutilizarse entidades con semántica distinta. M06-B26 y B27 permanecen como bloqueantes de ejecución/cierre.

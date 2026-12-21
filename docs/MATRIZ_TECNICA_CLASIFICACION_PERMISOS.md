@@ -311,9 +311,14 @@ La matriz técnica propone los metadatos `is_special`, `is_delegable`, `scope_ty
 
 ## 8. Correspondencia con el catálogo físico
 
-La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz contiene los 202 códigos canónicos y su clasificación y no constituye seed SQL.
+La conciliación con el diccionario core se documenta en [CONCILIACION_FISICA_CATALOGO_PERMISOS.md](CONCILIACION_FISICA_CATALOGO_PERMISOS.md). Los metadatos de esta matriz se almacenarán en la tabla global `permissions`; no son concesiones. `is_sensitive` existente se mantiene separado de `is_special`. El catálogo usa `catalog_scope` para distinguir códigos comerciales y de plataforma; `role_permissions` solo puede referenciar el ámbito `tenant` mediante FK compuesta. La matriz contiene los 203 códigos concretos declarados y su clasificación y no constituye seed SQL.
 
 
 ## 9. Matriz explícita de clases de segregación
 
-La columna general «Segregación / control» se traduce a una clase mínima estable para cada uno de los 202 códigos en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Esa matriz es la referencia para poblar conceptualmente `permissions.segregation_policy`; no constituye seed ni DDL. La política del comercio puede endurecer el mínimo global, nunca rebajarlo.
+La columna general «Segregación / control» se traduce a una clase mínima estable para cada uno de los 203 códigos en [MATRIZ_SEGREGACION_POR_PERMISO.md](MATRIZ_SEGREGACION_POR_PERMISO.md). Esa matriz es la referencia para poblar conceptualmente `permissions.segregation_policy`; no constituye seed ni DDL. La política del comercio puede endurecer el mínimo global, nunca rebajarlo.
+
+
+## 10. Conciliación con casos comerciales — 20/12/2026
+
+La revisión confirma que `subscription.payment_review.request_own` ya está incluido en esta matriz técnica con ámbito `self`, delegabilidad condicionada a autoridad del delegante y auditoría de presentación/adjuntos, sin segunda aprobación por defecto. Se detectó que faltaba su correspondiente fila en `MATRIZ_SEGREGACION_POR_PERMISO.md`; se incorporó con clase mínima `none`. La matriz de autorización `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` documenta que no existen códigos específicos aprobados para lectura/respuesta/adjuntos tenant ni para funciones operativas de soporte de plataforma. No se agregan códigos ni se concede acceso por inferencia.

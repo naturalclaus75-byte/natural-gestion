@@ -335,6 +335,7 @@ El manifiesto es documental: no certifica DDL, índices desplegados, constraints
 - [Auditoría del inventario de referencias monetarias](docs/AUDITORIA_INVENTARIO_REFERENCIAS_MONETARIAS_2026-12-20.md)
 - [Auditoría física de gastos, pagos y asignaciones](docs/AUDITORIA_FISICA_GASTOS_PAGOS_ASIGNACIONES_2026-12-20.md)
 - [Brecha de autorización: cancelación de gastos y reversión de pagos](docs/BRECHA_AUTORIZACION_CANCELACION_REVERSOS_GASTOS_2026-12-20.md)
+- [Auditoría de seguridad de ámbitos y RLS del dominio de gastos](docs/AUDITORIA_SEGURIDAD_AMBITOS_RLS_GASTOS_2026-12-20.md): delimita el permiso tenant `expenses.allocate` frente a destinos branch, separa gasto T/B de pagos B/H y asignaciones H/T, y agrega 18 pruebas negativas/positivas pendientes. No modifica permisos ni políticas ejecutables; M06 continúa bloqueado.
 - [Auditoría física monetaria de suscripciones y facturación SaaS](docs/AUDITORIA_FISICA_MONETARIA_SUSCRIPCIONES_SAAS_2026-12-20.md): identifica columnas monetarias expresamente documentadas, moneda gobernante, snapshots y brechas de FK. La cobertura es parcial: compras/caja/fondos/gastos requieren cotejo físico adicional; `product_cost_events` y `negative_stock_cost_layers` siguen sin moneda histórica inequívoca. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
 
 

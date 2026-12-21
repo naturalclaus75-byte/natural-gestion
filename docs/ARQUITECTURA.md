@@ -606,3 +606,8 @@ C1b no está aprobada ni implementada. Su viabilidad depende de que el proveedor
 
 
 La especificación lógica de autorización DB por membresía (roles vigentes, permisos por acción, columnas sensibles, revocación y SECURITY DEFINER) está en `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. No se agregó todavía una entidad de principals ni se eligió el mecanismo de credenciales. La decisión queda condicionada al proveedor/pooler y a pruebas de sesión abierta, pooling y SQL arbitrario.
+
+
+## Aclaración operativa C1b: identidad y pooling
+
+La evaluación `docs/EVALUACION_OPERATIVA_C1B_POOLING_REVOCACION_CONTAMINACION_2026-12-21.md` establece que la identidad DB por membresía+sucursal solo es válida si PostgreSQL recibe un login backend individual y conserva session_user. Pooling de transacción no se aprueba genéricamente: se acepta como hipótesis únicamente si el pooler separa backends por principal y supera pruebas anti-contaminación y revocación. Un usuario backend compartido es incompatible con C1b. El cierre de sesiones abiertas, capacidad y rotación son gates previos. No se eligió proveedor ni pooler, no se fijó SLA y no se ejecutó PostgreSQL. La alternativa C1b sigue condicionada y M06 continúa bloqueado.

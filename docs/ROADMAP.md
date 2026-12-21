@@ -15,7 +15,11 @@ El proyecto cambia su orden de ejecución: se pausa el cierre documental de la a
 - [x] Incorporar registro de compras por proveedor, actualización de stock y costo promedio ponderado.
 - [x] Incorporar historial de compras y exportación CSV.
 - [ ] Probar compras y costo promedio con casos reales de ejemplo.
-- [ ] Construir clientes y cuenta corriente como siguiente módulo.
+- [x] Incorporar alta, edición y búsqueda de clientes.
+- [x] Asociar ventas a clientes y registrar el importe recibido.
+- [x] Registrar saldos pendientes, cobros parciales y créditos a favor.
+- [x] Incorporar historial de cuenta corriente y exportación CSV.
+- [ ] Probar el flujo completo de ventas, pagos parciales y saldo a favor en navegador.
 
 ## Límites conocidos de esta primera base
 

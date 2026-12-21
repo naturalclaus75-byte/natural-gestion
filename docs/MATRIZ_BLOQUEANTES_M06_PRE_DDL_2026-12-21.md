@@ -66,11 +66,11 @@ Estos dos puntos afinan bloqueantes ya existentes (M06-B04, B05 y B11); no los s
 
 | ID | Dominio | Bloqueante | Clase | Criterio de salida |
 |---|---|---|---|---|
-| M06-B23 | Crédito de clientes | Doble representación potencial de aplicación entre receivable_applications y customer_credit_ledger.credit_applied/credit_application_reversed | Integridad/contable | Definir fuente autoritativa de saldo, vínculo uno-a-uno si ambos registros se conservan, idempotencia y reconciliación; demostrar que el consumo se computa una sola vez. |
+| M06-B23 | Crédito de clientes | CHECK/FK y límites agregados del ledger customer_credit_ledger para aplicaciones y reversiones de crédito | Integridad/contable | Definir CHECK exhaustivos por event_type, fuentes tipadas y destino, elegibilidad del crédito fuente, moneda, reversión limitada e idempotencia; separar el saldo de crédito de las aplicaciones de cobros. |
 | M06-B24 | Caja/fondos | Exclusión ejecutable entre cash_movements y fund_movements para el mismo componente | Integridad/concurrencia | Constraint/procedimiento transaccional serializado que impida doble efecto incluso con reintentos y carreras; pruebas PostgreSQL concurrentes. |
 | M06-B25 | Fuentes financieras | Cobertura de FK/UNIQUE/índices para componentes de cobros iniciales/posteriores, pagos, gastos y reversos; etapas de transferencias | Físico/transaccional | Matriz exhaustiva de fuentes tipadas, dirección, etapa, moneda y unicidad; transferencias parciales sin duplicación; pruebas de conciliación. |
 
-Estos bloqueantes afinan M06-B04, B15, B16 y B18; no los sustituyen ni habilitan M06.
+La distinción documental es: receivable_applications registra aplicaciones de cobros; customer_credit_ledger registra consumos de crédito comercial. No se presume duplicación entre ambos. Estos bloqueantes afinan M06-B04, B15, B16 y B18; no los sustituyen ni habilitan M06.
 
 
 ## 2.3 Precisión adicional de fuentes y reversiones — 21/12/2026

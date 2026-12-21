@@ -1092,3 +1092,13 @@ Evidencia: `docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.m
 - [ ] Seleccionar proveedor de pagos y definir inbox durable; confirmar motor de jobs, workers, permisos y observabilidad.
 
 Evidencia: `docs/AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md`. Auditoría documental; no hay tablas ni servicios implementados ni PostgreSQL ejecutado. M06 permanece bloqueado.
+
+
+## Decisión de proveedor de pagos SaaS diferida — 20/12/2026
+
+- [x] Registrar que el responsable definirá el proveedor de cobros más adelante; no se selecciona proveedor ni se presupone uno.
+- [x] Documentar un contrato neutral de adaptador para mantener desacoplados el dominio de suscripciones/facturación y el protocolo externo.
+- [x] Separar lo que puede avanzar sin proveedor (reglas contractuales, períodos, documentos, conciliación interna y puerto lógico) de lo que sí lo requiere (SDK/API, webhooks reales, credenciales, sandbox y cobros productivos).
+- [ ] Seleccionar proveedor y completar pruebas de integración cuando el responsable tome esa decisión.
+
+Evidencia: `docs/CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.md`. La selección diferida no bloquea el diseño provider-neutral, pero los bloqueantes monetarios/fiscales y de seguridad siguen vigentes; M06 no queda habilitado.

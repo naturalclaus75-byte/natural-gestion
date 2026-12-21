@@ -124,3 +124,10 @@ No se generó DDL, no se ejecutó SQL/PostgreSQL, no se conectó una pasarela ni
 Se creó `DICCIONARIO_FISICO_SUSCRIPCIONES_FACTURACION_SAAS.md` para consolidar el inventario por entidad, las reglas monetarias funcionales y los bloqueantes físicos sin convertir conceptos en columnas ficticias. La ficha confirma expresamente que no hay nombres ni tipos SQL monetarios demostrados para planes/versiones, períodos, facturas, pagos, aplicaciones o ajustes. Tampoco asigna precisión, nulabilidad ni defaults.
 
 La nueva ficha no reemplaza este informe ni el diccionario de continuidad: los complementa como registro de alcance controlado. Para completar columnas físicas sigue siendo necesaria una fuente autoritativa de diseño/DDL y las decisiones de moneda contractual, fiscalidad, proveedor y precisión. No se habilita DDL ni M06.
+
+
+## 12. Matriz de cierre monetario — 21/12/2026
+
+La [Matriz de cierre monetario SaaS pre-DDL](MATRIZ_CIERRE_MONETARIO_SAAS_PRE_DDL_2026-12-21.md) amplía esta auditoría con una tabla de responsabilidad por entidad, invariantes monetarias, dependencias del ciclo contractual y 15 pruebas de aceptación. Mantiene como pendientes la moneda contractual de plataforma, precisión/redondeo, fiscalidad/emisor/numeración y el contrato físico columna por columna. El proveedor de pagos continúa diferido y se conserva el adaptador neutral.
+
+La matriz no agrega columnas, tipos ni valores por defecto; tampoco habilita DDL, integración de pagos o M06.

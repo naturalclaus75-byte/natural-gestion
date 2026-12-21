@@ -129,3 +129,8 @@ El workflow complementario queda documentado en `CONTRATO_WORKFLOW_ASIGNACION_ME
 - No se elige ticketing externo ni se determina aún la cardinalidad física del agregado.
 
 Este avance no cambia el dictamen de no reutilizar alertas de seguridad ni acredita DDL, servicios o almacenamiento. M06 permanece bloqueado.
+
+
+## 11. Evaluación de ticketing externo frente a módulo propio — 20/12/2026
+
+Se incorpora `MARCO_EVALUACION_TICKETING_EXTERNO_VS_MODULO_PROPIO_SAAS_PREIMPLEMENTACION_2026-12-20.md` como método de decisión. Define condiciones eliminatorias de aislamiento tenant, permisos, confidencialidad, auditoría, idempotencia, control financiero, adjuntos, retención, portabilidad y operación. No asigna puntajes ni recomienda proveedor sin conocer producto/plan, contrato y evidencia técnica. Si se integra un proveedor, NaturalGestion conserva autoridad sobre identidad, permisos, suscripción, pagos y proyección pública; el ticketing es solo sistema de trabajo operativo. No se inspeccionaron cuentas externas ni se eligió herramienta. La decisión de proveedor externo vs módulo propio sigue pendiente.

@@ -1,0 +1,53 @@
+# Matriz consolidada de bloqueantes para M06 — 21/12/2026
+
+**Estado:** control documental pre-DDL. No habilita M06, no es DDL ni certificación PostgreSQL.
+
+## 1. Dictamen
+
+M06 permanece **BLOQUEADO**. Hay contratos e invariantes documentados, pero faltan fuentes físicas completas, decisiones de negocio/fiscalidad, definición ejecutable de permisos y evidencia de pruebas PostgreSQL. La cobertura nominal de entidades o la existencia de matrices no equivale a un esquema validado.
+
+## 2. Bloqueantes consolidados
+
+| ID | Dominio | Bloqueante | Clase | Criterio de salida |
+|---|---|---|---|---|
+| M06-B01 | Fuente física | Columnas completas y autoritativas de entidades parciales | Columnas | Diccionario por columna con nombre, tipo, nulabilidad, default, PK/FK y semántica. |
+| M06-B02 | Gastos | Cabeceras físicas de `expenses`, `expense_payments` y `expense_allocations` incompletas | Columnas | Completar cabeceras y conciliar FK/índices con caja/fondos y capitalización. |
+| M06-B03 | SaaS | Campos físicos de planes, períodos, facturas, pagos y aplicaciones no demostrados | Columnas | Fuente autoritativa, snapshots y columnas de cada entidad. |
+| M06-B04 | Relaciones | FK compuestas tenant-safe, claves candidatas e índices hijos no verificados | Físico | Conciliar columnas reales, PK/UNIQUE/FK/índices y reglas ON DELETE/UPDATE. |
+| M06-B05 | Moneda | Moneda funcional tenant, moneda contractual SaaS, snapshots y reglas entre dominios | Negocio | Política por dominio aprobada; no extrapolar moneda tenant a plataforma. |
+| M06-B06 | Precisión | Precisión intermedia/final, escala, redondeo, prorrateo y residuo | Contable | Política por moneda/documento y casos de conciliación aprobados. |
+| M06-B07 | Fiscalidad SaaS | Emisor, jurisdicción, régimen, impuestos, numeración y documentos correctivos | Legal/contable | Validación legal/contable y contrato documental/físico. |
+| M06-B08 | Pagos SaaS | Proveedor, cuenta/ambiente, webhooks, firma, conciliación, comisiones y reversos | Negocio/integración | Proveedor seleccionado y flujo verificado; o fase explícita sin cobro automatizado. |
+| M06-B09 | Gastos | Cancelación de gasto confirmado y reversión de pagos/asignaciones | Autorización | Política de reversos, permisos y compensaciones aprobada; sin borrar hechos confirmados. |
+| M06-B10 | Roles | Matriz funcional no equivale a GRANT/REVOKE ni autorización de sucursal | Permisos | Catálogo final de roles/permisos y alcance tenant/sucursal; casos positivos/negativos. |
+| M06-B11 | RLS | Separación tenant T/B, plataforma G/H y workers G/X | Seguridad | Ownership, GRANT/REVOKE, RLS/FORCE RLS, vistas/funciones y bypass controlado probados. |
+| M06-B12 | SaaS offline | Evidencia temporal verificable ante operaciones recibidas tras suspensión | Técnica/contractual | Regla de aceptación/revisión y fuente temporal aprobadas; no confiar solo en reloj local. |
+| M06-B13 | SaaS ajustes | Habilitación y reglas de `subscription_adjustments` | Negocio | Mantener deshabilitada o aprobar tipos, autorización, documento afectado y saldo. |
+| M06-B14 | Gastos | Capitalización de gastos a costo de adquisición | Contable | Definir categorías, prorrateo, moneda, snapshot y reversión. |
+| M06-B15 | Transacciones | Locks, orden global, idempotencia y atomicidad entre ledgers/outbox | Arquitectura | Procedimientos y pruebas concurrentes/rollback en PostgreSQL. |
+| M06-B16 | Integridad agregada | Aplicaciones, saldos, asignaciones y no solapamiento temporal | Constraints/ejecución | Estrategia transaccional aprobada y testeada; FK/CHECK simple no bastan. |
+| M06-B17 | DDL | Migraciones versionadas, orden de dependencias y reversibilidad | Ejecución | Plan de migración, staging aislado, rollback y verificación. |
+| M06-B18 | Pruebas | Suite PostgreSQL de RLS, FK, concurrencia, idempotencia, reversos y reconciliación | Ejecución | Resultados reproducibles y cero fallos bloqueantes. |
+| M06-B19 | Seguridad operativa | Secretos, cuentas de servicio, webhooks y soporte privilegiado/JIT | Seguridad | Gestión de secretos, rotación, auditoría y elevación temporal verificadas. |
+| M06-B20 | Retención/backup | Jobs, exportación, restauración tenant-level y verdad contractual | Operación | Procedimientos, permisos, manifiestos y ensayos de restauración probados. |
+
+## 3. Secuencia de cierre
+
+**Antes del DDL:** completar fuentes de columnas; resolver nombres canónicos; conciliar claves e índices; aprobar moneda, precisión, snapshots, fiscalidad y autorizaciones; definir constraints temporales/agregadas.
+
+**Antes de ejecutar DDL aislado:** ordenar migraciones; diseñar locks, idempotencia y reversos; cerrar ownership/GRANT/RLS y secretos; preparar rollback y fixtures.
+
+**Antes de habilitar M06:** ejecutar migraciones en PostgreSQL aislado; correr pruebas de aislamiento tenant/branch/platform, concurrencia, idempotencia, rollback, integridad monetaria y reconciliación; validar restauración, retención y continuidad offline; resolver y evidenciar todos los bloqueantes del alcance.
+
+## 4. Decisiones expresamente diferidas
+
+No forzar decisiones que fueron dejadas para más adelante. Mantener pendientes: proveedor de pagos SaaS; moneda contractual y política multimoneda de plataforma; emisor/régimen fiscal/numeración; ajustes SaaS; cancelación/reversión de gastos confirmados; capitalización de gastos; evidencia temporal de operaciones offline ante suspensión. No inventar defaults ni implementaciones que las presupongan.
+
+## 5. Estado y declaración
+
+- **Documentado:** existe contrato/auditoría con límites explícitos.
+- **Pendiente de decisión:** requiere aprobación de negocio, contabilidad, legal o arquitectura.
+- **Pendiente físico:** faltan columnas, constraints o índices verificables.
+- **Pendiente de ejecución:** faltan DDL, pruebas o evidencia operativa.
+
+Ningún bloqueante se cierra por estar listado. M06 solo pasa a evaluación de habilitación al cerrar criterios y verificar pruebas. Esta matriz no aprueba implementación: no se generó DDL, no se ejecutó PostgreSQL, no se modificaron roles/RLS ejecutables ni se corrieron pruebas. **M06 permanece bloqueado.**

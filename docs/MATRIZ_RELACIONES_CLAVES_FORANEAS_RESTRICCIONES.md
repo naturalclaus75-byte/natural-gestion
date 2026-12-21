@@ -1182,3 +1182,10 @@ Se establece como referencia transversal [CONTRATO_GLOBAL_ORDEN_LOCKS_PUBLICACIO
 Los contratos de compras, reversión de devoluciones, Club, sincronización offline, ventas/cobros y caja/fondos se alinean con esa precedencia. No se considera cerrada la implementación hasta ejecutar pruebas cruzadas de concurrencia, deadlocks, reintentos, filas inexistentes y workers.
 
 Para v1, sync_operations es ingreso idempotente; audit_events es auditoría; notifications y notification_deliveries son el mecanismo recuperable para notificaciones. No se agrega outbox genérica. Las integraciones externas no definidas quedan diferidas; no deben reutilizarse entidades con semántica distinta. M06-B26 y B27 permanecen como bloqueantes de ejecución/cierre.
+
+
+## 31. Alineación de la revisión de notificaciones con publicación recuperable — 21/12/2026
+
+La mención histórica a una outbox transaccional server-side en §29 y en auditorías previas queda superada por §30 y por el contrato global: **v1 no incorpora una outbox genérica**. Para notificaciones, `notifications` se inserta junto con el hecho de dominio; `notification_deliveries` mantiene claim/lease, idempotencia, reintentos y resultado por canal. `audit_events` no es cola; `sync_operations` no es publicación saliente; `subscription_notices` se materializa mediante servicio confiable.
+
+El cierre sigue requiriendo especificación física completa y pruebas de crash/recovery, concurrencia, webhooks duplicados/tardíos, aislamiento tenant/plataforma y RLS. No se declara entrega exactamente-una-vez si el proveedor no ofrece idempotencia externa. M06-B27 permanece abierto. Este addendum no agrega entidades ni modifica el conteo vigente.

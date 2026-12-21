@@ -559,3 +559,40 @@ Se desglosan diecinueve entidades adicionales. La política respeta el catálogo
 6. RLS no concede permiso de consultar costos/márgenes ni reemplaza la autorización por sucursal.
 
 **Estado:** diecinueve filas RLS individualizadas para catálogo, precios y costos. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 9. Matriz RLS individual — inventario, reservas y transferencias — 20/12/2026
+
+Se desglosan dieciocho entidades adicionales de inventario y transferencias. Las operaciones B se limitan a sucursales autorizadas; los hechos H son append-only y las transferencias exigen alcance explícito sobre origen y destino.
+
+| Entidad | Ámbito | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `inventory_movements` | H/B | Tenant y sucursal autorizada; permiso de inventario/historial. | Solo operación transaccional de inventario/venta/compra/transferencia validada; fuente tipada e idempotente. | Denegado para movimientos confirmados; corrección por compensación. | Denegado. |
+| `inventory_adjustments` | B/H | Borradores y expedientes solo en sucursal autorizada; permiso de ajustes. | Crear borrador con sucursal/actor del contexto; confirmar requiere permiso, motivo y aprobación cuando corresponda. | Borrador editable antes de confirmar; confirmado inmutable y efecto por servicio transaccional. | No borrar confirmado; cancelar borrador mediante transición auditada. |
+| `inventory_adjustment_items` | B/H | Mismo tenant/sucursal y alcance del ajuste. | Solo servicio del ajuste; producto/unidad del mismo tenant, diferencia calculada y stock revalidado. | Borrador editable; al confirmar, inmutable; no editar movimiento resultante. | No borrar detalle confirmado; borrador solo por cancelación del expediente. |
+| `stock_counts` | B | Solo sucursal autorizada; permiso de conteo. | Crear sesión de conteo con sucursal seleccionada desde contexto. | Cambiar estado/fechas solo antes de conciliar; cierre/conciliación por servicio autorizado. | Cancelar solo antes de conciliar; sin DELETE físico. |
+| `stock_count_items` | B/H | Solo conteo de sucursal autorizada; datos de renglón según permiso. | Añadir conteo a sesión válida; producto/unidad de la misma sucursal/tenant. | Recuento solo durante sesión abierta; al conciliar, historial protegido e inmutable. | No borrar después de conciliar; antes, retiro controlado y auditado. |
+| `stock_reservations` | B | Tenant y sucursal autorizada; permiso de pedido/stock. | Crear reserva para sucursal válida y origen comercial permitido. | Cambiar estado/caducidad mediante flujo autorizado; revalidar disponibilidad y origen. | Liberación/cancelación lógica; DELETE físico denegado. |
+| `stock_reservation_items` | B | Tenant y sucursal autorizada; acceso heredado de reserva. | Solo por operación de reserva; producto, sucursal y renglón de origen coherentes. | Ajuste solo mientras reserva editable y bajo lock; no superar cantidad autorizada. | Eliminar solo por liberación controlada antes de confirmar; conservar eventos. |
+| `stock_reservation_events` | H/B | Tenant/sucursal de la reserva; permiso de historial. | Servicio de reservas, append-only e idempotente. | Denegado. | Denegado. |
+| `stock_transfers` | B | Tenant; sucursal autorizada de origen/destino y permiso de transferencia. | Crear solicitud con ambas sucursales del mismo tenant y distintas. | Cabecera editable solo en estados previos; despacho/recepción no se reescriben. | Cancelar antes del despacho mediante transición; no DELETE físico. |
+| `stock_transfer_items` | B | Acceso a transferencia dentro del alcance de origen/destino. | Solo en borrador; producto y unidad del mismo tenant. | Solo borrador; al despachar, inmutable. | No borrar renglones de transferencia despachada; cancelación controlada antes. |
+| `stock_transfer_dispatches` | H/B | Permiso y alcance sobre sucursal origen. | Servicio de despacho; movimiento/costo de origen y secuencia idempotente atómicos. | Denegado tras confirmar. | Denegado. |
+| `stock_transfer_dispatch_items` | H/B | Permiso y alcance sobre origen; datos del detalle despachado. | Servicio de despacho; referencia a renglón y movimiento/costo coherentes. | Denegado. | Denegado. |
+| `stock_transfer_receipts` | H/B | Tenant y sucursal destino autorizada. | Servicio de recepción parcial en destino; no superar cantidades despachadas. | Denegado tras confirmar; diferencias se anexan como eventos separados. | Denegado. |
+| `stock_transfer_receipt_items` | H/B | Tenant y sucursal destino autorizada; vínculo al despacho original. | Servicio de recepción; FK/validación prueba misma transferencia, renglón, producto y destino. | Denegado tras confirmar. | Denegado. |
+| `stock_transfer_discrepancies` | H/B | Permiso de transferencias/diferencias y alcance de la transferencia (origen/destino). | Servicio de detección; hecho original inmutable, referencia a transferencia/renglón/despacho/recepción. | Denegado; resolución no modifica el hecho detectado. | Denegado. |
+| `stock_transfer_discrepancy_events` | H/B | Permiso de diferencias y alcance de sucursales requeridas por la resolución. | Servicio transaccional de resolución; actor y fuente tipados; idempotente. | Denegado; append-only. | Denegado. |
+| `stock_transfer_charges` | B | Tenant/sucursal autorizada y permiso de gastos de transferencia. | Permiso de transferencia/gasto; gasto asociado a transferencia válida. | Editable solo antes de confirmar; gasto confirmado se corrige por compensación. | Baja lógica antes de confirmar; no borrar confirmado. |
+| `stock_transfer_charge_allocations` | H/B | Tenant/sucursal autorizada; permiso de costo/transferencia. | Servicio transaccional de prorrateo; suma de asignaciones concilia con cargo. | Denegado tras confirmar; corregir mediante nueva asignación compensatoria. | Denegado tras confirmar. |
+
+### 9.1 Invariantes del dominio
+
+1. Las tablas B exigen tenant y sucursal autorizada; no basta pertenecer al comercio.
+2. Una transferencia requiere autorización para origen y destino según la operación; despacho opera en origen y recepción en destino.
+3. Confirmar ajuste/conteo/transferencia publica movimientos y costos en una operación transaccional; no se editan ledgers confirmados.
+4. Las reservas se liberan mediante estado/evento y no mediante borrado físico que pierda trazabilidad.
+5. Las diferencias detectadas son hechos inmutables; sus resoluciones se anexan como eventos separados.
+6. La API debe revalidar locks, cantidades acumuladas, producto, unidad, sucursal y estado; RLS por sí sola no protege invariantes agregados.
+
+**Estado:** dieciocho filas RLS individualizadas para inventario, reservas y transferencias. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.

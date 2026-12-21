@@ -251,3 +251,25 @@ B1 no se aprueba automáticamente por usar una extensión oficial: requiere prot
 - [ ] Comparar B1 con B2 (si hay extensión asimétrica aceptable) y C.
 - [ ] Aprobar la decisión final en ADR antes de DDL/M06.
 
+
+
+## 12. Auditoría de la fixture GUC existente — 21/12/2026
+
+La revisión estática de los siete archivos de `tests/postgresql/rls_integrity_harness/` quedó registrada en `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md`.
+
+Conclusiones:
+- La fixture actual es baseline sintético del patrón GUC simple, no prototipo B1/B2/C.
+- `03_guc_spoof_boundary.sql` demuestra que el runtime puede cambiar la GUC y consultar filas del otro tenant; se conserva como prueba negativa de la alternativa descartada.
+- Las pruebas positivas cubren solo dos tablas sintéticas, privilegios básicos, RLS por tenant/sucursal y un trigger diferido. No prueban contexto firmado, claves, MAC, revocación, replay, pool ni cobertura de dominio.
+- El trigger `SECURITY DEFINER` de integridad es una función de dominio acotada, no el verificador de contexto. Sus garantías no deben confundirse.
+- El runner exige una URL, pero no puede demostrar que el destino sea descartable; cualquier ejecución futura requiere base temporal dedicada y confirmación explícita.
+- La revisión fue estática. No se ejecutó PostgreSQL y no se declara ningún test superado.
+
+Siguiente secuencia obligatoria:
+1. Resolver compatibilidad del proveedor PostgreSQL y disponibilidad de una comparación MAC constant-time mantenida, revisable y soportada; si no existe, descartar B1.
+2. Definir wire format y parser estricto antes de escribir el verificador.
+3. Diseñar una fixture nueva y separada de la baseline GUC, con roles, ACL, claves y escenarios de ataque específicos.
+4. Ejecutar pruebas reproducibles con dos o más tenants, pool representativo y roles reales.
+5. Comparar B1/B2/C con evidencia antes de extender a las 202 entidades.
+
+No se modifica la fixture histórica en esta etapa. No se genera DDL productivo, no se ejecuta PostgreSQL y M06 permanece bloqueado.

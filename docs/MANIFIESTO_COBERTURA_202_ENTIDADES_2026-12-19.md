@@ -350,12 +350,8 @@ No deben considerarse cerradas por una mención aislada. Confirmar columnas, PK/
 
 La ausencia de fila relacional no prueba que una entidad deba tener FK saliente; pero debe justificarse explícitamente si corresponde N/A. Para las entidades de alertas de seguridad existen relaciones esperables con alertas, políticas, versiones, etapas, ejecuciones y destinatarios, por lo que la ausencia debe tratarse como pendiente y no como N/A. `currency_definitions` requiere definir sus referencias desde moneda funcional/documentos o justificar el mecanismo alternativo de validación.
 
-### 4.4 Entidades con mención contextual pero sin fila relacional propia (30)
+### 4.4 Entidades con mención contextual pero sin fila relacional propia (26)
 
-- `unit_definitions`
-- `sale_fulfillment_events`
-- `receivable_adjustments`
-- `loyalty_programs`
 - `subscription_plans`
 - `subscriptions`
 - `subscription_periods`
@@ -441,3 +437,10 @@ La sección 17 de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` incorpora
 Cobertura actualizada: **172/202** entidades con fila relacional propia; **30/202** con mención contextual sin fila propia; **0/202** sin referencia relacional. Para las raíces `users`, `businesses` y `permissions` se registra N/A saliente justificado, sin omitir sus referencias entrantes. Los 30 nombres pendientes se conservan en la lista de la sección 4.4.
 
 La actualización es documental. No crea DDL ni certifica constraints, índices, RLS o GRANT; M06 permanece bloqueado.
+
+
+## Actualización de cobertura relacional — lote catálogo/ventas/cuentas/Club — 20/12/2026
+
+La sección 18 de la matriz central incorpora filas individuales para `unit_definitions`, `sale_fulfillment_events`, `receivable_adjustments` y `loyalty_programs`. Cobertura actual: **176/202** entidades con fila propia; **26/202** con mención contextual sin fila individual; **0/202** sin referencia relacional. La raíz global `unit_definitions` queda documentada con N/A saliente justificado y referencia entrante desde `units_of_measure`.
+
+La actualización es documental; no certifica columnas, índices, constraints, RLS/GRANT ni ejecución PostgreSQL. M06 continúa bloqueado.

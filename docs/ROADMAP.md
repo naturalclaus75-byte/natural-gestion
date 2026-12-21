@@ -1595,3 +1595,21 @@ Evidencia: `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.
 - [ ] Comparar C1 con B2 y aprobar ADR/revisión de seguridad antes de M06.
 
 Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE_C_2026-12-21.md`. Diseño documental; no se implementó ni ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Identidad DB por membresía+sucursal y crosswalk de entidades — 21/12/2026
+
+- [x] Auditar 202 entidades del diccionario y 202 políticas RLS.
+- [x] Detectar/documentar 26 diferencias de clasificación entre ambos documentos.
+- [x] Determinar que C1 tenant+sucursal no representa permisos diferentes por membresía.
+- [x] Definir C1b como principal fijo por tenant+membresía+sucursal, sujeto a proveedor/pooler.
+- [x] Definir reglas para T compartido con permisos, B branch-scoped, históricos heredados, integraciones y operaciones cruzadas.
+- [x] Definir C-X1…C-X18 para probar membresías, sucursales, pool, revocación, workers, informes y offline.
+- [ ] Conciliar 26 diferencias de scope antes del DDL.
+- [ ] Resolver entidades H/T y X/T que contienen origen branch.
+- [ ] Confirmar autenticación PostgreSQL por principal individual y preservar session_user.
+- [ ] Definir policies/grants DB por permiso y revisar SECURITY DEFINER.
+- [ ] Ejecutar fixture C1b en PostgreSQL aislado.
+- [ ] Comparar C1b con B2 y aprobar ADR/revisión de seguridad antes de M06.
+
+Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. Diseño documental; sin DDL, sin principals y sin pruebas ejecutadas.

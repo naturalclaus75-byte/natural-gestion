@@ -36,17 +36,15 @@ El runner ejecuta las dos pruebas negativas con `VERBOSITY=verbose` y exige simu
 - `03_guc_spoof_boundary.sql`: demostración deliberada de que una GUC personalizada puede cambiarse desde SQL arbitrario.
 - `90_cleanup.sql`: elimina el esquema y roles exclusivos de la fixture.
 
-## Límite de confianza importante
+## Límite de confianza importante y decisión vigente
 
 `SET LOCAL` evita que el contexto quede en la conexión al devolverla al pool, pero una GUC personalizada no es una credencial criptográfica. `03_guc_spoof_boundary.sql` demuestra que un rol con capacidad de ejecutar SQL puede sustituir el tenant y consultar las filas correspondientes a ese valor.
 
-Por tanto, el modelo solo es aceptable si:
-- el cliente Android/web nunca recibe credenciales PostgreSQL ni conexión SQL directa;
-- únicamente la API autenticada controla las conexiones y establece el contexto después de autorizar membresía, tenant y sucursal;
-- no existe endpoint de SQL arbitrario ni superficie que permita inyección SQL;
-- el acceso a la credencial runtime está protegido y auditado.
+El responsable del producto ya adoptó como requisito que el aislamiento resista SQL arbitrario bajo el rol runtime común mientras el proceso/host API no esté comprometido. Por tanto, el patrón GUC simple descrito por esta fixture queda descartado como única barrera. `03_guc_spoof_boundary.sql` se conserva como demostración del fallo de la alternativa descartada, no como prueba del diseño vigente.
 
-Si se exige que la base resista a un runtime comprometido o a un rol SQL capaz de emitir sentencias arbitrarias, **este patrón GUC no basta**. Habrá que diseñar y probar contexto autenticado criptográficamente o credenciales/roles por tenant. La fixture no oculta esta limitación.
+La primera candidata documental es contexto HMAC verificado dentro de PostgreSQL, vinculado a backend PID y transaction ID. El contrato se encuentra en `docs/CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. La candidata aún debe superar, entre otros gates, la disponibilidad de pgcrypto y de una comparación MAC constant-time mantenida y soportada por el proveedor. Se compara con firma asimétrica aceptable y roles/credenciales por tenant.
+
+No se ha implementado ni ejecutado el prototipo. Esta fixture no demuestra aislamiento ante SQL arbitrario bajo runtime. M06 sigue bloqueado.
 
 ## Interpretación
 

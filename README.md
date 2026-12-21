@@ -4,47 +4,35 @@ Plataforma de gestión comercial para dietéticas y comercios de productos natur
 
 ## Objetivo
 
-Desarrollar un sistema SaaS independiente de Natural Claus, con aplicación web y aplicación Android complementarias. Android deberá poder operar sin conexión y sincronizar los cambios cuando vuelva a tener conectividad.
+Construir primero una aplicación de gestión comercial reducida y funcional para un solo comercio. NaturalClaus se utiliza como referencia funcional, pero este repositorio mantiene código, configuración, secretos y procesos completamente independientes. No se modifica el repositorio de NaturalClaus.
 
-Natural Claus continuará siendo un producto independiente, estable y en funcionamiento. Este repositorio no modifica ni comparte su código de producción, configuración, secretos ni procesos de compilación.
+## Principios del MVP
 
-## Principios del proyecto
+- **Independencia:** no modificar ni depender del repositorio de NaturalClaus.
+- **Alcance inicial:** un comercio y una sucursal.
+- **Prioridad:** entregar funciones que puedan probarse, evitando ampliar la documentación antes de construir.
+- **Simplicidad:** interfaz web adaptable a PC y teléfono.
+- **Evolución gradual:** incorporar backend, usuarios, sucursales, Android y sincronización solo cuando el núcleo comercial esté probado.
 
-- **Independencia:** desarrollo, repositorio, configuración y despliegues propios.
-- **Multiempresa y multisucursal:** cada comercio tendrá sus datos aislados y podrá administrar varias sucursales desde una misma cuenta, con stock y cajas independientes y reportes consolidados.
-- **Multiusuario:** varios usuarios por comercio, con roles y permisos.
-- **Offline-first en Android:** operaciones locales y sincronización confiable.
-- **Seguridad:** aislamiento de datos entre comercios y control de acceso en el servidor.
-- **Trazabilidad:** operaciones comerciales registradas como movimientos auditables.
-- **Migración gradual:** tomar Natural Claus como referencia funcional; no migrar datos ni reemplazar la aplicación actual hasta completar pruebas y validaciones.
+## Alcance funcional
 
-## Alcance funcional previsto
+### Primera entrega en construcción
+- Alta y edición de productos con código, costo, precio y stock mínimo.
+- Consulta de existencias y ajuste manual de stock.
+- Registro de ventas con varios productos y descuento automático de existencias.
+- Historial de ventas y exportación CSV.
+- Respaldo y restauración de datos mediante archivo JSON.
 
-- Productos, categorías, unidades, costos y listas de precios.
-- Compras, proveedores y movimientos de stock.
-- Ventas, pedidos, clientes, cobros y cuentas corrientes.
-- Informes e historial de precios.
-- Club de beneficios, socios, puntos y movimientos.
-- Usuarios, roles, permisos y sucursales.
-- Personalización de marca por comercio.
-- Suscripciones y administración SaaS.
+### Etapas posteriores
+Compras y proveedores, clientes y cuentas corrientes, caja, informes ampliados y, más adelante, backend y sincronización. Club de beneficios, SaaS y multiempresa quedan fuera del MVP inicial.
 
-El alcance se implementará por etapas. La lista anterior expresa objetivos, no funcionalidades ya terminadas.
+## Arquitectura de la primera entrega
 
-## Arquitectura objetivo
-
-La arquitectura se definirá y documentará antes de implementar módulos de negocio. La dirección inicial contempla:
-
-- Web: TypeScript y React.
-- Android: Kotlin, con persistencia local y cola de sincronización.
-- Backend: PostgreSQL administrado, autenticación y API segura.
-- Archivos: almacenamiento privado con permisos por comercio.
-
-La selección definitiva de servicios, librerías y versiones se registrará en las decisiones técnicas del proyecto.
+La primera versión es una aplicación web estática (HTML, CSS y JavaScript) que guarda los datos en el almacenamiento local del navegador (`localStorage`). No requiere instalación de servidor ni servicios pagos. Esta modalidad permite validar los flujos comerciales, pero los datos quedan limitados al navegador y dispositivo utilizados; no hay sincronización ni respaldo automático en la nube. La aplicación ofrece exportación e importación manual de respaldos.
 
 ## Estado
 
-**Etapa 2: definición funcional y diseño SaaS.** El relevamiento y las reglas operativas están avanzados; se está cerrando el modelo lógico, la matriz de permisos, la seguridad y los criterios de prueba. Todavía no hay módulos funcionales de NaturalGestion implementados.
+**MVP iniciado.** Ya existe una primera aplicación web en `index.html`, con productos, ajustes de stock, ventas, historial y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)

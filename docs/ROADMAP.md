@@ -1605,7 +1605,7 @@ Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE
 - [x] Definir C1b como principal fijo por tenant+membresía+sucursal, sujeto a proveedor/pooler.
 - [x] Definir reglas para T compartido con permisos, B branch-scoped, históricos heredados, integraciones y operaciones cruzadas.
 - [x] Definir C-X1…C-X18 para probar membresías, sucursales, pool, revocación, workers, informes y offline.
-- [ ] Conciliar 26 diferencias de scope antes del DDL.
+- [x] Conciliar las 26 diferencias iniciales de scope; crosswalk final 202/202, cero diferencias documentales restantes.
 - [ ] Resolver entidades H/T y X/T que contienen origen branch.
 - [ ] Confirmar autenticación PostgreSQL por principal individual y preservar session_user.
 - [ ] Definir policies/grants DB por permiso y revisar SECURITY DEFINER.

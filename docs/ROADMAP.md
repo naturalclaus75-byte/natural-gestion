@@ -1548,3 +1548,18 @@ Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md` y `PLAN_PROTOTIPO
 - [ ] Comparar B1/B2/C y mantener M06 bloqueado hasta evidencia y aprobación explícita.
 
 Evidencia: `docs/AUDITORIA_FIXTURE_RLS_GUC_Y_GATES_PROTOTIPO_2026-12-21.md`, sección 12 y 11.8 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`, y `docs/CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. Revisión estática e investigación documental; no se ejecutó PostgreSQL ni se generó DDL productivo.
+
+
+## Evaluación preliminar B2 vs. C — 21/12/2026
+
+- [x] Evaluar candidatos públicos de verificación asimétrica PostgreSQL y documentar compatibilidad/mantenimiento no demostrados.
+- [x] Evaluar modelo C con login autenticado independiente por tenant; descartar el patrón de runtime común miembro de todos los roles.
+- [x] Identificar que C tenant-only no cubre el aislamiento de sucursal requerido.
+- [x] Documentar matriz preliminar B2/C y nuevas pruebas de pooling, revocación, workers y alcance.
+- [ ] Revisar código/cadena de suministro de `pg_ecdsa_verify` y confirmar compatibilidad con el PostgreSQL/proveedor que se elija.
+- [ ] Diseñar fixture C tenant-only aislada y verificar que no exista cambio de rol ni contaminación de pool.
+- [ ] Diseñar y probar la frontera de sucursal compatible con C, o demostrar un B2 soportado.
+- [ ] Ejecutar pruebas con PostgreSQL real, dos o más tenants y sucursales, pool representativo y evidencia reproducible.
+- [ ] Comparar rendimiento/costo operativo y emitir ADR antes de cualquier DDL productivo/M06.
+
+Evidencia: `docs/EVALUACION_PRELIMINAR_B2_FIRMA_ASIMETRICA_VS_C_ROLES_TENANT_2026-12-21.md` y sección 13 de `docs/PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Investigación documental; no se instaló extensión ni se ejecutó PostgreSQL.

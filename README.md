@@ -443,7 +443,7 @@ El proveedor de cobros de suscripciones será definido más adelante. Mientras t
 ### Integridad transversal de ledgers financieros — 21/12/2026
 
 - [Auditoría de integridad transversal de ledgers financieros](docs/AUDITORIA_INTEGRIDAD_TRANSVERSAL_LEDGERS_FINANCIEROS_2026-12-21.md): coteja ventas/cobros, cuentas corrientes, créditos, compras/pagos, caja/fondos, transferencias, gastos y compensaciones.
-- Se identificó que la aplicación de crédito de cliente necesita una fuente autoritativa única entre receivable_applications y customer_credit_ledger; también falta formalizar la exclusión concurrente entre movimientos de caja y fondos y cerrar la cobertura de fuentes/etapas tipadas.
+- Se precisó que receivable_applications registra aplicaciones de cobros y customer_credit_ledger registra consumos de crédito comercial: no se demuestra duplicación, pero faltan CHECK/FK y límites agregados completos para este último. También falta formalizar la exclusión concurrente entre movimientos de caja y fondos y cerrar la cobertura de fuentes/etapas tipadas.
 - Se añadieron M06-B23 a M06-B25 a la matriz de bloqueantes. No se generó DDL ni se ejecutó PostgreSQL; M06 permanece bloqueado.
 
 

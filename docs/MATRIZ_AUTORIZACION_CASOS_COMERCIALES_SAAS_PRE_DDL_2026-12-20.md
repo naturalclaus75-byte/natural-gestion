@@ -91,3 +91,7 @@ Faltaba su fila en `MATRIZ_SEGREGACION_POR_PERMISO.md`. Se incorpora con clase m
 ## 8. Estado
 
 Análisis documental. No se agregaron códigos al catálogo, no se crearon tablas, grants, roles, endpoints ni políticas RLS. No se inspeccionó una cuenta externa de ticketing ni se conectó PostgreSQL. M06 continúa bloqueado.
+
+## 9. Trazabilidad a pruebas de aceptación — 20/12/2026
+
+La matriz `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` contiene 64 escenarios propuestos. La cobertura de permisos se verifica principalmente en `CASE-PERM-*`, y se complementa con aislamiento `CASE-ISO-*`, JIT `CASE-JIT-*`, mensajes/adjuntos y separación financiera. Ningún caso puede marcarse PASS hasta disponer de DDL/API/roles reales y ejecutarlo en entorno aislado con rol runtime. La matriz no aprueba permisos ni suple las decisiones pendientes de principales/roles.

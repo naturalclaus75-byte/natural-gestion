@@ -516,3 +516,22 @@ La comparación automatizada de las primeras columnas del diccionario de entidad
 
 **No corregir estas diferencias por sustitución mecánica.** Las 26 deben resolverse con el diccionario físico y los casos de uso. Los cuatro casos de transferencia (origen/destino) y `stock_transfers` son gates de aislamiento de sucursal; los casos mixtos de archivos, alertas y fondos necesitan herencia explícita del scope del recurso/cuenta.
 
+
+
+## 13. Resultado de conciliación del crosswalk — 21/12/2026
+
+Se revisaron semánticamente las 26 diferencias detectadas entre diccionario y RLS. Se actualizaron ambos documentos para que las 202 filas tengan exactamente la misma etiqueta de ámbito. **Resultado de comparación posterior: 202/202 coincidencias; 0 diferencias restantes.**
+
+Decisiones aplicadas:
+- `membership_roles` pasa a T/H: conserva historial de asignaciones/revocaciones.
+- `units_of_measure` queda T; `unit_definitions` sigue siendo el catálogo global canónico.
+- `stock_count_items` queda B/H: datos de conteo branch-scoped, con detalle protegido tras conciliación.
+- `stock_transfers` se etiqueta B, doble sucursal; despachos H/B origen y recepciones H/B destino.
+- `fund_movements` se normaliza como B/H o T/H y hereda scope de `fund_accounts`.
+- Las entidades SaaS se etiquetan explícitamente como G/X o G/H de plataforma, con sus variantes opcionales.
+- `stored_files` se clasifica X/T; el objeto/metadata sigue heredando el scope del recurso vinculado y no se descarga directamente desde SQL.
+- `business_device_registrations` se normaliza X/T.
+- `security_alert_recipient_assignments` queda T como configuración vigente; las ejecuciones conservan snapshots.
+- `security_alert_escalation_runs` queda X/T como ejecución operativa del worker.
+
+La coincidencia de etiquetas elimina la inconsistencia documental, pero **no certifica** que cada entidad tenga ya claves/columnas físicas correctas ni que sus policies estén implementadas. Los casos mixtos de sección 5 siguen requiriendo gates de diseño físico y pruebas C1b.

@@ -206,3 +206,8 @@ Este agregado es especificación; no acredita vistas, endpoints, funciones ni co
 Se incorpora al alcance lógico la capacidad tenant `subscription.payment_review.request_own`, ámbito `self`, para presentar un caso sobre un pago propio. La resolución, conciliación, acceso JIT y decisiones contractuales permanecen en el plano de plataforma. El caso tiene historial, idempotencia, adjuntos restringidos y proyección pública separada de notas internas.
 
 No se confirma infraestructura física de tickets/casos ni almacenamiento/antimalware de adjuntos. Se requiere cotejar si el subsistema de incidencias de seguridad puede reutilizarse sin mezclar dominios, confidencialidad o permisos; no crear tabla paralela hasta ese cotejo. M06 sigue bloqueado.
+
+
+## 15. Separación del subsistema de incidencias de seguridad y casos comerciales — 20/12/2026
+
+El cotejo confirma que `security_alerts` y `security_alert_configuration_incidents` no sirven como expedientes de reclamos de pago: su semántica es alerta de seguridad y falta crítica de destinatarios. Se reutilizan conceptualmente `audit_events`, `notifications` y `notification_deliveries`, sujetos a validación de DDL/RLS/servicios; no se duplican colas ni entregas. Los casos comerciales necesitan dominio e historial separados. Los nombres de entidades candidatos no son tablas aprobadas ni se altera el conteo físico. Véase `DECISION_REUTILIZACION_INCIDENCIAS_CASOS_COMERCIALES_SAAS_2026-12-20.md`. M06 continúa bloqueado.

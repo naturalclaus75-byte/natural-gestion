@@ -7,13 +7,13 @@
 
 ## 1. Resultado de conciliación
 
-Se cotejaron los 202 códigos concretos de la matriz técnica con el catálogo canónico: 202 códigos, 202 filas clasificadas, cero faltantes, cero adicionales y cero duplicados.
+La cobertura vigente es de 203 códigos concretos según la matriz técnica. La revisión de casos comerciales detectó que `subscription.payment_review.request_own` estaba en el catálogo y en la matriz técnica, pero faltaba en esta matriz. Se incorpora abajo con clase mínima `none`; la conciliación exhaustiva automatizada/física de los 203 códigos deberá repetirse antes del DDL. No debe conservarse como vigente el conteo histórico de 202.
 
 Distribución propuesta:
 
 | Clase mínima | Cantidad |
 |---|---:|
-| `none` | 105 |
+| `none` | 106 |
 | `platform_controlled` | 11 |
 | `second_actor_conditional` | 86 |
 
@@ -227,6 +227,7 @@ Las operaciones descritas como «auditoría obligatoria» sin exigencia explíci
 | `subscription.cancel.withdraw` | `second_actor_conditional` | auditoría obligatoria; segregación según riesgo y regla del flujo |
 | `subscription.payment_method.manage_own` | `second_actor_conditional` | auditoría obligatoria; segregación según riesgo y regla del flujo |
 | `subscription.data.export_own` | `second_actor_conditional` | auditoría obligatoria; segregación según riesgo y regla del flujo |
+| `subscription.payment_review.request_own` | `none` | auditoría obligatoria de presentación y adjuntos; sin segunda aprobación por defecto; solo solicita revisión de pago propio |
 | `platform.plans.manage` | `platform_controlled` | segregación de plano de control; actor distinto para aprobación/ejecución |
 | `platform.subscriptions.manage` | `platform_controlled` | segregación de plano de control; actor distinto para aprobación/ejecución |
 | `platform.billing.reconcile` | `platform_controlled` | segregación de plano de control; actor distinto para aprobación/ejecución |
@@ -265,3 +266,8 @@ Las operaciones descritas como «auditoría obligatoria» sin exigencia explíci
 ## 6. Disparadores operativos
 
 La clase mínima de cada permiso se concreta en disparadores, métricas y persistencia de aprobación por dominio en [MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md](MATRIZ_DISPARADORES_APROBACIONES_POR_OPERACION.md). Esa matriz no asigna importes ni cantidades iniciales: deben aprobarse por operación, moneda/unidad y ventana antes de habilitar reglas condicionales.
+
+
+## 7. Brecha de cobertura de casos comerciales — 20/12/2026
+
+Se corrigió la omisión de `subscription.payment_review.request_own`: clase mínima `none`, ámbito `self`, auditoría de presentación/adjuntos y sin segunda aprobación por defecto. Esta capacidad no autoriza lectura, respuesta, adjuntos adicionales, descarga ni reapertura. Véase `MATRIZ_AUTORIZACION_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md`. La cifra histórica de 202 códigos queda reemplazada por 203 códigos declarados en la matriz técnica; el cotejo completo y su automatización siguen pendientes. No es seed SQL ni política desplegada.

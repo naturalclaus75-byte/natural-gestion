@@ -543,3 +543,10 @@ Para las entidades `subscription_*` clasificadas G/H o G/X, aplicar el contrato 
 - Las pruebas deben usar los roles equivalentes a producción, no owner/superuser, e incluir intentos de acceso cruzado y restauración.
 
 Esta sección es una clasificación documental, no crea roles ni políticas SQL.
+
+
+## Reconciliación del inventario nominal — 20/12/2026
+
+La auditoría `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12-20.md` confirma igualdad exacta de los 202 nombres de entidad entre la matriz maestra y este inventario. La cobertura por entidad de este documento es un perfil de acceso documental; no demuestra policies SQL, grants efectivos ni pruebas PostgreSQL.
+
+La matriz de políticas RLS contiene actualmente 13 filas individualizadas; las restantes se encuentran bajo reglas de familia/transversales y requieren descomposición entidad × operación × principal antes del DDL. M06 continúa bloqueado.

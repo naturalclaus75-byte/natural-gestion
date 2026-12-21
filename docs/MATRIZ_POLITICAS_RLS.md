@@ -847,3 +847,12 @@ Se individualizan las treinta y cinco entidades restantes: plano de control SaaS
 9. `currency_definitions` es G, sin tenant; las monedas históricas no se reinterpretan desde configuración actual.
 
 **Estado:** treinta y cinco filas RLS individualizadas para SaaS y operación técnica. No se generaron policies SQL ni grants, ni se ejecutó PostgreSQL.
+
+
+## 21. Decisión pendiente: autenticidad del contexto RLS
+
+La GUC establecida con SET LOCAL evita persistencia entre transacciones, pero no autentica el valor frente a SQL arbitrario ejecutado como runtime. La fixture sintética 03_guc_spoof_boundary.sql demuestra este límite.
+
+Se documentaron tres alternativas —GUC simple, contexto firmado validado en PostgreSQL y principal/credencial por tenant—, junto con recomendación preliminar y pruebas de aceptación en DECISION_ARQUITECTURA_CONTEXTO_RLS_AUTENTICADO.md.
+
+**No se considera cerrada la arquitectura de contexto ni se habilita M06.** Falta decidir si el límite RLS debe resistir SQL arbitrario/inyección bajo la credencial runtime común, sin compromiso completo del proceso API. Si la respuesta es sí, la GUC simple no puede ser la única barrera; se debe prototipar contexto firmado y compararlo con aislamiento por principal tenant. Si la respuesta es no, debe aprobarse explícitamente el riesgo residual y la dependencia de la API.

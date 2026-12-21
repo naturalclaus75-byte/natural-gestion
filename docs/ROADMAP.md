@@ -1145,3 +1145,15 @@ Evidencia: `docs/CONTRATO_PROYECCION_COMERCIAL_SUSCRIPCION_SAAS_Y_FRONTERA_ACCES
 - [ ] Definir contratos API y materializar autorización/RLS/roles con pruebas.
 
 Evidencia: `docs/MATRIZ_COMANDOS_CONTRACTUALES_SAAS_Y_AUTORIZACION_PREIMPLEMENTACION_2026-12-20.md` y referencia añadida a `docs/CATALOGO_ATOMICO_PERMISOS.md`. Cierre documental; no se implementaron comandos ni controles ejecutables. M06 permanece bloqueado.
+
+
+## Solicitudes de revisión de pagos SaaS — 20/12/2026
+
+- [x] Cerrar la brecha de permiso tenant con `subscription.payment_review.request_own`, limitado a pagos propios y ámbito `self`.
+- [x] Definir presentación idempotente de casos, categorías cerradas, evidencia restringida e historial no destructivo.
+- [x] Separar estado público del caso, notas internas, acceso JIT, conciliación y resolución privilegiada.
+- [ ] Cotejar si el modelo de incidencias existente puede reutilizarse sin mezclar seguridad y soporte comercial.
+- [ ] Definir canales, plazos de atención, escalamiento, retención de evidencia y política de adjuntos/antimalware.
+- [ ] Materializar permisos, casos, proyecciones, almacenamiento privado, RLS/API y pruebas negativas.
+
+Evidencia: `docs/CONTRATO_SOLICITUDES_REVISION_PAGOS_SAAS_Y_ATENCION_CASOS_PREIMPLEMENTACION_2026-12-20.md` y actualización del catálogo y clasificación técnica. Avance exclusivamente documental; no hay sistema de tickets ni permisos desplegados. M06 permanece bloqueado.

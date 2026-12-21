@@ -1161,3 +1161,12 @@ La sección 10 de [MATRIZ_FUENTES_TIPADAS_CAJA_FONDOS_PRE_DDL_2026-12-21.md](MAT
 Se precisa que receivable_applications registra aplicaciones de cobros (cobro posterior o componente inicial), mientras customer_credit_ledger registra el consumo del crédito comercial mediante credit_applied. No se demuestra duplicación entre ambos: el saldo del crédito deriva de su ledger; el saldo de la obligación considera ambas clases de aplicación. Para proveedores, payable_applications es la única fuente de aplicación del crédito y supplier_credit_ledger no contiene un evento credit_applied duplicado.
 
 Se requiere cerrar CHECK/XOR y FK por evento, signos, fuentes obligatorias/prohibidas, titular, moneda, elegibilidad y acumulados. supplier_credit_entry_id en fund_movements solo puede apuntar a un reintegro monetario efectivamente recibido; nunca a crédito comercial para compras futuras. No se habilita DDL ni M06.
+
+
+## 29. Orden de locks y atomicidad de operaciones financieras — 21/12/2026
+
+La [auditoría de orden de locks y outbox financiero](AUDITORIA_ORDEN_LOCKS_OUTBOX_FINANZAS_2026-12-21.md) coteja el orden propuesto en el contrato de integridad agregada de compras con la secuencia del contrato de reversión de devoluciones y el modelo de comandos offline.
+
+Dictamen: los contratos establecen locks deterministas e idempotencia, pero aún no hay una precedencia global única conciliada para venta/devolución, inventario/costo, obligaciones/créditos, pagos, caja/fondos y Club. La secuencia de reversión de devoluciones coloca crédito/aplicaciones antes de inventario/costo, mientras el orden de compras ubica inventario/costo antes de obligaciones/pagos; se requiere una matriz global y pruebas de deadlocks antes de implementar.
+
+La outbox durable de Android es local. No demuestra una outbox transaccional del servidor: el inventario no acredita tabla/contrato/worker server-side, aunque varios documentos mencionan publicación recuperable. Se debe decidir si se reutiliza un registro existente o se incorpora un mecanismo físico, conciliado con matriz maestra, sincronización, auditoría y notificaciones. No se crea entidad ni se cambia el orden de locks en esta etapa. Se refinan M06-B15 a B18; M06 sigue bloqueado.

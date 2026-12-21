@@ -97,3 +97,18 @@ La pregunta no es si los clientes reciben SQL (no lo reciben en ninguna alternat
 ## 8. Límites de la decisión
 
 No se eligió proveedor de identidad, proveedor de pagos, almacenamiento, infraestructura, región ni custodia definitiva de claves. La aprobación de B como primera alternativa de prototipo no cierra esas decisiones ni aprueba la implementación final. Este documento no contiene SQL ejecutable, no crea roles ni políticas y no habilita DDL/M06.
+
+
+## 9. Hallazgo de viabilidad criptográfica — 21/12/2026
+
+La revisión de documentación oficial de PostgreSQL confirma que `pgcrypto` ofrece `hmac(data, key, type)`, pero la sección de limitaciones del módulo PGP indica que no soporta firma digital. Por tanto, no debe suponerse que `pgcrypto` verifica Ed25519/JWS asimétrico.
+
+La primera candidata concreta de prototipo será **B1: HMAC-SHA-256 con `pgcrypto`**, con clave compartida entre API y verificador DB. La copia DB solo será legible por el propietario NOLOGIN de una función verificadora de privilegio mínimo; runtime podrá invocar la función, pero no leer la clave ni modificar el registro de claves. El sobre se vinculará a backend PID y transaction ID obtenidos por PostgreSQL dentro de la transacción, para impedir replay entre conexiones/transacciones.
+
+B1 introduce una dependencia de confianza explícita en los administradores/host de DB, que podrían acceder a la copia de clave. Si ese riesgo no se acepta, B1 se descarta y se evalúa una extensión asimétrica mantenida y soportada o la alternativa C. No se adopta `pgsodium` como dependencia por defecto: Supabase desaconseja nuevos usos y anuncia deprecación.
+
+Fuentes consultadas:
+- PostgreSQL `pgcrypto`: https://www.postgresql.org/docs/current/pgcrypto.html
+- Supabase `pgsodium`: https://supabase.com/docs/guides/database/extensions/pgsodium
+
+Esta conclusión no aprueba B1, no selecciona proveedor ni custodia de claves, no genera DDL y no habilita M06. El detalle está en `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`.

@@ -1522,3 +1522,14 @@ Evidencia: `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md` y `DECISION_
 - [ ] Comparar B1 con B2 (si extensión asimétrica aceptable) y C; aprobar decisión final por ADR.
 
 Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md`. Especificación lógica pre-DDL; no se crearon roles, tablas, funciones ni policies y no se ejecutó PostgreSQL. M06 continúa bloqueado.
+
+
+## Requisito adicional de comparación constante para B1 — 21/12/2026
+
+- [x] Identificar que pgcrypto proporciona cálculo HMAC, pero no documenta una primitiva de verificación MAC con comparación constant-time.
+- [x] Agregar comparación constant-time y de longitud fija como gate obligatorio; no asumir seguridad temporal de la igualdad bytea/SQL.
+- [ ] Identificar una implementación de comparación constant-time mantenida y permitida por el proveedor.
+- [ ] Revisar su código/implementación y probar longitud, errores, tiempos y comportamiento bajo carga.
+- [ ] Descartar B1 si no puede garantizarse comparación constant-time; evaluar B2 o C sin volver a GUC simple.
+
+Evidencia: `CONTRATO_VERIFICADOR_CONTEXTO_HMAC_RLS_PRE_DDL.md` y `PLAN_PROTOTIPO_CONTEXTO_RLS_FIRMADO_VS_ROLES_TENANT.md`. Requisito documental; no se implementó comparador ni se ejecutó PostgreSQL.

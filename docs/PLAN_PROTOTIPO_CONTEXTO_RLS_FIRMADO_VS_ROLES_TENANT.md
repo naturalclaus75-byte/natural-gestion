@@ -352,3 +352,19 @@ Evidencia: sección 7 de `docs/AUDITORIA_CODIGO_PG_ECDSA_VERIFY_Y_DISENO_FIXTURE
 - [ ] Comparar C1b con B2, emitir ADR y revisión de seguridad antes de M06.
 
 Evidencia: `docs/MATRIZ_SCOPE_SUCURSAL_IDENTIDAD_MEMBRESIA_RLS_2026-12-21.md`. Revisión documental estática; no hay DDL ni pruebas PostgreSQL ejecutadas. C1b no está aprobado.
+
+
+## 17. Autorización DB por permiso para C1b — 21/12/2026
+
+- [x] Analizar el vínculo de principal PostgreSQL con tenant, membresía y sucursal.
+- [x] Definir la evaluación conceptual de membresía activa, alcance, roles vigentes, permiso canónico y estado SaaS.
+- [x] Identificar el problema de permisos dinámicos por columna: RLS no filtra columnas.
+- [x] Definir gates para grants, vistas seguras, SECURITY DEFINER, revocación de sesiones y operaciones offline.
+- [x] Agregar pruebas P-A…P-L para permisos por usuario, lectura/escritura, columnas sensibles, roles múltiples y escalamiento.
+- [ ] Elegir mecanismo de registro de principals DB, sujeto a proveedor y revisión.
+- [ ] Definir mapa cerrado tabla/acción→permiso y estrategia de columnas sensibles.
+- [ ] Demostrar revocación inmediata de sesiones abiertas y compatibilidad de pool.
+- [ ] Ejecutar C-X1…C-X18 y P-A…P-L en PostgreSQL descartable.
+- [ ] Comparar C1b con B2 y emitir ADR/revisión de seguridad antes de M06.
+
+Evidencia: `ESPECIFICACION_AUTORIZACION_DB_C1B_MEMBRESIA_SUCURSAL_PRE_DDL_2026-12-21.md`. Diseño lógico; no hay SQL ejecutable, tabla de principals, roles ni policies creadas.

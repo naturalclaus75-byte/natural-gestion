@@ -149,3 +149,18 @@ La cancelación de venta usa `sales.cancel` para solicitar/ejecutar y `sales.can
 ## 9. Evidencia de cumplimiento y condición de reversión
 
 La cancelación de venta ya no depende de una inferencia por ausencia de movimientos. Las ventas directas requieren `sale_fulfillment_events` con evidencia `handover_not_completed` completa por renglón y sin `handover_confirmed`; las ventas web se acreditan mediante `order_deliveries` con firma o prueba de transportista, archivo privado/hash y su puente `delivery_sales`. La falta de prueba es estado desconocido y bloquea la cancelación. El expediente `sale_reversals` incorpora en su hash la evaluación de estos hechos. El inventario maestra/RLS asciende a 201 entidades.
+
+
+## 4. Alineación de aprobación WhatsApp con publicación recuperable — 21/12/2026
+
+La aprobación individual por mensaje es una precondición de despacho, no una tarea posterior ni una simple auditoría. El worker de `notification_deliveries` debe validar antes de enviar:
+
+- solicitante y destinatario normalizado exacto;
+- contenido exacto y versión de plantilla, representados por `approval_payload_hash`;
+- aprobador autorizado, fecha y versión/regla de política;
+- vigencia y no consumo previo de la aprobación;
+- consentimiento, destino verificado, canal habilitado y autorización vigente del destinatario.
+
+El consumo de la aprobación y la transición que habilita el despacho deben ser atómicos. La llamada externa se realiza fuera de la transacción de dominio. El reintento conserva clave idempotente, hash y destinatario; no permite modificar el contenido aprobado. Cualquier cambio material exige una nueva entrega y aprobación. Activar WhatsApp, una plantilla, grupo, alerta o automatización nunca constituye aprobación.
+
+La extensión lógica de campos de §3.6 se interpreta junto con los cinco campos comunes de §2; no crea una tabla universal de aprobaciones ni una outbox genérica. Si la política exige separación de funciones, solicitante y aprobador deben ser actores distintos. Los detalles físicos exactos, índices, RLS y pruebas continúan pendientes; no hay DDL ni implementación.

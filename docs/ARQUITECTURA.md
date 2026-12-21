@@ -611,3 +611,7 @@ La especificación lógica de autorización DB por membresía (roles vigentes, p
 ## Aclaración operativa C1b: identidad y pooling
 
 La evaluación `docs/EVALUACION_OPERATIVA_C1B_POOLING_REVOCACION_CONTAMINACION_2026-12-21.md` establece que la identidad DB por membresía+sucursal solo es válida si PostgreSQL recibe un login backend individual y conserva session_user. Pooling de transacción no se aprueba genéricamente: se acepta como hipótesis únicamente si el pooler separa backends por principal y supera pruebas anti-contaminación y revocación. Un usuario backend compartido es incompatible con C1b. El cierre de sesiones abiertas, capacidad y rotación son gates previos. No se eligió proveedor ni pooler, no se fijó SLA y no se ejecutó PostgreSQL. La alternativa C1b sigue condicionada y M06 continúa bloqueado.
+
+## Criterios de selección de proveedor PostgreSQL para C1b
+
+La matriz `docs/MATRIZ_REQUISITOS_PROVEEDORES_POSTGRESQL_POOLING_C1B_2026-12-21.md` establece los gates eliminatorios de proveedor/pooler y la evidencia que debe exigirse antes de cualquier selección. No se elige plataforma por disponibilidad comercial o etiqueta de pooling: debe probarse identidad backend individual, aislamiento de pools, revocación, RLS, límites, backups y portabilidad. Neon, Supabase, AWS RDS Proxy y Google Cloud SQL son referencias preliminares, no decisiones arquitectónicas. C1b y B2 siguen no aprobados; M06 continúa bloqueado.

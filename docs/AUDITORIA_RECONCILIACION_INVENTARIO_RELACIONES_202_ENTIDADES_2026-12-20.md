@@ -197,3 +197,10 @@ La tabla define intención por operación, no predicados SQL ni grants efectivos
 La matriz RLS contiene ahora 70 entidades con filas individualizadas (antes 52), tras agregar 18 entidades de inventario, reservas y transferencias. Las 132 restantes continúan bajo reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
 
 No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+## Avance de individualización RLS — lote cajas, fondos y conciliación — 20/12/2026
+
+La matriz RLS contiene ahora 90 entidades con filas individualizadas (antes 70), tras agregar 20 entidades de cajas, fondos, arqueos y conciliación. Las 112 restantes continúan bajo reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
+
+No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece bloqueado.

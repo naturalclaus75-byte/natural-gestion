@@ -1102,3 +1102,17 @@ Evidencia: `docs/AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md`. 
 - [ ] Seleccionar proveedor y completar pruebas de integración cuando el responsable tome esa decisión.
 
 Evidencia: `docs/CONTRATO_NEUTRAL_ADAPTADOR_PAGOS_SAAS_SIN_PROVEEDOR_2026-12-20.md`. La selección diferida no bloquea el diseño provider-neutral, pero los bloqueantes monetarios/fiscales y de seguridad siguen vigentes; M06 no queda habilitado.
+
+
+## Núcleo contractual y períodos SaaS — especificación neutral — 20/12/2026
+
+- [x] Consolidar atributos semánticos e invariantes de planes versionados, suscripciones, períodos, cargos, documentos, pagos y aplicaciones.
+- [x] Separar formalmente estado de servicio, intención de cancelación, período, documento y cobranza.
+- [x] Definir renovación como creación de un período nuevo y conservar snapshots históricos.
+- [x] Mantener el diseño independiente del proveedor de pagos.
+- [ ] Resolver zona horaria/corte, período inicial y anclaje calendario 29–31.
+- [ ] Aprobar moneda, precisión, redondeo, fiscalidad, emisor y numeración.
+- [ ] Cotejar el modelo con esquema/migraciones ejecutables y cerrar columnas, claves, constraints e índices.
+- [ ] Materializar seguridad, servicios y pruebas PostgreSQL; M06 continúa bloqueado hasta aprobar todas las condiciones.
+
+Evidencia: `docs/ESPECIFICACION_NEUTRAL_NUCLEO_CONTRACTUAL_Y_PERIODOS_SAAS_PRE_DDL_2026-12-20.md` y `docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md`. Se trata de cierre documental, no de implementación ni ejecución de pruebas.

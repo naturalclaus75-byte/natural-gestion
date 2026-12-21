@@ -232,3 +232,10 @@ No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece
 La matriz RLS contiene ahora 167 entidades con filas individualizadas (antes 143), tras agregar 24 entidades de crédito, cuentas corrientes, pagos y gastos. Las 35 restantes continúan bajo reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
 
 No se generaron policies SQL ni grants; no se ejecutó PostgreSQL. M06 permanece bloqueado.
+
+
+## Cierre nominal de individualización RLS — 20/12/2026
+
+La matriz RLS alcanza 202 entidades con filas individualizadas; no quedan entidades cubiertas únicamente por reglas generales/de familia. La sección 15 incluye las 35 filas finales de SaaS, importaciones, archivos, informes, notificaciones, sincronización, alertas y monedas.
+
+La cobertura es documental y por intención de operación. No hay policies SQL, grants, DDL ni pruebas PostgreSQL ejecutadas. M06 permanece bloqueado.

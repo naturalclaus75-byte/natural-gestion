@@ -1270,3 +1270,16 @@ Evidencia: `MATRIZ_CONSOLIDADA_BLOQUEANTES_FISICOS_Y_DECISIONES_SAAS_PRE_DDL_202
 - [ ] Completar la matriz RLS entidad × operación × principal y sus pruebas.
 
 Evidencia: `AUDITORIA_RECONCILIACION_INVENTARIO_RELACIONES_202_ENTIDADES_2026-12-20.md`. El total 200 citado en una revisión histórica de archivos/informes no es vigente: la secuencia documentada es 193 → 201 → 202. No se generó DDL, no se ejecutó PostgreSQL y M06 permanece bloqueado.
+
+
+## Revisión relacional de identidad, tenancy y recuperación — 20/12/2026
+
+- [x] Revisar la auditoría relacional de identidad, tenancy, sesiones, dispositivos y recuperación.
+- [x] Incorporar nueve filas individuales a la matriz central, con N/A justificado para las tres entidades raíz y relaciones explícitas para las seis dependientes.
+- [x] Actualizar el manifiesto de cobertura: 172 entidades con fila propia y 30 contextuales pendientes, sobre un inventario estable de 202.
+- [ ] Resolver identidad externa issuer/subject y estrategia de autenticación antes del DDL.
+- [ ] Cerrar actor tipado y metadatos de almacenamiento privado de expedientes de recuperación.
+- [ ] Revisar los 30 nombres contextuales restantes por dominio, sin inventar FK ni declarar N/A por omisión.
+- [ ] Completar índices de soporte, constraints, RLS/GRANT y pruebas PostgreSQL reales.
+
+Evidencia: `REVISION_FISICA_RELACIONAL_IDENTIDAD_TENANCY_GOBIERNO.md` y sección 17 de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md`. Avance documental únicamente; no se generó DDL ni se ejecutó PostgreSQL. M06 continúa bloqueado.

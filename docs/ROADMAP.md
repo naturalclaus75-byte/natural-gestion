@@ -1080,3 +1080,15 @@ Evidencia: `docs/AUDITORIA_CONCILIACION_INTEGRAL_SUSCRIPCIONES_FACTURACION_PAGOS
 - [ ] Preparar DDL solo después del cierre; ejecutar migraciones y pruebas reales en PostgreSQL aislado.
 
 Evidencia: `docs/MATRIZ_COBERTURA_FISICA_PLANO_CONTROL_SAAS_PRE_DDL_2026-12-20.md`. La matriz es documental; no crea ni acredita tablas, servicios o políticas ejecutables. M06 permanece bloqueado.
+
+
+## Cotejo de dependencias compartidas del plano SaaS — 20/12/2026
+
+- [x] Cotejar el contrato documental de notificaciones y entregas; confirmar reutilización de `notifications`, `notification_deliveries`, preferencias y grupos, sin colas paralelas.
+- [x] Cotejar la relación entre grants offline y las entidades de dispositivos globales/tenant.
+- [x] Identificar que `outbox_events` está especificada como contrato lógico, pero su tabla física no está demostrada.
+- [x] Identificar que el inbox durable de webhooks y el motor general de jobs no tienen entidad física confirmada en el inventario revisado.
+- [ ] Obtener esquema/migraciones y evidencia del backend/infraestructura real para cerrar las dependencias compartidas.
+- [ ] Seleccionar proveedor de pagos y definir inbox durable; confirmar motor de jobs, workers, permisos y observabilidad.
+
+Evidencia: `docs/AUDITORIA_COTEJO_DEPENDENCIAS_COMPARTIDAS_SAAS_2026-12-20.md`. Auditoría documental; no hay tablas ni servicios implementados ni PostgreSQL ejecutado. M06 permanece bloqueado.

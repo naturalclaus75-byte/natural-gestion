@@ -302,9 +302,6 @@ Estas entidades están en la matriz maestra y en el inventario físico/RLS, pero
 
 ### 4.2 Entidades mencionadas solo en secciones agrupadas/contextuales (33)
 
-- `business_recovery_case_evidence`
-- `business_recovery_case_events`
-- `business_recovery_case_notifications`
 - `business_settings`
 - `stock_transfer_charges`
 - `stock_transfer_charge_allocations`
@@ -353,17 +350,11 @@ No deben considerarse cerradas por una mención aislada. Confirmar columnas, PK/
 
 La ausencia de fila relacional no prueba que una entidad deba tener FK saliente; pero debe justificarse explícitamente si corresponde N/A. Para las entidades de alertas de seguridad existen relaciones esperables con alertas, políticas, versiones, etapas, ejecuciones y destinatarios, por lo que la ausencia debe tratarse como pendiente y no como N/A. `currency_definitions` requiere definir sus referencias desde moneda funcional/documentos o justificar el mecanismo alternativo de validación.
 
-### 4.4 Entidades con mención contextual pero sin fila relacional propia (39)
+### 4.4 Entidades con mención contextual pero sin fila relacional propia (30)
 
-- `users`
-- `businesses`
-- `permissions`
-- `business_recovery_cases`
 - `business_recovery_case_evidence`
 - `business_recovery_case_events`
 - `business_recovery_case_notifications`
-- `auth_sessions`
-- `registered_devices`
 - `unit_definitions`
 - `sale_fulfillment_events`
 - `receivable_adjustments`
@@ -444,3 +435,12 @@ Cambios posteriores verificados:
 **RLS:** la matriz de políticas conserva 13 filas individualizadas y 189 entidades bajo reglas generales/de familia. Esto no equivale a políticas SQL ejecutables ni a pruebas de aislamiento.
 
 Los subtotales de diccionarios (164/33/5) de la sección 2 son históricos y no deben presentarse como conteo vigente. No se recalcula el nuevo total global de encabezados específicos/agrupados en esta actualización. Este addendum no convierte documentos en DDL ni habilita M06.
+
+
+## Actualización de cobertura relacional — lote identidad — 20/12/2026
+
+La sección 17 de `MATRIZ_RELACIONES_CLAVES_FORANEAS_RESTRICCIONES.md` incorpora filas individuales para nueve entidades de identidad/tenancy/recuperación/sesiones: `users`, `businesses`, `permissions`, `business_recovery_cases`, `business_recovery_case_evidence`, `business_recovery_case_events`, `business_recovery_case_notifications`, `auth_sessions` y `registered_devices`.
+
+Cobertura actualizada: **172/202** entidades con fila relacional propia; **30/202** con mención contextual sin fila propia; **0/202** sin referencia relacional. Para las raíces `users`, `businesses` y `permissions` se registra N/A saliente justificado, sin omitir sus referencias entrantes. Los 30 nombres pendientes se conservan en la lista de la sección 4.4.
+
+La actualización es documental. No crea DDL ni certifica constraints, índices, RLS o GRANT; M06 permanece bloqueado.

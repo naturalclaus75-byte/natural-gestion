@@ -218,6 +218,9 @@ Esta vinculación reduce el replay entre transacciones; no convierte el contexto
 - La función verificadora es `SECURITY DEFINER` solo si resulta imprescindible para leer la clave; propietario NOLOGIN de privilegio mínimo, `search_path` fijo, objetos schema-qualified, sin SQL dinámico, sin DML y sin devolver la clave.
 - La función solo devuelve claims tipados verificados; no devuelve MAC esperado, clave, material derivado ni una interfaz de firma.
 - Runtime puede invocar la verificación, pero no puede calcular HMAC válido sobre un payload modificado sin conocer la clave.
+- La comparación del MAC debe ser constant-time y de longitud fija. No asumir que la igualdad normal de bytea o un operador SQL evita filtraciones temporales.
+- pgcrypto calcula HMAC, pero no documenta una primitiva de verificación con comparación constant-time. Identificar una primitiva revisada y soportada por el proveedor; si exige extensión externa, revisar código, mantenimiento, compatibilidad y privilegios. No crear un comparador casero en PL/pgSQL.
+- Si no existe comparador constant-time mantenido y soportado, B1 se descarta aunque pgcrypto esté disponible.
 - La clave almacenada en DB implica que administradores/host de DB son parte de la base de confianza. Si ese riesgo no es aceptable, B1 no sirve y habrá que evaluar una implementación asimétrica verificada en DB o C.
 - Se probarán intentos de lectura indirecta, errores diferenciales, abuso de parámetros, búsqueda de objetos, objetos temporales y funciones homónimas.
 
@@ -241,6 +244,7 @@ B1 no se aprueba automáticamente por usar una extensión oficial: requiere prot
 - [ ] Confirmar versión PostgreSQL y disponibilidad soportada de `pgcrypto`.
 - [ ] Demostrar que runtime no puede leer la clave ni cambiar el registro de claves.
 - [ ] Demostrar que el verificador no permite usarlo como oráculo para ampliar contexto o firmar payloads.
+- [ ] Verificar que la comparación del MAC sea constant-time, de longitud fija y provista por una implementación mantenida/revisada.
 - [ ] Probar token de A alterado a B, token expirado, `kid` revocado y token de otra transacción/conexión.
 - [ ] Probar que el verificador no omite RLS ni habilita DML privilegiado.
 - [ ] Revisar el modelo de amenaza con el riesgo explícito de administrador/host DB.

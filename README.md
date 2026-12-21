@@ -19,6 +19,8 @@ Construir primero una aplicación de gestión comercial reducida y funcional par
 ### Primera entrega en construcción
 - Alta y edición de productos con código, costo, precio y stock mínimo.
 - Consulta de existencias y ajuste manual de stock.
+- Registro de compras por proveedor, con ingreso de stock y actualización del costo promedio ponderado.
+- Historial de compras y exportación CSV.
 - Registro de ventas con varios productos y descuento automático de existencias.
 - Historial de ventas y exportación CSV.
 - Respaldo y restauración de datos mediante archivo JSON.
@@ -32,7 +34,7 @@ La primera versión es una aplicación web estática (HTML, CSS y JavaScript) qu
 
 ## Estado
 
-**MVP iniciado.** Ya existe una primera aplicación web en `index.html`, con productos, ajustes de stock, ventas, historial y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
+**MVP iniciado.** Ya existe una primera aplicación web en `index.html`, con productos, ajustes de stock, compras con costo promedio ponderado, ventas, historiales y respaldo/restauración local. Es una primera base funcional, todavía no una versión productiva: requiere pruebas de uso, validación de reglas comerciales y mejoras de seguridad/continuidad antes de guardar información crítica. El trabajo documental SaaS previo queda como referencia futura y no bloquea este MVP.
 
 Consultar:
 - [Roadmap](docs/ROADMAP.md)

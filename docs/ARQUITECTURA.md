@@ -554,7 +554,7 @@ La arquitectura mantiene estas capas separadas:
 4. aislamiento adicional de filas mediante PostgreSQL RLS;
 5. auditoría de accesos, cambios administrativos y operaciones sensibles.
 
-El cliente web/Android no tendrá acceso directo con credenciales privilegiadas a PostgreSQL. La API valida identidad y membresía y establece por transacción un sobre autenticado que PostgreSQL debe verificar antes de confiar en tenant/actor/sucursal. La GUC simple no es una barrera suficiente frente a SQL arbitrario bajo runtime. La primera candidata de prototipo es HMAC-SHA-256 con `pgcrypto`, pendiente de validación; se comparará con firma asimétrica si hay extensión aceptable y con roles por tenant. El detalle de RLS por tabla, proveedor de identidad y mecanismo final siguen pendientes. Esta ampliación es documental y no implica servicios de autenticación o seguridad ya desplegados.
+El cliente web/Android no tendrá acceso directo con credenciales privilegiadas a PostgreSQL. La API valida identidad y membresía. La GUC simple no es una barrera suficiente frente a SQL arbitrario bajo runtime. B1 (HMAC) queda sujeto a gates de comparación constante y canal lateral de pgcrypto; B2 (firma asimétrica) requiere extensión verificadora compatible y revisada; C requiere login PostgreSQL independiente por tenant, no un runtime común con membresía global. La evaluación preliminar concluye que C tenant-only no resuelve por sí sola el alcance de sucursal. Ninguna alternativa está aprobada y el mecanismo final sigue pendiente. Esta ampliación es documental y no implica servicios de autenticación o seguridad ya desplegados.
 
 
 ## Cierre físico relacional del plano SaaS y continuidad

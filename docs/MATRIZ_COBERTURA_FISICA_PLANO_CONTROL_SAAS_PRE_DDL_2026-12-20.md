@@ -229,3 +229,7 @@ Cobertura lógica pendiente de materialización:
 No se crea una cola de soporte ni una tabla de entregas paralela. Los grupos de notificación no son asignación ni autorización. Los candidatos semánticos existentes no fijan cardinalidad, columnas, PK/FK, índices ni RLS.
 
 Bloqueantes específicos: confirmar ticketing externo; mapear permisos tenant para lectura/respuesta/adjuntos/descarga/reapertura; cerrar principales y permisos de plataforma; definir regla de cierre/reapertura, SLA/equipos/prioridad, retención y almacenamiento seguro; verificar DDL/RLS/outbox/jobs/notificaciones y ejecutar pruebas PostgreSQL reales. No se aprueba DDL ni M06.
+
+## 17. Cobertura de aceptación de casos comerciales — 20/12/2026
+
+La matriz `MATRIZ_PRUEBAS_ACEPTACION_SEGURIDAD_CASOS_COMERCIALES_SAAS_PRE_DDL_2026-12-20.md` define 64 escenarios propuestos para cubrir aislamiento, permisos, workflow, concurrencia, mensajes públicos/privados, notificaciones, adjuntos, JIT, auditoría, separación financiera, integración y recuperación. No existe todavía modelo físico aprobado para ejecutarlos. El harness RLS existente de dos tablas es sintético y no sustituye esta suite. No se crearon entidades ni se aprobaron predicados RLS por esta matriz.

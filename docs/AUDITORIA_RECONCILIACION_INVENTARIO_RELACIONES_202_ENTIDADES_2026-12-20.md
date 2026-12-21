@@ -176,3 +176,10 @@ Esto certifica únicamente la cobertura nominal documental. No certifica que las
 El cotejo exacto de `MATRIZ_POLITICAS_RLS.md` contra las 202 entidades confirma 13 filas con entidad nombrada y 189 bajo reglas generales/de familia. La lista exhaustiva de esas 189, con los requisitos faltantes por SELECT/INSERT/UPDATE/DELETE, se documentó en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
 
 La cobertura relacional nominal 202/202 no debe confundirse con cierre RLS: las policies/grants siguen sin ejecución PostgreSQL. M06 continúa bloqueado.
+
+
+## Avance de individualización RLS — lote identidad — 20/12/2026
+
+La matriz RLS ahora contiene 33 entidades con filas individualizadas (antes 13), tras agregar 20 entidades de identidad/tenancy/recuperación. Las 169 entidades restantes siguen cubiertas por reglas generales/de familia y están enumeradas en `AUDITORIA_COBERTURA_RLS_202_ENTIDADES_2026-12-20.md`.
+
+La tabla nueva describe intención por operación, no predicados SQL ni grants efectivos. No se ejecutó PostgreSQL. M06 permanece bloqueado.

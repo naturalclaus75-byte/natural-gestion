@@ -98,7 +98,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 <section id="sale" class="panel">
  <div class="card"><h1>Nueva venta</h1><p class="muted">Agregá productos al detalle y confirmá la operación para descontar el stock.</p>
   <div class="grid">
-   <div class="field"><label for="saleCustomer">Cliente</label><select id="saleCustomer"></select></div>
+   <div class="field"><label for="saleCustomerSearch">Buscar cliente (orden alfabético)</label><input id="saleCustomerSearch" type="search" placeholder="Escribí el nombre del cliente…" autocomplete="off"><select id="saleCustomer" aria-label="Seleccionar cliente"></select></div>
    <div class="field"><label for="salePaid">Importe recibido ($)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
    <div class="field"><label for="saleMethod">Medio de pago</label><select id="saleMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Otro</option></select></div>
    <div class="field"><label for="saleProduct">Producto</label><select id="saleProduct"></select></div>
@@ -255,9 +255,16 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  }
  function customerBalance(customerId){return state.accountMovements.filter(m=>m.customerId===customerId).reduce((sum,m)=>sum+Number(m.amount||0),0)}
  function renderCustomerSelects(){
-  const opts='<option value="">Consumidor final / sin cuenta</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
-  const current=$('saleCustomer').value;$('saleCustomer').innerHTML=opts;if(state.customers.some(c=>c.id===current))$('saleCustomer').value=current;
-  const accountCurrent=$('accountCustomer').value;$('accountCustomer').innerHTML='<option value="">Seleccioná un cliente</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+money(customerBalance(c.id))+'</option>').join('');if(state.customers.some(c=>c.id===accountCurrent))$('accountCustomer').value=accountCurrent;
+  const search=$('saleCustomerSearch').value.trim().toLocaleLowerCase('es-AR');
+  const current=$('saleCustomer').value;
+  const sortedCustomers=[...state.customers].sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+  const visibleCustomers=sortedCustomers.filter(c=>c.name.toLocaleLowerCase('es-AR').includes(search)||c.id===current);
+  const opts='<option value="">Consumidor final / sin cuenta</option>'+visibleCustomers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+  $('saleCustomer').innerHTML=opts;
+  if(state.customers.some(c=>c.id===current))$('saleCustomer').value=current;
+  const accountCurrent=$('accountCustomer').value;
+  $('accountCustomer').innerHTML='<option value="">Seleccioná un cliente</option>'+sortedCustomers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+money(customerBalance(c.id))+'</option>').join('');
+  if(state.customers.some(c=>c.id===accountCurrent))$('accountCustomer').value=accountCurrent;
  }
  function renderCustomers(){
   const q=$('customerSearch').value.trim().toLowerCase(),list=state.customers.filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q));
@@ -326,6 +333,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  $('customerForm').addEventListener('submit',e=>{e.preventDefault();const name=$('cName').value.trim();if(!name)return;const c={id:editingCustomerId||id(),name,phone:$('cPhone').value.trim()};if(editingCustomerId)state.customers=state.customers.map(x=>x.id===editingCustomerId?c:x);else state.customers.push(c);editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true;save()});
  $('cancelCustomer').addEventListener('click',()=>{editingCustomerId=null;$('customerForm').reset();$('saveCustomer').textContent='Guardar cliente';$('cancelCustomer').hidden=true});
  $('customerSearch').addEventListener('input',renderCustomers);
+ $('saleCustomerSearch').addEventListener('input',renderCustomerSelects);
  $('customerRows').addEventListener('click',e=>{const b=e.target.closest('[data-customer-edit]');if(!b)return;const c=state.customers.find(x=>x.id===b.dataset.customerEdit);if(!c)return;editingCustomerId=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('saveCustomer').textContent='Guardar cambios';$('cancelCustomer').hidden=false;window.scrollTo({top:0,behavior:'smooth'})});
  $('registerPayment').addEventListener('click',()=>{const customerId=$('accountCustomer').value,amount=Number($('accountAmount').value);if(!customerId){alert('Seleccioná un cliente.');return}if(!Number.isFinite(amount)||amount<=0){alert('Ingresá un importe válido.');return}if($('accountMethod').value==='Efectivo'&&!activeCash()){alert('Abrí la caja antes de registrar un cobro en efectivo.');return}const c=state.customers.find(x=>x.id===customerId);state.accountMovements.push({id:id(),date:new Date().toISOString(),customerId,customerName:c.name,type:'Cobro',detail:($('accountMethod').value+' · '+$('accountNote').value.trim()).trim(),amount:-Number(amount.toFixed(2))});if($('accountMethod').value==='Efectivo'){addCashMovement('ingreso',amount,'Cobro cuenta corriente · '+c.name,'Cobro de cliente',activeCash())}$('accountAmount').value='0';$('accountNote').value='';save();alert('Cobro registrado. Saldo actualizado.')});
  $('exportAccounts').addEventListener('click',()=>{const rows=[['Fecha','Cliente','Tipo','Detalle','Importe','Saldo']];state.accountMovements.forEach(m=>{const c=state.customers.find(x=>x.id===m.customerId);rows.push([m.date,c?.name||m.customerName,m.type,m.detail,m.amount,customerBalance(m.customerId)])});const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-cuenta-corriente.csv','\\ufeff'+csv,'text/csv;charset=utf-8')});

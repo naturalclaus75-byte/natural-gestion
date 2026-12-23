@@ -308,11 +308,10 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   const grams=n*1000,oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0,newStock=oldStock+grams;
   p.cost=newStock>0?Number(((oldStock*oldCost+grams*cost)/newStock).toFixed(4)):cost;p.stock=Math.round(newStock);
   const purchase={id:id(),number:String(state.purchases.length+1).padStart(6,'0'),date:new Date().toISOString(),supplier,productId:p.id,productName:p.name,qty:grams,unitCost:cost,total:Number((n*cost).toFixed(2)),averageCost:p.cost};
-  state.purchases.push(purchase);save();$('purchaseQty').value='1';$('purchaseCost').value='0';$('purchaseSupplier').value='';
-  state.products.forEach(updatePriceSuggestionsForProduct);alert('Compra '+purchase.number+' registrada. Nuevo stock: '+qty(p.stock)+' g. Nuevo costo promedio: '+money(p.cost)+' por kg.');
+  state.purchases.push(purchase);state.products.forEach(updatePriceSuggestionsForProduct);save();$('purchaseQty').value='1';$('purchaseCost').value='0';$('purchaseSupplier').value='';alert('Compra '+purchase.number+' registrada. Nuevo stock: '+qty(p.stock)+' g. Nuevo costo promedio: '+money(p.cost)+' por kg.');
  });
  $('exportPurchases').addEventListener('click',()=>{
-  const rows=[['Numero','Fecha','Proveedor','Producto','Cantidad','Costo unitario','Total','Costo promedio resultante']];
+  const rows=[['Numero','Fecha','Proveedor','Producto','Cantidad (g)','Costo por kg','Total compra','Costo promedio por kg']];
   state.purchases.forEach(p=>rows.push([p.number,p.date,p.supplier,p.productName,p.qty,p.unitCost,p.total,p.averageCost]));
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-compras.csv','\\ufeff'+csv,'text/csv;charset=utf-8');
  });
@@ -367,7 +366,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos, ventas, compras y cuentas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[],settings:x.settings||{marginPercent:30,surchargePercent:10},unitSystem:x.unitSystem||'legacy'};localStorage.setItem(KEY,JSON.stringify(state));cart=[];location.reload()}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
  $('exportSales').addEventListener('click',()=>{
-  const rows=[['Numero','Fecha','Cliente','Producto','Cantidad','Precio unitario','Subtotal']];
+  const rows=[['Numero','Fecha','Cliente','Producto','Cantidad (g)','Precio por gramo','Subtotal']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-ventas.csv','\ufeff'+csv,'text/csv;charset=utf-8');
  });

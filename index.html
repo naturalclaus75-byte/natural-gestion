@@ -160,7 +160,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 </section>
 <section id="history" class="panel">
  <div class="card"><div class="toolbar"><div><h1>Historial de ventas</h1><p class="muted" style="margin:4px 0 0">Operaciones confirmadas en este navegador.</p></div><button class="btn secondary" id="exportSales">Exportar CSV</button></div>
- <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+ <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th>Detalle</th><th class="num">Total de venta</th><th class="num">Importe recibido</th><th class="num">Saldo pendiente</th><th>Medio de pago</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
 </section>
 <section id="stockHistory" class="panel">
  <div class="card"><div class="toolbar"><div><h1>Movimientos de stock</h1><p class="muted" style="margin:4px 0 0">Registro de entradas, salidas y ajustes de inventario desde la activación de esta función.</p></div><button class="btn secondary" id="exportStockMovements" type="button">Exportar CSV</button></div>
@@ -190,7 +190,8 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   <div class="metric"><span>Gramos vendidos</span><strong id="rUnits">0</strong></div>
  </div>
  <div class="card"><h2>Productos más vendidos</h2><div class="tablewrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Total vendido</th></tr></thead><tbody id="reportProducts"></tbody></table></div></div>
- <div class="card"><h2>Ventas por día</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="num">Operaciones</th><th class="num">Total vendido</th><th class="num">Cobrado en venta</th></tr></thead><tbody id="reportDays"></tbody></table></div></div>
+ <div class="card"><h2>Ventas por operación</h2><p class="muted">Cada fila corresponde a una venta. El importe recibido es el pago efectuado en esa operación; el saldo pendiente queda en la cuenta corriente del cliente.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>N.º</th><th>Cliente</th><th class="num">Total de venta</th><th class="num">Importe recibido</th><th class="num">Saldo pendiente</th><th>Medio de pago</th></tr></thead><tbody id="reportSaleRows"></tbody></table></div></div>
+ <div class="card"><h2>Resumen diario de ventas</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="num">Operaciones</th><th class="num">Total vendido</th><th class="num">Importe recibido</th><th class="num">Saldo a cuenta</th></tr></thead><tbody id="reportDays"></tbody></table></div></div>
  <div class="card"><h2>Estado actual de cuentas corrientes</h2><p class="muted">Los saldos reflejan todos los movimientos registrados, no solo el período seleccionado.</p><div class="tablewrap"><table><thead><tr><th>Cliente</th><th class="num">Saldo</th><th>Estado</th></tr></thead><tbody id="reportDebts"></tbody></table></div></div>
 </section>
 <section id="backup" class="panel">
@@ -268,22 +269,26 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   const rows=[...state.accountMovements].reverse();
   $('accountRows').innerHTML=rows.length?rows.map(m=>{const c=state.customers.find(x=>x.id===m.customerId);return '<tr><td>'+new Date(m.date).toLocaleString('es-AR')+'</td><td>'+esc(c?.name||m.customerName||'Cliente eliminado')+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.detail||'')+'</td><td class="num">'+money(m.amount)+'</td><td class="num">'+money(snapshots[m.id]||0)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No hay movimientos de cuenta corriente.</td></tr>';
  }
+ function saleReceived(s){return Math.max(0,Number(s.paid??s.amountReceived??s.received??0)||0)}
+ function salePending(s){return Math.max(0,Number((Number(s.total)||0)-saleReceived(s)))}
+ function salePaymentMethod(s){return saleReceived(s)>0?(s.paymentMethod||'No especificado'):'Sin pago'}
  function renderSales(){
-  $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Todavía no hay ventas.</td></tr>';
+  $('salesRows').innerHTML=state.sales.length?[...state.sales].reverse().map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number)+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td>'+s.items.map(i=>esc(i.name)+' × '+qty(i.qty)).join('<br>')+'</td><td class="num">'+money(s.total)+'</td><td class="num">'+money(saleReceived(s))+'</td><td class="num">'+money(salePending(s))+'</td><td>'+esc(salePaymentMethod(s))+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">Todavía no hay ventas.</td></tr>';
  }
  
  function localDateValue(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
  function reportSales(){const from=$('reportFrom').value,to=$('reportTo').value;if(!from||!to||from>to)return null;const start=new Date(from+'T00:00:00'),end=new Date(to+'T23:59:59.999');return state.sales.filter(s=>{const d=new Date(s.date);return d>=start&&d<=end})}
  function renderReports(){
-  const sales=reportSales();if(!sales){$('rSales').textContent='—';$('rPaid').textContent='—';$('rPending').textContent='—';$('rCount').textContent='—';$('rAverage').textContent='—';$('rUnits').textContent='—';$('reportProducts').innerHTML='<tr><td colspan="3" class="empty">Ingresá un período válido.</td></tr>';$('reportDays').innerHTML='<tr><td colspan="4" class="empty">Ingresá un período válido.</td></tr>';return}
-  const total=sales.reduce((a,x)=>a+Number(x.total||0),0),paid=sales.reduce((a,x)=>a+Number(x.paid||0),0),pending=sales.reduce((a,x)=>a+Math.max(0,Number(x.total||0)-Number(x.paid||0)),0),units=sales.reduce((a,x)=>a+x.items.reduce((n,i)=>n+Number(i.qty||0),0),0);
+  const sales=reportSales();if(!sales){$('rSales').textContent='—';$('rPaid').textContent='—';$('rPending').textContent='—';$('rCount').textContent='—';$('rAverage').textContent='—';$('rUnits').textContent='—';$('reportProducts').innerHTML='<tr><td colspan="3" class="empty">Ingresá un período válido.</td></tr>';$('reportSaleRows').innerHTML='<tr><td colspan="7" class="empty">Ingresá un período válido.</td></tr>';$('reportDays').innerHTML='<tr><td colspan="5" class="empty">Ingresá un período válido.</td></tr>';return}
+  const total=sales.reduce((a,x)=>a+Number(x.total||0),0),paid=sales.reduce((a,x)=>a+saleReceived(x),0),pending=sales.reduce((a,x)=>a+salePending(x),0),units=sales.reduce((a,x)=>a+x.items.reduce((n,i)=>n+Number(i.qty||0),0),0);
   $('rSales').textContent=money(total);$('rPaid').textContent=money(paid);$('rPending').textContent=money(pending);$('rCount').textContent=sales.length;$('rAverage').textContent=money(sales.length?total/sales.length:0);$('rUnits').textContent=qty(units);
   const products={};sales.forEach(s=>s.items.forEach(i=>{const k=i.productId||i.name;if(!products[k])products[k]={name:i.name,qty:0,total:0};products[k].qty+=Number(i.qty||0);products[k].total+=Number(i.qty||0)*Number(i.price||0)}));
   const plist=Object.values(products).sort((a,b)=>b.qty-a.qty);
   $('reportProducts').innerHTML=plist.length?plist.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="num">'+qty(p.qty)+'</td><td class="num">'+money(p.total)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No hay ventas en el período.</td></tr>';
-  const days={};sales.forEach(s=>{const day=localDateValue(s.date);if(!days[day])days[day]={count:0,total:0,paid:0};days[day].count++;days[day].total+=Number(s.total||0);days[day].paid+=Number(s.paid||0)});
+  $('reportSaleRows').innerHTML=sales.length?[...sales].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(s=>'<tr><td>'+new Date(s.date).toLocaleString('es-AR')+'</td><td>'+esc(s.number||'—')+'</td><td>'+esc(s.customer||'Consumidor final')+'</td><td class="num">'+money(s.total)+'</td><td class="num">'+money(saleReceived(s))+'</td><td class="num">'+money(salePending(s))+'</td><td>'+esc(salePaymentMethod(s))+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">No hay ventas en el período.</td></tr>';
+  const days={};sales.forEach(s=>{const day=localDateValue(s.date);if(!days[day])days[day]={count:0,total:0,paid:0,pending:0};days[day].count++;days[day].total+=Number(s.total||0);days[day].paid+=saleReceived(s);days[day].pending+=salePending(s)});
   const dlist=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0]));
-  $('reportDays').innerHTML=dlist.length?dlist.map(([d,x])=>'<tr><td>'+new Date(d+'T12:00:00').toLocaleDateString('es-AR')+'</td><td class="num">'+x.count+'</td><td class="num">'+money(x.total)+'</td><td class="num">'+money(x.paid)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No hay ventas en el período.</td></tr>';
+  $('reportDays').innerHTML=dlist.length?dlist.map(([d,x])=>'<tr><td>'+new Date(d+'T12:00:00').toLocaleDateString('es-AR')+'</td><td class="num">'+x.count+'</td><td class="num">'+money(x.total)+'</td><td class="num">'+money(x.paid)+'</td><td class="num">'+money(x.pending)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No hay ventas en el período.</td></tr>';
   const debts=state.customers.map(c=>({name:c.name,balance:customerBalance(c.id)})).filter(x=>Math.abs(x.balance)>0.009).sort((a,b)=>b.balance-a.balance);
   $('reportDebts').innerHTML=debts.length?debts.map(x=>'<tr><td>'+esc(x.name)+'</td><td class="num">'+money(Math.abs(x.balance))+'</td><td>'+(x.balance>0?'Debe':'A favor')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No hay saldos pendientes ni créditos a favor.</td></tr>';
  }
@@ -291,7 +296,9 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  $('currentMonthReport').addEventListener('click',()=>{const now=new Date();$('reportFrom').value=localDateValue(new Date(now.getFullYear(),now.getMonth(),1));$('reportTo').value=localDateValue(now);renderReports()});
  $('exportReports').addEventListener('click',()=>{
   const sales=reportSales();if(!sales){alert('Ingresá un período válido antes de exportar.');return}
-  const rows=[['INFORME DE VENTAS', $('reportFrom').value+' a '+$('reportTo').value],[],['RESUMEN','Importe'],['Ventas',sales.reduce((a,x)=>a+Number(x.total||0),0)],['Cobrado',sales.reduce((a,x)=>a+Number(x.paid||0),0)],['Pendiente',sales.reduce((a,x)=>a+Math.max(0,Number(x.total||0)-Number(x.paid||0)),0)],['Operaciones',sales.length],[],['PRODUCTOS','Cantidad','Total vendido']];
+  const rows=[['INFORME DE VENTAS', $('reportFrom').value+' a '+$('reportTo').value],[],['RESUMEN','Importe'],['Total de ventas',sales.reduce((a,x)=>a+Number(x.total||0),0)],['Importe recibido en ventas',sales.reduce((a,x)=>a+saleReceived(x),0)],['Saldo pendiente dejado en cuenta',sales.reduce((a,x)=>a+salePending(x),0)],['Operaciones',sales.length],[],['DETALLE DE VENTAS','Fecha','Cliente','Total de venta','Importe recibido','Saldo pendiente','Medio de pago']];
+  sales.forEach(s=>rows.push([s.number,s.date,s.customer,s.total,saleReceived(s),salePending(s),salePaymentMethod(s)]));
+  rows.push([],['PRODUCTOS','Cantidad','Total vendido']);
   const products={};sales.forEach(s=>s.items.forEach(i=>{const k=i.productId||i.name;if(!products[k])products[k]={name:i.name,qty:0,total:0};products[k].qty+=Number(i.qty||0);products[k].total+=Number(i.qty||0)*Number(i.price||0)}));
   Object.values(products).sort((a,b)=>b.qty-a.qty).forEach(p=>rows.push([p.name,p.qty,p.total]));
   rows.push([],['CUENTAS CORRIENTES ACTUALES','Saldo','Estado']);
@@ -376,9 +383,10 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   for(const x of cart){const p=state.products.find(p=>p.id===x.productId);if(!p||p.stock<x.qty){alert('El stock cambió y ya no alcanza para '+x.name+'. Revisá la venta.');return}}
   const total=Number(cart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2)),customerId=$('saleCustomer').value,customer=state.customers.find(c=>c.id===customerId),paid=Number($('salePaid').value)||0;
   if(paid<0||paid>total){alert('El importe recibido debe estar entre cero y el total de la venta.');return}
-  if(paid>0&&!customerId){alert('Para registrar un cobro, seleccioná un cliente. Para consumidor final dejá el importe recibido en cero.');return}
+  if(paid>0&&!customerId){alert('Para registrar un cobro, seleccioná un cliente.');return}
+  if(total-paid>0.009&&!customerId){alert('La venta tiene un saldo pendiente. Seleccioná un cliente para registrarlo en su cuenta corriente.');return}
   if(paid>0&&$('saleMethod').value==='Efectivo'&&!activeCash()){alert('Abrí la caja antes de confirmar una venta cobrada en efectivo.');return}
-  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:customer?.name||'Consumidor final',customerId:customerId||null,items:cart.map(x=>({...x,pricePer100:Number((x.price*100).toFixed(2))})),total,paid,paymentMethod:$('saleMethod').value};
+  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:customer?.name||'Consumidor final',customerId:customerId||null,items:cart.map(x=>({...x,pricePer100:Number((x.price*100).toFixed(2))})),total,paid,paymentMethod:paid>0?$('saleMethod').value:'Sin pago'};
   cart.forEach(x=>{const p=state.products.find(p=>p.id===x.productId),previous=Number(p.stock)||0;p.stock=Math.round(p.stock-x.qty);addStockMovement(p,'Venta',-x.qty,previous,p.stock,'Venta '+sale.number+' · '+sale.customer,sale.number)});
   state.sales.push(sale);
   if(paid>0&&sale.paymentMethod==='Efectivo'){addCashMovement('ingreso',paid,'Venta '+sale.number+' · '+sale.customer,'Cobro de venta',activeCash())}
@@ -391,8 +399,8 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos, ventas, compras y cuentas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[],stockMovements:Array.isArray(x.stockMovements)?x.stockMovements:[],settings:x.settings||{marginPercent:30,surchargePercent:10},unitSystem:x.unitSystem||'legacy'};localStorage.setItem(KEY,JSON.stringify(state));cart=[];location.reload()}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
  $('exportSales').addEventListener('click',()=>{
-  const rows=[['Numero','Fecha','Cliente','Producto','Cantidad (g)','Precio por gramo','Subtotal']];
-  state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));
+  const rows=[['Numero','Fecha','Cliente','Producto','Cantidad (g)','Precio por gramo','Subtotal producto','Total venta','Importe recibido','Saldo pendiente','Medio de pago']];
+  state.sales.forEach(s=>s.items.forEach((i,index)=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2),index===0?s.total:'',index===0?saleReceived(s):'',index===0?salePending(s):'',index===0?salePaymentMethod(s):''])));
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('naturalgestion-ventas.csv','\ufeff'+csv,'text/csv;charset=utf-8');
  });
  $('reportFrom').value=localDateValue(new Date(new Date().getFullYear(),new Date().getMonth(),1));$('reportTo').value=localDateValue(new Date());$('reportFrom').addEventListener('change',renderReports);$('reportTo').addEventListener('change',renderReports);

@@ -481,3 +481,15 @@ Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional 
 - Se alinearon los contratos de compras, reversión de devoluciones, Club, sincronización offline, ventas/cobros y caja/fondos.
 - Para v1, sync_operations se reserva a comandos entrantes; audit_events a auditoría; notifications y notification_deliveries a notificaciones recuperables. No se agrega una outbox genérica. Otras integraciones externas quedan diferidas.
 - M06-B26 y B27 siguen pendientes de pruebas PostgreSQL y cierre físico/operativo; no se generó DDL.
+
+
+## Compras en kg, stock en gramos y precios por presentación
+
+- Las compras se ingresan en kilogramos y con costo por kg. El sistema convierte la cantidad a gramos para actualizar el inventario.
+- El stock y las ventas se administran en gramos.
+- Cada producto conserva tres precios de referencia editables: kg, 500 g y 100 g.
+- En Configuración de precios se definen la utilidad porcentual general y el recargo adicional para 100 g.
+- Los precios sugeridos se calculan sobre el costo promedio por kg y se redondean al múltiplo de $50 más cercano, sin centavos.
+- Se pueden sobrescribir manualmente los tres precios. Los cambios de costo actualizan las sugerencias, pero no reemplazan precios marcados como manuales.
+- Para una venta por gramos se aplica el precio de 100 g proporcionalmente: por ejemplo, 250 g equivalen a 2,5 veces el precio de 100 g.
+- La primera carga después de esta actualización adapta los datos locales anteriores a gramos y conserva los importes históricos de las ventas.

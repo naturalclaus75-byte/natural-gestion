@@ -501,3 +501,10 @@ Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional 
 - Los precios sugeridos se redondean al múltiplo de $50 más cercano. Los precios definidos manualmente por producto se conservan.
 - La migración inicial evita volver a convertir cantidades cuando los datos existentes ya muestran evidencia de estar expresados en gramos.
 - Si una versión anterior dejó el stock multiplicado por 1.000, Configuración incluye una corrección manual que divide por 1.000 el stock y los mínimos. Requiere confirmación y no altera los movimientos históricos.
+
+## Movimientos de stock
+
+- El historial registra entradas por compras, salidas por ventas, ajustes manuales, stock inicial cargado al crear productos y correcciones del inventario.
+- Cada movimiento conserva fecha, producto, tipo, variación en gramos, stock anterior, stock resultante, detalle y referencia cuando corresponde.
+- Se puede filtrar por producto, tipo y período, y exportar el resultado completo a CSV.
+- Los movimientos nuevos se incluyen en los respaldos JSON. Los respaldos anteriores se restauran sin errores, pero no contienen movimientos históricos previos a esta función; no se inventan registros retroactivos.

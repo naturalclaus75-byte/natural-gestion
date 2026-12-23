@@ -508,3 +508,10 @@ Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional 
 - Cada movimiento conserva fecha, producto, tipo, variación en gramos, stock anterior, stock resultante, detalle y referencia cuando corresponde.
 - Se puede filtrar por producto, tipo y período, y exportar el resultado completo a CSV.
 - Los movimientos nuevos se incluyen en los respaldos JSON. Los respaldos anteriores se restauran sin errores, pero no contienen movimientos históricos previos a esta función; no se inventan registros retroactivos.
+
+## Ventas: importe recibido y cuenta corriente
+
+- El historial de ventas muestra por operación el total, el importe recibido, el saldo pendiente y el medio de pago.
+- Si una venta queda parcialmente pagada, el saldo pendiente se registra en la cuenta corriente del cliente. Para dejar un saldo pendiente, es obligatorio seleccionar un cliente.
+- Los informes muestran el detalle individual de cada venta y un resumen diario, distinguiendo total vendido, importe recibido y saldo a cuenta. El medio de pago se informa por operación.
+- Los CSV de ventas e informes incluyen esos mismos importes y el medio de pago.

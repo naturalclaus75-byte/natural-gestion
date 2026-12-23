@@ -493,3 +493,11 @@ Se incorporaron M06-B26 (orden global de locks) y M06-B27 (outbox transaccional 
 - Se pueden sobrescribir manualmente los tres precios. Los cambios de costo actualizan las sugerencias, pero no reemplazan precios marcados como manuales.
 - Para una venta por gramos se aplica el precio de 100 g proporcionalmente: por ejemplo, 250 g equivalen a 2,5 veces el precio de 100 g.
 - La primera carga después de esta actualización adapta los datos locales anteriores a gramos y conserva los importes históricos de las ventas.
+
+
+### Configuración general y corrección de stock
+
+- El menú **Configuración** centraliza los parámetros manuales para sugerir precios: utilidad para kg/500 g, utilidad para 100 g y recargo adicional para 100 g.
+- Los precios sugeridos se redondean al múltiplo de $50 más cercano. Los precios definidos manualmente por producto se conservan.
+- La migración inicial evita volver a convertir cantidades cuando los datos existentes ya muestran evidencia de estar expresados en gramos.
+- Si una versión anterior dejó el stock multiplicado por 1.000, Configuración incluye una corrección manual que divide por 1.000 el stock y los mínimos. Requiere confirmación y no altera los movimientos históricos.

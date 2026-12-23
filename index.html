@@ -60,6 +60,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
 </div>
 <nav>
  <button class="tab active" data-tab="products">Productos y stock</button>
+ <button class="tab" data-tab="pricing">Configuración de precios</button>
  <button class="tab" data-tab="sale">Nueva venta</button>
  <button class="tab" data-tab="purchases">Compras</button>
  <button class="tab" data-tab="customers">Clientes y cuenta corriente</button>
@@ -76,19 +77,23 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
    <div class="grid">
     <div class="field"><label for="pName">Nombre *</label><input id="pName" required maxlength="100" placeholder="Ej. Harina de almendras"></div>
     <div class="field"><label for="pCode">Código / SKU</label><input id="pCode" maxlength="40" placeholder="Opcional"></div>
-    <div class="field"><label for="pCost">Costo ($)</label><input id="pCost" type="number" min="0" step="0.01" value="0"></div>
-    <div class="field"><label for="pPrice">Precio de venta ($) *</label><input id="pPrice" type="number" min="0" step="0.01" required value="0"></div>
-    <div class="field"><label for="pStock">Stock inicial</label><input id="pStock" type="number" step="0.001" value="0"></div>
-    <div class="field"><label for="pMin">Stock mínimo</label><input id="pMin" type="number" min="0" step="0.001" value="0"></div>
+    <div class="field"><label for="pCost">Costo por kg ($)</label><input id="pCost" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><label for="pPriceKg">Precio kg ($)</label><input id="pPriceKg" type="number" min="0" step="50" required value="0"></div>
+    <div class="field"><label for="pPrice500">Precio 500 g ($)</label><input id="pPrice500" type="number" min="0" step="50" required value="0"></div>
+    <div class="field"><label for="pPrice100">Precio 100 g ($)</label><input id="pPrice100" type="number" min="0" step="50" required value="0"></div>
+    <div class="field"><label for="pStock">Stock inicial (gramos)</label><input id="pStock" type="number" step="1" value="0"></div>
+    <div class="field"><label for="pMin">Stock mínimo (gramos)</label><input id="pMin" type="number" min="0" step="1" value="0"></div>
+    <div class="field"><label>Precios calculados</label><div id="priceSuggestions" class="muted">Ingresá el costo para ver sugerencias.</div></div>
     <div class="actions"><button class="btn" id="saveProduct" type="submit">Guardar producto</button><button class="btn secondary" id="cancelEdit" type="button" hidden>Cancelar</button></div>
    </div>
   </form>
  </div>
  <div class="card">
   <div class="toolbar"><h2 style="margin:0">Listado de productos</h2><input id="productSearch" placeholder="Buscar por nombre o código…"></div>
-  <div class="tablewrap"><table><thead><tr><th>Producto</th><th>Código</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productRows"></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Producto</th><th>Código</th><th class="num">Costo</th><th class="num">Kg</th><th class="num">500 g</th><th class="num">100 g</th><th class="num">Stock (g)</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productRows"></tbody></table></div>
  </div>
 </section>
+<section id="pricing" class="panel"><div class="card"><h1>Configuración de precios</h1><p class="muted">Definí la utilidad general y el recargo adicional para la presentación de 100 g. Los precios manuales no se modifican automáticamente.</p><div class="grid"><div class="field"><label for="marginPercent">Utilidad sobre costo (%)</label><input id="marginPercent" type="number" min="0" step="0.1" value="30"></div><div class="field"><label for="surchargePercent">Recargo adicional 100 g (%)</label><input id="surchargePercent" type="number" min="0" step="0.1" value="10"></div><div class="field"><label>Redondeo</label><input value="Múltiplos de $50, sin centavos" disabled></div><div class="actions"><button class="btn" id="savePricing" type="button">Guardar configuración</button></div></div></div></section>
 <section id="sale" class="panel">
  <div class="card"><h1>Nueva venta</h1><p class="muted">Agregá productos al detalle y confirmá la operación para descontar el stock.</p>
   <div class="grid">
@@ -96,7 +101,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
    <div class="field"><label for="salePaid">Importe recibido ($)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
    <div class="field"><label for="saleMethod">Medio de pago</label><select id="saleMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Otro</option></select></div>
    <div class="field"><label for="saleProduct">Producto</label><select id="saleProduct"></select></div>
-   <div class="field"><label for="saleQty">Cantidad</label><input id="saleQty" type="number" min="0.001" step="0.001" value="1"></div>
+   <div class="field"><label for="saleQty">Cantidad (gramos)</label><input id="saleQty" type="number" min="1" step="1" value="100"></div>
    <div class="actions"><button class="btn" id="addToCart" type="button">Agregar</button></div>
   </div>
  </div>
@@ -107,8 +112,8 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   <div class="grid">
    <div class="field"><label for="purchaseSupplier">Proveedor</label><input id="purchaseSupplier" maxlength="100" placeholder="Nombre del proveedor"></div>
    <div class="field"><label for="purchaseProduct">Producto</label><select id="purchaseProduct"></select></div>
-   <div class="field"><label for="purchaseQty">Cantidad recibida</label><input id="purchaseQty" type="number" min="0.001" step="0.001" value="1"></div>
-   <div class="field"><label for="purchaseCost">Costo unitario ($)</label><input id="purchaseCost" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label for="purchaseQty">Cantidad recibida (kg)</label><input id="purchaseQty" type="number" min="0.001" step="0.001" value="1"></div>
+   <div class="field"><label for="purchaseCost">Costo por kg ($)</label><input id="purchaseCost" type="number" min="0" step="0.01" value="0"></div>
    <div class="actions"><button class="btn" id="registerPurchase" type="button">Registrar compra</button></div>
   </div>
  </div>
@@ -191,8 +196,13 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
  const qty=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:3}).format(Number(n)||0);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.products)&&Array.isArray(x.sales)?{products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[]}:{products:[],sales:[],purchases:[],customers:[],accountMovements:[],cashMovements:[],cashSessions:[]}}catch{return{products:[],sales:[],purchases:[],customers:[],accountMovements:[]}}}
- function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+ function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))return emptyState();const migrated=x.unitSystem!=='grams-v1';const products=x.products.map(p=>{const q={...p};if(migrated){q.stock=Number(q.stock||0)*1000;q.min=Number(q.min||0)*1000;q.priceKg=Number(q.priceKg??q.price??0);q.price500=Number(q.price500??0);q.price100=Number(q.price100??0)}return q});const purchases=(Array.isArray(x.purchases)?x.purchases:[]).map(p=>migrated?{...p,qty:Number(p.qty||0)*1000}:p);const sales=x.sales.map(s=>migrated?{...s,items:(s.items||[]).map(i=>({...i,qty:Number(i.qty||0)*1000,price:Number(i.price||0)/1000}))}:s);return{products,sales,purchases,customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[],settings:x.settings||{marginPercent:30,surchargePercent:10},unitSystem:'grams-v1'}}catch{return emptyState()}}
+ function emptyState(){return{products:[],sales:[],purchases:[],customers:[],accountMovements:[],cashMovements:[],cashSessions:[],settings:{marginPercent:30,surchargePercent:10},unitSystem:'grams-v1'}}
+ function save(){state.unitSystem='grams-v1';localStorage.setItem(KEY,JSON.stringify(state));render()}
+ function round50(n){return Math.round((Number(n)||0)/50)*50}
+ function suggestedPrices(cost){const m=Math.max(0,Number(state.settings?.marginPercent)||0)/100,s=Math.max(0,Number(state.settings?.surchargePercent)||0)/100;return{kg:round50(cost*(1+m)),g500:round50(cost*.5*(1+m)),g100:round50(cost*.1*(1+m)*(1+s))}}
+ function updatePriceSuggestions(){const v=suggestedPrices(Number($('pCost').value)||0);$('priceSuggestions').textContent='Kg: '+money(v.kg)+' · 500 g: '+money(v.g500)+' · 100 g: '+money(v.g100);['pPriceKg','pPrice500','pPrice100'].forEach((k,i)=>{if($(k).dataset.manual!=='true')$(k).value=[v.kg,v.g500,v.g100][i]})}
+ function updatePriceSuggestionsForProduct(p){const v=suggestedPrices(Number(p.cost)||0);p.suggestedPrices=v;p.manualPrices=p.manualPrices||{};if(!p.manualPrices.kg)p.priceKg=v.kg;if(!p.manualPrices.g500)p.price500=v.g500;if(!p.manualPrices.g100)p.price100=v.g100}
  function id(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2))}
  function render(){
   $('mProducts').textContent=state.products.length;
@@ -200,18 +210,14 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   $('mSales').textContent=state.sales.length;
   renderProducts();renderProductSelect();renderCart();renderSales();renderPurchaseSelect();renderPurchasePreview();renderPurchases();renderCustomerSelects();renderCustomers();renderAccountMovements();renderCash();if($("reportFrom").value&&$("reportTo").value)renderReports();
  }
- function renderProducts(){
-  const q=$('productSearch').value.trim().toLowerCase();
-  const list=state.products.filter(p=>(p.name+' '+(p.code||'')).toLowerCase().includes(q));
-  $('productRows').innerHTML=list.length?list.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.code||'—')+'</td><td class="num">'+money(p.cost)+'</td><td class="num">'+money(p.price)+'</td><td class="num">'+qty(p.stock)+'</td><td>'+(Number(p.stock)<=Number(p.min)?'<span class="tag low">Stock bajo</span>':'<span class="tag">Disponible</span>')+'</td><td><button class="btn secondary" data-edit="'+p.id+'">Editar</button> <button class="btn secondary" data-adjust="'+p.id+'">Ajustar</button> <button class="btn danger" data-delete="'+p.id+'">Eliminar</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No hay productos cargados.</td></tr>';
- }
+ function renderProducts(){const q=$('productSearch').value.trim().toLowerCase(),list=state.products.filter(p=>(p.name+' '+(p.code||'')).toLowerCase().includes(q));$('productRows').innerHTML=list.length?list.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.code||'—')+'</td><td class="num">'+money(p.cost)+'</td><td class="num">'+money(p.priceKg??p.price??0)+'</td><td class="num">'+money(p.price500||0)+'</td><td class="num">'+money(p.price100||0)+'</td><td class="num">'+qty(p.stock)+'</td><td>'+(Number(p.stock)<=Number(p.min)?'<span class="tag low">Stock bajo</span>':'<span class="tag">Disponible</span>')+'</td><td><button class="btn secondary" data-edit="'+p.id+'">Editar</button> <button class="btn secondary" data-adjust="'+p.id+'">Ajustar</button> <button class="btn danger" data-delete="'+p.id+'">Eliminar</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">No hay productos cargados.</td></tr>'}
  function renderProductSelect(){
   const available=state.products.filter(p=>Number(p.stock)>0);
-  $('saleProduct').innerHTML=available.length?available.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+money(p.price)+' · stock '+qty(p.stock)+'</option>').join(''):'<option value="">No hay productos con stock</option>';
+  $('saleProduct').innerHTML=available.length?available.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · 100 g '+money(p.price100||0)+' · stock '+qty(p.stock)+' g</option>').join(''):'<option value="">No hay productos con stock</option>';
   $('addToCart').disabled=!available.length;
  }
  function renderCart(){
-  $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+esc(x.name)+' × '+qty(x.qty)+'<br><small>'+money(x.price)+' c/u</small></span><strong>'+money(x.price*x.qty)+' <button class="btn danger" data-remove-cart="'+i+'" style="padding:5px 8px;margin-left:6px">Quitar</button></strong></div>').join(''):'<div class="empty">Todavía no agregaste productos.</div>';
+  $('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+esc(x.name)+' × '+qty(x.qty)+' g<br><small>'+money(x.price*100)+' cada 100 g</small></span><strong>'+money(x.price*x.qty)+' <button class="btn danger" data-remove-cart="'+i+'" style="padding:5px 8px;margin-left:6px">Quitar</button></strong></div>').join(''):'<div class="empty">Todavía no agregaste productos.</div>';
   const total=cart.reduce((a,x)=>a+x.price*x.qty,0);$('cartTotal').textContent='Total: '+money(total);$('finishSale').disabled=!cart.length;
  }
  function renderPurchaseSelect(){
@@ -219,7 +225,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  }
  function renderPurchasePreview(){
   const p=state.products.find(x=>x.id===$('purchaseProduct').value);
-  $('purchasePreview').textContent=p?'Stock actual: '+qty(p.stock)+' · Costo promedio actual: '+money(p.cost):'Seleccioná un producto para ver su stock y costo actual.';
+  $('purchasePreview').textContent=p?'Stock actual: '+qty(p.stock)+' g ('+qty(p.stock/1000)+' kg) · Costo promedio: '+money(p.cost)+' por kg':'Seleccioná un producto para ver su stock y costo actual.';
  }
  function renderPurchases(){
   $('purchaseRows').innerHTML=state.purchases.length?[...state.purchases].reverse().map(p=>'<tr><td>'+new Date(p.date).toLocaleString('es-AR')+'</td><td>'+esc(p.number)+'</td><td>'+esc(p.supplier||'Sin proveedor')+'</td><td>'+esc(p.productName)+'</td><td class="num">'+qty(p.qty)+'</td><td class="num">'+money(p.unitCost)+'</td><td class="num">'+money(p.total)+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Todavía no hay compras registradas.</td></tr>';
@@ -299,34 +305,37 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   const p=state.products.find(x=>x.id===$('purchaseProduct').value),n=Number($('purchaseQty').value),cost=Number($('purchaseCost').value),supplier=$('purchaseSupplier').value.trim();
   if(!p){alert('Primero cargá un producto.');return}
   if(!Number.isFinite(n)||n<=0||!Number.isFinite(cost)||cost<0){alert('Ingresá una cantidad y un costo unitario válidos.');return}
-  const oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0,newStock=oldStock+n;
-  p.cost=newStock>0?Number(((oldStock*oldCost+n*cost)/newStock).toFixed(4)):cost;
-  p.stock=Number(newStock.toFixed(3));
-  const purchase={id:id(),number:String(state.purchases.length+1).padStart(6,'0'),date:new Date().toISOString(),supplier,productId:p.id,productName:p.name,qty:n,unitCost:cost,total:Number((n*cost).toFixed(2)),averageCost:p.cost};
+  const grams=n*1000,oldStock=Number(p.stock)||0,oldCost=Number(p.cost)||0,newStock=oldStock+grams;
+  p.cost=newStock>0?Number(((oldStock*oldCost+grams*cost)/newStock).toFixed(4)):cost;p.stock=Math.round(newStock);
+  const purchase={id:id(),number:String(state.purchases.length+1).padStart(6,'0'),date:new Date().toISOString(),supplier,productId:p.id,productName:p.name,qty:grams,unitCost:cost,total:Number((n*cost).toFixed(2)),averageCost:p.cost};
   state.purchases.push(purchase);save();$('purchaseQty').value='1';$('purchaseCost').value='0';$('purchaseSupplier').value='';
-  alert('Compra '+purchase.number+' registrada. Nuevo stock: '+qty(p.stock)+'. Nuevo costo promedio: '+money(p.cost));
+  state.products.forEach(updatePriceSuggestionsForProduct);alert('Compra '+purchase.number+' registrada. Nuevo stock: '+qty(p.stock)+' g. Nuevo costo promedio: '+money(p.cost)+' por kg.');
  });
  $('exportPurchases').addEventListener('click',()=>{
   const rows=[['Numero','Fecha','Proveedor','Producto','Cantidad','Costo unitario','Total','Costo promedio resultante']];
   state.purchases.forEach(p=>rows.push([p.number,p.date,p.supplier,p.productName,p.qty,p.unitCost,p.total,p.averageCost]));
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');download('naturalgestion-compras.csv','\\ufeff'+csv,'text/csv;charset=utf-8');
  });
- function resetForm(){editingId=null;$('productForm').reset();$('pCost').value='0';$('pPrice').value='0';$('pStock').value='0';$('pMin').value='0';$('saveProduct').textContent='Guardar producto';$('cancelEdit').hidden=true}
+ function resetForm(){editingId=null;$('productForm').reset();['pPriceKg','pPrice500','pPrice100'].forEach(k=>$(k).dataset.manual='');$('pCost').value='0';$('pPriceKg').value='0';$('pPrice500').value='0';$('pPrice100').value='0';$('pStock').value='0';$('pMin').value='0';$('saveProduct').textContent='Guardar producto';$('cancelEdit').hidden=true;updatePriceSuggestions()}
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
  $('productForm').addEventListener('submit',e=>{
   e.preventDefault();const name=$('pName').value.trim(),code=$('pCode').value.trim();
   if(!name)return;
   if(code&&state.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==editingId)){alert('Ya existe un producto con ese código.');return}
   const old=state.products.find(p=>p.id===editingId);
-  const p={id:editingId||id(),name,code,cost:Number($('pCost').value)||0,price:Number($('pPrice').value)||0,stock:old?old.stock:Number($('pStock').value)||0,min:Number($('pMin').value)||0};
+  const p={...(old||{}),id:editingId||id(),name,code,cost:Number($('pCost').value)||0,priceKg:Number($('pPriceKg').value)||0,price500:Number($('pPrice500').value)||0,price100:Number($('pPrice100').value)||0,manualPrices:{kg:$('pPriceKg').dataset.manual==='true',g500:$('pPrice500').dataset.manual==='true',g100:$('pPrice100').dataset.manual==='true'},stock:old?old.stock:Math.round(Number($('pStock').value)||0),min:old?old.min:Math.round(Number($('pMin').value)||0)};
   if(old)state.products=state.products.map(x=>x.id===editingId?p:x);else state.products.push(p);
   resetForm();save();
  });
  $('cancelEdit').addEventListener('click',resetForm);
+ $('pCost').addEventListener('input',()=>{['pPriceKg','pPrice500','pPrice100'].forEach(k=>$(k).dataset.manual='');updatePriceSuggestions()});
+ ['pPriceKg','pPrice500','pPrice100'].forEach(k=>$(k).addEventListener('input',()=>$(k).dataset.manual='true'));
+ $('marginPercent').value=state.settings?.marginPercent??30;$('surchargePercent').value=state.settings?.surchargePercent??10;
+ $('savePricing').addEventListener('click',()=>{const m=Number($('marginPercent').value),v=Number($('surchargePercent').value);if(!Number.isFinite(m)||m<0||!Number.isFinite(v)||v<0){alert('Ingresá porcentajes válidos.');return}state.settings={marginPercent:m,surchargePercent:v};state.products.forEach(updatePriceSuggestionsForProduct);save();alert('Configuración guardada. Los precios manuales se conservaron.')});
  $('productSearch').addEventListener('input',renderProducts);
  $('productRows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const p=state.products.find(x=>x.id===b.dataset.edit||x.id===b.dataset.adjust||x.id===b.dataset.delete);if(!p)return;
-  if(b.dataset.edit){editingId=p.id;$('pName').value=p.name;$('pCode').value=p.code;$('pCost').value=p.cost;$('pPrice').value=p.price;$('pStock').value=p.stock;$('pMin').value=p.min;$('saveProduct').textContent='Guardar cambios';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.edit){editingId=p.id;$('pName').value=p.name;$('pCode').value=p.code;$('pCost').value=p.cost;$('pPriceKg').value=p.priceKg??p.price??0;$('pPrice500').value=p.price500||0;$('pPrice100').value=p.price100||0;['pPriceKg','pPrice500','pPrice100'].forEach((k,i)=>$(k).dataset.manual=(p.manualPrices?.[['kg','g500','g100'][i]]?'true':''));$('pStock').value=p.stock;$('pMin').value=p.min;updatePriceSuggestions();$('saveProduct').textContent='Guardar cambios';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.adjust){const raw=prompt('Stock actual: '+qty(p.stock)+'\nIngresá el ajuste (positivo para sumar, negativo para restar):','0');if(raw===null)return;const delta=Number(raw);if(!Number.isFinite(delta)||delta===0){alert('Ingresá un número distinto de cero.');return}if(p.stock+delta<0){alert('El ajuste no puede dejar stock negativo.');return}p.stock=Number((p.stock+delta).toFixed(3));save()}
   if(b.dataset.delete){if(!confirm('¿Eliminar '+p.name+'? Las ventas anteriores se conservarán.'))return;state.products=state.products.filter(x=>x.id!==p.id);save()}
  });
@@ -335,7 +344,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   if(!p||!Number.isFinite(n)||n<=0){alert('Seleccioná un producto y una cantidad válida.');return}
   const existing=cart.find(x=>x.productId===p.id),inCart=existing?existing.qty:0;
   if(inCart+n>p.stock){alert('Stock insuficiente. Disponible: '+qty(p.stock));return}
-  if(existing)existing.qty=Number((existing.qty+n).toFixed(3));else cart.push({productId:p.id,name:p.name,price:p.price,qty:n});
+  if(existing)existing.qty=Math.round(existing.qty+n);else cart.push({productId:p.id,name:p.name,price:(Number(p.price100)||0)/100,qty:Math.round(n),unit:'g'});
   $('saleQty').value='1';renderCart();
  });
  $('cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(b){cart.splice(Number(b.dataset.removeCart),1);renderCart()}});
@@ -347,8 +356,8 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
   if(paid<0||paid>total){alert('El importe recibido debe estar entre cero y el total de la venta.');return}
   if(paid>0&&!customerId){alert('Para registrar un cobro, seleccioná un cliente. Para consumidor final dejá el importe recibido en cero.');return}
   if(paid>0&&$('saleMethod').value==='Efectivo'&&!activeCash()){alert('Abrí la caja antes de confirmar una venta cobrada en efectivo.');return}
-  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:customer?.name||'Consumidor final',customerId:customerId||null,items:cart.map(x=>({...x})),total,paid,paymentMethod:$('saleMethod').value};
-  cart.forEach(x=>{const p=state.products.find(p=>p.id===x.productId);p.stock=Number((p.stock-x.qty).toFixed(3))});
+  const sale={id:id(),number:String(state.sales.length+1).padStart(6,'0'),date:new Date().toISOString(),customer:customer?.name||'Consumidor final',customerId:customerId||null,items:cart.map(x=>({...x,pricePer100:Number((x.price*100).toFixed(2))})),total,paid,paymentMethod:$('saleMethod').value};
+  cart.forEach(x=>{const p=state.products.find(p=>p.id===x.productId);p.stock=Math.round(p.stock-x.qty)});
   state.sales.push(sale);
   if(paid>0&&sale.paymentMethod==='Efectivo'){addCashMovement('ingreso',paid,'Venta '+sale.number+' · '+sale.customer,'Cobro de venta',activeCash())}
   if(customerId){if(total-paid>0)state.accountMovements.push({id:id(),date:sale.date,customerId,customerName:customer.name,type:'Venta a cuenta',detail:'Venta '+sale.number,amount:Number((total-paid).toFixed(2))});if(paid>0)state.accountMovements.push({id:id(),date:sale.date,customerId,customerName:customer.name,type:'Cobro de venta',detail:'Venta '+sale.number+' · '+sale.paymentMethod,amount:-Number(paid.toFixed(2))})}
@@ -356,7 +365,7 @@ footer{color:#839087;text-align:center;font-size:11px;padding:18px}
  });
  function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
  $('exportBackup').addEventListener('click',()=>download('naturalgestion-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),'application/json'));
- $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos, ventas, compras y cuentas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[]};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error('Formato inválido');if(!confirm('Esto reemplazará los productos, ventas, compras y cuentas actuales. ¿Continuar?'))return;state={products:x.products,sales:x.sales,purchases:Array.isArray(x.purchases)?x.purchases:[],customers:Array.isArray(x.customers)?x.customers:[],accountMovements:Array.isArray(x.accountMovements)?x.accountMovements:[],cashMovements:Array.isArray(x.cashMovements)?x.cashMovements:[],cashSessions:Array.isArray(x.cashSessions)?x.cashSessions:[],settings:x.settings||{marginPercent:30,surchargePercent:10},unitSystem:x.unitSystem||'legacy'};cart=[];save();alert('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}});
  $('exportSales').addEventListener('click',()=>{
   const rows=[['Numero','Fecha','Cliente','Producto','Cantidad','Precio unitario','Subtotal']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.number,s.date,s.customer,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])));
